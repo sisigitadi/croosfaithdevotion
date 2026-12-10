@@ -3107,7 +3107,7 @@
           <div class="flex items-center justify-between p-2.5 bg-[#FFFFFF] border border-[#E5E5E5] rounded">
             <div>
               <p class="font-bold text-[#1C1C1C]">Iklan &amp; Remarketing (Google/Meta/TikTok)</p>
-              <p class="text-[11px] text-[#525252]">Personalisasi kampanye lookbook di media sosial.</p>
+              <p class="text-[11px] text-[#525252]">Atur pratinjau produk saat tautan dibagikan.</p>
             </div>
             <input type="checkbox" id="consent-opt-ads" checked class="accent-[#1C1C1C] w-4 h-4 cursor-pointer">
           </div>
@@ -5710,7 +5710,7 @@
         "size_guide_tip": "Tips: Jika Anda berada di antara dua ukuran, pilihlah ukuran yang lebih besar untuk siluet rileks kontemporer.",
         "cart_title": "Tas Belanja Anda",
         "cart_empty_title": "Tas Belanja Kosong",
-        "cart_empty_desc": "Anda belum memilih artikel busana. Jelajahi lookbook dan temukan potongan esensial Anda.",
+        "cart_empty_desc": "Produk yang Anda pilih akan muncul di sini.",
         "cart_start_shopping": "Mulai Eksplorasi Busana",
         "cart_free_shipping_unlock": "Bebas Ongkir Tercapai!",
         "cart_free_shipping_eligible": "Selamat! Pesanan Anda memenuhi syarat Bebas Ongkir Domestik.",
@@ -5879,7 +5879,7 @@
         "collab_section_title": "Kolaborasi &amp; Acara",
         "collab_section_subtitle": "Eksplorasi pameran, trunk show, dan kapsul edisi terbatas bersama kolektif kreatif.",
         "collab_archive_title": "Arsip Kolaborasi",
-        "collab_view_lookbook": "Lihat Lookbook Acara",
+        "collab_view_lookbook": "Lihat Detail Acara",
         "collab_share_btn": "Salin Tautan Acara",
         "collab_linked_products": "Artikel Dalam Kolaborasi Ini",
         "cart_mode_expedition": "Kurir Reguler / Ekspres",
@@ -5933,7 +5933,7 @@
         "announcement_tag": "",
         "announcement_title": "",
         "ends_in": "Ends In:",
-        "nav_catalog": "Lookbook Catalog",
+        "nav_catalog": "Catalog",
         "nav_bundles": "Curated Bundles",
         "nav_size_guide": "Size Guide",
         "nav_track_order": "Track Order",
@@ -6077,7 +6077,7 @@
         "size_guide_tip": "Tip: If you fall between two sizes, choose the larger size for a contemporary relaxed drape.",
         "cart_title": "Your Shopping Bag",
         "cart_empty_title": "Shopping Bag Is Empty",
-        "cart_empty_desc": "You have not added any pieces yet. Explore our curated lookbook to find timeless essentials.",
+        "cart_empty_desc": "Items you add will appear here.",
         "cart_start_shopping": "Start Exploring Apparel",
         "cart_free_shipping_unlock": "Free Shipping Unlocked!",
         "cart_free_shipping_eligible": "Congratulations! Your order qualifies for Free Domestic Delivery.",
@@ -6246,7 +6246,7 @@
         "collab_section_title": "Collaborations &amp; Events",
         "collab_section_subtitle": "Explore exhibitions, trunk shows, and limited-edition capsules with creative collectives.",
         "collab_archive_title": "Collaboration Archive",
-        "collab_view_lookbook": "Explore Event Lookbook",
+        "collab_view_lookbook": "View Event Details",
         "collab_share_btn": "Copy Event Link",
         "collab_linked_products": "Featured Pieces in This Collaboration",
         "cart_mode_expedition": "Regular / Express Courier",
@@ -7053,7 +7053,7 @@
       const dockTitleEl = document.getElementById('linktree-dock-title');
       if (dockTitleEl) {
         dockTitleEl.textContent = isEn
-          ? (lt.dock_title_en || lt.dock_title || 'Curated Bundles & Showcase')
+          ? (lt.dock_title_en || lt.dock_title || 'Product Bundles')
           : (lt.dock_title || 'Paket Kurasi & Etalase');
       }
       const dockEl = document.getElementById('linktree-dock-grid');
@@ -10299,7 +10299,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       };
       if (primaryResolvedUrl) pushUnique(primaryResolvedUrl, 'Primary');
       if (prod.hover_image_url) pushUnique(prod.hover_image_url, 'Detail Angle');
-      if (prod.image_url) pushUnique(prod.image_url, 'Lookbook');
+      if (prod.image_url) pushUnique(prod.image_url, 'Foto utama');
       let ci = prod.color_images;
       if (typeof ci === 'string' && ci.trim().startsWith('{')) {
         try { ci = JSON.parse(ci); } catch (e) { ci = {}; }
@@ -15387,8 +15387,8 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         cover_image: document.getElementById('collab-form-cover').value.trim(),
         gallery_images: document.getElementById('collab-form-gallery').value.split(',').map(s => s.trim()).filter(Boolean),
         linked_product_ids: document.getElementById('collab-form-products').value.split(',').map(s => s.trim().toUpperCase()).filter(Boolean),
-        cta_label: 'Lihat Lookbook Acara',
-        cta_label_en: 'Explore Event Lookbook',
+        cta_label: 'Lihat Detail Acara',
+        cta_label_en: 'View Event Details',
         is_featured: statusSel === 'ongoing',
         is_active: true
       };
@@ -15499,14 +15499,11 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
 
         const container = document.getElementById('admin-utm-attribution-container');
         if (!container) return;
-        const ordersForUtm = (typeof cachedAdminOrders !== 'undefined' && cachedAdminOrders.length) ? cachedAdminOrders : (dash.recent_orders || []);
-        const utmSources = {};
-        ordersForUtm.forEach(o => {
-          const src = o.utm_source || 'direct';
-          if (!utmSources[src]) utmSources[src] = { count: 0, revenue: 0 };
-          utmSources[src].count++;
-          utmSources[src].revenue += (o.grand_total || 0);
-        });
+        const utmRows = Array.isArray(dash.utm_attribution) ? dash.utm_attribution : [];
+        if (utmRows.length === 0) {
+          container.innerHTML = '<div class="p-4 border border-[#E5E5E5] bg-[#F5F5F5] text-xs text-[#525252]">Belum ada data sumber pesanan.</div>';
+          return;
+        }
 
         container.innerHTML = `
           <table class="w-full text-left text-xs border border-[#E5E5E5]">
@@ -15518,10 +15515,10 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
               </tr>
             </thead>
             <tbody class="divide-y divide-[#E5E5E5]">
-              ${Object.entries(utmSources).map(([src, stat]) => `
+              ${utmRows.map(stat => `
                 <tr class="hover:bg-[#F5F5F5]">
-                  <td class="p-2.5 font-mono font-bold text-[#1C1C1C]">${escapeHtml(src)}</td>
-                  <td class="p-2.5 font-mono">${stat.count} pesanan</td>
+                  <td class="p-2.5 font-mono font-bold text-[#1C1C1C]">${escapeHtml(stat.source)}</td>
+                  <td class="p-2.5 font-mono">${stat.order_count} pesanan</td>
                   ${!isCS ? `<td class="p-2.5 font-mono font-bold text-[#1C1C1C]">${formatMoney(stat.revenue, 'IDR')}</td>` : ''}
                 </tr>
               `).join('')}

@@ -3188,6 +3188,16 @@ function getAdminDashboard(role, sessionToken) {
     var provinceMap = {};
     var dailyMap = {};
     var recentOrders = [];
+    var utmSources = Object.create(null);
+    var funnel = { visits: 0, views: 0, cart_adds: 0, checkouts: 0 };
+    var eventRows = getSheetDisplayRows_(SHEET_NAMES.EVENT_LOGS);
+
+    eventRows.forEach(function(eventRow) {
+      var name = String(eventRow[COL_EVENT_LOGS.EVENT_NAME] || '').toLowerCase();
+      if (name === 'pageview' || name === 'page_view') funnel.visits++;
+      if (name === 'viewcontent' || name === 'product_view') funnel.views++;
+      if (name === 'addtocart' || name === 'add_to_cart') funnel.cart_adds++;
+    });
 
     for (var i = 0; i < orderRows.length; i++) {
       var row = orderRows[i];
@@ -3215,6 +3225,12 @@ function getAdminDashboard(role, sessionToken) {
         totalRevenue += grandTotal;
         validRevenueOrders++;
       }
+
+      var utmSource = String(row[COL_ORDERS.UTM_SOURCE] || '').trim() || 'direct';
+      if (!utmSources[utmSource]) utmSources[utmSource] = { order_count: 0, revenue: 0 };
+      utmSources[utmSource].order_count++;
+      if (isRevOrder) utmSources[utmSource].revenue += grandTotal;
+      if (status !== 'Dibatalkan') funnel.checkouts++;
 
       // Resolve province from col 22, address JSON col 23, or shipping zone fallback
       var rowProvince = row.length > COL_ORDERS.PROVINCE ? String(row[COL_ORDERS.PROVINCE] || '').trim() : '';
@@ -3401,6 +3417,16 @@ function getAdminDashboard(role, sessionToken) {
         totalCustomers: isManager ? null : totalCustomers,
         lowStockCount: lowStockCount
       },
+      funnel: funnel,
+      utm_attribution: Object.keys(utmSources).sort(function(a, b) {
+        return utmSources[b].order_count - utmSources[a].order_count || a.localeCompare(b);
+      }).map(function(source) {
+        return {
+          source: source,
+          order_count: utmSources[source].order_count,
+          revenue: isCS ? null : utmSources[source].revenue
+        };
+      }),
       province_analytics: provinceAnalytics,
       series_daily: seriesDaily,
       status_breakdown: statusCounts,
