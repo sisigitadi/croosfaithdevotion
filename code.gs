@@ -21,7 +21,6 @@
  * 11. Google Drive Product Image Upload & Multi-Color Gallery support (lh3 direct embed)
  * ================================================================================
  */
-
 // ================================================================================
 // 1. COLUMN INDEX CONSTANTS (Zero-Based Mapping for 10 Sheets v2.0)
 // ================================================================================
@@ -1765,7 +1764,7 @@ function createOrder(payload) {
       customerProvince = isIntl ? ('Internasional (' + countryStr + ')') : inferProvinceFromZone_(shippingZone);
     }
 
-    if (requestedZoneCfg) {
+    if (requestedZoneCfg && zoneMatrix.mode !== 'country') {
       var configuredGroup = String(requestedZoneCfg.group || 'DOMESTIC').toUpperCase();
       if ((configuredGroup === 'INTERNATIONAL') !== isIntl) {
         return { success: false, message: 'Area pengiriman tidak sesuai dengan negara tujuan.' };
@@ -1792,7 +1791,10 @@ function createOrder(payload) {
       if (!jastipCalc.success) return { success: false, message: jastipCalc.message };
       shippingCost = jastipCalc.totalCost;
     } else {
-      var zoneKey = String(payload.shipping_zone_key || (isIntl ? shippingZone : mapProvinceToZone_(customerProvince)) || '').trim();
+      var groupedRates = zoneMatrix.mode === 'country';
+      var zoneKey = groupedRates ? (isIntl ? 'INTERNATIONAL' : 'DOMESTIC')
+        : String(payload.shipping_zone_key || (isIntl ? shippingZone : mapProvinceToZone_(customerProvince)) || '').trim();
+      if (groupedRates) shippingZone = zoneKey;
       var zoneCfg = zoneMatrix.zones && zoneMatrix.zones[zoneKey];
       var flatRate = zoneCfg ? parseFloat(zoneCfg.flat) : NaN;
       var perKgRate = zoneCfg ? parseFloat(zoneCfg.perKg) : NaN;
@@ -1804,6 +1806,9 @@ function createOrder(payload) {
       var freeThreshold = parseFloat(settings['FREE_SHIPPING_THRESHOLD_IDR']);
       var isConfiguredFreeShipping = !isIntl && Number.isFinite(freeThreshold) && freeThreshold > 0 && verifiedSubtotal >= freeThreshold;
       shippingCost = isConfiguredFreeShipping ? 0 : matrixCost;
+      if (Number(payload.shipping_cost) !== shippingCost || (groupedRates && requestedZoneKey !== zoneKey)) {
+        return {success:false, code:'SHIPPING_CHANGED', matrix:zoneMatrix, threshold:settings.FREE_SHIPPING_THRESHOLD_IDR || '', message:'Ongkir berubah. Periksa kembali total pesanan.'};
+      }
       if (payload.shipping_rate_id) return { success: false, message: 'Tarif ekspedisi otomatis tidak digunakan. Pilih area pengiriman yang tersedia.' };
     }
 
@@ -2491,18 +2496,26 @@ function adminLogin(pin, operatorName) {
       return { success: false, message: 'PIN otentikasi wajib diisi' };
     }
 
-    var cleanOperator = String(operatorName || '').trim();
-    var resolved = verifyAdminPin_(pin);
-
+    var cleanOperator = String(operatorName || '').trim().slice(0, 80);
+    var throttle = LockService.getScriptLock();
+    throttle.waitLock(10000);
+    try {
+      var cache = CacheService.getScriptCache();
+      var failures = Number(cache.get('admin_failed_attempts')) || 0;
+      if (failures >= 20) return {success:false, message:'Terlalu banyak percobaan. Coba lagi dalam 5 menit.'};
+      var resolved = verifyAdminPin_(pin);
+      if (resolved) cache.remove('admin_failed_attempts');
+      else cache.put('admin_failed_attempts', String(failures + 1), 300);
+    } finally { throttle.releaseLock(); }
     if (!resolved) {
-      logAudit_('System', 'Security', 'Percobaan login admin gagal dengan PIN tidak dikenal' + (cleanOperator ? ' (Petugas: ' + cleanOperator + ')' : ''));
-      return { success: false, message: 'PIN otentikasi salah. Akses ditolak.' };
+      logAudit_('System', 'Security', 'Login staf ditolak');
+      return {success:false, message:'Nama atau PIN tidak sesuai.'};
     }
 
     var role = resolved.role;
     var finalName = resolved.staff_name || cleanOperator;
     var actorDisplay = finalName ? (role + ' (' + finalName + ')') : role;
-    var sessionToken = createAdminSession_(resolved);
+    var sessionToken = createAdminSession_(resolved, String(pin).trim());
     logAudit_(actorDisplay, 'Auth', 'Login admin berhasil sebagai ' + actorDisplay);
 
     return {
@@ -2527,13 +2540,26 @@ var ADMIN_SESSION_TTL_SECONDS = 1800;
 var ADMIN_SESSION_PROPERTY_PREFIX = 'ADMIN_SESSION_';
 var ADMIN_SESSION_MAX_ACTIVE = 100;
 
-function createAdminSession_(resolved) {
+function currentSessionPin_(session, settings) {
+  if (session.role === 'Super Admin') return String(settings.PIN_SUPER_ADMIN || '').trim();
+  var account = parseStaffAccounts_(settings.STAFF_ACCOUNTS_JSON).find(function(staff) {
+    return staff.is_active && staff.id === session.staff_id && staff.role === session.role;
+  });
+  return account ? account.pin : '';
+}
+
+function sessionPinTag_(token, pin) {
+  return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(pin, token));
+}
+
+function createAdminSession_(resolved, pin) {
   var token = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
   var now = Date.now();
   var session = {
     role: resolved.role,
     staff_id: resolved.staff_id || '',
     staff_name: resolved.staff_name || '',
+    credentialTag: sessionPinTag_(token, pin),
     created_at: now,
     last_activity: now
   };
@@ -2585,7 +2611,9 @@ function getAdminSession_(token) {
     var session = JSON.parse(raw);
     if (!session || !['Super Admin', 'Store Manager', 'Customer Service'].includes(session.role)) return null;
     var now = Date.now();
-    if (!session.last_activity || now - Number(session.last_activity) >= ADMIN_SESSION_TTL_SECONDS * 1000) {
+    var currentPin = currentSessionPin_(session, loadSettingsDictionary_());
+    if (!currentPin || session.credentialTag !== sessionPinTag_(cleanToken, currentPin) ||
+        !session.last_activity || now - Number(session.last_activity) >= ADMIN_SESSION_TTL_SECONDS * 1000) {
       properties.deleteProperty(propertyKey);
       return null;
     }
@@ -4887,6 +4915,11 @@ function getSettings(role, sessionToken) {
     }
     var dict = loadSettingsDictionary_();
     var settingsForAdmin = Object.assign({}, dict);
+    delete settingsForAdmin.PIN_SUPER_ADMIN;
+    settingsForAdmin.STAFF_ACCOUNTS_JSON = JSON.stringify(parseStaffAccounts_(dict.STAFF_ACCOUNTS_JSON).map(function(staff) {
+      delete staff.pin;
+      return staff;
+    }));
     [
       'GA4_MEASUREMENT_ID', 'GOOGLE_ADS_ID', 'GOOGLE_ADS_CONVERSION_LABEL', 'GTM_ID',
       'META_PIXEL_ID', 'TIKTOK_PIXEL_ID', 'SHIPPING_PROVIDER', 'RAJAONGKIR_API_KEY',
@@ -4949,7 +4982,7 @@ function validateStaffAccountsAndPins_(staffRaw, superAdminPin) {
     }
     var staffName = String(acc.name || '').trim();
     var staffPin = String(acc.pin || '').trim();
-    if (!staffName || !staffPin) {
+    if (!staffName || staffPin.length < 4 || staffPin.length > 32) {
       return {
         valid: false,
         message: 'Setiap akun staf wajib memiliki nama dan PIN yang valid.'
@@ -4958,7 +4991,7 @@ function validateStaffAccountsAndPins_(staffRaw, superAdminPin) {
     if (pinRegistry[staffPin]) {
       return {
         valid: false,
-        message: 'PIN duplikat terdeteksi (' + staffPin + ') antara ' + pinRegistry[staffPin] + ' dan ' + staffName + '. Setiap PIN harus unik.'
+        message: 'Setiap akun staf dan Super Admin harus memakai PIN berbeda.'
       };
     }
     pinRegistry[staffPin] = staffName + ' (' + rName + ')';
@@ -4981,7 +5014,27 @@ function updateSettings(newSettings, role, sessionToken) {
       return { success: false, message: 'Data konfigurasi baru kosong' };
     }
 
+    var settingsLock = LockService.getScriptLock();
+    settingsLock.waitLock(10000);
     var currentDict = loadSettingsDictionary_();
+    delete newSettings.SHIPPING_RATES_JSON;
+    if (newSettings.PIN_SUPER_ADMIN !== undefined && !/^.{4,32}$/.test(String(newSettings.PIN_SUPER_ADMIN).trim())) {
+      return {success:false, message:'Gunakan PIN 4 sampai 32 karakter.'};
+    }
+    if (newSettings.STAFF_ACCOUNTS_JSON !== undefined) {
+      var priorStaff = parseStaffAccounts_(currentDict.STAFF_ACCOUNTS_JSON);
+      var edited = JSON.parse(newSettings.STAFF_ACCOUNTS_JSON);
+      var ids = new Set();
+      edited.forEach(function(staff) {
+        if (!staff.id || ids.has(staff.id)) throw new Error('ID staf wajib unik.');
+        ids.add(staff.id);
+        if (!staff.pin) {
+          var previous = priorStaff.find(function(account) { return account.id === staff.id; });
+          if (previous) staff.pin = previous.pin;
+        }
+      });
+      newSettings.STAFF_ACCOUNTS_JSON = JSON.stringify(edited);
+    }
     var effectiveSuperPin = newSettings['PIN_SUPER_ADMIN'] !== undefined
       ? String(newSettings['PIN_SUPER_ADMIN']).trim()
       : String(currentDict['PIN_SUPER_ADMIN'] || '').trim();
@@ -5059,6 +5112,16 @@ function updateSettings(newSettings, role, sessionToken) {
     }
 
     SpreadsheetApp.flush();
+    if (newSettings.STAFF_ACCOUNTS_JSON !== undefined || newSettings.PIN_SUPER_ADMIN !== undefined) {
+      var effective = Object.assign({}, currentDict, newSettings);
+      var properties = PropertiesService.getScriptProperties();
+      var sessions = properties.getProperties();
+      Object.keys(sessions).filter(function(key) { return key.startsWith(ADMIN_SESSION_PROPERTY_PREFIX); }).forEach(function(key) {
+        var session = JSON.parse(sessions[key]);
+        var pin = currentSessionPin_(session, effective);
+        if (!pin || session.credentialTag !== sessionPinTag_(key.slice(ADMIN_SESSION_PROPERTY_PREFIX.length), pin)) properties.deleteProperty(key);
+      });
+    }
     logAudit_(role || 'Super Admin', 'Settings', 'Konfigurasi sistem diperbarui (' + updatedCount + ' parameter)');
 
     return {
@@ -5069,9 +5132,9 @@ function updateSettings(newSettings, role, sessionToken) {
   } catch (err) {
     return {
       success: false,
-      message: 'Gagal memperbarui pengaturan: ' + err.toString()
+      message: 'Gagal memperbarui pengaturan. Periksa data lalu coba lagi.'
     };
-  }
+  } finally { if (settingsLock && settingsLock.hasLock()) settingsLock.releaseLock(); }
 }
 
 /**
@@ -5392,6 +5455,32 @@ function getExistingColumnValues_(sheet, colIndex) {
 }
 
 // Only published operations are callable from the storefront transport.
+function saveCountryRates(rates, role, token) {
+  if (!verifyRoleAuthorization(role, ['Super Admin'], token)) return {success:false, message:'Akses ditolak.'};
+  var matrix = {mode:'country', zones:{}};
+  for (var group of ['DOMESTIC','INTERNATIONAL']) {
+    var rate = rates && rates[group];
+    if (!rate || ![rate.flat, rate.perKg].every(function(n) { return Number.isSafeInteger(n) && n >= 0; })) {
+      return {success:false, message:'Keempat tarif harus berupa rupiah bulat.'};
+    }
+    var domestic = group === 'DOMESTIC';
+    matrix.zones[group] = {group:group, label_id:domestic ? 'Dalam negeri' : 'Luar negeri',
+      label_en:domestic ? 'Domestic' : 'International', flat:rate.flat, perKg:rate.perKg};
+  }
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var sheet = getSpreadsheet_().getSheetByName(SHEET_NAMES.SETTINGS);
+    var rows = sheet.getDataRange().getDisplayValues();
+    var index = rows.findIndex(function(row) { return row[COL_SETTINGS.KEY] === 'SHIPPING_RATES_JSON'; });
+    if (index < 1) throw new Error('Konfigurasi ongkir belum tersedia.');
+    sheet.getRange(index + 1, COL_SETTINGS.VALUE + 1).setValue(JSON.stringify(matrix));
+    SpreadsheetApp.flush();
+    logAudit_(role, 'Shipping', 'Tarif dalam dan luar negeri disimpan');
+    return {success:true, matrix:matrix};
+  } finally { lock.releaseLock(); }
+}
+
 function storefrontRpc(method, args) {
   var methods = {
     getPublicConfig: getPublicConfig,
@@ -5436,6 +5525,7 @@ function storefrontRpc(method, args) {
     exportOrdersCSV: exportOrdersCSV,
     exportDashboardToGoogleSheet: exportDashboardToGoogleSheet,
     getSettings: getSettings,
+    saveCountryRates: saveCountryRates,
     updateSettings: updateSettings,
     updateStorefrontContent: updateStorefrontContent,
     uploadHeroImage: uploadHeroImage,

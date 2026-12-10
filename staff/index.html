@@ -2,35 +2,59 @@
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex,nofollow,noarchive">
-  <meta name="referrer" content="same-origin">
-  <title>Staff | croosfaithdevotion</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="manifest" href="/admin-manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <meta name="theme-color" content="#1c1c1c">
+  <title>Konsol staf | Croosfaith Devotion</title>
   <style>
-    :root { color-scheme: light; font-family: Arial, sans-serif; color: #1c1c1c; background: #f5f5f5; }
-    body { min-height: 100vh; margin: 0; display: grid; place-items: center; }
-    main { width: min(28rem, calc(100% - 2rem)); padding: 1.5rem; background: #fff; border: 1px solid #ddd; }
-    h1 { margin: 0 0 .5rem; font-size: 1.25rem; }
-    p { margin: 0 0 1rem; line-height: 1.5; color: #525252; }
-    button { display: inline-block; padding: .75rem 1rem; background: #1c1c1c; color: #fff; border: 0; font-weight: 700; cursor: pointer; }
-    iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
-    .fallback { display: none; }
+    * { box-sizing:border-box } body { margin:0; color:#1c1c1c; font:1rem/1.6 system-ui,sans-serif }
+    main { max-width:32rem; margin:12dvh auto; padding:1.5rem }
+    button { font:inherit; padding:.7rem 1rem; cursor:pointer; background:#1c1c1c; color:white; border:0; border-radius:.5rem }
+    button:focus-visible { outline:3px solid #525252; outline-offset:3px }
+    iframe { position:fixed; inset:0; border:0; width:100%; height:100dvh }
   </style>
 </head>
 <body>
-  <iframe id="staff-console" title="croosfaithdevotion Staff Console" referrerpolicy="same-origin" src="/?view=home&amp;staff=1"></iframe>
-  <main class="fallback" id="staff-fallback">
-    <h1>Console Staff croosfaithdevotion</h1>
-    <p>Jika konsol tidak tampil, buka kembali menggunakan tombol berikut. Login tetap memerlukan PIN staf.</p>
-    <button type="button" onclick="window.location.reload()">Muat Ulang Console Staff</button>
+  <main id="install">
+    <img src="/logo.webp" alt="Croosfaith Devotion" width="64" height="64">
+    <h1>Konsol staf</h1>
+    <p id="guide" role="status">Untuk masuk, buka aplikasi dari ikonnya. Untuk memasangnya, gunakan menu pemasangan aplikasi di browser. Jika menu tidak tersedia, buka halaman ini di Chrome atau Edge, atau Safari pada iPhone.</p>
+    <button id="install-button" type="button" hidden>Pasang aplikasi staf</button>
   </main>
   <script>
-    const frame = document.getElementById('staff-console');
-    const fallback = document.getElementById('staff-fallback');
-    frame.addEventListener('error', () => {
-      frame.remove();
-      fallback.classList.remove('fallback');
-    });
+    const installedWindow = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    if (installedWindow) {
+      const frame = document.createElement('iframe');
+      frame.title = 'Konsol staf Croosfaith Devotion';
+      frame.src = '/?view=home&staff=1';
+      document.getElementById('install').replaceWith(frame);
+    } else {
+      const button = document.getElementById('install-button');
+      const guide = document.getElementById('guide');
+      if (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+        guide.textContent = 'Ketuk Bagikan, lalu Tambah ke Layar Utama. Buka aplikasi dari ikon Croosfaith Devotion untuk masuk.';
+      }
+      window.addEventListener('beforeinstallprompt', event => {
+        event.preventDefault();
+        button.hidden = false;
+        button.onclick = async () => {
+          button.hidden = true;
+          try {
+            await event.prompt();
+            const choice = await event.userChoice;
+            guide.textContent = choice.outcome === 'accepted'
+              ? 'Buka aplikasi dari ikonnya untuk masuk.'
+              : 'Pemasangan dibatalkan. Gunakan menu pemasangan di browser untuk mencoba lagi.';
+          } catch { guide.textContent = 'Gunakan menu pemasangan di browser, lalu buka aplikasi dari ikonnya.'; }
+        };
+      });
+      window.addEventListener('appinstalled', () => {
+        button.hidden = true;
+        guide.textContent = 'Aplikasi terpasang. Buka dari ikonnya untuk masuk.';
+      });
+    }
   </script>
 </body>
 </html>
