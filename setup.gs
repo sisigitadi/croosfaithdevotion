@@ -378,7 +378,7 @@ function seedDatabase_() {
   var existingKeys = getExistingColumnValues_(settingsSheet, 0);
   var neutralSettings = [
     ['BRAND_NAME', 'croosfaithdevotion', 'Nama brand'],
-    ['PREPRODUCTION_MODE', 'FALSE', 'Produksi diaktifkan atas persetujuan pemilik'],
+    ['PREPRODUCTION_MODE', 'TRUE', 'Checkout dan pencatatan analitik dijeda selama mode pengembang'],
     ['WA_NUMBER', '', 'Nomor WhatsApp resmi; isi sebelum checkout diaktifkan'],
     ['CURRENCY_PREFIX', 'Rp ', 'Prefiks mata uang'],
     ['DEFAULT_LANGUAGE', 'id', 'Bahasa antarmuka default'],

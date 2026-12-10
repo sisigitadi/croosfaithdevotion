@@ -27,7 +27,7 @@
 // ================================================================================
 
 // Production release explicitly approved by the project owner.
-var CROOSFAITH_CLIENT_TEST_MODE = false;
+var CROOSFAITH_CLIENT_TEST_MODE = true;
 
 var COL_PRODUCTS = {
   ID: 0,
@@ -258,8 +258,8 @@ function resolveDynamicOgMetadata_(params) {
   var baseUrl = (settings['STORE_BASE_URL'] || 'https://croosfaithdevotion.com').replace(/\/+$/, '');
   if (CROOSFAITH_CLIENT_TEST_MODE) {
     return {
-      title: brandName + ' | Pre-production',
-      description: 'Storefront croosfaithdevotion terbuka untuk uji klien. Checkout belum mencatat pesanan.',
+      title: brandName + ' | Mode pengembang',
+      description: 'Etalase croosfaithdevotion. Checkout dijeda selama mode pengembang.',
       image: baseUrl + '/logo.webp',
       url: baseUrl + '/',
       type: 'website'
@@ -710,7 +710,7 @@ function buildPublicCsContacts_(dict) {
     var fallbackWa = normalizePhoneNumber(dict['WA_NUMBER'] || '');
     contacts.push({
       id: 'CS-DEFAULT',
-      name: 'Concierge ' + (dict['BRAND_NAME'] || 'croosfaithdevotion'),
+      name: 'Layanan pelanggan ' + (dict['BRAND_NAME'] || 'croosfaithdevotion'),
       whatsapp_no: fallbackWa
     });
   }
@@ -754,21 +754,13 @@ function getPublicConfig() {
       'TIKTOK_PIXEL_ID',
       'SHIPPING_METHODS',
       'SHIPPING_PROVIDER',
-      'HERO_BADGE',
       'HERO_BADGE_EN',
-      'HERO_TITLE',
       'HERO_TITLE_EN',
-      'HERO_DESC',
       'HERO_DESC_EN',
-      'HERO_IMAGE_URL',
       'HERO_SLIDES_JSON',
-      'HERO_CAPTION_TITLE',
       'HERO_CAPTION_TITLE_EN',
-      'HERO_CAPTION_DESC',
       'HERO_CAPTION_DESC_EN',
-      'HERO_CTA_EXPLORE',
       'HERO_CTA_EXPLORE_EN',
-      'HERO_CTA_GUIDE',
       'HERO_CTA_GUIDE_EN',
       'ANNOUNCEMENT_TAG',
       'ANNOUNCEMENT_TAG_EN',
@@ -1560,7 +1552,7 @@ function createOrder(payload) {
 
     var settings = loadSettingsDictionary_();
     if (CROOSFAITH_CLIENT_TEST_MODE) {
-      return { success: false, message: 'Checkout masih terkunci selama uji klien pre-production. Pesanan tidak dicatat.' };
+      return { success: false, message: 'Checkout dijeda selama mode pengembang.' };
     }
 
     // Load authoritative product prices, categories, and weights
@@ -2423,6 +2415,7 @@ function submitReturn(payload) {
  * Logs a storefront telemetry event for the 4-stage conversion funnel and ad attribution.
  */
 function logEvent(eventName, eventData) {
+  if (CROOSFAITH_CLIENT_TEST_MODE) return { success: true, recorded: false };
   try {
     var ss = getSpreadsheet_();
     if (!ss) return { success: false };
@@ -5551,15 +5544,7 @@ function updateStorefrontContent(contentSettings, role, sessionToken) {
     }
 
     var allowedCmsKeys = [
-      'HERO_BADGE', 'HERO_BADGE_EN',
-      'HERO_TITLE', 'HERO_TITLE_EN',
-      'HERO_DESC', 'HERO_DESC_EN',
-      'HERO_IMAGE_URL',
       'HERO_SLIDES_JSON',
-      'HERO_CAPTION_TITLE', 'HERO_CAPTION_TITLE_EN',
-      'HERO_CAPTION_DESC', 'HERO_CAPTION_DESC_EN',
-      'HERO_CTA_EXPLORE', 'HERO_CTA_EXPLORE_EN',
-      'HERO_CTA_GUIDE', 'HERO_CTA_GUIDE_EN',
       'ANNOUNCEMENT_TAG', 'ANNOUNCEMENT_TAG_EN',
       'ANNOUNCEMENT_TITLE', 'ANNOUNCEMENT_TITLE_EN',
       'ATELIER_ADDRESS',
@@ -5631,13 +5616,13 @@ function updateStorefrontContent(contentSettings, role, sessionToken) {
 }
 
 /**
- * Uploads a custom Lookbook Hero image to Google Drive and optionally updates HERO_IMAGE_URL in Settings.
+ * Uploads a storefront content image to Google Drive.
  * Accessible to Super Admin and Store Manager.
  */
 function uploadHeroImage(base64Data, mimeType, fileName, role, skipOverwriteMain, sessionToken) {
   try {
     if (!verifyRoleAuthorization(role, ['Super Admin', 'Store Manager'], sessionToken)) {
-      return { success: false, message: 'Otorisasi ditolak. Pengunggahan foto lookbook hero hanya untuk Admin/Store Manager.' };
+      return { success: false, message: 'Unggah foto hanya tersedia untuk Super Admin dan Store Manager.' };
     }
 
     if (!base64Data) {
@@ -5685,40 +5670,13 @@ function uploadHeroImage(base64Data, mimeType, fileName, role, skipOverwriteMain
       directThumbUrl = directImageUrl;
     }
 
-    if (skipOverwriteMain !== true) {
-      var ss = getSpreadsheet_();
-      if (ss) {
-        var settingsSheet = ss.getSheetByName(SHEET_NAMES.SETTINGS);
-        if (settingsSheet) {
-          var lastRow = settingsSheet.getLastRow();
-          var keys = settingsSheet.getRange(1, 1, lastRow, 1).getValues();
-          var found = false;
-          for (var r = 0; r < keys.length; r++) {
-            if (String(keys[r][0]).trim().toUpperCase() === 'HERO_IMAGE_URL') {
-              settingsSheet.getRange(r + 1, 2).setValue(directImageUrl);
-              found = true;
-              break;
-            }
-          }
-          if (!found) {
-            settingsSheet.appendRow(['HERO_IMAGE_URL', directImageUrl, 'URL foto utama Hero Lookbook']);
-          }
-          SpreadsheetApp.flush();
-        }
-      }
-      logAudit_(role, 'CMS', 'Foto Lookbook Hero diperbarui di Google Drive: ' + fileName + ' (ID: ' + fileId + ')');
-    } else {
-      logAudit_(role, 'CMS', 'Foto slide campaign hero diunggah ke Google Drive: ' + fileName + ' (ID: ' + fileId + ')');
-    }
-
+    logAudit_(role, 'CMS', 'Foto konten toko diunggah: ' + fileName + ' (ID: ' + fileId + ')');
     return {
       success: true,
       fileId: fileId,
       imageUrl: directImageUrl,
       thumbnailUrl: directThumbUrl,
-      message: skipOverwriteMain === true
-        ? 'Foto slide campaign hero berhasil diunggah ke Google Drive.'
-        : 'Foto Lookbook Hero berhasil diunggah ke Google Drive dan konfigurasi diperbarui.'
+      message: 'Foto berhasil diunggah.'
     };
   } catch (err) {
     return {
@@ -5815,7 +5773,7 @@ function seedDatabase_() {
   var existingKeys = getExistingColumnValues_(settingsSheet, 0);
   var neutralSettings = [
     ['BRAND_NAME', 'croosfaithdevotion', 'Nama brand'],
-    ['PREPRODUCTION_MODE', 'FALSE', 'Produksi diaktifkan atas persetujuan pemilik'],
+    ['PREPRODUCTION_MODE', 'TRUE', 'Checkout dan pencatatan analitik dijeda selama mode pengembang'],
     ['WA_NUMBER', '', 'Nomor WhatsApp resmi; isi sebelum checkout diaktifkan'],
     ['CURRENCY_PREFIX', 'Rp ', 'Prefiks mata uang'],
     ['DEFAULT_LANGUAGE', 'id', 'Bahasa antarmuka default'],

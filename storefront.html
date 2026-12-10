@@ -10,7 +10,7 @@
     content="croosfaithdevotion : Brand fashion minimalis kontemporer bergaya galeri monokrom. Kurasi busana esensial berkualitas tinggi, potongan presisi, dan pengiriman ke seluruh dunia.">
   <meta name="keywords"
     content="croosfaithdevotion, fashion minimalis, baju pria wanita, outerwear, kemeja linen, celana pleated, belanja online, lookbook fashion">
-  <meta name="author" content="croosfaithdevotion Studio Atelier">
+  <meta name="author" content="croosfaithdevotion">
 
   <!-- Canonical URL & Hreflang SEO Tags -->
   <link rel="canonical" href="https://croosfaithdevotion.com/">
@@ -109,7 +109,7 @@
       {
         "@type": "Organization",
         "@id": "https://croosfaithdevotion.com/#organization",
-        "name": "croosfaithdevotion Studio Atelier",
+        "name": "croosfaithdevotion",
         "url": "https://croosfaithdevotion.com/",
         "logo": "https://croosfaithdevotion.com/logo.webp",
         "description": "Brand fashion minimalis kontemporer bergaya galeri monokrom dengan kurasi busana esensial berkualitas tinggi.",
@@ -174,19 +174,6 @@
         "name": "croosfaithdevotion Curated Collection",
         "numberOfItems": 0,
         "itemListElement": []
-      },
-      {
-        "@type": "Event",
-        "@id": "https://croosfaithdevotion.com/#event",
-        "name": "croosfaithdevotion Atelier Collaboration Showcase",
-        "eventStatus": "https://schema.org/EventScheduled",
-        "eventAttendanceMode": "https://schema.org/MixedEventAttendanceMode",
-        "location": {
-          "@type": "Place",
-          "name": "croosfaithdevotion Studio Atelier",
-          "address": "Jl. Senopati No. 42, Kebayoran Baru, Jakarta Selatan 12190, Indonesia"
-        },
-        "organizer": { "@id": "https://croosfaithdevotion.com/#organization" }
       }
     ]
   }
@@ -465,11 +452,10 @@
       }
     }
 
-    /* Separate Print Contexts (@media print): Hangtag, KPI Report, and Infographic */
+    /* Separate Print Contexts (@media print): Hangtag and KPI report */
     @media print {
       body.printing-hangtag *,
-      body.printing-kpi-report *,
-      body.printing-infographic * {
+      body.printing-kpi-report * {
         visibility: hidden !important;
       }
 
@@ -501,26 +487,6 @@
         color: #1C1C1C !important;
         display: block !important;
         padding: 16px !important;
-      }
-
-      body.printing-infographic #admin-panel-infographics,
-      body.printing-infographic #admin-panel-infographics * {
-        visibility: visible !important;
-      }
-
-      body.printing-infographic #admin-panel-infographics {
-        position: absolute !important;
-        left: 0 !important;
-        top: 0 !important;
-        width: 100% !important;
-        background: #FFFFFF !important;
-        color: #1C1C1C !important;
-        display: block !important;
-        padding: 12px !important;
-      }
-
-      body.printing-infographic #admin-superadmin-portal-card {
-        display: none !important;
       }
 
       .hangtag-card,
@@ -633,7 +599,7 @@
       <h1 id="linktree-title"
         class="font-display text-lg sm:text-xl font-extrabold uppercase tracking-wider text-[#FFFFFF] text-center mt-3">CROOSFAITHDEVOTION</h1>
       <p id="linktree-bio" class="text-xs sm:text-sm text-[#D4D4D4] text-center mt-1 max-w-md leading-relaxed">
-        Minimalist Monochrome Apparel Atelier. Jakarta &amp; Worldwide Dispatch.
+        croosfaithdevotion
       </p>
 
       <!-- Optional 16:9 YouTube Campaign Embed -->
@@ -654,7 +620,7 @@
 
     <!-- Fixed White Bottom Dock (max-w-480px, 3 square bundle thumbnails + 1 Home icon tile) -->
     <nav id="linktree-bottom-dock" aria-label="Quick Storefront Dock"
-      class="fixed bottom-0 left-1/2 -translate-x-1/2 w-[calc(100%-1.5rem)] max-w-[480px] z-30 bg-[#FFFFFF] text-[#1C1C1C] rounded-t-2xl shadow-card border border-b-0 border-[#E5E5E5] px-3 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      class="hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-[calc(100%-1.5rem)] max-w-[480px] z-30 bg-[#FFFFFF] text-[#1C1C1C] rounded-t-2xl shadow-card border border-b-0 border-[#E5E5E5] px-3 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
       <div class="flex items-center justify-between mb-2 px-0.5">
         <span id="linktree-dock-title"
           class="font-display text-[10px] font-extrabold uppercase tracking-widest text-[#1C1C1C]">Paket Kurasi &amp; Etalase</span>
@@ -676,7 +642,7 @@
       class="sticky top-0 z-40 w-full bg-[#FFFFFF] border-b border-[#E5E5E5] transition-shadow duration-200">
 
       <!-- Conditional Slim Announcement Bar (Hidden cleanly when no active campaign) -->
-      <div id="top-announcement-bar" class="bg-[#1C1C1C] text-[#FFFFFF] text-[11px] py-1.5 px-3 sm:px-6">
+      <div id="top-announcement-bar" class="hidden bg-[#1C1C1C] text-[#FFFFFF] text-[11px] py-1.5 px-3 sm:px-6">
         <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
           <div class="flex items-center space-x-2 min-w-0">
             <span data-i18n="announcement_tag"
@@ -1065,7 +1031,7 @@
     </div>
 
     <!-- Hero Campaign Carousel (#hero-carousel-section) -->
-    <section id="hero-carousel-section" class="relative w-full bg-[#1C1C1C] overflow-hidden border-b border-[#E5E5E5]">
+    <section id="hero-carousel-section" class="hidden relative w-full bg-[#1C1C1C] overflow-hidden border-b border-[#E5E5E5]">
       <div id="hero-carousel-track" class="relative w-full min-h-[340px] sm:min-h-[500px] lg:min-h-[600px]">
         <!-- Rendered dynamically by renderHeroCarousel() from HERO_SLIDES_JSON -->
       </div>
@@ -1416,12 +1382,12 @@
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[#E5E5E5] pb-4">
           <div>
             <span data-i18n="collab_eyebrow"
-              class="font-mono text-[11px] uppercase tracking-widest text-[#525252] font-semibold">Atelier Collaboration &amp; Exhibition</span>
+              class="font-mono text-[11px] uppercase tracking-widest text-[#525252] font-semibold">Collaborations &amp; Events</span>
             <h2 data-i18n="collab_section_title"
               class="font-display text-2xl font-extrabold uppercase tracking-tight text-[#000000] mt-1">Showoff Kolaborasi &amp; Event</h2>
           </div>
           <p data-i18n="collab_section_subtitle" class="text-xs text-[#525252] max-w-md">
-            Arsip pameran kapsul, pop-up studio, dan kolaborasi kreatif bersama seniman lokal dan atelier mitra.
+            Arsip pameran kapsul, pop-up studio, dan kolaborasi kreatif bersama seniman lokal dan mitra.
           </p>
         </div>
 
@@ -1603,11 +1569,11 @@
             class="font-display font-bold uppercase tracking-wider text-[#000000] text-xs">Garansi Tukar Ukuran 3 Hari
           </p>
           <p data-i18n="prop_exchange_desc" class="text-xs text-[#525252] leading-relaxed">Ketidaksesuaian ukuran
-            pakaian dapat ditukarkan dengan cepat melalui studio atelier kami.</p>
+            pakaian dapat ditukarkan dengan cepat melalui toko kami.</p>
         </div>
         <div class="bg-[#FFFFFF] border border-[#E5E5E5] rounded-lg p-5 space-y-1.5">
           <p data-i18n="prop_service_title"
-            class="font-display font-bold uppercase tracking-wider text-[#000000] text-xs">Layanan Personal Atelier</p>
+            class="font-display font-bold uppercase tracking-wider text-[#000000] text-xs">Layanan Pelanggan</p>
           <p data-i18n="prop_service_desc" class="text-xs text-[#525252] leading-relaxed">Konsultasi gaya, rekomendasi
             ukuran, dan pelacakan langsung via WhatsApp resmi.</p>
         </div>
@@ -1626,9 +1592,7 @@
             Studio busana kontemporer independen yang berdedikasi pada siluet minimalis, presisi material abadi, dan
             keanggunan berkarakter.
           </p>
-          <p id="footer-atelier-address" class="text-[11px] text-[#A3A3A3] font-mono">
-            Atelier Studio: Jl. Senopati No. 42, Kebayoran Baru, Jakarta Selatan 12190
-          </p>
+          <p id="footer-atelier-address" class="text-[11px] text-[#A3A3A3] font-mono"></p>
           <div class="pt-1 text-[11px] text-[#A3A3A3] space-y-0.5">
             <p data-i18n="footer_care_hours">Senin - Sabtu: 09.00 - 18.00 WIB</p>
             <a id="footer-care-email" href="mailto:"
@@ -1707,7 +1671,7 @@
       <div
         class="max-w-7xl mx-auto mt-10 pt-6 border-t border-[#2E2E2E] flex flex-col sm:flex-row items-center justify-between text-[11px] text-[#A3A3A3] gap-4">
         <div class="flex flex-wrap items-center gap-4">
-          <span>&copy; 2026 <span data-brand-name>CROOSFAITHDEVOTION</span> Studio Atelier. <span
+          <span>&copy; 2026 <span data-brand-name>CROOSFAITHDEVOTION</span> Toko. <span
               data-i18n="footer_copyright">Hak Cipta Dilindungi.</span></span>
           <button type="button" onclick="openLinktreeView()" data-i18n="nav_bio_links"
             class="text-[#D4D4D4] hover:text-[#FFFFFF] underline underline-offset-2">Bio Links</button>
@@ -2506,7 +2470,7 @@
         <div class="flex items-start justify-between border-b border-[#E5E5E5] pb-4">
           <div>
             <h3 id="size-guide-modal-title" data-i18n="size_guide_title"
-              class="font-display text-xl font-extrabold uppercase tracking-tight text-[#000000]">Panduan Ukuran Atelier
+              class="font-display text-xl font-extrabold uppercase tracking-tight text-[#000000]">Panduan Ukuran
               (XS - 5XL)</h3>
             <p data-i18n="size_guide_subtitle" class="text-xs text-[#525252] mt-1">Seluruh ukuran mengacu pada potongan
               standar internasional dengan presisi kenyamanan maksimal.</p>
@@ -2899,7 +2863,7 @@
           <div>
             <label for="tracker-invoice-input" data-i18n="tracker_input_inv"
               class="block text-[11px] font-semibold text-[#525252] mb-1">Nomor Invoice</label>
-            <input type="text" id="tracker-invoice-input" placeholder="INV-202611-001"
+            <input type="text" id="tracker-invoice-input" placeholder="Nomor pesanan"
               class="w-full px-3 py-2.5 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg text-base sm:text-xs font-mono uppercase focus:border-[#000000] min-h-[44px]">
           </div>
           <div>
@@ -3021,7 +2985,7 @@
         <form id="return-form" onsubmit="submitReturnAction(event)" class="space-y-3 text-xs">
           <div>
             <label for="ret-inv" data-i18n="return_inv_label" class="block font-semibold text-[#525252] mb-1">Nomor Invoice Pesanan</label>
-            <input type="text" id="ret-inv" placeholder="INV-202611-001" required
+            <input type="text" id="ret-inv" placeholder="Nomor pesanan" required
               class="w-full px-3 py-2.5 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg font-mono uppercase text-base sm:text-xs min-h-[44px]">
           </div>
           <div>
@@ -3449,7 +3413,6 @@
               <option value="analytics">9. Analitik & Atribusi UTM</option>
               <option value="audit">10. Log Audit & Event</option>
               <option value="settings">11. Pengaturan Toko</option>
-              <option value="infographics">12. Panduan & Infografis</option>
             </select>
             <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-[#525252]">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -3519,11 +3482,6 @@
           <button onclick="switchAdminTab('settings')" id="tab-nav-settings"
             class="admin-tab-btn w-full text-left px-3.5 py-2.5 text-xs font-semibold rounded-sm text-[#525252] hover:bg-[#E5E5E5] min-h-[40px] transition-all flex items-center justify-between">
             <span>11. Pengaturan Toko</span>
-            <span class="tab-indicator text-[11px] opacity-0">&rarr;</span>
-          </button>
-          <button onclick="switchAdminTab('infographics')" id="tab-nav-infographics"
-            class="admin-tab-btn w-full text-left px-3.5 py-2.5 text-xs font-semibold rounded-sm text-[#525252] hover:bg-[#E5E5E5] min-h-[40px] transition-all flex items-center justify-between">
-            <span>12. Panduan &amp; Infografis</span>
             <span class="tab-indicator text-[11px] opacity-0">&rarr;</span>
           </button>
         </div>
@@ -3762,8 +3720,7 @@
         <!-- TAB 6: DIREKTORI PELANGGAN -->
         <div id="admin-panel-customers" class="admin-panel hidden space-y-6">
           <div class="border-b border-[#E5E5E5] pb-4">
-            <h2 class="font-display uppercase tracking-tight text-xl font-bold text-[#1C1C1C]">Direktori Pelanggan
-              Atelier</h2>
+            <h2 class="font-display uppercase tracking-tight text-xl font-bold text-[#1C1C1C]">Direktori Pelanggan</h2>
             <p class="text-xs text-[#525252]">Data riwayat belanja dan preferensi gaya pelanggan terdaftar.</p>
           </div>
           <div id="admin-customers-table-container" class="overflow-x-auto">
@@ -3809,24 +3766,20 @@
         <!-- TAB 8: KONTEN & TAMPILAN (STOREFRONT CMS) -->
         <div id="admin-panel-content" class="admin-panel hidden space-y-6">
           <div class="border-b border-[#E5E5E5] pb-4">
-            <h2 class="font-display text-xl font-extrabold uppercase tracking-tight text-[#000000]">Manajemen Konten
-              &amp; Tampilan Etalase (Storefront CMS)</h2>
-            <p class="text-xs text-[#525252]">Kelola slide Hero Campaign Carousel, teks editorial lookbook, banner
-              pengumuman, dan kartu nilai kepercayaan.</p>
+            <h2 class="font-display text-xl font-extrabold uppercase tracking-tight text-[#000000]">Konten &amp; Tampilan Toko</h2>
+            <p class="text-xs text-[#525252]">Atur foto utama, pengumuman, dan informasi toko.</p>
           </div>
 
           <!-- Seksi 0: Hero Campaign Carousel Manager (HERO_SLIDES_JSON) -->
           <div class="p-4 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E5E5E5] pb-3">
               <div>
-                <h3 class="font-display font-bold uppercase tracking-wider text-[#000000] text-xs">0. Hero Campaign
-                  Carousel Slides (HERO_SLIDES_JSON)</h3>
-                <p class="text-[11px] text-[#525252]">Tambah, susun ulang, aktifkan/nonaktifkan slide kampanye utama
-                  beserta unggahan foto Drive per slide.</p>
+                <h3 class="font-display font-bold uppercase tracking-wider text-[#000000] text-xs">Slide Halaman Utama</h3>
+                <p class="text-[11px] text-[#525252]">Atur urutan, foto, dan status setiap slide.</p>
               </div>
               <button type="button" onclick="addHeroSlideRow()"
                 class="px-3.5 py-2 bg-[#1C1C1C] hover:bg-[#404040] text-[#FFFFFF] text-xs font-display font-bold uppercase tracking-wider rounded-xl min-h-[40px] shrink-0">
-                + Tambah Slide Hero
+                + Tambah Slide
               </button>
             </div>
             <div id="cms-hero-slides-list" class="space-y-3">
@@ -3834,146 +3787,12 @@
             </div>
           </div>
 
-          <!-- Seksi 1: Foto Lookbook Cadangan (Collapsed Legacy Fallback) -->
-          <details class="p-4 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg space-y-4">
-            <summary class="cursor-pointer font-display font-bold uppercase tracking-wider text-[#000000] text-xs flex items-center justify-between select-none">
-              <span>1. Pengaturan Hero Cadangan (Opsional, bila Carousel Kosong)</span>
-              <span class="text-[11px] font-mono text-[#525252]">Klik untuk buka/tutup</span>
-            </summary>
-            <div class="pt-3 mt-3 border-t border-[#E5E5E5] space-y-4">
-            <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-              <div class="w-32 aspect-[3/4] bg-[#E5E5E5] border border-[#E5E5E5] rounded overflow-hidden shrink-0">
-                <img id="cms-hero-preview-img"
-                  src="https://images.unsplash.com/photo-1613915617430-8ab0fd7c6baf?auto=format&fit=crop&w=1000&q=80"
-                  alt="Preview Hero" class="w-full h-full object-cover">
-              </div>
-              <div class="flex-1 space-y-2 w-full">
-                <label class="block text-xs font-semibold text-[#1C1C1C]">Pilih Berkas Foto Cadangan (JPEG, PNG, WebP):</label>
-                <input type="file" id="cms-hero-file-input" accept="image/jpeg,image/png,image/webp"
-                  class="block w-full text-xs text-[#525252] file:mr-3 file:py-2 file:px-3 file:border file:border-[#1C1C1C] file:rounded-lg file:text-xs file:font-semibold file:bg-[#1C1C1C] file:text-[#FFFFFF] hover:file:bg-[#404040] cursor-pointer">
-                <div class="flex items-center gap-2 pt-1">
-                  <button type="button" onclick="uploadHeroImageAction()" id="cms-hero-upload-btn"
-                    class="px-4 py-2 bg-[#1C1C1C] text-[#FFFFFF] text-xs font-semibold uppercase tracking-wider hover:bg-[#404040] rounded-xl transition-colors min-h-[40px] flex items-center justify-center">
-                    Unggah Foto ke Drive
-                  </button>
-                  <span id="cms-hero-upload-status" class="text-xs text-[#525252] font-mono"></span>
-                </div>
-                <input type="hidden" id="cms-hero-image-url" value="">
-              </div>
-            </div>
-            </div>
-          </details>
-
           <!-- Seksi 2: Formulir Teks Editorial & Informasi Toko -->
           <form id="admin-cms-form" onsubmit="submitStorefrontContentAction(event)" class="space-y-6 text-xs">
 
-            <!-- Hero Copywriting (Collapsed Legacy Fallback) -->
-            <details class="p-4 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg space-y-4">
-              <summary class="cursor-pointer font-bold uppercase tracking-wider text-[#1C1C1C] text-xs flex items-center justify-between select-none">
-                <span>2. Teks Editorial Hero Cadangan (Opsional)</span>
-                <span class="text-[11px] font-mono text-[#525252]">Klik untuk buka/tutup</span>
-              </summary>
-              <div class="pt-3 mt-3 border-t border-[#E5E5E5] space-y-4">
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label class="block font-semibold text-[#1C1C1C] mb-1">Badge Musim (ID)</label>
-                  <input type="text" id="cms-hero-badge" required
-                    class="w-full p-2 bg-white border border-[#E5E5E5] text-xs min-h-[38px]">
-                </div>
-                <div>
-                  <label class="block font-semibold text-[#1C1C1C] mb-1">Season Badge (EN)</label>
-                  <input type="text" id="cms-hero-badge-en" required
-                    class="w-full p-2 bg-white border border-[#E5E5E5] text-xs min-h-[38px]">
-                </div>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label class="block font-semibold text-[#1C1C1C] mb-1">Judul Utama Hero (ID - gunakan &lt;br&gt; untuk
-                    baris baru)</label>
-                  <input type="text" id="cms-hero-title" required
-                    class="w-full p-2 bg-white border border-[#E5E5E5] text-xs min-h-[38px]">
-                </div>
-                <div>
-                  <label class="block font-semibold text-[#1C1C1C] mb-1">Main Hero Headline (EN - use &lt;br&gt; for
-                    line break)</label>
-                  <input type="text" id="cms-hero-title-en" required
-                    class="w-full p-2 bg-white border border-[#E5E5E5] text-xs min-h-[38px]">
-                </div>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label class="block font-semibold text-[#1C1C1C] mb-1">Deskripsi Editorial (ID)</label>
-                  <textarea id="cms-hero-desc" rows="3" required
-                    class="w-full p-2 bg-white border border-[#E5E5E5] text-xs"></textarea>
-                </div>
-                <div>
-                  <label class="block font-semibold text-[#1C1C1C] mb-1">Editorial Description (EN)</label>
-                  <textarea id="cms-hero-desc-en" rows="3" required
-                    class="w-full p-2 bg-white border border-[#E5E5E5] text-xs"></textarea>
-                </div>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label class="block font-semibold text-[#1C1C1C] mb-1">Teks Tombol Jelajah (ID)</label>
-                  <input type="text" id="cms-hero-cta-explore" required
-                    class="w-full p-2 bg-white border border-[#E5E5E5] text-xs min-h-[38px]">
-                </div>
-                <div>
-                  <label class="block font-semibold text-[#1C1C1C] mb-1">Explore Button Text (EN)</label>
-                  <input type="text" id="cms-hero-cta-explore-en" required
-                    class="w-full p-2 bg-white border border-[#E5E5E5] text-xs min-h-[38px]">
-                </div>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label class="block font-semibold text-[#1C1C1C] mb-1">Teks Tombol Panduan Ukuran (ID)</label>
-                  <input type="text" id="cms-hero-cta-guide" required
-                    class="w-full p-2 bg-white border border-[#E5E5E5] text-xs min-h-[38px]">
-                </div>
-                <div>
-                  <label class="block font-semibold text-[#1C1C1C] mb-1">Size Guide Button Text (EN)</label>
-                  <input type="text" id="cms-hero-cta-guide-en" required
-                    class="w-full p-2 bg-white border border-[#E5E5E5] text-xs min-h-[38px]">
-                </div>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label class="block font-semibold text-[#1C1C1C] mb-1">Judul Kartu Keterangan Foto (ID)</label>
-                  <input type="text" id="cms-hero-caption-title" required
-                    class="w-full p-2 bg-white border border-[#E5E5E5] text-xs min-h-[38px]">
-                </div>
-                <div>
-                  <label class="block font-semibold text-[#1C1C1C] mb-1">Photo Caption Title (EN)</label>
-                  <input type="text" id="cms-hero-caption-title-en" required
-                    class="w-full p-2 bg-white border border-[#E5E5E5] text-xs min-h-[38px]">
-                </div>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label class="block font-semibold text-[#1C1C1C] mb-1">Deskripsi Kartu Keterangan Foto (ID)</label>
-                  <input type="text" id="cms-hero-caption-desc" required
-                    class="w-full p-2 bg-white border border-[#E5E5E5] text-xs min-h-[38px]">
-                </div>
-                <div>
-                  <label class="block font-semibold text-[#1C1C1C] mb-1">Photo Caption Description (EN)</label>
-                  <input type="text" id="cms-hero-caption-desc-en" required
-                    class="w-full p-2 bg-white border border-[#E5E5E5] text-xs min-h-[38px]">
-                </div>
-              </div>
-              </div>
-            </details>
-
             <!-- Top Announcement Bar -->
             <div class="p-4 bg-[#F5F5F5] border border-[#E5E5E5] space-y-4">
-              <h3 class="font-bold uppercase tracking-wider text-[#1C1C1C] text-xs">3. Banner Pengumuman Atas (Top
-                Announcement Bar)</h3>
+              <h3 class="font-bold uppercase tracking-wider text-[#1C1C1C] text-xs">Pengumuman</h3>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -4002,13 +3821,13 @@
               </div>
             </div>
 
-            <!-- Atelier Studio & Customer Care -->
+            <!-- Alamat toko & Customer Care -->
             <div class="p-4 bg-[#F5F5F5] border border-[#E5E5E5] space-y-4">
-              <h3 class="font-bold uppercase tracking-wider text-[#1C1C1C] text-xs">4. Informasi Studio Atelier &
+              <h3 class="font-bold uppercase tracking-wider text-[#1C1C1C] text-xs">4. Informasi Toko &
                 Layanan Pelanggan</h3>
 
               <div>
-                <label class="block font-semibold text-[#1C1C1C] mb-1">Alamat Studio Atelier</label>
+                <label class="block font-semibold text-[#1C1C1C] mb-1">Alamat Toko</label>
                 <input type="text" id="cms-atelier-address" required
                   class="w-full p-2 bg-white border border-[#E5E5E5] text-xs min-h-[38px]">
               </div>
@@ -4027,7 +3846,7 @@
               </div>
 
               <div>
-                <label class="block font-semibold text-[#1C1C1C] mb-1">Email Layanan Pelanggan (Concierge)</label>
+                <label class="block font-semibold text-[#1C1C1C] mb-1">Email Layanan Pelanggan</label>
                 <input type="email" id="cms-care-email" required
                   class="w-full p-2 bg-white border border-[#E5E5E5] text-xs min-h-[38px]">
               </div>
@@ -4089,7 +3908,7 @@
                 </div>
 
                 <div class="p-3 bg-white border border-[#E5E5E5] space-y-2">
-                  <span class="font-bold text-[11px] text-[#1C1C1C]">Kartu 4: Layanan / Personal Concierge</span>
+                  <span class="font-bold text-[11px] text-[#1C1C1C]">Kartu 4: Layanan Pelanggan</span>
                   <input type="text" id="cms-prop-title-4" placeholder="Judul (ID)"
                     class="w-full p-1.5 border border-[#E5E5E5] text-xs">
                   <input type="text" id="cms-prop-title-4-en" placeholder="Title (EN)"
@@ -4746,150 +4565,6 @@
           </form>
         </div>
 
-        <!-- TAB 12: PANDUAN & INFOGRAFIS OPERASIONAL (ROLE-SCOPED, BAHASA SEHARI-HARI) -->
-        <div id="admin-panel-infographics" class="admin-panel hidden space-y-6">
-          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-[#E5E5E5] pb-4">
-            <div>
-              <div class="flex items-center gap-2 flex-wrap">
-                <h2 class="font-display uppercase tracking-tight text-xl font-bold text-[#1C1C1C]">Panduan Kerja &amp; Alur Operasional Toko</h2>
-                <span id="infographics-role-badge" class="px-2 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider bg-[#1C1C1C] text-[#FFFFFF]">Sesuai Peran</span>
-              </div>
-              <p id="infographics-role-subtitle" class="text-xs text-[#525252] mt-1">Panduan visual langkah demi langkah dari pelanggan memilih barang sampai pesanan selesai dikirim.</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2 text-xs">
-              <button type="button" onclick="switchAdminInfographicView('tx')" id="btn-guide-view-tx"
-                class="px-3.5 py-2 min-h-[40px] bg-[#1C1C1C] text-white font-semibold border border-[#1C1C1C] rounded-lg">
-                Alur Pembelian &amp; Pengiriman
-              </button>
-              <button type="button" onclick="switchAdminInfographicView('admin')" id="btn-guide-view-admin"
-                class="px-3.5 py-2 min-h-[40px] bg-[#F5F5F5] text-[#1C1C1C] font-semibold border border-[#E5E5E5] rounded-lg hover:border-[#1C1C1C]">
-                Panduan Tugas Tim
-              </button>
-              <button type="button" onclick="printInfographicTab()"
-                class="px-3.5 py-2 min-h-[40px] bg-[#5E5D5D] hover:bg-[#404040] text-white font-semibold rounded-xl">
-                Cetak / PDF
-              </button>
-            </div>
-          </div>
-
-          <div id="admin-superadmin-portal-card" class="hidden print:hidden bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div>
-              <h3 class="font-display uppercase tracking-tight text-sm font-bold text-[#1C1C1C]">Portal Dokumen Klien &amp; Invoice (Super Admin)</h3>
-              <p class="text-xs text-[#525252] mt-1">Kelola persetujuan proposal, revisi fitur, isian onboarding klien, milestone proyek, dan pembuatan invoice secara real-time.</p>
-            </div>
-            <a id="admin-superadmin-portal-link" href="docs/portal-klien.html?admin=1" target="_blank" rel="noopener noreferrer"
-              class="min-h-[44px] shrink-0 bg-[#1C1C1C] hover:bg-[#404040] text-[#FFFFFF] rounded-xl font-display text-xs font-bold uppercase tracking-wider px-5 py-2.5 inline-flex items-center justify-center transition-colors">
-              Buka Portal Dokumen
-            </a>
-          </div>
-
-          <!-- View 1: Alur Pembelian & Pengiriman (Bahasa Sehari-hari) -->
-          <div id="guide-view-tx" class="space-y-5">
-            <div class="bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg p-4 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-[#525252]">Peta Perjalanan Pesanan Pelanggan (Dari Klik Link Bio sampai Paket Tiba)</span>
-                <a href="infografis-alur-transaksi.html" target="_blank" rel="noopener noreferrer"
-                  class="text-[11px] font-semibold underline text-[#1C1C1C] hover:text-[#525252]">Buka Layar Penuh</a>
-              </div>
-              <div class="overflow-x-auto">
-                <svg class="w-full min-w-[720px] h-auto block" viewBox="0 0 1160 210" role="img" aria-label="Peta perjalanan pesanan croosfaithdevotion">
-                  <defs>
-                    <marker id="adm-arrow-dark" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-                      <path d="M0,0 L8,4 L0,8 Z" fill="#1C1C1C"></path>
-                    </marker>
-                    <marker id="adm-arrow-danger" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-                      <path d="M0,0 L8,4 L0,8 Z" fill="#991B1B"></path>
-                    </marker>
-                  </defs>
-                  <rect x="10" y="20" width="142" height="72" rx="6" fill="#FFFFFF" stroke="#1C1C1C" stroke-width="1.5"></rect>
-                  <text x="22" y="42" font-family="Archivo, sans-serif" font-size="11" font-weight="700" fill="#525252">01. PILIH PRODUK</text>
-                  <text x="22" y="61" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#000000">Link Bio &amp; Toko</text>
-                  <text x="22" y="79" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="#525252">Pilih warna &amp; ukuran</text>
-                  <line x1="152" y1="56" x2="174" y2="56" stroke="#1C1C1C" stroke-width="1.5" marker-end="url(#adm-arrow-dark)"></line>
-
-                  <rect x="176" y="20" width="146" height="72" rx="6" fill="#FFFFFF" stroke="#1C1C1C" stroke-width="1.5"></rect>
-                  <text x="188" y="42" font-family="Archivo, sans-serif" font-size="11" font-weight="700" fill="#525252">02. TAS BELANJA</text>
-                  <text x="188" y="61" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#000000">Promo &amp; Ongkir</text>
-                  <text x="188" y="79" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="#525252">Kurir / Jastip + Alamat</text>
-                  <line x1="322" y1="56" x2="344" y2="56" stroke="#1C1C1C" stroke-width="1.5" marker-end="url(#adm-arrow-dark)"></line>
-
-                  <rect x="346" y="20" width="154" height="72" rx="6" fill="#FEF9C3" stroke="#854D0E" stroke-width="1.5"></rect>
-                  <text x="358" y="42" font-family="Archivo, sans-serif" font-size="11" font-weight="700" fill="#854D0E">03. CATAT PESANAN</text>
-                  <text x="358" y="61" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#000000">Kunci Stok Aman</text>
-                  <text x="358" y="79" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="#525252">Buat Nomor Invoice</text>
-                  <line x1="500" y1="56" x2="522" y2="56" stroke="#1C1C1C" stroke-width="1.5" marker-end="url(#adm-arrow-dark)"></line>
-
-                  <rect x="524" y="20" width="146" height="72" rx="6" fill="#FFFFFF" stroke="#1C1C1C" stroke-width="1.5"></rect>
-                  <text x="536" y="42" font-family="Archivo, sans-serif" font-size="11" font-weight="700" fill="#525252">04. WHATSAPP</text>
-                  <text x="536" y="61" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#000000">Kirim Ringkasan</text>
-                  <text x="536" y="79" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="#525252">Info Rekening Studio</text>
-                  <line x1="670" y1="56" x2="692" y2="56" stroke="#1C1C1C" stroke-width="1.5" marker-end="url(#adm-arrow-dark)"></line>
-
-                  <rect x="694" y="20" width="146" height="72" rx="6" fill="#FFFFFF" stroke="#1C1C1C" stroke-width="1.5"></rect>
-                  <text x="706" y="42" font-family="Archivo, sans-serif" font-size="11" font-weight="700" fill="#525252">05. BUKTI BAYAR</text>
-                  <text x="706" y="61" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#000000">Pelanggan Unggah</text>
-                  <text x="706" y="79" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="#525252">Foto struk via Lacak</text>
-                  <line x1="840" y1="56" x2="862" y2="56" stroke="#1C1C1C" stroke-width="1.5" marker-end="url(#adm-arrow-dark)"></line>
-
-                  <rect x="864" y="20" width="136" height="72" rx="6" fill="#FEF9C3" stroke="#854D0E" stroke-width="1.5"></rect>
-                  <text x="876" y="42" font-family="Archivo, sans-serif" font-size="11" font-weight="700" fill="#854D0E">06. PROSES TIM</text>
-                  <text x="876" y="61" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#000000">Cek Bayar &amp; Resi</text>
-                  <text x="876" y="79" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="#525252">Kemas &amp; kirim paket</text>
-                  <line x1="1000" y1="56" x2="1020" y2="56" stroke="#1C1C1C" stroke-width="1.5" marker-end="url(#adm-arrow-dark)"></line>
-
-                  <rect x="1022" y="20" width="128" height="72" rx="6" fill="#DCFCE7" stroke="#166534" stroke-width="1.5"></rect>
-                  <text x="1034" y="42" font-family="Archivo, sans-serif" font-size="11" font-weight="700" fill="#166534">07. SELESAI</text>
-                  <text x="1034" y="61" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#000000">Paket Diterima</text>
-                  <text x="1034" y="79" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="#166534">Riwayat belanja dicatat</text>
-
-                  <path d="M 423 92 L 423 134 L 500 134" fill="none" stroke="#991B1B" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#adm-arrow-danger)"></path>
-                  <rect x="504" y="116" width="236" height="66" rx="6" fill="#FEE2E2" stroke="#991B1B" stroke-width="1.5"></rect>
-                  <text x="516" y="137" font-family="Archivo, sans-serif" font-size="11" font-weight="700" fill="#991B1B">JIKA PESANAN DIBATALKAN</text>
-                  <text x="516" y="155" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#000000">Dibatalkan oleh Manager/Admin</text>
-                  <text x="516" y="172" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="#991B1B">Stok barang langsung kembali utuh</text>
-
-                  <path d="M 1086 92 L 1086 148 L 1044 148" fill="none" stroke="#991B1B" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#adm-arrow-danger)"></path>
-                  <rect x="780" y="116" width="260" height="66" rx="6" fill="#FEE2E2" stroke="#991B1B" stroke-width="1.5"></rect>
-                  <text x="792" y="137" font-family="Archivo, sans-serif" font-size="11" font-weight="700" fill="#991B1B">GARANSI TUKAR UKURAN (3 HARI)</text>
-                  <text x="792" y="155" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#000000">Pelanggan Ajukan Tukar Ukuran</text>
-                  <text x="792" y="172" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="#991B1B">Tim CS periksa &amp; proses penukaran</text>
-                </svg>
-              </div>
-            </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap gap-1.5 text-xs">
-                <button type="button" onclick="filterAdminGuideFlow('all')" data-guide-filter="all" class="guide-tx-filter-btn px-3 py-1.5 bg-[#1C1C1C] text-white font-semibold rounded-lg">Semua Tahap</button>
-                <button type="button" onclick="filterAdminGuideFlow('buyer')" data-guide-filter="buyer" class="guide-tx-filter-btn px-3 py-1.5 bg-[#F5F5F5] text-[#1C1C1C] border border-[#E5E5E5] font-semibold rounded-lg">Langkah Pembeli</button>
-                <button type="button" onclick="filterAdminGuideFlow('seller')" data-guide-filter="seller" class="guide-tx-filter-btn px-3 py-1.5 bg-[#F5F5F5] text-[#1C1C1C] border border-[#E5E5E5] font-semibold rounded-lg">Tugas Tim Toko</button>
-                <button type="button" onclick="filterAdminGuideFlow('exception')" data-guide-filter="exception" class="guide-tx-filter-btn px-3 py-1.5 bg-[#F5F5F5] text-[#1C1C1C] border border-[#E5E5E5] font-semibold rounded-lg">Pembatalan &amp; Retur</button>
-              </div>
-              <span class="text-[11px] text-[#525252]">Klik kartu tahap untuk membaca penjelasan lengkap</span>
-            </div>
-
-            <div id="guide-tx-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-            <div id="guide-tx-inspector" class="hidden bg-[#F5F5F5] border-l-4 border-[#1C1C1C] rounded-lg p-4 space-y-2 text-xs"></div>
-          </div>
-
-          <!-- View 2: Panduan Tugas Tim (Strictly Role-Scoped) -->
-          <div id="guide-view-admin" class="hidden space-y-5">
-            <div class="bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg p-4 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-[#525252]">Daftar Menu &amp; Wewenang Tugas Sesuai Akun Anda (Otomatis Terkunci jika 30 Menit Tidak Aktif)</span>
-                <a id="guide-standalone-admin-link" href="infografis-alur-admin.html" target="_blank" rel="noopener noreferrer"
-                  class="text-[11px] font-semibold underline text-[#1C1C1C] hover:text-[#525252]">Buka Layar Penuh</a>
-              </div>
-              <div id="guide-role-buttons-wrap" class="flex flex-wrap gap-1.5 text-xs">
-                <!-- Populated strictly per logged-in role -->
-              </div>
-              <p id="guide-role-desc" class="text-xs text-[#1C1C1C] bg-white p-2.5 border border-[#E5E5E5] rounded"></p>
-            </div>
-
-            <div id="guide-admin-tabs-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
-            <div id="guide-admin-inspector" class="hidden bg-[#F5F5F5] border-l-4 border-[#1C1C1C] rounded-lg p-4 space-y-2 text-xs"></div>
-          </div>
-        </div>
-
       </main>
 
     </div>
@@ -5418,7 +5093,7 @@
 
           <div>
             <label class="block font-semibold text-[#525252] mb-1">Daftar Kode Produk / SKU (Pisahkan Koma)</label>
-            <input type="text" id="bundle-form-items" placeholder="PRD-001, PRD-004"
+            <input type="text" id="bundle-form-items" placeholder="Pisahkan ID produk dengan koma"
               class="w-full p-2 bg-[#F5F5F5] border border-[#E5E5E5] font-mono">
           </div>
 
@@ -5482,7 +5157,7 @@
                 <option value="Pos Indonesia EMS">Pos Indonesia EMS / Domestik</option>
                 <option value="DHL Express International">DHL Express International</option>
                 <option value="FedEx International">FedEx International</option>
-                <option value="Kurir Internal Atelier">Kurir Internal Atelier</option>
+                <option value="Kurir Toko">Kurir Toko</option>
               </select>
             </div>
             <div>
@@ -5635,7 +5310,7 @@
             </div>
             <div>
               <label class="block text-[10px] text-[#525252] mb-0.5">Kategori / ID Produk Berlaku (Pisahkan koma, kosong = semua)</label>
-              <input type="text" id="coupon-rule-eligible" placeholder="Tops, Outerwear atau PRD-001" class="w-full p-1.5 bg-white border border-[#E5E5E5]">
+              <input type="text" id="coupon-rule-eligible" placeholder="Kategori atau ID produk" class="w-full p-1.5 bg-white border border-[#E5E5E5]">
             </div>
           </div>
 
@@ -5745,7 +5420,7 @@
             </div>
             <div>
               <label class="block font-semibold text-[#525252] mb-1">Lokasi / Tempat</label>
-              <input type="text" id="collab-form-location" placeholder="Senopati Atelier, Jakarta" class="w-full p-2 bg-[#F5F5F5] border border-[#E5E5E5]">
+              <input type="text" id="collab-form-location" placeholder="Nama tempat dan kota" class="w-full p-2 bg-[#F5F5F5] border border-[#E5E5E5]">
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -5774,7 +5449,7 @@
           </div>
           <div>
             <label class="block font-semibold text-[#525252] mb-1">Kode Produk Terkait (Pisahkan koma)</label>
-            <input type="text" id="collab-form-products" placeholder="PRD-001, PRD-003" class="w-full p-2 bg-[#F5F5F5] border border-[#E5E5E5] font-mono uppercase">
+            <input type="text" id="collab-form-products" placeholder="Pisahkan ID produk dengan koma" class="w-full p-2 bg-[#F5F5F5] border border-[#E5E5E5] font-mono uppercase">
           </div>
           <div class="pt-2 flex justify-end gap-2">
             <button type="button" onclick="closeAdminCollabModal()" class="px-4 py-2 border border-[#E5E5E5] uppercase">Batal</button>
@@ -5888,8 +5563,8 @@
 
     const I18N = {
       "id": {
-        "announcement_tag": "Koleksi Musim Terbatas",
-        "announcement_title": "Potongan Spesial Flash Sale Berlangsung",
+        "announcement_tag": "",
+        "announcement_title": "",
         "ends_in": "Berakhir Dalam:",
         "nav_catalog": "Katalog Busana",
         "nav_bundles": "Paket Bundle",
@@ -5899,13 +5574,6 @@
         "nav_cart": "Tas Belanja",
         "nav_admin": "Akses Admin",
         "nav_menu": "Menu",
-        "hero_badge": "Koleksi Esensial 2026 : Volume I",
-        "hero_title": "Siluet Minimalis,<br>Presisi Material Abadi.",
-        "hero_desc": "Koleksi busana kontemporer berpotongan terstruktur untuk kenyamanan mobilitas harian dan keanggunan formal. Dirancang dengan serat pilihan berkualitas tinggi dan jahitan halus presisi.",
-        "hero_cta_explore": "Jelajahi Katalog",
-        "hero_cta_guide": "Panduan Ukuran (XS - 5XL)",
-        "hero_caption_title": "Atelier Lookbook 2026",
-        "hero_caption_desc": "Dirancang di Jakarta, dikirimkan dengan cermat ke seluruh dunia.",
         "section_bundles_title": "Penawaran Terkurasi & Paket Busana",
         "section_bundles_subtitle": "Kombinasi busana siap pakai dengan harga paket yang lebih hemat untuk melengkapi lemari esensial Anda.",
         "bundle_save": "Hemat",
@@ -6025,10 +5693,10 @@
         "modal_share_native": "Bagikan",
         "modal_link_copied": "Tautan produk berhasil disalin!",
         "modal_barcode_title": "QR & Barcode Produk",
-        "modal_barcode_subtitle": "Pindai untuk melihat produk atau cetak label hangtag fisik atelier.",
+        "modal_barcode_subtitle": "Pindai untuk melihat produk atau cetak label produk.",
         "modal_qr_download": "Unduh QR PNG",
         "modal_hangtag_print": "Cetak Label Hangtag",
-        "size_guide_title": "Panduan Ukuran Atelier (XS - 5XL)",
+        "size_guide_title": "Panduan Ukuran (XS - 5XL)",
         "size_guide_subtitle": "Seluruh ukuran mengacu pada potongan standar internasional dengan presisi kenyamanan maksimal.",
         "size_guide_tab_tops": "Pakaian Atas (Tops)",
         "size_guide_tab_bottoms": "Pakaian Bawah (Bottoms)",
@@ -6125,13 +5793,13 @@
         "prop_material_title": "Bahan Serat Alami Pilihan",
         "prop_material_desc": "Wol terstruktur, linen murni bernapas, katun combed premium, dan kulit sintetis ramah lingkungan.",
         "prop_exchange_title": "Garansi Tukar Ukuran 3 Hari",
-        "prop_exchange_desc": "Ketidaksesuaian ukuran pakaian dapat ditukarkan dengan cepat melalui studio atelier kami.",
-        "prop_service_title": "Layanan Personal Atelier",
+        "prop_exchange_desc": "Ketidaksesuaian ukuran pakaian dapat ditukarkan dengan cepat melalui toko kami.",
+        "prop_service_title": "Layanan Pelanggan",
         "prop_service_desc": "Konsultasi gaya, rekomendasi ukuran, dan pelacakan langsung via WhatsApp resmi.",
         "footer_official_stores": "Toko Resmi E-Commerce",
         "footer_official_stores_desc": "Dapatkan produk asli croosfaithdevotion di marketplace pilihan Anda:",
         "footer_follow": "Ikuti Perjalanan Kami",
-        "footer_care": "Layanan & Bantuan Atelier",
+        "footer_care": "Bantuan Pelanggan",
         "footer_care_hours": "Senin - Sabtu: 09.00 - 18.00 WIB",
         "footer_care_email": "",
         "footer_qr_title": "Pindai Situs Resmi",
@@ -6205,7 +5873,7 @@
         "nav_bio_links": "Tautan Bio",
         "linktree_dock_home": "Beranda",
         "floating_wa_cs_label": "Chat CS",
-        "wa_cs_picker_title": "Pilih Konsultan Atelier",
+        "wa_cs_picker_title": "Pilih Petugas Layanan Pelanggan",
         "pdp_ask_cs_wa": "Tanya CS via WhatsApp",
         "collab_kicker": "Edisi Kurasi &amp; Kolaborasi",
         "collab_section_title": "Kolaborasi &amp; Acara",
@@ -6236,7 +5904,7 @@
         "checkout_track_btn": "Lacak / Unggah Bukti Bayar",
         "linktree_open_store": "Masuk ke Toko Utama",
         "linktree_view_home": "Lihat Toko",
-        "collab_eyebrow": "Kolaborasi &amp; Pameran Atelier",
+        "collab_eyebrow": "Kolaborasi &amp; Acara",
         "collab_copy_link": "Salin Tautan Kolaborasi",
         "cart_mode_courier": "Kurir Reguler / Ekspres",
         "cart_jastip_title": "Layanan Jastip (Personal Shopper)",
@@ -6253,7 +5921,7 @@
         "checkout_popup_hint": "Klik tombol di bawah untuk membuka WhatsApp secara langsung agar tidak terhalang pemblokir popup browser.",
         "checkout_open_tracker_btn": "Lacak Pesanan / Unggah Bukti Bayar",
         "wa_cs_modal_badge_product": "Tanya Produk via WhatsApp",
-        "wa_cs_modal_badge_home": "Konsultasi Atelier via WhatsApp",
+        "wa_cs_modal_badge_home": "Bantuan melalui WhatsApp",
         "wa_cs_modal_title": "Kirim Pesan ke Customer Service",
         "wa_cs_message_label": "Pratinjau Pesan (Dapat Diedit)",
         "wa_cs_copy_message": "Salin Pesan",
@@ -6262,8 +5930,8 @@
         "wa_cs_copied_toast": "Template pesan disalin ke clipboard"
       },
       "en": {
-        "announcement_tag": "Limited Season Collection",
-        "announcement_title": "Special Flash Sale Now Active",
+        "announcement_tag": "",
+        "announcement_title": "",
         "ends_in": "Ends In:",
         "nav_catalog": "Lookbook Catalog",
         "nav_bundles": "Curated Bundles",
@@ -6273,13 +5941,6 @@
         "nav_cart": "Shopping Bag",
         "nav_admin": "Admin Console",
         "nav_menu": "Menu",
-        "hero_badge": "Essential Collection 2026 : Volume I",
-        "hero_title": "Minimalist Silhouettes,<br>Enduring Precision.",
-        "hero_desc": "Contemporary structured apparel crafted for refined daily mobility and understated formal elegance. Designed with premium natural fibers and meticulous precision tailoring.",
-        "hero_cta_explore": "Explore Lookbook",
-        "hero_cta_guide": "Size Guide (XS - 5XL)",
-        "hero_caption_title": "Atelier Lookbook 2026",
-        "hero_caption_desc": "Designed in Jakarta, carefully shipped worldwide.",
         "section_bundles_title": "Curated Offers & Apparel Bundles",
         "section_bundles_subtitle": "Ready-to-wear clothing pairings at exclusive bundle pricing to elevate your timeless capsule wardrobe.",
         "bundle_save": "Save",
@@ -6399,10 +6060,10 @@
         "modal_share_native": "Share",
         "modal_link_copied": "Product link copied to clipboard!",
         "modal_barcode_title": "Product QR & Barcode",
-        "modal_barcode_subtitle": "Scan to view on mobile or print official atelier hangtag label.",
+        "modal_barcode_subtitle": "Scan to view on mobile or print product label.",
         "modal_qr_download": "Download QR PNG",
         "modal_hangtag_print": "Print Hangtag Label",
-        "size_guide_title": "Atelier Sizing Guide (XS - 5XL)",
+        "size_guide_title": "Size Guide (XS - 5XL)",
         "size_guide_subtitle": "All measurements follow international tailoring standards for optimum fit and comfort.",
         "size_guide_tab_tops": "Tops & Shirts",
         "size_guide_tab_bottoms": "Trousers & Skirts",
@@ -6475,7 +6136,7 @@
         "cart_customer_address": "Complete Shipping Address (Street, Unit, City, Postal Code, Country)",
         "cart_customer_notes": "Special Courier Instructions (Optional)",
         "cart_checkout_btn": "Checkout via Official WhatsApp",
-        "cart_checkout_dual_notice": "International payments are calculated at live exchange rates and confirmed with atelier concierge.",
+        "cart_checkout_dual_notice": "International payments are calculated at live exchange rates and confirmed with customer support.",
         "tracker_title": "Track Your Order",
         "tracker_subtitle": "Enter your invoice number and registered WhatsApp number to view real-time fulfillment status.",
         "tracker_input_inv": "Invoice Number (e.g. INV-202611-001)",
@@ -6499,13 +6160,13 @@
         "prop_material_title": "Curated Natural Fibers",
         "prop_material_desc": "Structured wool, breathable pure linen, premium combed cotton, and durable vegan leather.",
         "prop_exchange_title": "3-Day Size Exchange",
-        "prop_exchange_desc": "Effortless size swaps handled directly by our studio atelier concierge.",
-        "prop_service_title": "Personal Atelier Service",
+        "prop_exchange_desc": "Effortless size swaps handled directly by our studio customer support.",
+        "prop_service_title": "Customer Support",
         "prop_service_desc": "Styling advice, fit recommendations, and direct dispatch support via official WhatsApp.",
         "footer_official_stores": "Official Online Stores",
         "footer_official_stores_desc": "Discover authentic croosfaithdevotion pieces on your preferred marketplace platform:",
         "footer_follow": "Follow Our Journey",
-        "footer_care": "Atelier Client Services",
+        "footer_care": "Customer Support",
         "footer_care_hours": "Monday - Saturday: 09:00 - 18:00 WIB (UTC+7)",
         "footer_care_email": "",
         "footer_qr_title": "Scan Official Storefront",
@@ -6514,7 +6175,7 @@
         "footer_cookie_settings": "Cookie Settings",
         "footer_copyright": "All Rights Reserved.",
         "cookie_title": "Privacy & Cookie Preferences",
-        "cookie_desc": "We utilize cookies and telemetry to personalize your lookbook browsing experience, analyze atelier traffic, and optimize order delivery per your consent.",
+        "cookie_desc": "We utilize cookies and telemetry to personalize your lookbook browsing experience, measure site visits, and optimize order delivery per your consent.",
         "cookie_accept_all": "Accept All",
         "cookie_essential": "Essential Only",
         "cookie_manage": "Manage Preferences",
@@ -6579,7 +6240,7 @@
         "nav_bio_links": "Bio Links",
         "linktree_dock_home": "Home",
         "floating_wa_cs_label": "Ask CS",
-        "wa_cs_picker_title": "Choose Atelier Concierge",
+        "wa_cs_picker_title": "Choose a support agent",
         "pdp_ask_cs_wa": "Ask CS via WhatsApp",
         "collab_kicker": "Curated Editions &amp; Collaborations",
         "collab_section_title": "Collaborations &amp; Events",
@@ -6610,7 +6271,7 @@
         "checkout_track_btn": "Track Order / Upload Proof",
         "linktree_open_store": "Enter Full Storefront",
         "linktree_view_home": "Visit Store",
-        "collab_eyebrow": "Atelier Collaboration &amp; Exhibition",
+        "collab_eyebrow": "Collaborations &amp; Events",
         "collab_copy_link": "Copy Collaboration Link",
         "cart_mode_courier": "Regular / Express Courier",
         "cart_jastip_title": "Jastip Personal Shopper Service",
@@ -6627,7 +6288,7 @@
         "checkout_popup_hint": "Tap the button below to open WhatsApp directly without browser popup-blocker interference.",
         "checkout_open_tracker_btn": "Track Order / Upload Proof",
         "wa_cs_modal_badge_product": "Product Inquiry via WhatsApp",
-        "wa_cs_modal_badge_home": "Atelier Consultation via WhatsApp",
+        "wa_cs_modal_badge_home": "WhatsApp Support",
         "wa_cs_modal_title": "Message Customer Service",
         "wa_cs_message_label": "Message Preview (Editable)",
         "wa_cs_copy_message": "Copy Message",
@@ -6637,15 +6298,22 @@
       }
     };
 
-    // Keep returning visitors' cart and preferences when the brand storage prefix changes.
+    // Keep preferences and discard shopping data saved before the database reset.
     (function migrateBrandStorageKeys() {
       try {
+        const resetKeys = ['cart', 'wishlist', 'recently_viewed', 'utm'];
+        if (localStorage.getItem('croosfaithdevotion_data_reset') !== '1') {
+          resetKeys.forEach(key => localStorage.removeItem('croosfaithdevotion_' + key));
+          localStorage.setItem('croosfaithdevotion_data_reset', '1');
+        }
         const oldPrefix = 'aryastore_';
         const newPrefix = 'croosfaithdevotion_';
         for (let i = 0; i < localStorage.length; i += 1) {
           const oldKey = localStorage.key(i);
           if (!oldKey || !oldKey.toLowerCase().startsWith(oldPrefix)) continue;
-          const newKey = newPrefix + oldKey.slice(oldPrefix.length);
+          const suffix = oldKey.slice(oldPrefix.length);
+          if (resetKeys.includes(suffix.toLowerCase())) continue;
+          const newKey = newPrefix + suffix;
           if (localStorage.getItem(newKey) === null) localStorage.setItem(newKey, localStorage.getItem(oldKey));
         }
       } catch (e) { }
@@ -7329,10 +6997,12 @@
 
       const buttonsWrap = document.getElementById('linktree-buttons-list');
       const configuredButtons = Array.isArray(lt.buttons) ? lt.buttons.filter(b => b && b.is_active !== false) : [];
-      const buttons = configuredButtons.length ? configuredButtons : defaultButtons;
+      const buttons = (configuredButtons.length ? configuredButtons : defaultButtons).filter(button =>
+        !String(button.url || '').includes('#bundles') || (AppState.campaigns.bundles || []).some(bundle => bundle.is_active !== false)
+      );
       if (buttonsWrap) {
         buttonsWrap.innerHTML = buttons.map(b => {
-          const label = isEn && b.title_en ? b.title_en : b.title;
+          const label = isEn ? (b.title_en || b.label_en || b.title || b.label || '') : (b.title || b.label || '');
           const sub = isEn && b.subtitle_en ? b.subtitle_en : (b.subtitle || '');
           const rawUrl = String(b.url || '?view=home');
           const isInternal = rawUrl.startsWith('?') || rawUrl.startsWith('#');
@@ -7378,6 +7048,8 @@
         `).join('');
       }
 
+      const hasBundles = (AppState.campaigns.bundles || []).some(bundle => bundle.is_active !== false);
+      document.getElementById('linktree-bottom-dock').classList.toggle('hidden', !hasBundles);
       const dockTitleEl = document.getElementById('linktree-dock-title');
       if (dockTitleEl) {
         dockTitleEl.textContent = isEn
@@ -7387,7 +7059,7 @@
       const dockEl = document.getElementById('linktree-dock-grid');
       if (dockEl) {
         const bundles = (AppState.campaigns && AppState.campaigns.bundles ? AppState.campaigns.bundles : []).filter(b => b.is_active !== false);
-        const dockIds = Array.isArray(lt.dock_bundle_ids) && lt.dock_bundle_ids.length ? lt.dock_bundle_ids : ['BND-001', 'BND-002', 'BND-003'];
+        const dockIds = Array.isArray(lt.dock_bundle_ids) && lt.dock_bundle_ids.length ? lt.dock_bundle_ids : bundles.map(bundle => bundle.campaign_id);
         const chosenBundles = dockIds
           .map(id => bundles.find(b => b.campaign_id === id))
           .filter(Boolean)
@@ -7502,8 +7174,8 @@
       const brandName = (cfg && cfg.BRAND_NAME) || 'croosfaithdevotion';
       const homeUrl = getConfiguredStoreBaseUrl() + '?view=home';
       const tpl = isEn
-        ? (cfg.WA_CS_HOME_TEMPLATE_EN || cfg.WA_CS_HOME_TEMPLATE || 'Hello ' + brandName + ' Concierge, I need help ({url})')
-        : (cfg.WA_CS_HOME_TEMPLATE || 'Halo Concierge ' + brandName + ', saya ingin berkonsultasi ({url})');
+        ? (cfg.WA_CS_HOME_TEMPLATE_EN || cfg.WA_CS_HOME_TEMPLATE || 'Hello ' + brandName + ' support, I need help ({url})')
+        : (cfg.WA_CS_HOME_TEMPLATE || 'Halo tim ' + brandName + ', saya ingin berkonsultasi ({url})');
       const msg = interpolateWaTemplate(tpl, {
         brand_name: brandName,
         greeting: isEn ? 'Hello' : 'Halo',
@@ -7526,8 +7198,8 @@
       const priceText = formatMoney(prod.base_price);
       const prodUrl = getConfiguredStoreBaseUrl() + '?product=' + encodeURIComponent(prod.id);
       const defaultTpl = isEn
-        ? 'Hello ' + brandName + ' Concierge, I am interested in:\nProduct: {product_name} ({product_id})\nSKU: {sku}\nColor / Size: {color} / {size}\nPrice: {price}\nLink: {url}\nIs this item currently in stock?'
-        : 'Halo Concierge ' + brandName + ', saya tertarik dengan artikel:\nProduk: {product_name} ({product_id})\nSKU: {sku}\nWarna / Ukuran: {color} / {size}\nHarga: {price}\nLink: {url}\nApakah stok masih tersedia?';
+        ? 'Hello ' + brandName + ' support, I am interested in:\nProduct: {product_name} ({product_id})\nSKU: {sku}\nColor / Size: {color} / {size}\nPrice: {price}\nLink: {url}\nIs this item currently in stock?'
+        : 'Halo tim ' + brandName + ', saya tertarik dengan artikel:\nProduk: {product_name} ({product_id})\nSKU: {sku}\nWarna / Ukuran: {color} / {size}\nHarga: {price}\nLink: {url}\nApakah stok masih tersedia?';
       const tpl = isEn
         ? (cfg.WA_CS_PRODUCT_TEMPLATE_EN || cfg.WA_CS_PRODUCT_TEMPLATE || defaultTpl)
         : (cfg.WA_CS_PRODUCT_TEMPLATE || defaultTpl);
@@ -8048,14 +7720,14 @@
         }
       }
 
-      // Atelier Studio & Footer Customer Care
+      // Alamat toko & Footer Customer Care
       const footerAbout = document.getElementById('footer-about-text');
       if (footerAbout) {
         footerAbout.textContent = isEn ? (cfg.FOOTER_ABOUT_TEXT_EN || cfg.FOOTER_ABOUT_TEXT || '') : (cfg.FOOTER_ABOUT_TEXT || '');
       }
       const footerAtelier = document.getElementById('footer-atelier-address');
       if (footerAtelier && cfg.ATELIER_ADDRESS) {
-        footerAtelier.textContent = cfg.ATELIER_ADDRESS.startsWith('Atelier') ? cfg.ATELIER_ADDRESS : ('Atelier Studio: ' + cfg.ATELIER_ADDRESS);
+        footerAtelier.textContent = (isEn ? 'Store address: ' : 'Alamat toko: ') + cfg.ATELIER_ADDRESS;
       }
       const careHours = document.querySelector('[data-i18n="footer_care_hours"]');
       if (careHours) {
@@ -8071,7 +7743,7 @@
       }
     }
 
-    // 10.B Hero Campaign Carousel Engine (HERO_SLIDES_JSON + Fallback)
+    // 10.B Hero Campaign Carousel Engine (HERO_SLIDES_JSON)
     function getEffectiveHeroSlides() {
       const cfg = AppState.publicConfig || {};
       let slides = [];
@@ -8082,20 +7754,6 @@
             slides = parsed.filter(s => s && (s.is_active === undefined || s.is_active === true || String(s.is_active).toUpperCase() === 'TRUE'));
           }
         } catch (e) { }
-      }
-      if (slides.length === 0) {
-        slides = [{
-          id: 'FALLBACK-001',
-          title: (cfg.HERO_TITLE || 'Siluet Minimalis,<br>Presisi Material Abadi.').replace(/<br\s*\/?>/gi, ' '),
-          title_en: (cfg.HERO_TITLE_EN || 'Minimalist Silhouettes,<br>Enduring Precision.').replace(/<br\s*\/?>/gi, ' '),
-          subtitle: cfg.HERO_DESC || 'Koleksi busana kontemporer berpotongan terstruktur untuk kenyamanan mobilitas harian.',
-          subtitle_en: cfg.HERO_DESC_EN || 'Contemporary structured apparel curated for everyday mobility and formal poise.',
-          cta_label: cfg.HERO_CTA_EXPLORE || 'Jelajahi Katalog',
-          cta_label_en: cfg.HERO_CTA_EXPLORE_EN || 'Explore Catalog',
-          cta_action: 'tab:all',
-          image_url: cfg.HERO_IMAGE_URL || 'https://images.unsplash.com/photo-1613915617430-8ab0fd7c6baf?auto=format&fit=crop&w=1400&q=80',
-          is_active: true
-        }];
       }
       AppState.heroSlides = slides;
       return slides;
@@ -8109,6 +7767,7 @@
       if (!track) return;
 
       const slides = getEffectiveHeroSlides();
+      document.getElementById('hero-carousel-section').classList.toggle('hidden', slides.length === 0);
       if (AppState.heroSlideIndex >= slides.length) AppState.heroSlideIndex = 0;
       const isEn = AppState.language === 'en';
       const activeIdx = AppState.heroSlideIndex;
@@ -8117,16 +7776,13 @@
         const title = isEn && s.title_en ? s.title_en : (s.title || 'croosfaithdevotion');
         const subtitle = isEn && s.subtitle_en ? s.subtitle_en : (s.subtitle || '');
         const ctaLabel = isEn && s.cta_label_en ? s.cta_label_en : (s.cta_label || 'Explore');
-        const imgUrl = resolveDriveImageUrl(s.image_url || 'https://images.unsplash.com/photo-1613915617430-8ab0fd7c6baf?auto=format&fit=crop&w=1400&q=80');
+        const imgUrl = resolveDriveImageUrl(s.image_url || '/logo.webp');
         const isCurrent = idx === activeIdx;
         return `
           <div class="hero-slide ${isCurrent ? 'relative z-10 opacity-100' : 'hidden opacity-0'} w-full min-h-[340px] sm:min-h-[500px] lg:min-h-[600px] flex items-end transition-opacity duration-500">
             <img src="${imgUrl}" alt="${escapeHtml(title)}" class="absolute inset-0 w-full h-full object-cover object-center" loading="${idx === 0 ? 'eager' : 'lazy'}">
             <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/15"></div>
             <div class="relative z-10 max-w-7xl w-full mx-auto px-5 sm:px-8 pb-12 sm:pb-16 pt-20 text-[#FFFFFF] space-y-3 sm:space-y-4">
-              <span class="inline-block px-2.5 py-1 bg-[#FFFFFF]/15 border border-[#FFFFFF]/30 font-mono text-[10px] uppercase tracking-widest text-[#FFFFFF]">
-                ${isEn ? 'ATELIER CAMPAIGN' : 'KAMPANYE ATELIER'} &middot; 0${idx + 1}
-              </span>
               <h1 class="font-display text-2xl sm:text-4xl lg:text-5xl font-extrabold uppercase tracking-tight leading-[1.08] max-w-3xl text-[#FFFFFF]">
                 ${escapeHtml(title)}
               </h1>
@@ -8539,12 +8195,12 @@
           body: isEn
             ? `<p>Welcome to <strong>${escapeHtml(brand)}</strong>. By browsing or placing an order through our storefront, you agree to the following operational terms:</p>
                <p><strong>1. Product Availability & Pricing:</strong> All listed items are curated in limited batches. Prices are displayed in your chosen currency with IDR as the settlement base.</p>
-               <p><strong>2. Order Confirmation:</strong> Orders are processed after payment verification is submitted via Order Tracker or WhatsApp concierge (${escapeHtml(hours)}).</p>
-               <p><strong>3. Atelier Studio Contact:</strong> ${escapeHtml(addr)} | Email: ${escapeHtml(email)}.</p>`
+               <p><strong>2. Order Confirmation:</strong> Orders are processed after payment verification is submitted via Order Tracker or WhatsApp support (${escapeHtml(hours)}).</p>
+               <p><strong>3. Alamat toko Contact:</strong> ${escapeHtml(addr)} | Email: ${escapeHtml(email)}.</p>`
             : `<p>Selamat datang di <strong>${escapeHtml(brand)}</strong>. Dengan mengakses atau melakukan pemesanan di etalase kami, Anda menyetujui ketentuan operasional berikut:</p>
                <p><strong>1. Ketersediaan Produk & Harga:</strong> Seluruh artikel busana diproduksi dalam jumlah terkurasi. Harga tampil dalam mata uang pilihan Anda dengan basis penyelesaian transaksi IDR.</p>
                <p><strong>2. Konfirmasi Pesanan:</strong> Pesanan diproses setelah bukti pembayaran diverifikasi melalui menu Lacak Pesanan atau layanan WhatsApp resmi (${escapeHtml(hours)}).</p>
-               <p><strong>3. Kontak Studio Atelier:</strong> ${escapeHtml(addr)} | Email: ${escapeHtml(email)}.</p>`
+               <p><strong>3. Kontak Toko:</strong> ${escapeHtml(addr)} | Email: ${escapeHtml(email)}.</p>`
         },
         privacy: {
           title: isEn ? 'Privacy Policy' : 'Kebijakan Privasi Data',
@@ -8777,10 +8433,10 @@
           this.injectPixels();
         }
 
-        this.track('PageView', { page: window.location.pathname + window.location.search });
       },
 
       injectPixels() {
+        if (AppState.publicConfig?.PREPRODUCTION_MODE !== 'FALSE') return;
         // GA4 / GTM / Google Ads
         const ga4Id = (AppState.publicConfig || {}).GA4_MEASUREMENT_ID;
         const gadsId = (AppState.publicConfig || {}).GOOGLE_ADS_ID;
@@ -8812,6 +8468,7 @@
       },
 
       track(eventName, payload = {}) {
+        if (AppState.publicConfig?.PREPRODUCTION_MODE !== 'FALSE') return;
         const eventItem = {
           timestamp: new Date().toLocaleTimeString('id-ID'),
           name: eventName,
@@ -9248,6 +8905,10 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         applyShippingSettings(res.config);
         hydrateStorefrontContent();
         MarketingTracker.injectPixels();
+        if (!AppState.pageViewTracked) {
+          AppState.pageViewTracked = true;
+          MarketingTracker.track('PageView', { page: window.location.pathname + window.location.search });
+        }
         renderFooterChannels();
         renderWebsiteQRCode();
       }).catch(err => {
@@ -10244,7 +9905,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
 
       mpContainer.innerHTML = [
         { key: 'shopee', name: 'Shopee Official', url: mp.shopee || storeMp.shopee },
-        { key: 'tokopedia', name: 'Tokopedia Atelier', url: mp.tokopedia || storeMp.tokopedia },
+        { key: 'tokopedia', name: 'Tokopedia', url: mp.tokopedia || storeMp.tokopedia },
         { key: 'tiktokshop', name: 'TikTok Shop', url: mp.tiktokshop || storeMp.tiktokshop }
       ].filter(store => store.url && store.url.trim() !== '' && store.url !== '#').map(store => `
         <a href="${store.url}" target="_blank" rel="noopener noreferrer" onclick="MarketingTracker.track('ClickMarketplace', { platform: '${store.key}', product_id: '${prod.id}' })" class="px-3 py-1.5 border border-[#E5E5E5] hover:border-[#1C1C1C] rounded-lg text-xs font-semibold text-[#1C1C1C] flex items-center space-x-1">
@@ -10714,8 +10375,8 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
             sizing_range: 'EU 39 - 44'
           }
         : {
-            fabric: 'Serat Alami Terkurasi Kualitas Atelier',
-            fabric_en: 'Curated Atelier Natural Fibre Blend',
+            fabric: '',
+            fabric_en: '',
             weight_gsm: (prod.weight_gram || 400) + 'g Garment',
             fit: 'Minimalis Terstruktur',
             fit_en: 'Minimalist Structured Fit',
@@ -11877,6 +11538,10 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
 
     // 22. Checkout via WhatsApp with Dual-Currency Reference & Anti-Popup-Blocker Modal
     function executeCheckout() {
+      if (AppState.publicConfig?.PREPRODUCTION_MODE === 'TRUE') {
+        showToast(AppState.language === 'en' ? 'Checkout is paused in developer mode.' : 'Checkout dijeda selama mode pengembang.', 'error');
+        return;
+      }
       const name = document.getElementById('cart-cust-name').value.trim();
       const phone = document.getElementById('cart-cust-wa').value.trim();
       const country = (document.getElementById('cart-cust-country')?.value || 'Indonesia').trim();
@@ -11986,7 +11651,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
             const finalShipping = res.shipping_cost !== undefined ? Number(res.shipping_cost) : shippingCostIDR;
             const finalDiscount = res.coupon_discount !== undefined ? Number(res.coupon_discount) : discountIDR;
 
-            let waText = '*CROOSFAITHDEVOTION STUDIO ATELIER : PESANAN BARU*\n\n';
+            let waText = '*CROOSFAITHDEVOTION TOKO : PESANAN BARU*\n\n';
             waText += 'No. Invoice: ' + invoiceNo + '\n';
             waText += 'Nama: ' + name + '\n';
             waText += 'WhatsApp: ' + phone + '\n';
@@ -12009,7 +11674,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
               waText += '*(Setara Rp ' + finalGrandTotal.toLocaleString('id-ID') + ' IDR)*\n';
             }
             if (notes) waText += '\nCatatan Kurir: ' + notes + '\n';
-            waText += '\nMohon konfirmasi instruksi transfer dan nomor rekening studio atelier. Terima kasih.';
+            waText += '\nMohon konfirmasi instruksi transfer dan nomor rekening toko. Terima kasih.';
 
             MarketingTracker.track('Purchase', {
               invoice_no: invoiceNo,
@@ -12217,7 +11882,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       withButtonLoading(btn, () => {
         return callApi('submitReturn', payload).then(res => {
           if (res && res.success) {
-            showToast('Permohonan retur berhasil dikirim (' + res.return_id + '). Tim atelier akan segera menghubungi Anda.', 'success');
+            showToast('Permohonan retur berhasil dikirim (' + res.return_id + '). Tim toko akan segera menghubungi Anda.', 'success');
             closeReturnModal();
           } else {
             showToast(res.message || 'Gagal mengajukan retur.', 'error');
@@ -12324,11 +11989,11 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
 
     // 26. Hangtag & Print Mode Controller (@media print classes)
     window.addEventListener('afterprint', function () {
-      document.body.classList.remove('printing-hangtag', 'printing-kpi-report', 'printing-infographic');
+      document.body.classList.remove('printing-hangtag', 'printing-kpi-report');
     });
 
     function runScopedPrint(printClassName) {
-      document.body.classList.remove('printing-hangtag', 'printing-kpi-report', 'printing-infographic');
+      document.body.classList.remove('printing-hangtag', 'printing-kpi-report');
       document.body.classList.add(printClassName);
       window.print();
       setTimeout(function () {
@@ -12368,7 +12033,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         <div class="hangtag-card" style="width: 240px; height: 380px; border: 1px dashed #1C1C1C; padding: 18px; box-sizing: border-box; background: #FFFFFF; font-family: 'Plus Jakarta Sans', sans-serif; display: flex; flex-direction: column; justify-content: space-between; page-break-inside: avoid; margin: 8px;">
           <div style="text-align: center; border-bottom: 1px solid #1C1C1C; padding-bottom: 8px;">
             <div style="font-family: 'Archivo', sans-serif; font-size: 20px; font-weight: 800; letter-spacing: -0.5px; text-transform: uppercase;">croosfaithdevotion</div>
-            <div style="font-size: 8px; text-transform: uppercase; letter-spacing: 2px; color: #525252;">Studio Atelier</div>
+            <div style="font-size: 8px; text-transform: uppercase; letter-spacing: 2px; color: #525252;">Toko</div>
           </div>
 
           <div style="margin: 12px 0; text-align: center;">
@@ -12393,7 +12058,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
     function shareWhatsApp() {
       if (!AppState.activeDetailProduct) return;
       const prod = AppState.activeDetailProduct;
-      const text = 'Lihat koleksi esensial ini dari croosfaithdevotion Studio Atelier: ' + prod.name + ' - ' + getConfiguredStoreBaseUrl() + '?product=' + encodeURIComponent(prod.id);
+      const text = 'Lihat produk croosfaithdevotion: ' + prod.name + ' - ' + getConfiguredStoreBaseUrl() + '?product=' + encodeURIComponent(prod.id);
       window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(text), '_blank');
     }
 
@@ -12454,7 +12119,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
 
       const activeMp = [
         { name: 'Shopee Official Store', url: storeMp.shopee },
-        { name: 'Tokopedia Atelier', url: storeMp.tokopedia },
+        { name: 'Tokopedia', url: storeMp.tokopedia },
         { name: 'TikTok Shop Official', url: storeMp.tiktokshop },
         { name: 'Lazada Flagship', url: storeMp.lazada },
         { name: 'Zalora Brand Store', url: storeMp.zalora }
@@ -12502,7 +12167,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         { key: 'facebook', name: 'Facebook', url: storeSoc.facebook },
         { key: 'youtube', name: 'YouTube', url: storeSoc.youtube },
         { key: 'pinterest', name: 'Pinterest', url: storeSoc.pinterest },
-        { key: 'whatsapp', name: 'WhatsApp Concierge', url: storeSoc.whatsapp }
+        { key: 'whatsapp', name: 'WhatsApp Layanan Pelanggan', url: storeSoc.whatsapp }
       ].filter(item => item.url && item.url.trim() !== '' && item.url !== '#');
 
       if (socContainer) {
@@ -12874,7 +12539,6 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         analytics: document.getElementById('tab-nav-analytics'),
         audit: document.getElementById('tab-nav-audit'),
         settings: document.getElementById('tab-nav-settings'),
-        infographics: document.getElementById('tab-nav-infographics')
       };
 
       const mobileSelect = document.getElementById('mobile-admin-tab-select');
@@ -12885,7 +12549,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
 
       if (baseRole === 'Customer Service') {
         ['products', 'coupons', 'bundles', 'content', 'analytics', 'audit', 'settings'].forEach(t => tabs[t] && tabs[t].classList.add('hidden'));
-        ['overview', 'orders', 'returns', 'customers', 'infographics'].forEach(t => tabs[t] && tabs[t].classList.remove('hidden'));
+        ['overview', 'orders', 'returns', 'customers'].forEach(t => tabs[t] && tabs[t].classList.remove('hidden'));
         if (mobileSelect) {
           Array.from(mobileSelect.options).forEach(opt => {
             opt.hidden = ['products', 'coupons', 'bundles', 'content', 'analytics', 'audit', 'settings'].includes(opt.value);
@@ -12893,7 +12557,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         }
       } else if (baseRole === 'Store Manager') {
         ['customers', 'audit', 'settings'].forEach(t => tabs[t] && tabs[t].classList.add('hidden'));
-        ['overview', 'products', 'orders', 'returns', 'coupons', 'bundles', 'content', 'analytics', 'infographics'].forEach(t => tabs[t] && tabs[t].classList.remove('hidden'));
+        ['overview', 'products', 'orders', 'returns', 'coupons', 'bundles', 'content', 'analytics'].forEach(t => tabs[t] && tabs[t].classList.remove('hidden'));
         if (mobileSelect) {
           Array.from(mobileSelect.options).forEach(opt => {
             opt.hidden = ['customers', 'audit', 'settings'].includes(opt.value);
@@ -12963,7 +12627,6 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         case 'analytics': return loadAdminAnalytics();
         case 'audit': return loadAdminAudit();
         case 'settings': return loadAdminSettings();
-        case 'infographics': return loadAdminInfographics();
         default: return Promise.resolve();
       }
     }
@@ -13416,7 +13079,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         const orderDonutEntries = [
           { label: 'Menunggu Pembayaran', value: stBr['Menunggu Pembayaran'] || 0, color: '#D4D4D4' },
           { label: 'Verifikasi Pembayaran', value: stBr['Verifikasi Pembayaran'] || 0, color: '#A3A3A3' },
-          { label: 'Diproses Atelier', value: stBr['Diproses'] || 0, color: '#737373' },
+          { label: 'Diproses', value: stBr['Diproses'] || 0, color: '#737373' },
           { label: 'Dikirim (Resi Aktif)', value: stBr['Dikirim'] || 0, color: '#525252' },
           { label: 'Selesai / Terkirim', value: stBr['Selesai'] || 0, color: '#1C1C1C' },
           { label: 'Dibatalkan', value: stBr['Dibatalkan'] || 0, color: '#B91C1C' }
@@ -16086,27 +15749,6 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         AppState.adminHeroSlidesDraft = parsedSlides;
         renderAdminHeroSlidesEditor();
 
-        // Hero Lookbook
-        const previewImg = document.getElementById('cms-hero-preview-img');
-        if (previewImg && cfg.HERO_IMAGE_URL) previewImg.src = cfg.HERO_IMAGE_URL;
-        const hiddenImgUrl = document.getElementById('cms-hero-image-url');
-        if (hiddenImgUrl) hiddenImgUrl.value = cfg.HERO_IMAGE_URL || '';
-
-        document.getElementById('cms-hero-badge').value = cfg.HERO_BADGE || '';
-        document.getElementById('cms-hero-badge-en').value = cfg.HERO_BADGE_EN || '';
-        document.getElementById('cms-hero-title').value = cfg.HERO_TITLE || '';
-        document.getElementById('cms-hero-title-en').value = cfg.HERO_TITLE_EN || '';
-        document.getElementById('cms-hero-desc').value = cfg.HERO_DESC || '';
-        document.getElementById('cms-hero-desc-en').value = cfg.HERO_DESC_EN || '';
-        document.getElementById('cms-hero-cta-explore').value = cfg.HERO_CTA_EXPLORE || '';
-        document.getElementById('cms-hero-cta-explore-en').value = cfg.HERO_CTA_EXPLORE_EN || '';
-        document.getElementById('cms-hero-cta-guide').value = cfg.HERO_CTA_GUIDE || '';
-        document.getElementById('cms-hero-cta-guide-en').value = cfg.HERO_CTA_GUIDE_EN || '';
-        document.getElementById('cms-hero-caption-title').value = cfg.HERO_CAPTION_TITLE || '';
-        document.getElementById('cms-hero-caption-title-en').value = cfg.HERO_CAPTION_TITLE_EN || '';
-        document.getElementById('cms-hero-caption-desc').value = cfg.HERO_CAPTION_DESC || '';
-        document.getElementById('cms-hero-caption-desc-en').value = cfg.HERO_CAPTION_DESC_EN || '';
-
         // Announcement
         document.getElementById('cms-announcement-tag').value = cfg.ANNOUNCEMENT_TAG || '';
         document.getElementById('cms-announcement-tag-en').value = cfg.ANNOUNCEMENT_TAG_EN || '';
@@ -16159,69 +15801,6 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       });
     }
 
-    function uploadHeroImageAction() {
-      const fileInput = document.getElementById('cms-hero-file-input');
-      const statusEl = document.getElementById('cms-hero-upload-status');
-      const btn = document.getElementById('cms-hero-upload-btn');
-
-      if (!fileInput.files || fileInput.files.length === 0) {
-        showToast('Pilih berkas foto lookbook terlebih dahulu.', 'warning');
-        return;
-      }
-
-      const file = fileInput.files[0];
-      statusEl.textContent = 'Membaca berkas...';
-
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        const rawBase64 = e.target.result;
-        statusEl.textContent = 'Mengompresi gambar...';
-
-        const img = new Image();
-        img.onload = function () {
-          const maxDim = 1200;
-          let w = img.width;
-          let h = img.height;
-          if (w > maxDim || h > maxDim) {
-            if (w > h) {
-              h = Math.round((h * maxDim) / w);
-              w = maxDim;
-            } else {
-              w = Math.round((w * maxDim) / h);
-              h = maxDim;
-            }
-          }
-
-          const canvas = document.createElement('canvas');
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, w, h);
-          const compressedBase64 = canvas.toDataURL('image/jpeg', 0.82);
-
-          statusEl.textContent = 'Mengunggah ke Drive...';
-          withButtonLoading(btn, () => {
-            const role = AppState.adminUser ? AppState.adminUser.role : 'Store Manager';
-            return callApi('uploadHeroImage', compressedBase64, 'image/jpeg', 'hero_' + Date.now() + '.jpg', role, false).then(res => {
-              if (res && res.success && res.imageUrl) {
-                document.getElementById('cms-hero-preview-img').src = res.imageUrl;
-                document.getElementById('cms-hero-image-url').value = res.imageUrl;
-                statusEl.textContent = 'Unggah sukses!';
-                showToast('Foto lookbook berhasil diunggah ke Google Drive.', 'success');
-                // Refresh storefront in background
-                loadStorefrontData();
-              } else {
-                statusEl.textContent = 'Gagal';
-                showToast((res && res.message) ? res.message : 'Gagal mengunggah foto ke Drive', 'error');
-              }
-            });
-          });
-        };
-        img.src = rawBase64;
-      };
-      reader.readAsDataURL(file);
-    }
-
     function submitStorefrontContentAction(evt) {
       evt.preventDefault();
       const btn = document.getElementById('cms-save-btn');
@@ -16238,20 +15817,6 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       }
 
       const payload = {
-        HERO_BADGE: document.getElementById('cms-hero-badge').value.trim(),
-        HERO_BADGE_EN: document.getElementById('cms-hero-badge-en').value.trim(),
-        HERO_TITLE: document.getElementById('cms-hero-title').value.trim(),
-        HERO_TITLE_EN: document.getElementById('cms-hero-title-en').value.trim(),
-        HERO_DESC: document.getElementById('cms-hero-desc').value.trim(),
-        HERO_DESC_EN: document.getElementById('cms-hero-desc-en').value.trim(),
-        HERO_CTA_EXPLORE: document.getElementById('cms-hero-cta-explore').value.trim(),
-        HERO_CTA_EXPLORE_EN: document.getElementById('cms-hero-cta-explore-en').value.trim(),
-        HERO_CTA_GUIDE: document.getElementById('cms-hero-cta-guide').value.trim(),
-        HERO_CTA_GUIDE_EN: document.getElementById('cms-hero-cta-guide-en').value.trim(),
-        HERO_CAPTION_TITLE: document.getElementById('cms-hero-caption-title').value.trim(),
-        HERO_CAPTION_TITLE_EN: document.getElementById('cms-hero-caption-title-en').value.trim(),
-        HERO_CAPTION_DESC: document.getElementById('cms-hero-caption-desc').value.trim(),
-        HERO_CAPTION_DESC_EN: document.getElementById('cms-hero-caption-desc-en').value.trim(),
         ANNOUNCEMENT_TAG: document.getElementById('cms-announcement-tag').value.trim(),
         ANNOUNCEMENT_TAG_EN: document.getElementById('cms-announcement-tag-en').value.trim(),
         ANNOUNCEMENT_TITLE: document.getElementById('cms-announcement-title').value.trim(),
@@ -16272,10 +15837,6 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         WA_CS_PRODUCT_TEMPLATE_EN: (document.getElementById('cms-wa-cs-prod-en')?.value || '').trim()
       };
 
-      const heroImgUrl = document.getElementById('cms-hero-image-url').value;
-      if (heroImgUrl) {
-        payload.HERO_IMAGE_URL = heroImgUrl;
-      }
 
       const role = AppState.adminUser ? AppState.adminUser.role : 'Store Manager';
       withButtonLoading(btn, () => {
@@ -16753,226 +16314,6 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       });
     }
 
-    // 35B. Plain-Language Role-Scoped Operational Guide & Interactive Infographics Controller (Tab 12)
-    const ADMIN_GUIDE_TX_STAGES = [
-      { step: 'TAHAP 01', lane: 'buyer', laneLabel: 'Pembeli', title: 'Buka Link Bio & Pilih Busana', summary: 'Pelanggan masuk lewat halaman Link Bio atau toko utama, melihat foto warna dan detail bahan, lalu memakai Kalkulator Ukuran untuk memilih size pas.', tips: 'Pastikan foto produk jelas, stok varian sesuai gudang, dan harga promo sudah benar.', targetTab: 'products' },
-      { step: 'TAHAP 02', lane: 'buyer', laneLabel: 'Pembeli', title: 'Tas Belanja, Promo & Pilih Kirim', summary: 'Pelanggan memasukkan kupon promo, mengisi alamat lengkap 38 provinsi, lalu memilih Kurir Reguler/Ekspres atau layanan Jastip.', tips: 'Cek kupon aktif di menu Kupon & Promo dan pastikan tarif Jastip atau gratis ongkir sesuai.', targetTab: 'coupons' },
-      { step: 'TAHAP 03', lane: 'buyer', laneLabel: 'Pembeli', title: 'Pesan & Stok Terkunci Otomatis', summary: 'Saat pelanggan menekan tombol Pesan, sistem mencatat nomor invoice dan mengurangi stok agar tidak ada dua orang berebut barang terakhir.', tips: 'Pesanan baru langsung muncul di menu Pesanan dengan status Menunggu Pembayaran.', targetTab: 'orders' },
-      { step: 'TAHAP 04', lane: 'buyer', laneLabel: 'Pembeli', title: 'Kirim Ringkasan ke WhatsApp Toko', summary: 'Pelanggan langsung diarahkan ke chat WhatsApp resmi dengan ringkasan barang, total tagihan, dan nomor invoice siap kirim.', tips: 'Balas cepat dengan nomor rekening resmi studio dan estimasi pengiriman.', targetTab: 'orders' },
-      { step: 'TAHAP 05', lane: 'buyer', laneLabel: 'Pembeli', title: 'Unggah Bukti Transfer Pembayaran', summary: 'Pelanggan membuka menu Lacak Pesanan, memasukkan nomor invoice, dan mengunggah foto struk transfer agar segera dicek tim.', tips: 'Status otomatis berubah menjadi Verifikasi Pembayaran setelah foto diunggah.', targetTab: 'orders' },
-      { step: 'TAHAP 06', lane: 'seller', laneLabel: 'Tim Toko', title: 'Cek Pembayaran & Atur Ongkos Kirim', summary: 'Tim memeriksa kecocokan foto bukti bayar dengan mutasi bank. Jika memakai ongkir khusus atau Jastip, Manager dapat menyesuaikan nominal ongkir sebelum diproses.', tips: 'Klik tombol Proses di baris pesanan begitu dana terkonfirmasi masuk.', targetTab: 'orders' },
-      { step: 'TAHAP 07', lane: 'seller', laneLabel: 'Tim Toko', title: 'Cetak Label & Masukkan Nomor Resi', summary: 'Gudang menempelkan hangtag barcode, mengemas paket rapi, lalu tim mengisi nama kurir dan nomor resi pengiriman di menu Pesanan.', tips: 'Status pesanan berubah ke Dikirim dan pelanggan bisa memantau progresnya.', targetTab: 'orders' },
-      { step: 'TAHAP 08', lane: 'seller', laneLabel: 'Tim Toko', title: 'Paket Diterima & Pesanan Selesai', summary: 'Saat kurir menandai paket Terkirim, pesanan otomatis selesai dan catatan belanja pelanggan ikut bertambah.', tips: 'Ucapkan terima kasih dan tawarkan bantuan apabila perlu tukar ukuran.', targetTab: 'customers' },
-      { step: 'TAHAP 09', lane: 'exception', laneLabel: 'Batal & Retur', title: 'Pembatalan & Tukar Ukuran 3 Hari', summary: 'Jika pesanan dibatalkan oleh Manager/Pemilik, stok otomatis kembali utuh. Pengajuan tukar ukuran pelanggan ditinjau di menu Retur.', tips: 'Pastikan barang yang ditukar masih berhangtag utuh dan belum dicuci.', targetTab: 'returns' }
-    ];
-
-    const ADMIN_GUIDE_RBAC_TABS = [
-      { num: 'MENU 01', name: 'Ringkasan & KPI', desc: 'Melihat antrean kerja harian, jumlah pesanan masuk, pengiriman berjalan, serta ringkasan omzet (khusus Manager & Pemilik).', access: { 'Super Admin': 'Penuh + Unduh Laporan', 'Store Manager': 'Penuh', 'Customer Service': 'Hanya Operasional (Tanpa Omzet)' }, tips: 'Buka setiap pagi untuk cek pesanan yang menunggu verifikasi bayar atau resi.' },
-      { num: 'MENU 02', name: 'Produk & Varian', desc: 'Menambah produk baru, mengatur harga diskon, mengunggah foto per warna, memperbarui stok ukuran, dan mencetak hangtag barcode.', access: { 'Super Admin': 'Penuh', 'Store Manager': 'Penuh', 'Customer Service': 'Tidak Tersedia' }, tips: 'Gunakan filter Stok Menipis agar ukuran populer tidak sampai kosong.' },
-      { num: 'MENU 03', name: 'Pesanan', desc: 'Memeriksa foto bukti transfer pelanggan, mengubah status ke Diproses, memasukkan nomor resi kurir, serta membatalkan pesanan (Manager/Pemilik).', access: { 'Super Admin': 'Penuh + Batal & Ongkir', 'Store Manager': 'Penuh + Batal & Ongkir', 'Customer Service': 'Cek Bukti & Input Resi' }, tips: 'Selalu periksa nominal transfer sebelum memindahkan pesanan ke Diproses.' },
-      { num: 'MENU 04', name: 'Retur & Tukar Ukuran', desc: 'Menerima atau menolak pengajuan tukar ukuran dalam 3 hari setelah barang tiba beserta catatan instruksi kirim balik.', access: { 'Super Admin': 'Penuh', 'Store Manager': 'Penuh', 'Customer Service': 'Penuh' }, tips: 'Pastikan stok ukuran pengganti masih tersedia sebelum menyetujui retur.' },
-      { num: 'MENU 05', name: 'Kupon & Promo', desc: 'Membuat kode diskon persentase, potongan rupiah, Beli X Gratis Y (BOGO), promo khusus Web/Linktree, promo Follow Sosmed, dan gratis ongkir.', access: { 'Super Admin': 'Penuh', 'Store Manager': 'Penuh', 'Customer Service': 'Tidak Tersedia' }, tips: 'Nonaktifkan kupon yang sudah selesai agar tidak muncul di tas belanja.' },
-      { num: 'MENU 06', name: 'Direktori Pelanggan', desc: 'Melihat daftar pelanggan, nomor WhatsApp untuk follow-up, jumlah pesanan, serta mencatat preferensi gaya atau status VIP.', access: { 'Super Admin': 'Penuh', 'Store Manager': 'Disembunyikan', 'Customer Service': 'Penuh' }, tips: 'Catat ukuran langganan atau preferensi warna pelanggan VIP untuk pelayanan personal.' },
-      { num: 'MENU 07', name: 'Flash Sale, Bundle & Event', desc: 'Mengatur paket padanan hemat (BND-001..003), hitung mundur Flash Sale, dan mempublikasikan showcase Event Kolaborasi.', access: { 'Super Admin': 'Penuh', 'Store Manager': 'Penuh', 'Customer Service': 'Tidak Tersedia' }, tips: 'Tiga bundle aktif teratas ikut tampil di bar bawah halaman Link Bio.' },
-      { num: 'MENU 08', name: 'Konten & Tampilan Toko', desc: 'Mengganti slide foto utama, banner pengumuman atas, alamat studio, catatan sebelum order, dan kalimat salam otomatis WhatsApp.', access: { 'Super Admin': 'Penuh', 'Store Manager': 'Penuh', 'Customer Service': 'Tidak Tersedia' }, tips: 'Selalu isi teks Bahasa Indonesia dan Inggris agar toko dwibahasa tetap rapi.' },
-      { num: 'MENU 09', name: 'Analitik & Provinsi', desc: 'Memantau alur pengunjung hingga beli, peringkat provinsi asal pembeli terbanyak di Indonesia, dan sumber promosi yang paling efektif.', access: { 'Super Admin': 'Penuh', 'Store Manager': 'Tanpa Data Pribadi', 'Customer Service': 'Tidak Tersedia' }, tips: 'Gunakan tabel peringkat provinsi untuk merencanakan stok gudang atau promo ongkir wilayah.' },
-      { num: 'MENU 10', name: 'Log Aktivitas Tim', desc: 'Melihat rekaman siapa saja anggota tim yang mengubah stok, status pesanan, atau pengaturan toko beserta waktunya.', access: { 'Super Admin': 'Penuh', 'Store Manager': 'Tidak Tersedia', 'Customer Service': 'Tidak Tersedia' }, tips: 'Berguna untuk penelusuran jika ada perubahan harga atau status pesanan.' },
-      { num: 'MENU 11', name: 'Pengaturan Toko', desc: 'Mengatur akun staf Manager & CS, tombol Bio Links, biaya Jastip, kartu Share Sosmed, kurir ekspedisi, dan nomor WhatsApp utama.', access: { 'Super Admin': 'Penuh', 'Store Manager': 'Tidak Tersedia', 'Customer Service': 'Tidak Tersedia' }, tips: 'Pastikan setiap akun staf memiliki PIN berbeda agar mudah dilacak.' }
-    ];
-
-    let adminGuideTxFilter = 'all';
-    let adminGuideRoleFilter = 'all';
-
-    function getLoggedInBaseRole() {
-      return getAdminBaseRole(AppState.adminUser ? AppState.adminUser.role : 'Customer Service');
-    }
-
-    function getAllowedGuideRolesForSession(baseRole) {
-      if (baseRole === 'Super Admin') return ['all', 'Super Admin', 'Store Manager', 'Customer Service'];
-      if (baseRole === 'Store Manager') return ['Store Manager', 'Customer Service'];
-      return ['Customer Service'];
-    }
-
-    function loadAdminInfographics() {
-      const baseRole = getAdminBaseRole(AppState.adminUser ? AppState.adminUser.role : '');
-      syncAdminSuperAdminPortalCard(baseRole);
-      const badgeEl = document.getElementById('infographics-role-badge');
-      const subEl = document.getElementById('infographics-role-subtitle');
-      const standaloneLink = document.getElementById('guide-standalone-admin-link');
-      const roleBtnsWrap = document.getElementById('guide-role-buttons-wrap');
-
-      if (badgeEl) badgeEl.textContent = 'Panduan ' + baseRole;
-      if (subEl) {
-        subEl.textContent = baseRole === 'Customer Service'
-          ? 'Panduan tugas khusus Customer Service: melayani chat pelanggan, cek bukti bayar, input resi, dan kelola retur.'
-          : (baseRole === 'Store Manager'
-            ? 'Panduan tugas Store Manager & Customer Service: kelola produk, stok, promo, konten etalase, pesanan, dan retur.'
-            : 'Panduan lengkap seluruh alur toko dan pembagian tugas tim untuk Super Admin, Store Manager, dan Customer Service.');
-      }
-      if (standaloneLink) {
-        const scopeParam = baseRole === 'Customer Service' ? 'cs' : (baseRole === 'Store Manager' ? 'manager' : 'all');
-        standaloneLink.href = 'infografis-alur-admin.html?scope=' + scopeParam;
-        standaloneLink.classList.remove('hidden');
-      }
-
-      const allowedRoles = getAllowedGuideRolesForSession(baseRole);
-      if (!allowedRoles.includes(adminGuideRoleFilter)) {
-        adminGuideRoleFilter = allowedRoles[0];
-      }
-      if (roleBtnsWrap) {
-        const labelMap = {
-          'all': 'Semua Tim (11 Menu)',
-          'Super Admin': 'Super Admin (Pemilik)',
-          'Store Manager': 'Store Manager',
-          'Customer Service': 'Customer Service'
-        };
-        roleBtnsWrap.innerHTML = allowedRoles.map(r => `
-          <button type="button" onclick="selectAdminGuideRole('${r}')" data-guide-role="${r}"
-            class="guide-role-btn px-3 py-1.5 font-semibold rounded-lg">
-            ${escapeHtml(labelMap[r] || r)}
-          </button>
-        `).join('');
-      }
-
-      filterAdminGuideFlow(adminGuideTxFilter);
-      selectAdminGuideRole(adminGuideRoleFilter);
-      return Promise.resolve();
-    }
-
-    function switchAdminInfographicView(viewKey) {
-      const txEl = document.getElementById('guide-view-tx');
-      const admEl = document.getElementById('guide-view-admin');
-      const btnTx = document.getElementById('btn-guide-view-tx');
-      const btnAdm = document.getElementById('btn-guide-view-admin');
-      if (!txEl || !admEl) return;
-
-      if (viewKey === 'admin') {
-        txEl.classList.add('hidden');
-        admEl.classList.remove('hidden');
-        if (btnAdm) btnAdm.className = 'px-3.5 py-2 min-h-[40px] bg-[#1C1C1C] text-white font-semibold border border-[#1C1C1C] rounded-lg';
-        if (btnTx) btnTx.className = 'px-3.5 py-2 min-h-[40px] bg-[#F5F5F5] text-[#1C1C1C] font-semibold border border-[#E5E5E5] rounded-lg hover:border-[#1C1C1C]';
-      } else {
-        admEl.classList.add('hidden');
-        txEl.classList.remove('hidden');
-        if (btnTx) btnTx.className = 'px-3.5 py-2 min-h-[40px] bg-[#1C1C1C] text-white font-semibold border border-[#1C1C1C] rounded-lg';
-        if (btnAdm) btnAdm.className = 'px-3.5 py-2 min-h-[40px] bg-[#F5F5F5] text-[#1C1C1C] font-semibold border border-[#E5E5E5] rounded-lg hover:border-[#1C1C1C]';
-      }
-    }
-
-    function filterAdminGuideFlow(lane) {
-      adminGuideTxFilter = lane || 'all';
-      document.querySelectorAll('.guide-tx-filter-btn').forEach(btn => {
-        const active = btn.getAttribute('data-guide-filter') === adminGuideTxFilter;
-        btn.className = active
-          ? 'guide-tx-filter-btn px-3 py-1.5 bg-[#1C1C1C] text-white font-semibold rounded-lg'
-          : 'guide-tx-filter-btn px-3 py-1.5 bg-[#F5F5F5] text-[#1C1C1C] border border-[#E5E5E5] font-semibold rounded-lg';
-      });
-      const container = document.getElementById('guide-tx-cards');
-      if (!container) return;
-      container.innerHTML = ADMIN_GUIDE_TX_STAGES.map((item, idx) => {
-        const match = adminGuideTxFilter === 'all' || item.lane === adminGuideTxFilter;
-        return '<button type="button" onclick="inspectAdminGuideItem(\'tx\', ' + idx + ')" class="text-left p-3.5 bg-white border border-[#E5E5E5] rounded-lg hover:border-[#1C1C1C] transition-all ' + (match ? '' : 'opacity-35') + '">' +
-          '<div class="flex items-center justify-between gap-2 mb-1.5">' +
-            '<span class="px-2 py-0.5 bg-[#1C1C1C] text-white text-[10px] font-bold uppercase">' + escapeHtml(item.step) + '</span>' +
-            '<span class="text-[10px] font-semibold uppercase text-[#525252]">' + escapeHtml(item.laneLabel) + '</span>' +
-          '</div>' +
-          '<div class="font-display font-bold text-xs uppercase text-[#1C1C1C] mb-1">' + escapeHtml(item.title) + '</div>' +
-          '<div class="text-[11px] text-[#525252]">' + escapeHtml(item.summary) + '</div>' +
-        '</button>';
-      }).join('');
-    }
-
-    function selectAdminGuideRole(roleName) {
-      const baseRole = getLoggedInBaseRole();
-      const allowed = getAllowedGuideRolesForSession(baseRole);
-      adminGuideRoleFilter = allowed.includes(roleName) ? roleName : allowed[0];
-
-      document.querySelectorAll('.guide-role-btn').forEach(btn => {
-        const active = btn.getAttribute('data-guide-role') === adminGuideRoleFilter;
-        btn.className = active
-          ? 'guide-role-btn px-3 py-1.5 bg-[#1C1C1C] text-white font-semibold rounded-lg'
-          : 'guide-role-btn px-3 py-1.5 bg-white text-[#1C1C1C] border border-[#E5E5E5] font-semibold rounded-lg';
-      });
-
-      const descMap = {
-        'all': 'Menampilkan pembagian wewenang seluruh 11 menu kerja Admin Console untuk seluruh tim toko.',
-        'Super Admin': 'Pemilik / Super Admin memiliki kendali penuh termasuk pengaturan akun staf, Link Bio, laporan KPI multi-format, dan log aktivitas.',
-        'Store Manager': 'Store Manager bertanggung jawab mengelola produk, stok, kupon promo, flash sale, event kolaborasi, tampilan etalase, pesanan, dan retur.',
-        'Customer Service': 'Customer Service melayani konsultasi WhatsApp pelanggan, memverifikasi foto bukti transfer, mengisi nomor resi pengiriman, dan menangani retur tukar ukuran.'
-      };
-      const descEl = document.getElementById('guide-role-desc');
-      if (descEl) descEl.textContent = descMap[adminGuideRoleFilter] || '';
-
-      const container = document.getElementById('guide-admin-tabs-grid');
-      if (!container) return;
-
-      // Filter strictly so CS only sees CS accessible tabs, Store Manager only sees SM/CS accessible tabs, Super Admin sees all
-      const visibleTabs = ADMIN_GUIDE_RBAC_TABS.map((tab, origIdx) => ({ tab, origIdx })).filter(({ tab }) => {
-        if (baseRole === 'Super Admin') return true;
-        const st = tab.access[baseRole] || 'Tidak Tersedia';
-        return st !== 'Tidak Tersedia' && st !== 'Disembunyikan';
-      });
-
-      container.innerHTML = visibleTabs.map(({ tab, origIdx }) => {
-        let badge = 'Tersedia';
-        let badgeCls = 'bg-[#DCFCE7] text-[#166534]';
-        let dimmed = '';
-        if (adminGuideRoleFilter === 'all') {
-          const cnt = Object.values(tab.access).filter(v => v !== 'Tidak Tersedia' && v !== 'Disembunyikan').length;
-          badge = cnt + ' / 3 Peran';
-          badgeCls = cnt === 3 ? 'bg-[#DCFCE7] text-[#166534]' : (cnt === 2 ? 'bg-[#FEF9C3] text-[#854D0E]' : 'bg-[#FEE2E2] text-[#991B1B]');
-        } else {
-          const st = tab.access[adminGuideRoleFilter] || 'Tidak Tersedia';
-          badge = st;
-          if (st === 'Tidak Tersedia' || st === 'Disembunyikan') {
-            badgeCls = 'bg-[#FEE2E2] text-[#991B1B]';
-            dimmed = 'opacity-40';
-          } else if (st.indexOf('Tanpa') > -1 || st.indexOf('Hanya') > -1 || st.indexOf('Cek') > -1) {
-            badgeCls = 'bg-[#FEF9C3] text-[#854D0E]';
-          }
-        }
-        return '<button type="button" onclick="inspectAdminGuideItem(\'admin\', ' + origIdx + ')" class="text-left p-3 bg-white border border-[#E5E5E5] rounded-lg hover:border-[#1C1C1C] transition-all ' + dimmed + '">' +
-          '<div class="flex items-center justify-between gap-1 mb-1.5">' +
-            '<span class="px-2 py-0.5 bg-[#1C1C1C] text-white text-[10px] font-bold">' + escapeHtml(tab.num) + '</span>' +
-            '<span class="px-1.5 py-0.5 text-[10px] font-bold rounded ' + badgeCls + '">' + escapeHtml(badge) + '</span>' +
-          '</div>' +
-          '<div class="font-display font-bold text-xs uppercase text-[#1C1C1C] mb-1">' + escapeHtml(tab.name) + '</div>' +
-          '<div class="text-[11px] text-[#525252]">' + escapeHtml(tab.desc) + '</div>' +
-        '</button>';
-      }).join('');
-    }
-
-    function inspectAdminGuideItem(kind, idx) {
-      if (kind === 'tx') {
-        const item = ADMIN_GUIDE_TX_STAGES[idx];
-        const box = document.getElementById('guide-tx-inspector');
-        if (!item || !box) return;
-        box.classList.remove('hidden');
-        box.innerHTML = '<div class="flex items-center justify-between"><strong class="font-display uppercase text-sm text-[#1C1C1C]">' + escapeHtml(item.step + ' : ' + item.title) + '</strong>' +
-          '<button type="button" onclick="this.parentElement.parentElement.classList.add(\'hidden\')" class="underline text-[11px] font-semibold">Tutup</button></div>' +
-          '<p class="text-[#1C1C1C]">' + escapeHtml(item.summary) + '</p>' +
-          '<div class="p-2.5 bg-white border border-[#E5E5E5] rounded text-[#1C1C1C]"><strong>Tips Kerja Tim:</strong> ' + escapeHtml(item.tips || '') + '</div>';
-      } else {
-        const tab = ADMIN_GUIDE_RBAC_TABS[idx];
-        const box = document.getElementById('guide-admin-inspector');
-        if (!tab || !box) return;
-        const baseRole = getLoggedInBaseRole();
-        const accessText = baseRole === 'Super Admin'
-          ? ('Super Admin (' + tab.access['Super Admin'] + ') | Store Manager (' + tab.access['Store Manager'] + ') | CS (' + tab.access['Customer Service'] + ')')
-          : (baseRole + ': ' + (tab.access[baseRole] || 'Tersedia'));
-        box.classList.remove('hidden');
-        box.innerHTML = '<div class="flex items-center justify-between"><strong class="font-display uppercase text-sm text-[#1C1C1C]">' + escapeHtml(tab.num + ' : ' + tab.name) + '</strong>' +
-          '<button type="button" onclick="this.parentElement.parentElement.classList.add(\'hidden\')" class="underline text-[11px] font-semibold">Tutup</button></div>' +
-          '<p class="text-[#1C1C1C]">' + escapeHtml(tab.desc) + '</p>' +
-          '<div><strong>Wewenang Akses:</strong> ' + escapeHtml(accessText) + '</div>' +
-          '<div class="p-2.5 bg-white border border-[#E5E5E5] rounded text-[#1C1C1C]"><strong>Panduan Praktis:</strong> ' + escapeHtml(tab.tips || '') + '</div>';
-      }
-    }
-
-    function printInfographicTab() {
-      runScopedPrint('printing-infographic');
-    }
-
     // 36. Global Keyboard Listener (Bulletproof Capture-Phase LIFO Escape Handler R-32)
     let pendingAdminConfirmResolver = null;
 
@@ -17243,7 +16584,6 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
     window.closeAdminLoginModal = closeAdminLoginModal;
     window.adminLoginAction = adminLoginAction;
     window.loadAdminContentTab = loadAdminContentTab;
-    window.uploadHeroImageAction = uploadHeroImageAction;
     window.submitStorefrontContentAction = submitStorefrontContentAction;
     window.parseFlexibleDate = parseFlexibleDate;
     window.formatDateDDMMYYYY = formatDateDDMMYYYY;
@@ -17345,12 +16685,6 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
     window.shareWhatsApp = shareWhatsApp;
     window.copyProductLink = copyProductLink;
     window.shareNative = shareNative;
-    window.loadAdminInfographics = loadAdminInfographics;
-    window.switchAdminInfographicView = switchAdminInfographicView;
-    window.filterAdminGuideFlow = filterAdminGuideFlow;
-    window.selectAdminGuideRole = selectAdminGuideRole;
-    window.inspectAdminGuideItem = inspectAdminGuideItem;
-    window.printInfographicTab = printInfographicTab;
     window.goToStorefrontHome = goToStorefrontHome;
     window.openLinktreeView = openLinktreeView;
     window.handleLinktreeButtonNav = handleLinktreeButtonNav;
