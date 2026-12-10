@@ -1,0 +1,26 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"></head><body>
+<script>
+  (function () {
+    'use strict';
+    var channel = <?!= JSON.stringify(bridgeChannel) ?>;
+    var origins = ['https://croosfaithdevotion.com', 'https://www.croosfaithdevotion.com'];
+    var namespace = 'croosfaithdevotion-api';
+    window.addEventListener('message', function (event) {
+      if (origins.indexOf(event.origin) === -1 || event.source !== window.top) return;
+      var data = event.data;
+      if (!data || data.namespace !== namespace || data.channel !== channel || data.type !== 'request') return;
+      if (typeof data.id !== 'string' || typeof data.method !== 'string' || !Array.isArray(data.args)) return;
+      function reply(result, error) {
+        event.source.postMessage({ namespace: namespace, channel: channel, type: 'response', id: data.id, result: result, error: error }, event.origin);
+      }
+      google.script.run.withSuccessHandler(function (result) { reply(result, null); })
+        .withFailureHandler(function (error) { reply(null, error.message || 'Operasi server gagal.'); })
+        .storefrontRpc(data.method, data.args);
+    });
+    origins.forEach(function (origin) {
+      window.top.postMessage({ namespace: namespace, channel: channel, type: 'ready' }, origin);
+    });
+  })();
+</script>
+</body></html>

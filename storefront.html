@@ -599,12 +599,6 @@
 <body
   class="min-h-full flex flex-col bg-[#FFFFFF] text-[#1C1C1C] antialiased selection:bg-[#1C1C1C] selection:text-[#FFFFFF]">
 
-  <div role="status" aria-live="polite" class="w-full bg-[#1C1C1C] text-[#FFFFFF] px-4 py-2.5 text-center text-xs leading-relaxed">
-    <strong class="font-display uppercase tracking-wider">Pre-production</strong>
-    <span class="mx-1.5" aria-hidden="true">|</span>
-    <span data-i18n="preproduction_banner_note">Etalase terbuka untuk uji klien. Checkout belum mencatat pesanan.</span>
-  </div>
-
   <!-- NOTIFIKASI TOAST MINIMALIS -->
   <div id="toast-container"
     class="fixed top-5 right-5 z-[70] flex flex-col space-y-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
@@ -2890,9 +2884,8 @@
 
           <button type="button" id="cart-checkout-btn" onclick="executeCheckout()"
             class="w-full bg-[#5E5D5D] hover:bg-[#404040] text-[#FFFFFF] py-3.5 min-h-[44px] font-display text-xs font-bold uppercase tracking-widest rounded-xl transition-colors flex items-center justify-center space-x-2 shadow-sm">
-            <span data-i18n="cart_checkout_btn">Uji Checkout (Pesanan Tidak Dicatat)</span>
+            <span data-i18n="cart_checkout_btn">Pesan via WhatsApp Resmi</span>
           </button>
-          <p data-i18n="preproduction_checkout_note" class="mt-2 text-center text-xs leading-relaxed text-[#525252]">Checkout dapat diuji, tetapi backend tidak menyimpan pesanan selama pre-production.</p>
         </div>
 
       </div>
@@ -5916,10 +5909,7 @@
      */
 
     const isGAS = typeof google !== 'undefined' && google.script && google.script.run;
-    if (!isGAS) {
-      document.title = 'croosfaithdevotion | Pre-production';
-      document.body.innerHTML = '<main style="max-width:560px;margin:12vh auto;padding:32px;font:16px/1.6 Arial,sans-serif;color:#f5f5f5;background:#171719;border:1px solid #444;border-radius:16px;text-align:center"><img src="logo.webp" alt="croosfaithdevotion" width="96" height="96" style="border-radius:50%"><h1>Storefront sedang disiapkan</h1><p>Halaman ini hanya tersedia melalui aplikasi pre-production yang tersambung ke Google Sheets.</p><a style="color:#fff" href="https://croosfaithdevotion.com/">Kembali ke croosfaithdevotion.com</a></main>';
-    } else {
+    {
 
     const I18N = {
       "id": {
@@ -6135,9 +6125,7 @@
         "cart_customer_wa": "Nomor WhatsApp (Contoh: 08123456789)",
         "cart_customer_address": "Alamat Pengiriman Lengkap (Jalan, No, RT/RW, Kota, Kode Pos)",
         "cart_customer_notes": "Catatan Khusus untuk Kurir (Opsional)",
-        "cart_checkout_btn": "Uji Checkout (Pesanan Tidak Dicatat)",
-        "preproduction_banner_note": "Etalase terbuka untuk uji klien. Checkout belum mencatat pesanan.",
-        "preproduction_checkout_note": "Checkout dapat diuji, tetapi backend tidak menyimpan pesanan selama pre-production.",
+        "cart_checkout_btn": "Pesan via WhatsApp Resmi",
         "cart_checkout_dual_notice": "Transaksi luar negeri diproses dengan kurs terkini dan konfirmasi admin WhatsApp.",
         "tracker_title": "Lacak Status Pesanan",
         "tracker_subtitle": "Masukkan nomor invoice pesanan Anda untuk memeriksa progres dan mengunggah bukti pembayaran.",
@@ -6511,9 +6499,7 @@
         "cart_customer_wa": "WhatsApp Number (e.g. +628123456789)",
         "cart_customer_address": "Complete Shipping Address (Street, Unit, City, Postal Code, Country)",
         "cart_customer_notes": "Special Courier Instructions (Optional)",
-        "cart_checkout_btn": "Test Checkout (Order Not Recorded)",
-        "preproduction_banner_note": "The storefront is open for client testing. Checkout does not record orders.",
-        "preproduction_checkout_note": "You can test checkout, but the backend will not save an order during pre-production.",
+        "cart_checkout_btn": "Checkout via Official WhatsApp",
         "cart_checkout_dual_notice": "International payments are calculated at live exchange rates and confirmed with atelier concierge.",
         "tracker_title": "Track Your Order",
         "tracker_subtitle": "Enter your invoice number and registered WhatsApp number to view real-time fulfillment status.",
@@ -6924,10 +6910,65 @@
         });
     }
 
-    // 7. Unified API Caller (Apps Script only, fail-closed)
+    const STOREFRONT_API = 'https://script.google.com/macros/s/AKfycbxXmX6kufouOelu5TMIRqCwFKA3Bfrq0YccngKBoCixLVUDZSNkXBU7PQiWEE0PQ94C/exec';
+    let apiConnection;
+    let apiRequestSequence = 0;
+    const apiPending = new Map();
+    function connectStorefrontApi() {
+      if (apiConnection) return apiConnection;
+      apiConnection = new Promise((resolve, reject) => {
+        const channel = Array.from(crypto.getRandomValues(new Uint8Array(32)), n => n.toString(16).padStart(2, '0')).join('');
+        const frame = document.createElement('iframe');
+        frame.hidden = true;
+        frame.title = 'Koneksi server croosfaithdevotion';
+        frame.referrerPolicy = 'strict-origin';
+        let remote;
+        const timer = setTimeout(() => {
+          window.removeEventListener('message', receive);
+          frame.remove();
+          apiConnection = null;
+          reject(new Error('Koneksi server belum tersedia. Muat ulang halaman untuk mencoba lagi.'));
+        }, 45000);
+        function receive(event) {
+          if (!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(event.origin)) return;
+          const data = event.data;
+          if (!data || data.channel !== channel || data.namespace !== 'croosfaithdevotion-api') return;
+          if (data.type === 'ready' && !remote) {
+            remote = { source: event.source, origin: event.origin, channel };
+            clearTimeout(timer);
+            resolve(remote);
+          } else if (remote && event.source === remote.source && data.type === 'response') {
+            const pending = apiPending.get(data.id);
+            if (!pending) return;
+            clearTimeout(pending.timer);
+            apiPending.delete(data.id);
+            if (data.error) pending.reject(new Error(data.error));
+            else pending.resolve(data.result);
+          }
+        }
+        window.addEventListener('message', receive);
+        frame.src = STOREFRONT_API + '?bridge=1&channel=' + channel;
+        document.body.appendChild(frame);
+      });
+      return apiConnection;
+    }
+    async function storefrontTransport(method, args) {
+      const remote = await connectStorefrontApi();
+      return new Promise((resolve, reject) => {
+        const id = String(++apiRequestSequence);
+        const timer = setTimeout(() => {
+          apiPending.delete(id);
+          reject(new Error('Server belum mengonfirmasi hasil operasi. Periksa status pesanan sebelum mencoba kembali.'));
+        }, 120000);
+        apiPending.set(id, { resolve, reject, timer });
+        remote.source.postMessage({ namespace: 'croosfaithdevotion-api', channel: remote.channel, type: 'request', id, method, args }, remote.origin);
+      });
+    }
+
+    // API calls carry the authenticated session for protected operations.
     function callApi(methodName, ...args) {
       return new Promise((resolve, reject) => {
-        if (isGAS && google.script.run[methodName]) {
+        {
           const sessionProtectedArity = {
             uploadProductImage: 6,
             testShippingProvider: 2,
@@ -6970,11 +7011,11 @@
             }
             args[expectedArgs] = AppState.adminUser ? (AppState.adminUser.sessionToken || '') : '';
           }
-          google.script.run
-            .withSuccessHandler(resolve)
-            .withFailureHandler(reject)[methodName](...args);
-        } else {
-          reject(new Error('Backend Google Apps Script tidak tersedia. Tidak ada mode simulasi untuk transaksi atau data.'));
+          if (isGAS) {
+            google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[methodName](...args);
+          } else {
+            storefrontTransport(methodName, args).then(resolve, reject);
+          }
         }
       });
     }
@@ -12729,12 +12770,6 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       const errEl = document.getElementById('admin-login-error');
       const btn = document.getElementById('admin-login-btn');
 
-      if (!isGAS) {
-        errEl.textContent = 'Login admin hanya tersedia melalui Web App Google Apps Script.';
-        errEl.classList.remove('hidden');
-        return;
-      }
-
       withButtonLoading(btn, () => {
         return callApi('adminLogin', pin, operatorName).then(res => {
           if (res && res.success) {
@@ -12768,7 +12803,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
     function logoutAdmin() {
       stopAdminInactivityTimer();
       const sessionToken = AppState.adminUser ? AppState.adminUser.sessionToken : '';
-      if (isGAS && sessionToken) {
+      if (sessionToken) {
         callApi('adminLogout', sessionToken).catch(() => {});
       }
       AppState.adminUser = null;

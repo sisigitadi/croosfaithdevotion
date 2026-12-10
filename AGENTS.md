@@ -7,16 +7,15 @@
 
 ---
 
-## Override Status Proyek: Pre-production
+## Override Status Proyek: Production
 
-Instruksi ini mengesampingkan bagian blueprint v3.2 di bawah apabila bertentangan dengan status proyek saat ini.
+Pemilik menginstruksikan go live production pada 10 Desember 2026. Instruksi ini menggantikan aturan pre-production sebelumnya.
 
-- Stage resmi adalah **Pre-production**, bukan demo. `index.html` meneruskan pengunjung domain ke storefront publik `storefront.html` melalui Apps Script HTML Service. Klien dapat menguji katalog dan keranjang tanpa login admin.
-- Dilarang membawa `MockDB`, mock API, transaksi contoh, fallback simulasi, maupun angka analitik rekaan ke build mana pun.
-- `setup.gs` dan salinan initializer di `code.gs` tidak boleh menambah produk, varian, kampanye, kupon, pelanggan, order, retur, atau event contoh. Setup hanya membuat skema dan konfigurasi netral serta mempertahankan row lama.
-- `CROOSFAITH_CLIENT_TEST_MODE` harus tetap `true` selama pengujian klien. Backend menolak pencatatan order meskipun baris `PREPRODUCTION_MODE` lama di Sheets bernilai berbeda.
-- Data lama pada spreadsheet hasil copy belum tentu data Croosfaithdevotion. Jangan menghapus/mengubahnya tanpa audit dan persetujuan pemilik.
-- Revisi source lokal tidak otomatis mengubah GitHub Pages maupun deployment Web App. Catat keduanya sebagai belum diterbitkan sampai deploy terverifikasi.
+- Storefront wajib dirender pada domain `croosfaithdevotion.com`, tanpa pengalihan halaman utama ke Apps Script.
+- `index.html` dan `storefront.html` harus identik; runtime GAS dapat memakai `google.script.run`, runtime domain memakai `bridge.html` dengan allowlist origin/channel dan daftar operasi server eksplisit.
+- `CROOSFAITH_CLIENT_TEST_MODE=false` mengaktifkan order nyata. Validasi stok, harga, ongkir, PIN/session, dan RBAC tetap wajib.
+- Dilarang memakai MockDB, sukses tiruan, atau seed contoh. Setup mempertahankan row lama.
+- Audit dan revisi tetap berlanjut. Data salinan belum otomatis disahkan sebagai isi bisnis resmi.
 
 ## 1. STRUKTUR & PERAN BERKAS REPOSITORI
 

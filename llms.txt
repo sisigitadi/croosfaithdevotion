@@ -1,10 +1,8 @@
 # croosfaithdevotion
 
-> croosfaithdevotion is in pre-production client testing. The public storefront is open for catalog, cart, and checkout validation. Order submission is locked and does not write to Google Sheets.
+> Storefront produksi croosfaithdevotion untuk katalog, keranjang, pemesanan, dan layanan pelanggan.
 
-## Pre-production application
+- [Storefront](https://croosfaithdevotion.com/): Bio links dan navigasi katalog.
+- [Katalog](https://croosfaithdevotion.com/?view=home): Produk dan paket yang dikonfigurasi dalam database toko.
 
-- [Client test storefront](https://croosfaithdevotion.com/): Public pre-production storefront for reviewing the current catalog and cart.
-- [Google Apps Script runtime](https://script.google.com/macros/s/AKfycbxXmX6kufouOelu5TMIRqCwFKA3Bfrq0YccngKBoCixLVUDZSNkXBU7PQiWEE0PQ94C/exec?view=home): Pre-production application connected to the project's Google Sheets database.
-
-Checkout validation is available, but order creation is deliberately locked during client testing.
+Status produksi diaktifkan pemilik pada 10 Desember 2026. Isi katalog, kebijakan, dan kontak dapat direvisi melalui audit berkelanjutan.

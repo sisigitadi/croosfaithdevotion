@@ -26,8 +26,8 @@
 // 1. COLUMN INDEX CONSTANTS (Zero-Based Mapping for 10 Sheets v2.0)
 // ================================================================================
 
-// Public client preview remains order-locked until a reviewed production release.
-var CROOSFAITH_CLIENT_TEST_MODE = true;
+// Production release explicitly approved by the project owner.
+var CROOSFAITH_CLIENT_TEST_MODE = false;
 
 var COL_PRODUCTS = {
   ID: 0,
@@ -256,7 +256,7 @@ function resolveDynamicOgMetadata_(params) {
 
   var brandName = settings['BRAND_NAME'] || 'croosfaithdevotion';
   var baseUrl = (settings['STORE_BASE_URL'] || 'https://croosfaithdevotion.com').replace(/\/+$/, '');
-  if (CROOSFAITH_CLIENT_TEST_MODE || String(settings['PREPRODUCTION_MODE'] || 'TRUE').toUpperCase() !== 'FALSE') {
+  if (CROOSFAITH_CLIENT_TEST_MODE) {
     return {
       title: brandName + ' | Pre-production',
       description: 'Storefront croosfaithdevotion terbuka untuk uji klien. Checkout belum mencatat pesanan.',
@@ -419,6 +419,13 @@ function injectOgMetaTagsIntoHtml_(htmlStr, ogMeta) {
  */
 function doGet(e) {
   var params = (e && e.parameter) ? e.parameter : {};
+  if (params.bridge === '1') {
+    var channel = String(params.channel || '');
+    if (!/^[a-f0-9]{64}$/.test(channel)) return HtmlService.createHtmlOutput('Invalid connection');
+    var bridgeTemplate = HtmlService.createTemplateFromFile('bridge');
+    bridgeTemplate.bridgeChannel = channel;
+    return bridgeTemplate.evaluate().setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  }
   var ogMeta = resolveDynamicOgMetadata_(params);
   var htmlOutput;
   try {
@@ -752,6 +759,7 @@ function getPublicConfig() {
       }
     }
 
+    publicConfig['PREPRODUCTION_MODE'] = CROOSFAITH_CLIENT_TEST_MODE ? 'TRUE' : 'FALSE';
     publicConfig['SHIPPING_PROVIDER'] = dict['SHIPPING_PROVIDER'] || 'AUTO';
     publicConfig['RAJAONGKIR_CONFIGURED'] = Boolean(dict['RAJAONGKIR_API_KEY'] && String(dict['RAJAONGKIR_API_KEY']).trim() !== '');
     publicConfig['BITESHIP_CONFIGURED'] = Boolean(dict['BITESHIP_API_KEY'] && String(dict['BITESHIP_API_KEY']).trim() !== '');
@@ -1502,7 +1510,7 @@ function createOrder(payload) {
     }
 
     var settings = loadSettingsDictionary_();
-    if (CROOSFAITH_CLIENT_TEST_MODE || String(settings['PREPRODUCTION_MODE'] || 'TRUE').toUpperCase() !== 'FALSE') {
+    if (CROOSFAITH_CLIENT_TEST_MODE) {
       return { success: false, message: 'Checkout masih terkunci selama uji klien pre-production. Pesanan tidak dicatat.' };
     }
 
@@ -5693,7 +5701,7 @@ function seedDatabase_() {
   var existingKeys = getExistingColumnValues_(settingsSheet, 0);
   var neutralSettings = [
     ['BRAND_NAME', 'croosfaithdevotion', 'Nama brand'],
-    ['PREPRODUCTION_MODE', 'TRUE', 'Transaksi dinonaktifkan sampai konfigurasi dan UAT disetujui'],
+    ['PREPRODUCTION_MODE', 'FALSE', 'Produksi diaktifkan atas persetujuan pemilik'],
     ['WA_NUMBER', '', 'Nomor WhatsApp resmi; isi sebelum checkout diaktifkan'],
     ['CURRENCY_PREFIX', 'Rp ', 'Prefiks mata uang'],
     ['DEFAULT_LANGUAGE', 'id', 'Bahasa antarmuka default'],
@@ -5749,4 +5757,61 @@ function getExistingColumnValues_(sheet, colIndex) {
     values.push(data[i][0]);
   }
   return values;
+}
+
+// Only published operations are callable from the storefront transport.
+function storefrontRpc(method, args) {
+  var methods = {
+    getPublicConfig: getPublicConfig,
+    getProducts: getProducts,
+    getProductDetail: getProductDetail,
+    getActiveCampaigns: getActiveCampaigns,
+    getPublicCoupons: getPublicCoupons,
+    validateCoupon: validateCoupon,
+    searchShippingDestination: searchShippingDestination,
+    calculateLiveShippingRates: calculateLiveShippingRates,
+    createOrder: createOrder,
+    lookupOrder: lookupOrder,
+    uploadPaymentProof: uploadPaymentProof,
+    submitReturn: submitReturn,
+    logEvent: logEvent,
+    adminLogin: adminLogin,
+    adminLogout: adminLogout,
+    uploadProductImage: uploadProductImage,
+    testShippingProvider: testShippingProvider,
+    getAdminDashboard: getAdminDashboard,
+    getOrders: getOrders,
+    updateOrderStatus: updateOrderStatus,
+    updateOrderShipping: updateOrderShipping,
+    addProduct: addProduct,
+    updateProduct: updateProduct,
+    addVariant: addVariant,
+    updateVariant: updateVariant,
+    deleteProduct: deleteProduct,
+    deleteVariant: deleteVariant,
+    updateVariantStock: updateVariantStock,
+    getCoupons: getCoupons,
+    addCoupon: addCoupon,
+    updateCoupon: updateCoupon,
+    getCustomers: getCustomers,
+    getCampaigns: getCampaigns,
+    addCampaign: addCampaign,
+    updateCampaign: updateCampaign,
+    deleteCampaign: deleteCampaign,
+    uploadBundleImage: uploadBundleImage,
+    getReturns: getReturns,
+    updateReturn: updateReturn,
+    getAuditLogs: getAuditLogs,
+    exportOrdersCSV: exportOrdersCSV,
+    exportDashboardToGoogleSheet: exportDashboardToGoogleSheet,
+    getSettings: getSettings,
+    updateSettings: updateSettings,
+    updateStorefrontContent: updateStorefrontContent,
+    uploadHeroImage: uploadHeroImage,
+    getConversionFunnel: getConversionFunnel
+  };
+  if (!Object.prototype.hasOwnProperty.call(methods, method) || !Array.isArray(args) || args.length > 12) {
+    throw new Error("Operasi API tidak diizinkan.");
+  }
+  return methods[method].apply(null, args);
 }

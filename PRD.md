@@ -7,35 +7,16 @@
 
 ---
 
-## Status Saat Ini: Pre-production
+## Status Saat Ini: Production
 
-Implementasi pre-production untuk uji klien dipublikasikan ke GitHub Pages dan deployment Web App Apps Script versi 4. Domain membuka storefront publik; checkout tetap terkunci. Google Sheets tidak ditulis atau dibersihkan.
+Pemilik menginstruksikan go live production pada 10 Desember 2026 agar website dapat diuji sambil diaudit dan direvisi. Halaman utama tetap pada `https://croosfaithdevotion.com/`, tanpa pengalihan navigasi ke Apps Script.
 
-| Elemen | Target | Status saat revisi |
-|---|---|---|
-| Brand | `croosfaithdevotion` | Identitas proyek lokal diselaraskan. |
-| Domain | [croosfaithdevotion.com](https://croosfaithdevotion.com/) | Membuka storefront GAS untuk uji klien. |
-| Repository | [sisigitadi/croosfaithdevotion](https://github.com/sisigitadi/croosfaithdevotion) | Sumber publik GitHub Pages dan shell pengarah ke storefront. |
-| Google Sheets | [croosfaithdevotion DB](https://docs.google.com/spreadsheets/d/1OQLXPtI__Sd4RpePd6ME_wPt8Q0R6uqCsDVQWpVOTdo/edit) | Tetap memakai salinan yang diberikan pemilik. Tidak ada penulisan atau penghapusan data pada revisi ini. Baris lama belum diaudit ulang untuk menentukan mana yang data bisnis resmi. |
-| Apps Script | [Editor project](https://script.google.com/u/0/home/projects/1kGWKRVrlIHxsuWOAm84rkrS2CloMLD-Lg-rLVUGET-s8bN9lkm3QkIC8/edit) | Empat file runtime sudah disinkronkan. Google Sheets tetap utuh. |
-| Web App | [Runtime pre-production](https://script.google.com/macros/s/AKfycbxXmX6kufouOelu5TMIRqCwFKA3Bfrq0YccngKBoCixLVUDZSNkXBU7PQiWEE0PQ94C/exec?view=home) | Deployment versi 4 menyajikan storefront publik; order tetap ditolak di backend. |
-
-### Keputusan teknis pre-production
-
-- Root GitHub Pages mengalihkan pengunjung ke storefront GAS publik pada `?view=home`; URL Apps Script terlihat setelah pengalihan.
-- `storefront.html` menjadi antarmuka khusus Apps Script HTML Service. Jika dibuka sebagai file statis tanpa `google.script.run`, halaman berhenti dengan penjelasan backend diperlukan.
-- Tidak ada fallback `MockDB`, invoice lokal, atau keberhasilan transaksi tiruan. `CROOSFAITH_CLIENT_TEST_MODE` mengunci `createOrder` meskipun pengaturan lama di Sheets berbeda.
-- `setup.gs` dan initializer tertanam di `code.gs` hanya menambahkan pengaturan netral untuk kunci yang belum ada. Tidak ada seed contoh katalog, promo, pelanggan, order, retur, atau event.
-- Database eksternal tidak diubah. Baris seed lama dari salinan AryaStore mungkin masih ada dan tidak boleh dianggap data bisnis Croosfaithdevotion sampai diverifikasi pemilik.
-- Klien dapat menguji katalog, keranjang, dan validasi checkout. Pesanan tidak ditulis ke Sheets dan stok tidak dipotong.
-
-### Temuan deploy yang masih perlu ditangani
-
-1. Domain mengalihkan pengunjung ke origin Google Apps Script, sehingga bilah alamat berubah ke URL Web App.
-2. Runtime tidak ditanam ke iframe domain. Login admin tetap dijaga oleh autentikasi RBAC.
-3. Spreadsheet dan Apps Script adalah salinan project lama. Setup mempertahankan semua row yang ada; pemilik perlu mengaudit data katalog, tarif, promo, customer, order, event, dan kontak sebelum transaksi publik.
-4. `PREPRODUCTION_MODE` harus tetap aktif selama UAT. Jangan menonaktifkannya sebelum nilai konfigurasi nyata, penyimpanan bukti pembayaran, shipping, otorisasi staff, dan alur order diverifikasi.
-5. Revisi pre-production sudah diterbitkan. Halaman domain dan Web App merespons HTTP 200; service worker lama dibersihkan oleh revisi yang terbit.
+- GitHub Pages menyajikan aplikasi lengkap `index.html`, identik dengan `storefront.html` di GAS.
+- Koneksi backend memakai iframe `bridge.html` yang memanggil `storefrontRpc` melalui `google.script.run`. Origin domain, channel acak, dan daftar operasi yang diizinkan divalidasi.
+- Admin memakai PIN dan session server; operasi sensitif tetap ditegakkan oleh RBAC.
+- `CROOSFAITH_CLIENT_TEST_MODE=false` membuka `createOrder`; pesanan sukses menghasilkan invoice, ditulis ke Sheets, dan mengurangi stok nyata.
+- Setup tidak menambahkan data contoh. Row lama dan informasi bisnis pada Sheet tetap perlu ditinjau pemilik selama audit.
+- Brand, repo, Script ID, deployment, spreadsheet, dan aset logo tetap sesuai integrasi yang sudah diberikan pemilik.
 
 ---
 
@@ -212,18 +193,13 @@ Google Spreadsheet (croosfaithdevotion Database Engine)
 
 ## ZONA BAWAH: MASTER CONTEXT & LOGIKA SISTEM TERKINI (LIVING CONTEXT v3.2)
 
-### 1. Arsitektur Tahap Pre-production
+### 1. Arsitektur Production
 
-- **Domain publik**: `index.html` meneruskan pengunjung ke storefront GAS pada route `?view=home`.
-- **Runtime aplikasi**: `code.gs` menyajikan `storefront.html` bagi pengunjung umum. `?admin=1` tetap membuka modal login admin.
-- **API dan database**: `code.gs` menjalankan operasi GAS terhadap spreadsheet yang ditetapkan pemilik. Tidak ada mock API atau fallback data lokal.
-- **Database**: `setup.gs` membuat atau menambahkan header dengan aman dan mengisi pengaturan netral yang belum ada. Baris lama dari salinan project tetap ada sampai pemilik mengauditnya.
-- **Transaksi**: `CROOSFAITH_CLIENT_TEST_MODE` aktif. Backend menolak `createOrder` sampai pemilik menyetujui pembukaan transaksi setelah UAT.
-- **PWA**: registrasi aplikasi PWA admin tidak aktif selama client test. `sw.js` hanya membersihkan worker dan cache storefront versi lama.
+Domain menyajikan storefront lengkap dari GitHub Pages. Aplikasi memakai backend Apps Script melalui iframe koneksi tanpa memindahkan navigasi utama. API dibatasi pada operasi publik dan operasi admin yang memerlukan session. Pembuatan pesanan aktif dengan validasi server, penguncian stok, dan invoice nyata. Google Sheets adalah database yang diberikan pemilik; setup tetap idempotent dan tanpa data contoh.
 
-### 1.1 Peta Sistem Hasil Reverse Engineering
+### 1.1 Peta Sistem
 
-Basis kode adalah **croosfaithdevotion**. Revisi pre-production untuk uji klien sudah diterbitkan ke GitHub Pages dan deployment Apps Script versi 4. Database tidak ditulis atau dibersihkan pada revisi ini.
+Dokumen blueprint fitur di bawah dipertahankan sebagai referensi; status runtime pada bagian atas mengesampingkan catatan pre-production historis.
 
 #### Bagian sistem
 
