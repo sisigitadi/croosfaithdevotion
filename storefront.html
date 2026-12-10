@@ -561,14 +561,7 @@
   <div id="linktree-view" class="hidden min-h-screen w-full bg-[#333333] text-[#FFFFFF] flex flex-col items-center">
     <div class="w-full max-w-screen-sm mx-auto px-4 pt-8 pb-52 flex flex-col items-center">
       <!-- Subtle top bar: Brand mark + ID/EN toggle -->
-      <div class="w-full flex items-center justify-between mb-4">
-        <button type="button" onclick="goToStorefrontHome('all')"
-          class="min-h-[44px] px-2.5 flex items-center gap-1.5 text-[11px] font-display font-bold uppercase tracking-widest text-[#D4D4D4] hover:text-[#FFFFFF] transition-colors">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z" />
-          </svg>
-          <span data-i18n="linktree_open_store">Buka Etalase</span>
-        </button>
+      <div class="w-full flex items-center justify-end mb-4">
         <div class="flex items-center gap-1 bg-[#262626] border border-[#FFFFFF]/20 rounded-full p-1">
           <button type="button" id="lt-lang-id" onclick="setLanguage('id')"
             class="min-h-[34px] px-3 rounded-full text-[11px] font-mono font-bold bg-[#FFFFFF] text-[#1C1C1C] transition-colors">ID</button>
@@ -601,10 +594,7 @@
       <!-- Tautan khusus yang dapat diatur pemilik -->
       <div id="linktree-buttons-list" class="w-full mt-3 space-y-3"></div>
       <section id="linktree-best-sellers" class="hidden w-full mt-6" aria-labelledby="linktree-best-sellers-title"></section>
-      <div id="linktree-marketplaces-row" class="w-full flex flex-row flex-wrap justify-center items-center gap-3 mt-5" aria-label="Marketplace"></div>
-
-      <!-- Social Icons Row -->
-      <div id="linktree-socials-row" class="flex flex-row flex-wrap justify-center items-center gap-3 mt-4" aria-label="Media sosial"></div>
+      <div id="linktree-platform-icons-row" class="w-full flex flex-row flex-wrap justify-center items-center gap-3 mt-5" aria-label="Media sosial dan marketplace"></div>
     </div>
   </div>
 
@@ -5330,7 +5320,6 @@
         "checkout_open_wa_btn": "Buka WhatsApp Sekarang",
         "checkout_copy_inv_btn": "Salin Nomor Invoice",
         "checkout_track_btn": "Lacak / Unggah Bukti Bayar",
-        "linktree_open_store": "Masuk ke Toko Utama",
         "collab_eyebrow": "Kolaborasi &amp; Acara",
         "collab_copy_link": "Salin Tautan Kolaborasi",
         "cart_mode_courier": "Kurir Reguler / Ekspres",
@@ -5664,7 +5653,6 @@
         "checkout_open_wa_btn": "Open WhatsApp Now",
         "checkout_copy_inv_btn": "Copy Invoice Number",
         "checkout_track_btn": "Track Order / Upload Proof",
-        "linktree_open_store": "Enter Full Storefront",
         "collab_eyebrow": "Collaborations &amp; Events",
         "collab_copy_link": "Copy Collaboration Link",
         "cart_mode_courier": "Regular / Express Courier",
@@ -6425,14 +6413,18 @@
 
       const buttonsWrap = document.getElementById('linktree-buttons-list');
       const configuredButtons = Array.isArray(lt.buttons) ? lt.buttons.filter(b => b && entryIsActive(b)) : defaultButtons;
-      const buttons = configuredButtons.filter(button =>
-        !String(button.url || '').includes('#bundles') || (AppState.campaigns.bundles || []).some(bundle => bundle.is_active !== false)
-      );
+      const redundantBioLabels = new Set(['masuk ke toko utama', 'jelajahi toko', 'lihat toko', 'enter full storefront', 'browse the store', 'view store']);
+      const buttons = configuredButtons.filter(button => {
+        const labels = [button.title, button.title_en, button.label, button.label_en]
+          .map(value => String(value || '').trim().toLowerCase().replace(/\s+/g, ' '));
+        if (labels.some(label => redundantBioLabels.has(label))) return false;
+        return !String(button.url || '').includes('#bundles') || (AppState.campaigns.bundles || []).some(bundle => bundle.is_active !== false);
+      });
       const coreNav = document.getElementById('linktree-core-navigation');
       if (coreNav) {
         const coreItems = [
           { label: isEn ? 'Home' : 'Beranda', url: '?view=home', icon: 'home' },
-          { label: isEn ? 'Products' : 'Produk', url: '?view=home#katalog-section', icon: 'shopping-bag' }
+          { label: isEn ? 'View Catalog' : 'Lihat Katalog', url: '?view=home#katalog-section', icon: 'shopping-bag' }
         ];
         coreNav.innerHTML = coreItems.map(item => `
           <a href="${item.url}" onclick="handleLinktreeButtonNav(event, '${item.url}')" class="min-h-[48px] rounded-full bg-white text-[#1C1C1C] font-display text-[11px] sm:text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-[#E5E5E5] transition-colors">
@@ -6473,10 +6465,9 @@
         bestSellersSection.classList.remove('hidden');
         if (bestSellers.length) {
           bestSellersSection.innerHTML = `
-            <div class="flex items-end justify-between gap-3 mb-3 text-left">
+            <div class="flex items-end gap-3 mb-3 text-left">
               <div><p class="font-display text-xs font-bold uppercase tracking-widest">${isEn ? 'Best sellers' : 'Terlaris'}</p>
                 <h2 id="linktree-best-sellers-title" class="text-[11px] text-white/70">${isEn ? 'Popular picks from the store' : 'Pilihan populer dari toko'}</h2></div>
-              <button type="button" onclick="handleLinktreeButtonNav(event, '?view=home#katalog-section')" class="text-[10px] underline underline-offset-4 shrink-0">${isEn ? 'View store' : 'Lihat toko'}</button>
             </div>
             <div class="flex gap-3 overflow-x-auto scrollbar-none pb-2 snap-x">
               ${bestSellers.map(product => {
@@ -6498,13 +6489,12 @@
             <div class="rounded-xl border border-white/25 bg-white/10 p-4 text-left">
               <h2 id="linktree-best-sellers-title" class="font-display text-xs font-bold uppercase tracking-widest">${isEn ? 'Best sellers' : 'Produk terlaris'}</h2>
               <p class="mt-1 text-[11px] text-white/70">${isEn ? 'Featured products will appear here.' : 'Produk pilihan akan tampil di sini.'}</p>
-              <button type="button" onclick="handleLinktreeButtonNav(event, '?view=home#katalog-section')" class="mt-3 text-[10px] underline underline-offset-4">${isEn ? 'Browse the store' : 'Jelajahi toko'}</button>
             </div>`;
         }
       }
 
-      const socialsRow = document.getElementById('linktree-socials-row');
-      if (socialsRow) {
+      const platformIconsRow = document.getElementById('linktree-platform-icons-row');
+      if (platformIconsRow) {
         let soc = {};
         try {
           soc = cfg.SOCIAL_LINKS_JSON
@@ -6519,16 +6509,13 @@
           { key: 'pinterest', label: 'Pinterest', url: soc.pinterest },
           { key: 'whatsapp', label: 'WhatsApp', url: soc.whatsapp }
         ].map(x => ({ ...x, url: normalizeExternalLink(x.url) })).filter(x => x.url);
-        socialsRow.innerHTML = entries.map(x => `
+        const socialLinks = entries.map(x => `
           <a href="${escapeHtml(x.url)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(x.label)}" title="${escapeHtml(x.label)}"
             class="group w-12 h-12 rounded-full border border-white/40 text-white hover:bg-white hover:text-[#1C1C1C] flex items-center justify-center transition-colors">
             ${getBrandIconMarkup(x.key)}
           </a>
-        `).join('');
-      }
+        `);
 
-      const marketplaceRow = document.getElementById('linktree-marketplaces-row');
-      if (marketplaceRow) {
         let marketplaces = {};
         try {
           marketplaces = cfg.MARKETPLACE_LINKS_JSON
@@ -6538,11 +6525,12 @@
         const platformLabels = { shopee: 'Shopee', tokopedia: 'Tokopedia', tiktokshop: 'TikTok Shop', lazada: 'Lazada', zalora: 'ZALORA' };
         const platformIcons = { shopee: 'shopee', tokopedia: 'tokopedia', tiktokshop: 'tiktok', lazada: 'lazada' };
         const entries = Object.keys(platformLabels).map(key => ({ key, label: platformLabels[key], icon: platformIcons[key], url: normalizeExternalLink(marketplaces[key]) })).filter(x => x.url);
-        marketplaceRow.innerHTML = entries.map(x => `
+        const marketplaceLinks = entries.map(x => `
           <a href="${escapeHtml(x.url)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(x.label)}" title="${escapeHtml(x.label)}"
             class="group w-12 h-12 rounded-full border border-white/40 text-white hover:bg-white hover:text-[#1C1C1C] flex items-center justify-center transition-colors">
             ${getBrandIconMarkup(x.icon || x.key)}
           </a>`).join('');
+        platformIconsRow.innerHTML = [...socialLinks, ...marketplaceLinks].join('');
       }
     }
 
