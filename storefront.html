@@ -12281,7 +12281,11 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       if (!container) return;
       const cat = AppState.sizeGuide.category;
       const isInch = AppState.sizeGuide.unit === 'inch';
-      const rows = SIZE_GUIDE_DATA[cat] || SIZE_GUIDE_DATA.tops;
+      const rows = [];
+      if (!rows.length) {
+        container.innerHTML = '<p class="p-4 text-sm text-[#525252]">' + (AppState.language === 'en' ? 'Official measurements are not configured yet. Ask customer service about this product before choosing a size.' : 'Ukuran resmi belum dikonfigurasi. Tanyakan ukuran produk ini kepada layanan pelanggan sebelum memilih.') + '</p>';
+        return;
+      }
 
       let headers = [];
       if (cat === 'tops') {
