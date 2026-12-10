@@ -362,7 +362,7 @@ Status dalam PRD ini mencerminkan inspeksi source lokal, metadata dan header spr
 | `COLLAB_EVENTS_JSON` | `[{"id":"EVT-001",...}]` | Daftar 3+ acara kolaborasi editorial (`ongoing`, `upcoming`, `archive`) |
 | `STAFF_ACCOUNTS_JSON` | `[{"id":"SM-01",...}]` | Multi-akun Store Manager & Customer Service ber-PIN unik & WhatsApp CS (RAHASIA) |
 | `JASTIP_CONFIG_JSON` | `{"domestic_enabled":true,...}` | Pengaturan biaya Jastip (`base_fee`, `fee_pct`, `min_fee`, `max_fee`, `per_kg`, `payment_modes`, `batch_note`) |
-| `OG_TITLE` / `OG_DESCRIPTION` / `OG_IMAGE_URL` | `croosfaithdevotion...` / `.../og-image.jpg` | Pengaturan OpenGraph global untuk `doGet(e)` dan pratinjau media sosial |
+| `OG_TITLE` / `OG_DESCRIPTION` / `OG_IMAGE_URL` | `Croosfaith Devotion...` / `.../og-image.jpg` | Pengaturan OpenGraph global untuk `doGet(e)` dan pratinjau media sosial |
 | `PRODUCT_OG_OVERRIDES_JSON` | `{}` | Peta override OpenGraph khusus per produk/bundle |
 
 #### Aturan Sanitasi Keamanan `getPublicConfig()`

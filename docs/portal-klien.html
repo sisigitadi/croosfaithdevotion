@@ -1171,7 +1171,7 @@
                 <h3 class="font-display" style="font-size:13px; margin:0 0 10px;">Template Pesan Otomatis Tombol Tanya CS WhatsApp</h3>
                 <p class="hint" style="margin:0 0 10px;">Variabel tersedia: <code>{cs_name}</code>, <code>{store_url}</code>, <code>{product_name}</code>, <code>{product_id}</code>, <code>{color}</code>, <code>{size}</code>, <code>{sku}</code>, <code>{price}</code>, <code>{product_url}</code>.</p>
                 <div class="grid-2">
-                  <div class="field"><label for="f-wa-home-id">Template Tanya CS Beranda (ID)</label><textarea id="f-wa-home-id" name="WA_CS_HOME_TEMPLATE" placeholder="Halo CS croosfaithdevotion ({cs_name}), saya ingin berkonsultasi mengenai koleksi di {store_url}."></textarea></div>
+                  <div class="field"><label for="f-wa-home-id">Template Tanya CS Beranda (ID)</label><textarea id="f-wa-home-id" name="WA_CS_HOME_TEMPLATE" placeholder="Halo CS Croosfaith Devotion ({cs_name}), saya ingin berkonsultasi mengenai koleksi di {store_url}."></textarea></div>
                   <div class="field"><label for="f-wa-home-en">Template Tanya CS Beranda (EN)</label><textarea id="f-wa-home-en" name="WA_CS_HOME_TEMPLATE_EN" placeholder="Hello Croosfaith Devotion CS ({cs_name}), I would like to inquire about items at {store_url}."></textarea></div>
                   <div class="field"><label for="f-wa-prod-id">Template Tanya CS Produk (ID)</label><textarea id="f-wa-prod-id" name="WA_CS_PRODUCT_TEMPLATE" placeholder="Halo CS ({cs_name}), saya tertarik dengan {product_name} ({color}/{size} - {price}) di {product_url}."></textarea></div>
                   <div class="field"><label for="f-wa-prod-en">Template Tanya CS Produk (EN)</label><textarea id="f-wa-prod-en" name="WA_CS_PRODUCT_TEMPLATE_EN" placeholder="Hello CS ({cs_name}), I am interested in {product_name} ({color}/{size} - {price}) at {product_url}."></textarea></div>
@@ -4569,7 +4569,7 @@
       document.getElementById('inv-b-tax').value = '0';
 
       if (kind === 'dp') {
-        document.getElementById('inv-b-title').value = 'Termin DP ' + dpPct + '% Pembuatan Website croosfaithdevotion (' + (proj.client_name || pid) + ')';
+        document.getElementById('inv-b-title').value = 'Termin DP ' + dpPct + '% Pembuatan Website Croosfaith Devotion (' + (proj.client_name || pid) + ')';
         document.getElementById('inv-b-admin-note').value = 'Pembayaran termin DP ' + dpPct + '% sebagai tanda jadi dimulainya konfigurasi sistem.';
         PortalState.invBuilderItems = [{
           description: 'DP ' + dpPct + '% Implementasi Croosfaith Devotion v3.2.0 (' + (com.sow_number || 'SOW') + ')',
@@ -4670,7 +4670,7 @@
       const msg = [
         'Halo ' + (proj.client_name || inv.project_id) + ',',
         '',
-        'Berikut tagihan resmi proyek croosfaithdevotion Anda:',
+        'Berikut tagihan resmi proyek Croosfaith Devotion Anda:',
         '*No. Invoice:* ' + inv.invoice_no,
         '*Tagihan:* ' + (inv.title || '-'),
         '*Total Tagihan:* ' + formatIdr(inv.grand_total),

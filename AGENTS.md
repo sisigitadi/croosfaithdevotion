@@ -292,7 +292,7 @@ Lembar kerja `Settings` pada v3.2 memuat kunci konfigurasi komprehensif (termasu
 | `COLLAB_EVENTS_JSON` | `[{"id":"EVT-001",...}]` | 3+ acara kolaborasi editorial (`ongoing`/`upcoming`/`archive`, galeri & produk terkait) (PUBLIK) |
 | `STAFF_ACCOUNTS_JSON` | `[{"id":"SM-01","role":"Store Manager",...}]` | Multi-akun Store Manager & Customer Service beserta PIN unik & `whatsapp_no` CS (RAHASIA) |
 | `JASTIP_CONFIG_JSON` | `{"domestic_enabled":true,"intl_enabled":true,...}` | Konfigurasi pengiriman Jastip (`base_fee`, `fee_pct`, `min_fee`, `max_fee`, `per_kg`, `payment_modes`, `batch_note`) (PUBLIK) |
-| `OG_TITLE` / `OG_DESCRIPTION` / `OG_IMAGE_URL` | `croosfaithdevotion...` / `.../og-image.jpg` | Parameter OpenGraph default global untuk injeksi server-side `doGet(e)` & Live OG Simulator (PUBLIK) |
+| `OG_TITLE` / `OG_DESCRIPTION` / `OG_IMAGE_URL` | `Croosfaith Devotion...` / `.../og-image.jpg` | Parameter OpenGraph default global untuk injeksi server-side `doGet(e)` & Live OG Simulator (PUBLIK) |
 | `PRODUCT_OG_OVERRIDES_JSON` | `{}` | Override OpenGraph per produk/bundle untuk share preview media sosial (PUBLIK) |
 
 #### Aturan Keamanan Mutlak `getPublicConfig()`
