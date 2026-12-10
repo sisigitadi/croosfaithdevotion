@@ -1,5 +1,9 @@
 # Revisi Produksi Domain Utama
 
+## Konsol staf memakai koneksi native Apps Script
+
+Timeout bridge pada iframe staf muncul kembali setelah reload, meskipun percobaan login versi 8 sempat berhasil. `/staff/` sekarang memuat Web App Apps Script secara langsung dalam frame konsol. Server menandai permintaan `staff=1` untuk membuka login dan menambahkan noindex; `callApi` memakai `google.script.run` native termasuk session token untuk operasi admin. Login staf tidak lagi bergantung pada handshake postMessage storefront. Storefront publik tetap disajikan GitHub Pages. Uji terarah memverifikasi marker staf, noindex, rute publik tanpa marker, login native, serta upload dengan session token. Versi server: 10.
+
 Tanggal: 10 Desember 2026. Disetujui langsung melalui instruksi go live production.
 
 - Storefront lengkap kembali pada domain utama, tanpa redirect navigasi.
