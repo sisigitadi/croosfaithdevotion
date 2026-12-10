@@ -21,10 +21,12 @@
 - Pemeriksaan teks sumber untuk seed sample dan keberhasilan simulasi backend dilakukan; pemeriksaan lanjutan tercatat pada respons penyelesaian.
 - Empat file runtime (`appsscript.json`, `code.gs`, `setup.gs`, `storefront.html`) tersinkron ke Script ID croosfaithdevotion. Deployment Web App yang sama diperbarui ke versi 4.
 - `createOrder` terkunci server-side selama `CROOSFAITH_CLIENT_TEST_MODE`, meskipun baris Settings lama bernilai berbeda.
-- GitHub Pages untuk pengalihan storefront akan diverifikasi setelah commit terbaru diterbitkan.
+- Workflow GitHub Pages untuk commit `56e0e61` selesai dengan status sukses.
+- Browser membuka domain dan beralih ke Web App route `?view=home`; banner pre-production dan katalog tampil untuk uji klien.
+- URL domain, Web App, dan aset `logo.webp` merespons HTTP 200. Google Sheets tidak ditulis atau dibersihkan.
 - Google Sheets tidak ditulis atau dibersihkan.
 
 ## Batas sebelum transaksi produksi
 
-- Row lama pada spreadsheet yang disalin tetap dipertahankan dan belum disahkan sebagai data resmi. Pemilik perlu meninjau catalog, Settings, promo, pesanan, pelanggan, retur, dan event lama sebelum UAT.
+- Browser menampilkan 19 produk dan konfigurasi lama dari Sheet. Karena Sheet adalah salinan AryaStore yang belum diaudit, pemilik perlu mengesahkan katalog, kontak, tarif, kebijakan, dan klaim storefront sebelum mengirim tautan ke klien eksternal.
 - Klien dapat menguji etalase, keranjang, dan validasi checkout. Test order tidak disimpan; buka order creation hanya setelah pemilik menyetujui UAT produksi dan meninjau data, stok, ongkir, pembayaran, serta hak akses.
