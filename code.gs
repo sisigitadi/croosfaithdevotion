@@ -1013,6 +1013,7 @@ function getProducts(filters) {
         total_stock: totalStock,
         available_sizes: availableSizes,
         colors: colorsList,
+        variants: prodVariants,
         variants_count: prodVariants.length
       });
     }
