@@ -1,7 +1,7 @@
 # SOP Operasional Staff Admin Console & Runbook Insiden (v3.2.0)
 
 > **Panduan Kerja Harian Tim Operasional & Penanganan Gangguan**  
-> Sistem: **AryaStore Admin Console PWA (Multi-Account RBAC 12-Tab)**  
+> Sistem: **croosfaithdevotion Admin Console PWA (Multi-Account RBAC 12-Tab)**  
 > Versi Sistem: **v3.2.0** | Checklist Cutover: [`07_CHECKLIST_GO_LIVE_CUTOVER_DAN_ADMIN_PWA.md`](./07_CHECKLIST_GO_LIVE_CUTOVER_DAN_ADMIN_PWA.md)
 
 ---
@@ -39,7 +39,7 @@
 ### B. Store Manager : Akses 8 Tab Operasional + Tab 12 (`Overview`, `Products`, `Orders`, `Returns`, `Coupons`, `Bundles`, `Content`, `Analytics`, `Infographics ?scope=manager`)
 1. **Kelola Katalog 16-Kolom, Harga Coret, Varian SKU & OG Produk (Tab 2 - `Products`)**:
    - Tambah/Edit produk beserta terjemahan `name_en` dan `description_en`, berat gram (`weight_gram`), `material_specs` (bahan, gramasi, fit, perawatan), `compare_at_price` (untuk diskon & tab `DISCOUNT`), dan pratinjau **Live OG Preview** per produk.
-   - Unggah foto utama, `hover_image_url`, dan foto tiap warna ke Google Drive (`ARYASTORE_PRODUCTS`), pantau stok menipis (1-5 unit) & habis (0 unit), serta cetak **Hangtag Barcode (`50mm x 90mm`)**.
+   - Unggah foto utama, `hover_image_url`, dan foto tiap warna ke Google Drive (`CROOSFAITHDEVOTION_PRODUCTS`), pantau stok menipis (1-5 unit) & habis (0 unit), serta cetak **Hangtag Barcode (`50mm x 90mm`)**.
 2. **Kelola 6 Tipe Kupon Promo Masa Depan (Tab 5 - `Coupons`)**:
    - Kelola kupon aktif di `Coupons` (7 kolom `rules_json`) meliputi: `PERCENT`, `FIXED`, `BOGO` (beli X gratis Y), `CHANNEL_EXCLUSIVE` (khusus web/Linktree), `SOCIAL_FOLLOW` (wajib follow sosmed), dan `FREE_SHIPPING` (subsidi ongkir).
 3. **Kelola Flash Sale, 3+ Bundle & Collab Events (Tab 7 - `Bundles & Collab`)**:

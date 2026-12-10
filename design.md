@@ -1,4 +1,4 @@
-# Sistem Desain Visual & Token Desain: AryaStore
+# Sistem Desain Visual & Token Desain: croosfaithdevotion
 
 > **Panduan Resmi Sistem Desain Antarmuka (Design System & Tokens v3.2)**  
 > Estetika: **Monochrome Gallery, Linktree Charcoal (`#333333`) & Streetwear Editorial (Evilfact-inspired)**  
@@ -10,7 +10,7 @@
 ## BAGIAN A: STRATEGI & ANATOMI KONVERSI MONOCHROME GALLERY
 
 ### 1. Karakter Visual & Filosofi Produk
-Platform **AryaStore v3.2** mengusung estetika **Monochrome Gallery** bergaya streetwear editorial kontemporer yang dipadukan dengan gerbang awal **Linktree Landing Page (`#linktree-view` pada `/`)** berlatar matte `#333333`. Antarmuka etalase menempatkan fotografi busana beresolusi tinggi sebagai pusat perhatian di atas kanvas putih bersih (`#FFFFFF`), dibingkai oleh permukaan abu netral lembut (`#F5F5F5`), teks hitam pekat (`#000000`), aksen arang gelap (`#1C1C1C`), dan tombol aksi utama abu solid (`#5E5D5D`). Seluruh etalase toko (`?view=home`), gerbang tautan (`/`), dan Konsol Admin RBAC 12-tab menggunakan satu sistem token visual terpadu agar pengalaman operasional internal dan pengalaman belanja pelanggan konsisten tanpa celah visual.
+Platform **croosfaithdevotion v3.2** mengusung estetika **Monochrome Gallery** bergaya streetwear editorial kontemporer yang dipadukan dengan gerbang awal **Linktree Landing Page (`#linktree-view` pada `/`)** berlatar matte `#333333`. Antarmuka etalase menempatkan fotografi busana beresolusi tinggi sebagai pusat perhatian di atas kanvas putih bersih (`#FFFFFF`), dibingkai oleh permukaan abu netral lembut (`#F5F5F5`), teks hitam pekat (`#000000`), aksen arang gelap (`#1C1C1C`), dan tombol aksi utama abu solid (`#5E5D5D`). Seluruh etalase toko (`?view=home`), gerbang tautan (`/`), dan Konsol Admin RBAC 12-tab menggunakan satu sistem token visual terpadu agar pengalaman operasional internal dan pengalaman belanja pelanggan konsisten tanpa celah visual.
 
 Prinsip panduan visual:
 - **Gerbang Tautan Bio Matte (`#333333`)**: Halaman root `/` menampilkan kolom terpusat `max-w-screen-sm` dengan foto profil lingkaran (`48px` desktop / `64px` `<=1263px`), tombol pil garis putih (`min-h-[56px]`, `rounded-full`, `hover:brightness-90`), video profil 16:9 opsional, deretan ikon sosial, dan dock bawah putih mengambang (`max-w-[480px]`, `rounded-t-2xl`, `shadow-card`) berisi 3 thumbnail bundle (`BND-001`..`BND-003`) + tombol masuk Beranda (`?view=home`).
@@ -73,7 +73,7 @@ Teks Isi, Label UI, Formulir & Angka Tabel: 'Plus Jakarta Sans', system-ui, -app
 ```
 
 #### Skala Ukuran Tipografi:
-- **Wordmark Brand (`ARYASTORE`)**: `Archivo`, italic 800, uppercase, tracking rapat.
+- **Wordmark Brand (`CROOSFAITHDEVOTION`)**: `Archivo`, italic 800, uppercase, tracking rapat.
 - **Display Hero Title**: `Archivo`, 700/800, uppercase, `text-3xl sm:text-5xl tracking-tight leading-tight` di atas gradient scrim gelap pada carousel.
 - **Section & Modal Heading**: `Archivo`, 700, uppercase, `tracking-wide text-xl sm:text-2xl` (`#1C1C1C` / `#000000`).
 - **Navigasi Header & Tab Katalog**: `Archivo`, 600/700, uppercase, `text-xs tracking-wider`.
@@ -105,7 +105,7 @@ Teks Isi, Label UI, Formulir & Angka Tabel: 'Plus Jakarta Sans', system-ui, -app
 ### 1. Header Bertingkat & Overlay Global (`#main-header`)
 - **Conditional Slim Flash Sale Strip (`#top-announcement-bar`)**: Latar `#1C1C1C` teks `#FFFFFF`, menampilkan judul promo berjalan dan hitung mundur hanya saat ada kampanye aktif (`CampaignsAndBundles`), dan tersembunyi bersih saat tidak ada promo aktif.
 - **Desktop Sticky 2-Row White Header (`#FFFFFF`, hairline border `#E5E5E5`)**:
-  - *Baris 1*: Wordmark `ARYASTORE` (terhubung ke `BRAND_NAME`) di posisi tengah; deretan utilitas kanan berisi pemicu Locale Modal (`[ID · IDR ▾]`), ikon Pencarian (`#open-search-btn`), ikon Wishlist beserta lencana angka, ikon Tas Belanja beserta lencana angka, dan ikon Akun/Admin.
+  - *Baris 1*: Wordmark `CROOSFAITHDEVOTION` (terhubung ke `BRAND_NAME`) di posisi tengah; deretan utilitas kanan berisi pemicu Locale Modal (`[ID · IDR ▾]`), ikon Pencarian (`#open-search-btn`), ikon Wishlist beserta lencana angka, ikon Tas Belanja beserta lencana angka, dan ikon Akun/Admin.
   - *Baris 2*: Navigasi utama `Archivo` uppercase (`NEW ARRIVAL`, `BUNDLES & SET`, `COLLECTIONS ▾`, `DISCOUNT`, `SIZE GUIDE`, `TRACK ORDER`). Menu `COLLECTIONS ▾` membuka popover dropdown interaktif (hover, klik, serta keyboard accessible) berisi kategori (`Outerwear`, `Tops`, `Bottoms`, `Footwear`, `Accessories`) dan koleksi (`Best Seller`, `Limited Edition`).
 - **Mobile Header (`56px`) & `#mobile-nav-drawer`**: Tombol berlabel `Menu` dan wordmark di sisi kiri; ikon Search, Wishlist, Cart, dan Account di sisi kanan; `#mobile-nav-drawer` memuat akordeon `Collections` yang dapat dilipat serta kontrol pengalih bahasa/valas.
 - **Search Overlay (`#search-overlay`)**: Overlay layar penuh lebar dengan kotak input pencarian langsung, tag **Popular Search Terms** yang diturunkan dari kategori/badge katalog nyata, hasil pencarian produk instan, dan strip **Recently Viewed** persisten (`localStorage`).
@@ -140,7 +140,7 @@ Teks Isi, Label UI, Formulir & Angka Tabel: 'Plus Jakarta Sans', system-ui, -app
 - **Monochrome Cart Drawer (`#cart-drawer`)**: Lencana hemat garis putus-putus, chip **1-klik kode promo aktif** (`#cart-available-coupons` dari `getPublicCoupons()`, mendukung `BOGO`, `CHANNEL_EXCLUSIVE`, `SOCIAL_FOLLOW` dengan input handle sosial media, dan `FREE_SHIPPING`), formulir alamat lengkap **38 Provinsi Indonesia** (domestik) / wilayah internasional dengan progresif mobile step, opsi **Pengiriman Jastip** dengan rincian tarif + 3 mode pembayaran (`FULL_PREPAID`, `DP_50`, `SPLIT_RUNNER`) + catatan perjalanan, tombol `Move to wishlist`, `Hapus`, stepper pill kuantitas, bilah total menempel `#F5F5F5`, serta modal/banner konfirmasi **WhatsApp Anti-Popup-Blocker** (tombol `<a>` langsung ke `wa.me` + salin invoice).
 - **Floating Action Buttons (`#quick-account-fab` & `#floating-wa-cs-btn`)**: `#quick-account-fab` (`44x44px`, pojok kiri bawah, `#1C1C1C`, `rounded-xl`) untuk `#order-tracker-modal` dan `#floating-wa-cs-btn` (pojok kanan bawah, `min-h-[44px]`, `rounded-xl`) untuk Tanya CS di Beranda; keduanya otomatis bergeser naik di atas `#cookie-consent-banner` ketika banner cookie terlihat.
 - **4-Column Dark Footer (`#1C1C1C`)**:
-  - *Kolom 1*: Wordmark `ARYASTORE`, tautan halus `Bio Links` (`/`), deskripsi atelier (`FOOTER_ABOUT_TEXT`), dan alamat studio (`ATELIER_ADDRESS`).
+  - *Kolom 1*: Wordmark `CROOSFAITHDEVOTION`, tautan halus `Bio Links` (`/`), deskripsi atelier (`FOOTER_ABOUT_TEXT`), dan alamat studio (`ATELIER_ADDRESS`).
   - *Kolom 2*: Tautan `Terms & Conditions` (`terms`, `privacy`, `shipping`, `refund`) yang membuka `#policy-modal` berisi kebijakan dwibahasa dinamis.
   - *Kolom 3*: Lencana metode pembayaran monokrom dan tautan Marketplace resmi.
   - *Kolom 4*: Ikon media sosial bulat putih, kartu QR Website dengan unduh PNG, tombol `Cookie Settings`, serta hak cipta `&copy; 2026 sigitadi.id`.

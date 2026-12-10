@@ -13,11 +13,11 @@ Mohon lengkapi seluruh data di bawah ini agar tim pengembang dapat mengganti dat
 
 | Kunci Konfigurasi | Contoh Default | Data Resmi Klien (Wajib Diisi) |
 |---|---|---|
-| `BRAND_NAME` | `AryaStore` | `[Nama Brand Resmi]` |
+| `BRAND_NAME` | `croosfaithdevotion` | `[Nama Brand Resmi]` |
 | `WA_NUMBER` | `6281234567890` | `[Format 628xxx tanpa + atau spasi]` |
-| `STORE_BASE_URL` | `https://sisigitadi.github.io/AryaStore` | `[Domain / URL Publikasi Toko]` |
+| `STORE_BASE_URL` | `https://croosfaithdevotion.com` | `[Domain / URL Publikasi Toko]` |
 | `ATELIER_ADDRESS` | `Jl. Senopati No. 42, Jakarta Selatan` | `[Alamat Studio / Toko / Gudang]` |
-| `CUSTOMER_CARE_EMAIL` | `concierge@aryastore.id` | `[Email Resmi CS]` |
+| `CUSTOMER_CARE_EMAIL` | Belum dikonfigurasi | `[Email Resmi CS]` |
 | `CUSTOMER_CARE_HOURS` / `_EN` | `Senin - Sabtu: 09.00 - 18.00 WIB` | `[Jam Operasional Layanan (ID & EN)]` |
 | `DEFAULT_LANGUAGE` | `id` | `[id / en]` |
 | `DEFAULT_CURRENCY` | `IDR` | `[IDR / USD / SGD / MYR / dll.]` |
@@ -40,9 +40,9 @@ Mohon lengkapi seluruh data di bawah ini agar tim pengembang dapat mengganti dat
   - Video YouTube Lookbook Opsional (`youtube_embed_url`): `[URL embed atau kosongkan]`
   - Daftar Tombol Tautan (`buttons`, contoh `BTN-01..06`): `[Label ID/EN, Subjudul, URL atau 'wa_cs' untuk buka Chat CS]`
   - Judul Bottom Dock 3 Bundle (`dock_title` / `dock_title_en`): `[Contoh: Paket Pilihan / Curated Bundles]`
-- [ ] **Logo Brand, Favicon & Ikon Admin PWA**:
-  - Logo & Favicon: File vektor `.svg` atau `.png` transparan resolusi tinggi (saat ini memakai [`logo.svg`](../logo.svg) dan [`favicon.svg`](../favicon.svg)).
-  - Ikon Aplikasi Admin PWA (`192 x 192 px` dan `512 x 512 px` PNG): `[Gunakan turunan logo / Lampirkan file PNG]` (menggantikan [`icon-192.png`](../icon-192.png) & [`icon-512.png`](../icon-512.png)).
+- [x] **Logo Brand, Favicon & Ikon Admin PWA**:
+  - Emblem sumber [`logo.webp`](../logo.webp), wordmark [`logo.svg`](../logo.svg), dan favicon [`favicon.png`](../favicon.png) / [`favicon.svg`](../favicon.svg) memakai gambar emblem yang sama.
+  - Ikon aplikasi Admin PWA [`icon-192.png`](../icon-192.png) (192 x 192 px) dan [`icon-512.png`](../icon-512.png) (512 x 512 px) dibuat dari emblem.
 - [ ] **OpenGraph Default (`OG_TITLE`, `OG_DESCRIPTION`, `OG_IMAGE_URL`) & `PRODUCT_OG_OVERRIDES_JSON`**:
   - `OG_TITLE`: `[Judul pratinjau WhatsApp/Sosmed]`
   - `OG_DESCRIPTION`: `[Deskripsi pratinjau 120-155 karakter]`
@@ -140,7 +140,7 @@ Aturan sistem v3.2: **Super Admin terkunci tepat 1 akun**, sedangkan **Store Man
 
 | Item Kredensial | Status | Nilai / Catatan |
 |---|---|---|
-| **Akun Google Pemilik Database** | `[Siap / Belum]` | Email Google tempat Spreadsheet & Drive (`ARYASTORE_PAYMENTS`, `ARYASTORE_PRODUCTS`) akan dibuat: `[email@gmail.com]` |
+| **Akun Google Pemilik Database** | `[Siap / Belum]` | Email Google tempat Spreadsheet & Drive (`CROOSFAITHDEVOTION_PAYMENTS`, `CROOSFAITHDEVOTION_PRODUCTS`) akan dibuat: `[email@gmail.com]` |
 | **Mode Ekspedisi (`SHIPPING_PROVIDER`)** | `[Pilih 1]` | `[AUTO / RAJAONGKIR / BITESHIP / MATRIX]` |
 | **API Key RajaOngkir Komerce v2** (jika pakai) | `[Ada / Tidak]` | `[Diserahkan terpisah]` + ID Kecamatan Asal: `[17470 / ...]` |
 | **API Key Biteship v1** (jika pakai) | `[Ada / Tidak]` | `[Diserahkan terpisah]` + Kode Pos Gudang Asal: `[12190 / ...]` |

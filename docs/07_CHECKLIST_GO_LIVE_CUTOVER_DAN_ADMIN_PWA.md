@@ -1,7 +1,7 @@
 # Checklist Go-Live Cutover, Keamanan Produksi & Panduan Admin PWA (v3.2.0)
 
 > **Verifikasi Akhir Sebelum Peluncuran Publik & Instalasi Aplikasi Admin**  
-> Proyek: **AryaStore E-Commerce Engine v3.2.0**  
+> Proyek: **croosfaithdevotion E-Commerce Engine v3.2.0**  
 > Tampilan Interaktif Portal: [Portal Klien - Halaman Go-Live](./portal-klien.html?page=golive)  
 > Penanggung Jawab: **Tech Lead / Super Admin & Klien** | Tanggal Cutover: `[DD/MM/YYYY]`
 
@@ -77,7 +77,7 @@ Dokumen ini wajib dijalankan berurutan dari Bagian 1 sampai Bagian 7 sebelum tau
    - [ ] Verifikasi akses HTTP 200 untuk [`../robots.txt`](../robots.txt) (memuat izin `Googlebot`, `Bingbot`, `Google-Extended`, `GPTBot`, `OAI-SearchBot`, `ChatGPT-User`, `PerplexityBot`, `ClaudeBot`, `Applebot-Extended`, dan baris `Sitemap:`).
    - [ ] Verifikasi [`../sitemap.xml`](../sitemap.xml) memuat 25 URL lengkap (`/`, `?view=home`, `llms.txt`, `BND-001`..`BND-003`, `PRD-001`..`PRD-019`) dengan tag `hreflang` `id`/`en`.
    - [ ] Verifikasi [`../llms.txt`](../llms.txt) memuat ringkasan katalog, kategori, dan kontak brand sesuai data toko klien (bukan placeholder).
-   - [ ] Verifikasi [`../og-image.jpg`](../og-image.jpg) berukuran `1200 x 630 px`, [`../logo.svg`](../logo.svg), dan [`../favicon.svg`](../favicon.svg) tampil tajam.
+   - [ ] Verifikasi [`../og-image.jpg`](../og-image.jpg) berukuran `1200 x 630 px`, [`../logo.webp`](../logo.webp), [`../logo.svg`](../logo.svg), favicon [`../favicon.png`](../favicon.png), dan ikon PWA [`../icon-192.png`](../icon-192.png) / [`../icon-512.png`](../icon-512.png) tampil jelas.
 2. **Dynamic Server-Side OpenGraph (`doGet(e)`) & Live OG Simulator**:
    - [ ] Buka **Admin Tab 2 (`Products`)** atau **Tab 11 (`Settings`)** dan cek **Live OG Preview Simulator** untuk global (`OG_TITLE`, `OG_DESCRIPTION`, `OG_IMAGE_URL`) maupun override per produk (`PRODUCT_OG_OVERRIDES_JSON`).
    - [ ] Uji URL produksi dengan parameter `?product=PRD-001` dan `?bundle=BND-001` menggunakan *View Source* atau debugger OG (Facebook Sharing Debugger / WhatsApp preview) untuk memastikan tag `<meta property="og:*">` dan `<meta name="twitter:*">` terisi dinamis oleh `doGet(e)`.
@@ -90,7 +90,7 @@ Dokumen ini wajib dijalankan berurutan dari Bagian 1 sampai Bagian 7 sebelum tau
 ## 6. Verifikasi Google Drive, Admin Console 12-Tab & Ekspor KPI
 
 1. **Izin Folder Google Drive**:
-   - [ ] Pastikan folder `ARYASTORE_PAYMENTS` dan `ARYASTORE_PRODUCTS` berada di akun Google pemilik database dan file yang diunggah melalui [`uploadPaymentProof` / `uploadProductImage` / `uploadBundleImage` / `uploadHeroImage`] otomatis memiliki akses *Anyone with link can view*.
+   - [ ] Pastikan folder `CROOSFAITHDEVOTION_PAYMENTS` dan `CROOSFAITHDEVOTION_PRODUCTS` berada di akun Google pemilik database dan file yang diunggah melalui [`uploadPaymentProof` / `uploadProductImage` / `uploadBundleImage` / `uploadHeroImage`] otomatis memiliki akses *Anyone with link can view*.
    - [ ] Uji unggah bukti transfer melalui `#order-tracker-modal` menggunakan kombinasi nomor invoice + nomor WA yang cocok (pastikan ditolak jika nomor WA tidak cocok).
 2. **Verifikasi 12 Tab Admin Console & Role-Scoped Tab 12**:
    - [ ] Login sebagai **Customer Service**: akses 4 tab (`Overview` tersanitasi omzet, `Orders`, `Returns`, `Customers`) + Tab 12 (`?scope=cs`). Pastikan `#admin-superadmin-portal-card` tersembunyi.
@@ -101,19 +101,19 @@ Dokumen ini wajib dijalankan berurutan dari Bagian 1 sampai Bagian 7 sebelum tau
 
 ## 7. Panduan Instalasi Admin Console sebagai Aplikasi PWA (`./?admin=1`)
 
-AryaStore v3.2.0 menyediakan **Admin PWA (Progressive Web App)** yang langsung membuka jendela Login Admin (`./?admin=1`) dengan ikon khusus (`icon-192.png` & `icon-512.png`), manifest (`admin-manifest.webmanifest`), dan Service Worker (`sw.js`) yang mem-bypass domain Google Apps Script agar data pesanan selalu live.
+croosfaithdevotion v3.2.0 menyediakan **Admin PWA (Progressive Web App)** yang langsung membuka jendela Login Admin (`./?admin=1`) dengan ikon khusus (`icon-192.png` & `icon-512.png`), manifest (`admin-manifest.webmanifest`), dan Service Worker (`sw.js`) yang mem-bypass domain Google Apps Script agar data pesanan selalu live.
 
 ### A. Android (Google Chrome / Microsoft Edge)
-1. Buka URL Admin langsung di Chrome Android: `<URL_TOKO>/?admin=1` (contoh: `https://sisigitadi.github.io/AryaStore/?admin=1`).
+1. Buka URL Admin langsung di Chrome Android: `<URL_TOKO>/?admin=1` (contoh: `https://croosfaithdevotion.com/?admin=1`).
 2. Setelah jendela `#admin-login-modal` muncul, ketuk tombol **Install Aplikasi Admin** di dalam modal login atau di header konsol admin setelah masuk (jika browser memunculkan banner *beforeinstallprompt*).
 3. Alternatif manual: ketuk ikon menu titik tiga (`⋮`) di pojok kanan atas Chrome -> pilih **Tambahkan ke layar utama (Add to Home screen)** -> **Install aplikasi**.
-4. Ikon **AryaStore Admin** akan muncul di laci aplikasi Android dalam mode *standalone* tanpa bilah URL browser.
+4. Ikon **croosfaithdevotion Admin** akan muncul di laci aplikasi Android dalam mode *standalone* tanpa bilah URL browser.
 
 ### B. iPhone / iPad (iOS / iPadOS Safari)
 1. Buka `<URL_TOKO>/?admin=1` menggunakan browser **Safari** (wajib Safari pada iOS agar instalasi PWA didukung penuh).
 2. Ketuk tombol **Share** (ikon kotak dengan panah ke atas di bilah bawah/atas Safari).
 3. Gulir ke bawah dan pilih **Tambah ke Layar Utama (Add to Home Screen)**.
-4. Pastikan nama aplikasi terbaca **AryaStore Admin** dan ketuk **Tambah (Add)**.
+4. Pastikan nama aplikasi terbaca **croosfaithdevotion Admin** dan ketuk **Tambah (Add)**.
 5. Jalankan dari ikon di Home Screen untuk membuka Konsol Admin layar penuh.
 
 ### C. Desktop (Windows / macOS : Chrome atau Edge)

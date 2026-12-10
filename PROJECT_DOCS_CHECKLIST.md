@@ -1,4 +1,4 @@
-# Daftar Dokumen Project Development Website: AryaStore E-Commerce Engine
+# Daftar Dokumen Project Development Website: croosfaithdevotion E-Commerce Engine
 
 > **Peta Dokumen End-to-End (Fase 0 Komersial hingga Fase 7 Pemeliharaan)**  
 > Arsitektur: **Serverless Google Apps Script (`code.gs`, `setup.gs`) + Google Sheets (10 Tab) + Dual-View SPA & Admin PWA (`index.html`)**  
@@ -25,7 +25,7 @@ Dokumen ini merangkum seluruh dokumen yang diperlukan dari tahap awal penawaran 
 | [`docs/infografis-klien-editorial-website.html`](./docs/infografis-klien-editorial-website.html) & [`PNG`](./docs/infografis-klien-editorial-website.png) | Diperbarui v3.2 | Infografis visual editorial lookbook alur belanja website (6 tahap detail + foto produk & Tanya CS inline Modal Produk) |
 | [`docs/infografis-klien-editorial-admin.html`](./docs/infografis-klien-editorial-admin.html) & [`PNG`](./docs/infografis-klien-editorial-admin.png) | Diperbarui v3.2 | Infografis visual editorial lookbook alur kerja, akses `?admin=1` & hak akses 3 peran Admin Console untuk klien |
 | [`docs/infografis-klien-panduan-admin.html`](./docs/infografis-klien-panduan-admin.html) & [`PNG`](./docs/infografis-klien-panduan-admin.png) | Sudah Ada | Slide 03 panduan bahasa sederhana: 4 langkah masuk Ruang Admin (`?admin=1`), PIN awal, list fitur pembeli & 12 menu admin |
-| [`docs/Panduan-Website-dan-Admin-AryaStore-untuk-Klien.pdf`](./docs/Panduan-Website-dan-Admin-AryaStore-untuk-Klien.pdf) | Sudah Ada | **PDF Infografis Gabungan Siap Kirim Klien** (3 halaman penuh: Slide 01 Website, Slide 02 Tim Admin, Slide 03 Cara Masuk & List Fitur) |
+| [`docs/Panduan-Website-dan-Admin-croosfaithdevotion-untuk-Klien.pdf`](./docs/Panduan-Website-dan-Admin-croosfaithdevotion-untuk-Klien.pdf) | Sudah Ada | **PDF Infografis Gabungan Siap Kirim Klien** (3 halaman penuh: Slide 01 Website, Slide 02 Tim Admin, Slide 03 Cara Masuk & List Fitur) |
 | [`docs/portal-klien.html`](./docs/portal-klien.html) & [`docs/portal-backend.gs`](./docs/portal-backend.gs) | Diperbarui v3.2 | **Portal Dokumen Klien Terpadu Real-Time (8 Halaman RBAC)**: Workspace Klien (`kickoff`, `proposal`, `revisi`, `data`, `invoice`, `uat`, `golive`, `bast`) + Workspace Pengembang (akses klik logo 9x / `?admin=1` / Tab 12 Super Admin), Invoice Builder & verifikasi pembayaran, Drive Asset Upload, Review Loop, dan Export Pack v3.2 |
 
 ---
@@ -70,7 +70,7 @@ Dokumen ini merangkum seluruh dokumen yang diperlukan dari tahap awal penawaran 
 |---|---|---|---|---|
 | 3.1 | **Kontrak Arsitektur, Endpoint API & Keamanan** | Sudah Ada ([`AGENTS.md`](./AGENTS.md)) | Principal Architect | Definisi seluruh endpoint `code.gs`, sanitasi `getPublicConfig()` (melarang bocornya PIN, `STAFF_ACCOUNTS_JSON`, API Key, dan nama folder Drive), serta `LockService.getScriptLock()` |
 | 3.2 | **Skema Database 10 Sheet & Zero-Based Index Mapping** | Sudah Ada ([`PRD.md`](./PRD.md), [`AGENTS.md`](./AGENTS.md), [`setup.gs`](./setup.gs)) | Backend Engineer | Struktur 10 tab tanpa garis bawah (`Products` 16 kol, `ProductVariants`, `CampaignsAndBundles` 3 bundle, `Orders` 24 kol, `Customers`, `Coupons` 7 kol, `Returns`, `AuditLogs`, `EventLogs`, `Settings`) dan aturan migrasi *rightmost-append* |
-| 3.3 | **Spesifikasi Integrasi Eksternal & Media Drive** | Diperbarui v3.2 di [`PRD.md`](./PRD.md) & [`README.md`](./README.md) | Backend Engineer | Integrasi folder Drive (`ARYASTORE_PAYMENTS`, `ARYASTORE_PRODUCTS`), RajaOngkir Komerce v2, Biteship v1, Jastip, WhatsApp Redirect, Dynamic OG `doGet(e)`, & Google Consent Mode v2 |
+| 3.3 | **Spesifikasi Integrasi Eksternal & Media Drive** | Diperbarui v3.2 di [`PRD.md`](./PRD.md) & [`README.md`](./README.md) | Backend Engineer | Integrasi folder Drive (`CROOSFAITHDEVOTION_PAYMENTS`, `CROOSFAITHDEVOTION_PRODUCTS`), RajaOngkir Komerce v2, Biteship v1, Jastip, WhatsApp Redirect, Dynamic OG `doGet(e)`, & Google Consent Mode v2 |
 
 ---
 

@@ -1,8 +1,8 @@
 {
   "id": "./?admin=1",
-  "name": "AryaStore Admin Console",
-  "short_name": "AryaStore Admin",
-  "description": "RBAC Admin Dashboard for AryaStore catalog, inventory, orders, shipping, and CMS management.",
+  "name": "croosfaithdevotion Admin Console",
+  "short_name": "croosfaithdevotion Admin",
+  "description": "RBAC Admin Dashboard for croosfaithdevotion catalog, inventory, orders, shipping, and CMS management.",
   "start_url": "./?admin=1",
   "scope": "./",
   "display": "standalone",

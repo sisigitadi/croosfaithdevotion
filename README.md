@@ -1,13 +1,16 @@
-# AryaStore : Global Fashion & Apparel E-Commerce Engine
+# croosfaithdevotion : Global Fashion & Apparel E-Commerce Engine
 
 > **Linktree Bio-Links, Monochrome Gallery Storefront & Multi-Account RBAC Admin Console PWA v3.2.0**  
-> Terinspirasi estetika streetwear editorial kontemporer, dibangun di atas arsitektur serverless **Google Apps Script (GAS) + Google Sheets Database**, dan dapat dijalankan langsung sebagai Dual-View Single Page Application (SPA) di **GitHub Pages** maupun **Admin PWA**.  
+> Terinspirasi estetika streetwear editorial kontemporer, dibangun di atas arsitektur serverless **Google Apps Script (GAS) + Google Sheets Database**. Mode produksi memakai HTML Service GAS; GitHub Pages standalone hanya untuk pratinjau `MockDB` dan tidak memproses transaksi.  
 > Kepatuhan Standar: **RetroBOT Core v3.2** & **antislop Filter**
 
-**Demo Live (Linktree Root):** [https://sisigitadi.github.io/AryaStore/](https://sisigitadi.github.io/AryaStore/)  
-**Storefront Beranda:** [https://sisigitadi.github.io/AryaStore/?view=home](https://sisigitadi.github.io/AryaStore/?view=home)  
-**Portal Klien Real-Time:** [https://sisigitadi.github.io/AryaStore/docs/portal-klien.html](https://sisigitadi.github.io/AryaStore/docs/portal-klien.html)  
-**Repositori:** [https://github.com/sisigitadi/AryaStore](https://github.com/sisigitadi/AryaStore)
+**Domain publik (DNS pending):** [croosfaithdevotion.com](https://croosfaithdevotion.com/)  
+**Storefront:** [croosfaithdevotion.com/?view=home](https://croosfaithdevotion.com/?view=home)  
+**Repositori target:** [github.com/sisigitadi/croosfaithdevotion](https://github.com/sisigitadi/croosfaithdevotion)  
+**Database:** [Google Sheets croosfaithdevotion DB](https://docs.google.com/spreadsheets/d/1OQLXPtI__Sd4RpePd6ME_wPt8Q0R6uqCsDVQWpVOTdo/edit)  
+**Apps Script:** [Editor project](https://script.google.com/u/0/home/projects/1kGWKRVrlIHxsuWOAm84rkrS2CloMLD-Lg-rLVUGET-s8bN9lkm3QkIC8/edit) · [Web App URL](https://script.google.com/macros/s/AKfycbxXmX6kufouOelu5TMIRqCwFKA3Bfrq0YccngKBoCixLVUDZSNkXBU7PQiWEE0PQ94C/exec)
+
+Target repository, spreadsheet, Apps Script, dan domain dicatat pada PRD. GitHub Pages dan deployment GAS harus ditinjau terpisah dari publikasi source repository.
 
 ---
 
@@ -30,7 +33,7 @@
    - **Analitik Peringkat 38 Provinsi** di Tab 1 & Tab 9; tombol **Unduh Laporan KPI 6 Format** (`XLSX` SheetJS + fallback SpreadsheetML `.xls`, `CSV`, `Google Sheets` via `exportDashboardToGoogleSheet`, `Markdown`, `PDF`, `JSON`) **eksklusif Super Admin**.
    - **Admin PWA** (`admin-manifest.webmanifest`, `sw.js`, `icon-192.png`, `icon-512.png`, tombol *Install Aplikasi Admin* khusus di `#admin-view` header & `#admin-login-modal`) serta **Tab 12 Panduan & Infografis** berbahasa awam dengan cakupan peran `?scope=cs|manager|all` dan kartu pintasan **Portal Dokumen Klien & Invoice** khusus **Super Admin** (`#admin-superadmin-portal-card`).
 6. **SEO / GEO / `llms.txt` & Server-Side OG Injection**:
-   - Penambahan `llms.txt`, perluasan `robots.txt` untuk perayap AI search, `sitemap.xml` (25 URL), `og-image.jpg` (1200x630), `logo.svg`/`favicon.svg` monokrom, injeksi OpenGraph server-side di `doGet(e)`, `updateDynamicOgAndSeoTags()`, Rich Schema.org JSON-LD `@graph`, serta **Live OG Preview Simulator** di Admin Tab 2 & Tab 11.
+   - Penambahan `llms.txt`, perluasan `robots.txt` untuk perayap AI search, `sitemap.xml` (25 URL), `og-image.jpg` (1200x630), wordmark `logo.svg` dengan emblem sumber `logo.webp`, favicon dan ikon PWA turunan emblem, injeksi OpenGraph server-side di `doGet(e)`, `updateDynamicOgAndSeoTags()`, Rich Schema.org JSON-LD `@graph`, serta **Live OG Preview Simulator** di Admin Tab 2 & Tab 11.
 7. **Portal Dokumen Klien Terpadu v3.2 ([`docs/portal-klien.html`](./docs/portal-klien.html) & [`docs/portal-backend.gs`](./docs/portal-backend.gs))**:
    - Arsitektur **RBAC Dual-Workspace** yang memisahkan **Workspace Klien 8-Halaman** (`kickoff`, `proposal`, `revisi`, `data` 6-langkah, `invoice`, `uat`, `golive`, `bast`) dengan **Workspace Pengembang 6-Panel** (akses rahasia via **9x klik logo agensi**, parameter `?admin=1`, atau pintasan Super Admin di Tab 12 Admin Console).
    - Dilengkapi **Invoice Builder & Verifikasi Pembayaran Termin** (`UNPAID` -> upload bukti -> `VERIFYING` -> `PAID`), **Hybrid Drive Asset Upload** (`ClientAssets`), **Developer Review Status Loop** (`APPROVED` / `REVISION_NEEDED` beserta catatan ke klien), **Export Pack v3.2** (JSON 76 kunci `Settings`, CSV `Products` 16 kolom, CSV `ProductVariants` 7 kolom), serta migrasi *rightmost-append* non-destruktif pada 6 sheet (`Settings`, `Projects`, `Submissions`, `LatestState`, `ClientAssets`, `Invoices`).
@@ -127,7 +130,7 @@
    - **Penyelarasan Tautan Otomatis**: Kolom URL foto secara otomatis terisi tautan Google CDN permanen (`https://lh3.googleusercontent.com/d/<FILE_ID>=w1000`) hasil pengunggahan, namun tetap mempertahankan fleksibilitas jika operator ingin memasukkan URL eksternal kustom.
 
 2. **Backend Engine code.gs (uploadBundleImage)**:
-   - **Endpoint `uploadBundleImage(base64Data, mimeType, fileName, campaignId, role)`**: Memvalidasi otorisasi peran (`Super Admin` atau `Store Manager`), mendekode Base64 menjadi file Blob biner, menyimpannya ke folder Google Drive (`ARYASTORE_PRODUCTS`), mengatur izin akses publik (*Anyone with link can view*), dan mencatat aksi ke sheet `AuditLogs`.
+   - **Endpoint `uploadBundleImage(base64Data, mimeType, fileName, campaignId, role)`**: Memvalidasi otorisasi peran (`Super Admin` atau `Store Manager`), mendekode Base64 menjadi file Blob biner, menyimpannya ke folder Google Drive (`CROOSFAITHDEVOTION_PRODUCTS`), mengatur izin akses publik (*Anyone with link can view*), dan mencatat aksi ke sheet `AuditLogs`.
 
 ---
 
@@ -267,13 +270,14 @@
 ## Struktur Berkas Repositori
 
 ```
-AryaStore/
+croosfaithdevotion/
 ├── index.html                        # Dual-View SPA (Linktree / + Monochrome Storefront ?view=home + Admin Console 12 Tab)
 ├── code.gs                           # Server-Side Backend API (LockService, Server-side price/coupon/Jastip check, doGet OG, Drive)
 ├── setup.gs                          # Skrip inisialisasi skema 10 sheet (Orders 24 kol, Coupons 7 kol, 3 bundle, idempotent seed v3.2)
-├── logo.svg / favicon.svg            # Identitas logo & favicon Monochrome Gallery (Archivo bold italic)
-├── icon-192.png / icon-512.png       # Ikon raster Admin PWA
-├── og-image.jpg                      # Banner OpenGraph default (1200x630)
+├── logo.webp / logo.svg              # Emblem sumber dan wordmark
+├── favicon.png / favicon.svg         # Favicon dari emblem sumber
+├── icon-192.png / icon-512.png       # Ikon raster Admin PWA dari emblem
+├── og-image.jpg                      # Banner OpenGraph dengan emblem (1200x630)
 ├── admin-manifest.webmanifest        # Manifest Admin PWA (start_url ./?admin=1, standalone)
 ├── sw.js                             # Service Worker Admin PWA
 ├── PRD.md                            # Product Requirements Document 2-Zona (Blueprint & Living Context v3.2)
@@ -293,8 +297,8 @@ AryaStore/
 - **Peta Dokumen Lengkap**: [PROJECT_DOCS_CHECKLIST.md](./PROJECT_DOCS_CHECKLIST.md)
 - **Infografis Teknis Interaktif (Standalone & Tersemat di Admin Tab 12)**: [infografis-alur-transaksi.html](./infografis-alur-transaksi.html) & [infografis-alur-admin.html](./infografis-alur-admin.html) (`?scope=cs|manager|all`)
 - **Visual Editorial Presentasi Klien (HTML + PNG)**: [infografis-klien-editorial-website.html](./docs/infografis-klien-editorial-website.html) ([PNG](./docs/infografis-klien-editorial-website.png)), [infografis-klien-editorial-admin.html](./docs/infografis-klien-editorial-admin.html) ([PNG](./docs/infografis-klien-editorial-admin.png)), & Slide 03 Panduan Masuk Admin & List Fitur Sederhana [infografis-klien-panduan-admin.html](./docs/infografis-klien-panduan-admin.html) ([PNG](./docs/infografis-klien-panduan-admin.png))
-- **PDF Panduan Gabungan Siap Kirim Klien (3 Halaman)**: [Panduan-Website-dan-Admin-AryaStore-untuk-Klien.pdf](./docs/Panduan-Website-dan-Admin-AryaStore-untuk-Klien.pdf) (berisi Alur Website, Alur Tim Admin, Cara Masuk Ruang Admin `?admin=1`, serta List Fitur Sederhana)
-- **Portal Dokumen Klien Terpadu v3.2 (8-Halaman RBAC + Invoice Builder + Drive Asset Upload + Review Loop + Export Pack v3.2)**: [portal-klien.html](./docs/portal-klien.html) ([Live](https://sisigitadi.github.io/AryaStore/docs/portal-klien.html)) & backend GAS 6-sheet [portal-backend.gs](./docs/portal-backend.gs) (terhubung langsung dari Admin Tab 12 khusus Super Admin via `#admin-superadmin-portal-card`)
+- **PDF Panduan Gabungan Siap Kirim Klien (3 Halaman)**: [Panduan-Website-dan-Admin-croosfaithdevotion-untuk-Klien.pdf](./docs/Panduan-Website-dan-Admin-croosfaithdevotion-untuk-Klien.pdf) (berisi Alur Website, Alur Tim Admin, Cara Masuk Ruang Admin `?admin=1`, serta List Fitur Sederhana)
+- **Portal Dokumen Klien Terpadu v3.2 (8-Halaman RBAC + Invoice Builder + Drive Asset Upload + Review Loop + Export Pack v3.2)**: [portal-klien.html](./docs/portal-klien.html) ([Live](https://croosfaithdevotion.com/docs/portal-klien.html)) & backend GAS 6-sheet [portal-backend.gs](./docs/portal-backend.gs) (terhubung langsung dari Admin Tab 12 khusus Super Admin via `#admin-superadmin-portal-card`)
 - **Formulir Isian Data Toko Klien (Standalone)**: [FORM_ISIAN_DATA_KLIEN.md](./docs/FORM_ISIAN_DATA_KLIEN.md) & versi web interaktif [form-isian-data-klien.html](./docs/form-isian-data-klien.html)
 - **Paket Dokumen Proyek Fase 0 sampai Fase 7**: [00_KICKOFF_CHARTER_DAN_MILESTONE_TIMELINE.md](./docs/00_KICKOFF_CHARTER_DAN_MILESTONE_TIMELINE.md), [01_PROPOSAL_DAN_SOW_KLIEN.md](./docs/01_PROPOSAL_DAN_SOW_KLIEN.md), [02_CLIENT_ONBOARDING_ASET_DAN_KREDENSIAL.md](./docs/02_CLIENT_ONBOARDING_ASET_DAN_KREDENSIAL.md), [03_FORM_TAMBAH_KURANG_DAN_REVISI_FITUR.md](./docs/03_FORM_TAMBAH_KURANG_DAN_REVISI_FITUR.md), [04_QA_UAT_DAN_SIGN_OFF.md](./docs/04_QA_UAT_DAN_SIGN_OFF.md), [05_BAST_SERAH_TERIMA_AKSES_DAN_SLA.md](./docs/05_BAST_SERAH_TERIMA_AKSES_DAN_SLA.md), [06_SOP_OPERASIONAL_STAFF_DAN_INSIDEN.md](./docs/06_SOP_OPERASIONAL_STAFF_DAN_INSIDEN.md), dan [07_CHECKLIST_GO_LIVE_CUTOVER_DAN_ADMIN_PWA.md](./docs/07_CHECKLIST_GO_LIVE_CUTOVER_DAN_ADMIN_PWA.md)
 
@@ -306,11 +310,11 @@ Aplikasi ini dapat dipublikasikan menggunakan backend serverless Google Sheets &
 
 ### 1. Buat Spreadsheet Baru
 1. Buka [Google Sheets](https://sheets.new).
-2. Beri nama spreadsheet: **AryaStore Database**.
+2. Beri nama spreadsheet: **croosfaithdevotion Database**.
 
 ### 2. Buka Apps Script Editor
 1. Klik menu **Extensions (Ekstensi)** > **Apps Script**.
-2. Beri nama proyek: **AryaStore Engine**.
+2. Beri nama proyek: **croosfaithdevotion Engine**.
 
 ### 3. Salin Kode Proyek
 1. Buka file **`Code.gs`**, hapus isinya, dan tempelkan seluruh isi dari [`code.gs`](./code.gs).
@@ -366,7 +370,7 @@ Setelah masuk ke Dashboard Admin menggunakan PIN Super Admin yang telah ditetapk
 3. **Piksel Pelacak Digital**: Masukkan ID akun Anda untuk GA4, Google Ads, GTM, Meta Pixel, atau TikTok Pixel. Tag pelacak akan aktif secara otomatis.
 4. **Mata Uang & Kurs**: Perbarui nilai tukar valuta asing pada kolom `CURRENCY_RATES_JSON`.
 5. **Marketplace & Sosial**: Isi tautan toko Shopee, Tokopedia, TikTok Shop, serta akun Instagram dan media sosial brand Anda.
-6. **Folder Google Drive Foto Produk**: Sesuaikan `DRIVE_PRODUCTS_FOLDER_NAME` (default: `ARYASTORE_PRODUCTS`) untuk menentukan nama folder Google Drive penampung foto katalog produk, varian warna, dan galeri acara kolaborasi.
+6. **Folder Google Drive Foto Produk**: Sesuaikan `DRIVE_PRODUCTS_FOLDER_NAME` (default: `CROOSFAITHDEVOTION_PRODUCTS`) untuk menentukan nama folder Google Drive penampung foto katalog produk, varian warna, dan galeri acara kolaborasi.
 7. **Multi-Akun Staff, Linktree, Jastip & OG Preview (Tab 11 Super Admin)**:
    - Kelola banyak akun **Store Manager** & **Customer Service** (PIN unik, nama staff, dan nomor WhatsApp tiap petugas CS; Super Admin tetap terkunci 1 akun utama).
    - Atur tombol dan profil **Linktree (`/`)** melalui *Linktree Bio-Link Manager*, konfigurasi biaya **Jastip**, serta **Main OG Preview Editor + Live Card Simulator**.
@@ -390,6 +394,4 @@ Setelah masuk ke Dashboard Admin menggunakan PIN Super Admin yang telah ditetapk
 
 ## Lisensi & Hak Cipta
 
-Dikelola secara independen oleh **AryaStore**. Kepatuhan standar rekayasa sistem RetroBOT v3.2 dan antislop.
-#   c r o o s f a i t h d e v o t i o n  
- 
+Dikelola secara independen oleh **croosfaithdevotion**. Kepatuhan standar rekayasa sistem RetroBOT v3.2 dan antislop.

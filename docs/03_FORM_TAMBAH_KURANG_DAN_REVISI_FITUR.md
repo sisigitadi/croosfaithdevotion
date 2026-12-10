@@ -1,7 +1,7 @@
 # Formulir Kendali Perubahan: Tambah, Kurang & Revisi Fitur Website (v3.2.0)
 
 > **Dokumen Kesepakatan Perubahan Ruang Lingkup (*Feature Scope Adjustment & Change Request*)**  
-> Proyek: **AryaStore E-Commerce Engine v3.2.0 (Linktree + Storefront + Admin Console PWA)**  
+> Proyek: **croosfaithdevotion E-Commerce Engine v3.2.0 (Linktree + Storefront + Admin Console PWA)**  
 > Tampilan Interaktif Portal: [`portal-klien.html?page=revisi`](./portal-klien.html?page=revisi)  
 > Tanggal Presentasi / Evaluasi: `[DD/MM/YYYY]` | Nomor Dokumen: `[CR/ARYA/2026/001]`
 

@@ -28,4 +28,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://sisigitadi.github.io/AryaStore/sitemap.xml
+Sitemap: https://croosfaithdevotion.com/sitemap.xml

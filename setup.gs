@@ -1,6 +1,6 @@
 /**
  * ================================================================================
- * ARYASTORE E-COMMERCE ENGINE - DATABASE SETUP & SAFE MIGRATION SCRIPT v2.0
+ * CROOSFAITHDEVOTION E-COMMERCE ENGINE - DATABASE SETUP & SAFE MIGRATION SCRIPT v2.0
  * ================================================================================
  * File: setup.gs
  * Target: Google Apps Script + Google Sheets
@@ -20,7 +20,7 @@
  *    - Complete v2.0 Settings: Brand, WA, Multi-currency rates, Domestic 8-zone + International 8-zone rates,
  *      Marketplace links, Social links, SEO metadata, and Ads Pixels
  * 5. Automatic SpreadsheetApp.flush() on all write transactions
- * 6. Google Sheets custom menu (onOpen) with '🛍️ AryaStore > Inisialisasi Database'
+ * 6. Google Sheets custom menu (onOpen) with '🛍️ croosfaithdevotion > Inisialisasi Database'
  * ================================================================================
  */
 
@@ -250,7 +250,7 @@ var SCHEMA_DEFINITIONS = {
  * Returns formatted timestamp in Asia/Jakarta timezone (WIB).
  * Falls back safely to ISO string if run outside GAS.
  */
-function getTimestamp() {
+function getTimestamp_() {
   if (typeof Utilities !== 'undefined' && Utilities.formatDate) {
     return Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyy-MM-dd HH:mm:ss');
   }
@@ -260,7 +260,7 @@ function getTimestamp() {
 /**
  * Safely retrieves the active Spreadsheet instance.
  */
-function getSpreadsheet() {
+function getSpreadsheet_() {
   if (typeof SpreadsheetApp !== 'undefined') {
     return SpreadsheetApp.getActiveSpreadsheet();
   }
@@ -276,8 +276,8 @@ function getSpreadsheet() {
  * synchronizes missing columns strictly at the rightmost position without data loss,
  * and executes idempotent seeding.
  */
-function setupDatabase() {
-  var ss = getSpreadsheet();
+function setupDatabase_() {
+  var ss = getSpreadsheet_();
   if (!ss) {
     throw new Error('SpreadsheetApp tidak tersedia. Pastikan script ini dijalankan di dalam Google Sheets container.');
   }
@@ -301,7 +301,7 @@ function setupDatabase() {
     // 2. If completely empty, write full expected headers
     if (lastRow === 0 || lastCol === 0) {
       sheet.getRange(1, 1, 1, schema.headers.length).setValues([schema.headers]);
-      formatHeaderRow(sheet, schema.headers.length);
+      formatHeaderRow_(sheet, schema.headers.length);
       migrationReport.push(sheetName + ': Lembar kerja dibuat dan header diinisialisasi (' + schema.headers.length + ' kolom).');
     } else {
       // 3. Safe rightmost-append: compare existing header row with schema
@@ -330,17 +330,17 @@ function setupDatabase() {
   }
 
   // 4. Run idempotent seeding
-  var seedResult = seedDatabase();
+  var seedResult = seedDatabase_();
 
   // 5. Commit all writes
   SpreadsheetApp.flush();
 
   // 6. Log audit entry for migration
-  logSystemAudit('Super Admin', 'SYSTEM_MIGRATION', 'setupDatabase v2.0 executed successfully. ' + migrationReport.join(' | '));
+  logSystemAudit_('Super Admin', 'SYSTEM_MIGRATION', 'setupDatabase v2.0 executed successfully. ' + migrationReport.join(' | '));
 
   return {
     success: true,
-    timestamp: getTimestamp(),
+    timestamp: getTimestamp_(),
     migrationReport: migrationReport,
     seedResult: seedResult
   };
@@ -349,7 +349,7 @@ function setupDatabase() {
 /**
  * Formats the header row with clean, high-contrast Editorial styling.
  */
-function formatHeaderRow(sheet, colCount) {
+function formatHeaderRow_(sheet, colCount) {
   var headerRange = sheet.getRange(1, 1, 1, colCount);
   headerRange
     .setFontWeight('bold')
@@ -368,8 +368,8 @@ function formatHeaderRow(sheet, colCount) {
  * Seeds initial data for all 10 entities idempotently.
  * Checks for existing unique keys before inserting to guarantee zero duplication.
  */
-function seedDatabase() {
-  var ss = getSpreadsheet();
+function seedDatabase_() {
+  var ss = getSpreadsheet_();
   if (!ss) return { success: false, message: 'Spreadsheet not accessible' };
 
   var results = {
@@ -386,19 +386,19 @@ function seedDatabase() {
     eventLogsAdded: 0
   };
 
-  var now = getTimestamp();
+  var now = getTimestamp_();
 
   // ----------------------------------------------------------------------------
   // A. Seed Settings (Comprehensive Configuration & RBAC PINs v2.0)
   // ----------------------------------------------------------------------------
   var settingsSheet = ss.getSheetByName('Settings');
   if (settingsSheet) {
-    var existingKeys = getExistingColumnValues(settingsSheet, 0);
+    var existingKeys = getExistingColumnValues_(settingsSheet, 0);
 
     var defaultSettings = [
       {
         key: 'BRAND_NAME',
-        value: 'AryaStore',
+        value: 'croosfaithdevotion',
         description: 'Nama resmi toko dan merek apparel yang ditampilkan pada storefront, invoice, dan notifikasi'
       },
       {
@@ -476,42 +476,42 @@ function seedDatabase() {
       {
         key: 'MARKETPLACE_LINKS_JSON',
         value: JSON.stringify({
-          shopee: 'https://shopee.co.id/aryastore',
-          tokopedia: 'https://tokopedia.com/aryastore',
-          tiktokshop: 'https://tiktok.com/@aryastore'
+          shopee: '',
+          tokopedia: '',
+          tiktokshop: ''
         }),
         description: 'Tautan resmi toko ke marketplace eksternal Shopee, Tokopedia, dan TikTok Shop'
       },
       {
         key: 'SOCIAL_LINKS_JSON',
         value: JSON.stringify({
-          instagram: 'https://instagram.com/aryastore.id',
-          tiktok: 'https://tiktok.com/@aryastore',
-          facebook: 'https://facebook.com/aryastore',
-          youtube: 'https://youtube.com/@aryastore',
-          pinterest: 'https://pinterest.com/aryastore',
+          instagram: '',
+          tiktok: '',
+          facebook: '',
+          youtube: '',
+          pinterest: '',
           whatsapp: 'https://wa.me/6281234567890'
         }),
-        description: 'Tautan resmi saluran media sosial AryaStore'
+        description: 'Tautan resmi saluran media sosial croosfaithdevotion'
       },
       {
         key: 'STORE_BASE_URL',
-        value: 'https://sisigitadi.github.io/AryaStore',
+        value: 'https://croosfaithdevotion.com',
         description: 'URL basis kanonikal publikasi toko'
       },
       {
         key: 'SEO_TITLE',
-        value: 'AryaStore - Modern Minimalist Fashion & Curated Apparel',
+        value: 'croosfaithdevotion - Modern Minimalist Fashion & Curated Apparel',
         description: 'Judul global mesin pencari dan OpenGraph'
       },
       {
         key: 'SEO_DESCRIPTION',
-        value: 'AryaStore menghadirkan koleksi busana minimalis kontemporer berkualitas tinggi dengan kurasi bahan premium, potongan presisi, dan pengiriman ke seluruh dunia.',
+        value: 'croosfaithdevotion menghadirkan koleksi busana minimalis kontemporer berkualitas tinggi dengan kurasi bahan premium, potongan presisi, dan pengiriman ke seluruh dunia.',
         description: 'Deskripsi global mesin pencari dan OpenGraph'
       },
       {
         key: 'SEO_KEYWORDS',
-        value: 'fashion minimalis, apparel indonesia, aryastore, baju pria wanita, jaket premium, outerwear, belanja baju online',
+        value: 'fashion minimalis, apparel indonesia, croosfaithdevotion, baju pria wanita, jaket premium, outerwear, belanja baju online',
         description: 'Kata kunci global meta SEO'
       },
       {
@@ -561,12 +561,12 @@ function seedDatabase() {
       },
       {
         key: 'DRIVE_FOLDER_NAME',
-        value: 'ARYASTORE_PAYMENTS',
+        value: 'CROOSFAITHDEVOTION_PAYMENTS',
         description: 'Nama folder Google Drive tempat penampungan bukti transfer pembayaran'
       },
       {
         key: 'DRIVE_PRODUCTS_FOLDER_NAME',
-        value: 'ARYASTORE_PRODUCTS',
+        value: 'CROOSFAITHDEVOTION_PRODUCTS',
         description: 'Nama folder Google Drive penampung foto produk & varian warna'
       },
       {
@@ -773,18 +773,18 @@ function seedDatabase() {
       },
       {
         key: 'CUSTOMER_CARE_EMAIL',
-        value: 'concierge@aryastore.id',
+        value: '',
         description: 'Email resmi concierge atelier'
       },
       {
         key: 'FOOTER_ABOUT_TEXT',
         value: 'Studio busana kontemporer independen yang berdedikasi pada siluet minimalis, presisi material abadi, dan keanggunan berkarakter.',
-        description: 'Narasi ringkas tentang brand AryaStore pada footer (Bahasa Indonesia)'
+        description: 'Narasi ringkas tentang brand croosfaithdevotion pada footer (Bahasa Indonesia)'
       },
       {
         key: 'FOOTER_ABOUT_TEXT_EN',
         value: 'Independent contemporary apparel studio dedicated to structured silhouettes, timeless textile precision, and quiet poise.',
-        description: 'Narasi ringkas tentang brand AryaStore pada footer (English)'
+        description: 'Narasi ringkas tentang brand croosfaithdevotion pada footer (English)'
       },
       {
         key: 'VALUE_PROPOSITIONS_JSON',
@@ -833,7 +833,7 @@ function seedDatabase() {
       {
         key: 'LINKS_PAGE_CONFIG_JSON',
         value: JSON.stringify({
-          title: 'AryaStore Studio Atelier',
+          title: 'croosfaithdevotion Studio Atelier',
           bio: 'Siluet Minimalis Kontemporer & Kurasi Busana Jakarta. Kirim Seluruh Dunia.',
           bio_en: 'Contemporary Minimalist Silhouettes & Jakarta Apparel Curation. Worldwide Dispatch.',
           avatar_url: 'logo.svg',
@@ -873,23 +873,23 @@ function seedDatabase() {
             },
             {
               id: 'BTN-04',
-              label: 'AryaStore Official Shopee',
-              label_en: 'AryaStore Official Shopee',
+              label: 'croosfaithdevotion Official Shopee',
+              label_en: 'croosfaithdevotion Official Shopee',
               subtitle: 'Official Store Indonesia',
               subtitle_en: 'Official Indonesia Marketplace',
-              url: 'https://shopee.co.id/aryastore',
+              url: '',
               icon: 'bag',
-              is_active: true
+              is_active: false
             },
             {
               id: 'BTN-05',
-              label: 'AryaStore Official Tokopedia',
-              label_en: 'AryaStore Official Tokopedia',
+              label: 'croosfaithdevotion Official Tokopedia',
+              label_en: 'croosfaithdevotion Official Tokopedia',
               subtitle: 'Official Store Indonesia',
               subtitle_en: 'Official Indonesia Marketplace',
-              url: 'https://tokopedia.com/aryastore',
+              url: '',
               icon: 'bag',
-              is_active: true
+              is_active: false
             },
             {
               id: 'BTN-06',
@@ -903,26 +903,26 @@ function seedDatabase() {
             }
           ]
         }),
-        description: 'Konfigurasi halaman bio link Linktree AryaStore (dikelola Super Admin)'
+        description: 'Konfigurasi halaman bio link Linktree croosfaithdevotion (dikelola Super Admin)'
       },
       {
         key: 'WA_CS_HOME_TEMPLATE',
-        value: 'Halo CS AryaStore ({cs_name}), saya ingin berkonsultasi mengenai koleksi busana, panduan ukuran, atau pemesanan di {store_url}.',
+        value: 'Halo CS croosfaithdevotion ({cs_name}), saya ingin berkonsultasi mengenai koleksi busana, panduan ukuran, atau pemesanan di {store_url}.',
         description: 'Template pesan WhatsApp CS dari halaman utama / Linktree (Bahasa Indonesia)'
       },
       {
         key: 'WA_CS_HOME_TEMPLATE_EN',
-        value: 'Hello AryaStore CS ({cs_name}), I would like to inquire about your apparel collection, sizing guide, or placing an order from {store_url}.',
+        value: 'Hello croosfaithdevotion CS ({cs_name}), I would like to inquire about your apparel collection, sizing guide, or placing an order from {store_url}.',
         description: 'Template pesan WhatsApp CS dari halaman utama / Linktree (English)'
       },
       {
         key: 'WA_CS_PRODUCT_TEMPLATE',
-        value: 'Halo CS AryaStore ({cs_name}), saya tertarik dengan produk:\n- Nama: {product_name} ({product_id})\n- Varian: {color} / Ukuran {size} (SKU: {sku})\n- Harga: {price}\n- Tautan: {product_url}\nApakah stoknya tersedia dan cocok untuk ukuran saya?',
+        value: 'Halo CS croosfaithdevotion ({cs_name}), saya tertarik dengan produk:\n- Nama: {product_name} ({product_id})\n- Varian: {color} / Ukuran {size} (SKU: {sku})\n- Harga: {price}\n- Tautan: {product_url}\nApakah stoknya tersedia dan cocok untuk ukuran saya?',
         description: 'Template pesan WhatsApp CS per produk (Bahasa Indonesia)'
       },
       {
         key: 'WA_CS_PRODUCT_TEMPLATE_EN',
-        value: 'Hello AryaStore CS ({cs_name}), I am interested in this item:\n- Item: {product_name} ({product_id})\n- Variant: {color} / Size {size} (SKU: {sku})\n- Price: {price}\n- Link: {product_url}\nCould you confirm availability and sizing advice?',
+        value: 'Hello croosfaithdevotion CS ({cs_name}), I am interested in this item:\n- Item: {product_name} ({product_id})\n- Variant: {color} / Size {size} (SKU: {sku})\n- Price: {price}\n- Link: {product_url}\nCould you confirm availability and sizing advice?',
         description: 'Template pesan WhatsApp CS per produk (English)'
       },
       {
@@ -930,8 +930,8 @@ function seedDatabase() {
         value: JSON.stringify([
           {
             id: 'EVT-001',
-            title: 'AryaStore x Senopati Architectural Guild: Vol. I',
-            title_en: 'AryaStore x Senopati Architectural Guild: Vol. I',
+            title: 'croosfaithdevotion x Senopati Architectural Guild: Vol. I',
+            title_en: 'croosfaithdevotion x Senopati Architectural Guild: Vol. I',
             subtitle: 'Instalasi Ruang Monokrom & Kapsul Outerwear Musim Ini',
             subtitle_en: 'Monochrome Spatial Installation & Seasonal Outerwear Capsule',
             date_label: '01 Des - 31 Des 2026',
@@ -976,8 +976,8 @@ function seedDatabase() {
             date_label: '10 Okt - 25 Okt 2026',
             date_label_en: 'Oct 10 - Oct 25, 2026',
             location: 'M Bloc Creative Hall, Jakarta Selatan',
-            description: 'Dokumentasi peragaan malam perdana AryaStore yang menampilkan jaket bomber, denim selvedge 14 oz, dan alas kaki kulit full-grain.',
-            description_en: 'Archive of AryaStore inaugural nocturnal presentation spotlighting matte bomber outerwear, 14 oz selvedge denim, and full-grain leather footwear.',
+            description: 'Dokumentasi peragaan malam perdana croosfaithdevotion yang menampilkan jaket bomber, denim selvedge 14 oz, dan alas kaki kulit full-grain.',
+            description_en: 'Archive of croosfaithdevotion inaugural nocturnal presentation spotlighting matte bomber outerwear, 14 oz selvedge denim, and full-grain leather footwear.',
             cover_image_url: 'https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=1200&q=80',
             gallery_urls: [
               'https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=1000&q=80',
@@ -1015,7 +1015,7 @@ function seedDatabase() {
       },
       {
         key: 'OG_TITLE',
-        value: 'AryaStore | Modern Minimalist Fashion & Curated Apparel',
+        value: 'croosfaithdevotion | Modern Minimalist Fashion & Curated Apparel',
         description: 'Judul OpenGraph default untuk pratinjau tautan WhatsApp & media sosial'
       },
       {
@@ -1025,7 +1025,7 @@ function seedDatabase() {
       },
       {
         key: 'OG_IMAGE_URL',
-        value: 'https://sisigitadi.github.io/AryaStore/og-image.jpg',
+        value: 'https://croosfaithdevotion.com/og-image.jpg',
         description: 'URL gambar banner OpenGraph default (1200x630 px)'
       },
       {
@@ -1051,8 +1051,8 @@ function seedDatabase() {
   var variantsSheet = ss.getSheetByName('ProductVariants');
 
   if (productsSheet && variantsSheet) {
-    var existingProductIds = getExistingColumnValues(productsSheet, 0);
-    var existingVariantIds = getExistingColumnValues(variantsSheet, 0);
+    var existingProductIds = getExistingColumnValues_(productsSheet, 0);
+    var existingVariantIds = getExistingColumnValues_(variantsSheet, 0);
 
     var sampleProducts = [
   {
@@ -1068,7 +1068,7 @@ function seedDatabase() {
     "name_en": "Atelier Structured Wool Coat",
     "description_en": "Structured wool-blend coat tailored with wide notch lapels, a matching waist tie belt, and smooth satin lining for elevated layering.",
     "weight_gram": 920,
-    "marketplace_links_json": "{\"shopee\":\"https://shopee.co.id/search?keyword=AryaStore+Mantel+Wol+Terstruktur+Atelier\",\"tokopedia\":\"https://www.tokopedia.com/search?st=product&q=AryaStore+Mantel+Wol+Terstruktur+Atelier\",\"tiktokshop\":\"https://www.tiktok.com/search?q=AryaStore+Mantel+Wol+Terstruktur+Atelier\"}",
+    "marketplace_links_json": "{\"shopee\":\"https://shopee.co.id/search?keyword=croosfaithdevotion+Mantel+Wol+Terstruktur+Atelier\",\"tokopedia\":\"https://www.tokopedia.com/search?st=product&q=croosfaithdevotion+Mantel+Wol+Terstruktur+Atelier\",\"tiktokshop\":\"https://www.tiktok.com/search?q=croosfaithdevotion+Mantel+Wol+Terstruktur+Atelier\"}",
     "color_images": {
       "Camel Hangat": "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=800&q=80",
       "Hitam Arang": "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=800&q=80"
@@ -1089,7 +1089,7 @@ function seedDatabase() {
     "name_en": "Minimalist Relaxed Linen Shirt",
     "description_en": "Long-sleeve button-down crafted from breathable pure flax linen. Cut in a relaxed silhouette with understated pearl buttons suited for warm climates.",
     "weight_gram": 300,
-    "marketplace_links_json": "{\"shopee\":\"https://shopee.co.id/search?keyword=AryaStore+Kemeja+Linen+Santai+Minimalis\",\"tokopedia\":\"https://www.tokopedia.com/search?st=product&q=AryaStore+Kemeja+Linen+Santai+Minimalis\",\"tiktokshop\":\"https://www.tiktok.com/search?q=AryaStore+Kemeja+Linen+Santai+Minimalis\"}",
+    "marketplace_links_json": "{\"shopee\":\"https://shopee.co.id/search?keyword=croosfaithdevotion+Kemeja+Linen+Santai+Minimalis\",\"tokopedia\":\"https://www.tokopedia.com/search?st=product&q=croosfaithdevotion+Kemeja+Linen+Santai+Minimalis\",\"tiktokshop\":\"https://www.tiktok.com/search?q=croosfaithdevotion+Kemeja+Linen+Santai+Minimalis\"}",
     "color_images": {
       "Putih Tulang": "https://images.unsplash.com/photo-1603252109303-2751441dd157?auto=format&fit=crop&w=800&q=80",
       "Biru Pucat": "https://images.unsplash.com/photo-1603252109303-2751441dd157?auto=format&fit=crop&w=800&q=80"
@@ -1110,7 +1110,7 @@ function seedDatabase() {
     "name_en": "Pleated Wide-Leg Trousers",
     "description_en": "High-waisted trousers with tailored front pleats and a fluid wide-leg drape. Woven from a soft cotton-viscose blend for clean daily movement.",
     "weight_gram": 460,
-    "marketplace_links_json": "{\"shopee\":\"https://shopee.co.id/search?keyword=AryaStore+Celana+Lipit+Wide-Leg+Atelier\",\"tokopedia\":\"https://www.tokopedia.com/search?st=product&q=AryaStore+Celana+Lipit+Wide-Leg+Atelier\",\"tiktokshop\":\"https://www.tiktok.com/search?q=AryaStore+Celana+Lipit+Wide-Leg+Atelier\"}",
+    "marketplace_links_json": "{\"shopee\":\"https://shopee.co.id/search?keyword=croosfaithdevotion+Celana+Lipit+Wide-Leg+Atelier\",\"tokopedia\":\"https://www.tokopedia.com/search?st=product&q=croosfaithdevotion+Celana+Lipit+Wide-Leg+Atelier\",\"tiktokshop\":\"https://www.tiktok.com/search?q=croosfaithdevotion+Celana+Lipit+Wide-Leg+Atelier\"}",
     "material_specs": { "fabric": "65% Katun Twill Halus, 35% Viscose Drape", "fabric_en": "65% Fine Cotton Twill, 35% Viscose Drape", "weight_gsm": "240 GSM", "fit": "Wide-Leg High Waist", "fit_en": "Wide-Leg High Waist", "care": "Cuci mesin dingin, gantung agar lipit terjaga", "care_en": "Cold gentle wash, hang dry to preserve pleats", "sizing_range": "XS - 5XL" },
     "hover_image_url": ""
   },
@@ -1127,7 +1127,7 @@ function seedDatabase() {
     "name_en": "Minimalist Leather Heritage Boots",
     "description_en": "Ankle-high service boots handcrafted from full-grain leather featuring classic cap-toe stitching, brushed metal eyelets, and a durable rubber outsole.",
     "weight_gram": 1120,
-    "marketplace_links_json": "{\"shopee\":\"https://shopee.co.id/search?keyword=AryaStore+Sepatu+Bot+Kulit+Heritage\",\"tokopedia\":\"https://www.tokopedia.com/search?st=product&q=AryaStore+Sepatu+Bot+Kulit+Heritage\",\"tiktokshop\":\"https://www.tiktok.com/search?q=AryaStore+Sepatu+Bot+Kulit+Heritage\"}",
+    "marketplace_links_json": "{\"shopee\":\"https://shopee.co.id/search?keyword=croosfaithdevotion+Sepatu+Bot+Kulit+Heritage\",\"tokopedia\":\"https://www.tokopedia.com/search?st=product&q=croosfaithdevotion+Sepatu+Bot+Kulit+Heritage\",\"tiktokshop\":\"https://www.tiktok.com/search?q=croosfaithdevotion+Sepatu+Bot+Kulit+Heritage\"}",
     "material_specs": { "fabric": "100% Kulit Sapi Full-Grain, Sol Karet Vulkanisir", "fabric_en": "100% Full-Grain Cowhide Leather, Lugged Rubber Sole", "weight_gsm": "1.8mm Upper", "fit": "Standard D-Width (True to EU Size)", "fit_en": "Standard D-Width (True to EU Size)", "care": "Lap kering, gunakan balm kulit berkala", "care_en": "Wipe dry, condition leather periodically", "sizing_range": "EU 39 - 44" },
     "hover_image_url": ""
   },
@@ -1144,7 +1144,7 @@ function seedDatabase() {
     "name_en": "Heavyweight Cotton Oversized Tee",
     "description_en": "Oversized crewneck tee knit from 240 GSM combed cotton with a dense ribbed neckline. Holds a clean architectural drape wash after wash.",
     "weight_gram": 250,
-    "marketplace_links_json": "{\"shopee\":\"https://shopee.co.id/search?keyword=AryaStore+Kaos+Katun+Tebal+Oversized\",\"tokopedia\":\"https://www.tokopedia.com/search?st=product&q=AryaStore+Kaos+Katun+Tebal+Oversized\",\"tiktokshop\":\"https://www.tiktok.com/search?q=AryaStore+Kaos+Katun+Tebal+Oversized\"}",
+    "marketplace_links_json": "{\"shopee\":\"https://shopee.co.id/search?keyword=croosfaithdevotion+Kaos+Katun+Tebal+Oversized\",\"tokopedia\":\"https://www.tokopedia.com/search?st=product&q=croosfaithdevotion+Kaos+Katun+Tebal+Oversized\",\"tiktokshop\":\"https://www.tiktok.com/search?q=croosfaithdevotion+Kaos+Katun+Tebal+Oversized\"}",
     "color_images": {
       "Putih Tulang": "https://images.unsplash.com/photo-1581655353564-df123a1eb820?auto=format&fit=crop&w=800&q=80",
       "Hitam Arang": "https://images.unsplash.com/photo-1581655353564-df123a1eb820?auto=format&fit=crop&w=800&q=80"
@@ -1165,7 +1165,7 @@ function seedDatabase() {
     "name_en": "Tailored Single-Breasted Blazer",
     "description_en": "Precision-cut single-breasted blazer with structured shoulders, crisp notch lapels, and breathable lining built for modern office and evening wear.",
     "weight_gram": 780,
-    "marketplace_links_json": "{\"shopee\":\"https://shopee.co.id/search?keyword=AryaStore+Blazer+Single-Breasted+Terstruktur\",\"tokopedia\":\"https://www.tokopedia.com/search?st=product&q=AryaStore+Blazer+Single-Breasted+Terstruktur\",\"tiktokshop\":\"https://www.tiktok.com/search?q=AryaStore+Blazer+Single-Breasted+Terstruktur\"}",
+    "marketplace_links_json": "{\"shopee\":\"https://shopee.co.id/search?keyword=croosfaithdevotion+Blazer+Single-Breasted+Terstruktur\",\"tokopedia\":\"https://www.tokopedia.com/search?st=product&q=croosfaithdevotion+Blazer+Single-Breasted+Terstruktur\",\"tiktokshop\":\"https://www.tiktok.com/search?q=croosfaithdevotion+Blazer+Single-Breasted+Terstruktur\"}",
     "material_specs": { "fabric": "70% Wol Tropical, 30% Poliester; Furing Cupro", "fabric_en": "70% Tropical Wool, 30% Polyester; Cupro Lining", "weight_gsm": "260 GSM", "fit": "Tailored Slim-Regular", "fit_en": "Tailored Slim-Regular", "care": "Dry clean atau uap ringan", "care_en": "Dry clean or light garment steam", "sizing_range": "XS - 5XL" },
     "hover_image_url": ""
   },
@@ -1182,7 +1182,7 @@ function seedDatabase() {
     "name_en": "Raw Selvedge Straight Cut Jeans",
     "description_en": "14 oz selvedge denim crafted in a timeless straight-leg cut with durable contrast stitching designed to develop personal patina over time.",
     "weight_gram": 540,
-    "marketplace_links_json": "{\"shopee\":\"https://shopee.co.id/search?keyword=AryaStore+Celana+Jeans+Selvedge+Lurus\",\"tokopedia\":\"https://www.tokopedia.com/search?st=product&q=AryaStore+Celana+Jeans+Selvedge+Lurus\",\"tiktokshop\":\"https://www.tiktok.com/search?q=AryaStore+Celana+Jeans+Selvedge+Lurus\"}",
+    "marketplace_links_json": "{\"shopee\":\"https://shopee.co.id/search?keyword=croosfaithdevotion+Celana+Jeans+Selvedge+Lurus\",\"tokopedia\":\"https://www.tokopedia.com/search?st=product&q=croosfaithdevotion+Celana+Jeans+Selvedge+Lurus\",\"tiktokshop\":\"https://www.tiktok.com/search?q=croosfaithdevotion+Celana+Jeans+Selvedge+Lurus\"}",
     "material_specs": { "fabric": "100% Raw Selvedge Denim Ring-Spun", "fabric_en": "100% Ring-Spun Raw Selvedge Denim", "weight_gsm": "14 oz", "fit": "Potongan Lurus (Straight Cut)", "fit_en": "Classic Straight Cut", "care": "Rendam air dingin, hindari pengering mesin", "care_en": "Cold soak wash, avoid tumble dry", "sizing_range": "XS - 5XL" },
     "hover_image_url": ""
   },
@@ -1199,7 +1199,7 @@ function seedDatabase() {
     "name_en": "Canvas Atelier Weekender Tote",
     "description_en": "Structured everyday tote sewn from heavyweight 16 oz cotton canvas with wide webbing handles and ample room for a 14-inch laptop and essentials.",
     "weight_gram": 450,
-    "marketplace_links_json": "{\"shopee\":\"https://shopee.co.id/search?keyword=AryaStore+Tas+Tote+Kanvas+Atelier\",\"tokopedia\":\"https://www.tokopedia.com/search?st=product&q=AryaStore+Tas+Tote+Kanvas+Atelier\",\"tiktokshop\":\"https://www.tiktok.com/search?q=AryaStore+Tas+Tote+Kanvas+Atelier\"}",
+    "marketplace_links_json": "{\"shopee\":\"https://shopee.co.id/search?keyword=croosfaithdevotion+Tas+Tote+Kanvas+Atelier\",\"tokopedia\":\"https://www.tokopedia.com/search?st=product&q=croosfaithdevotion+Tas+Tote+Kanvas+Atelier\",\"tiktokshop\":\"https://www.tiktok.com/search?q=croosfaithdevotion+Tas+Tote+Kanvas+Atelier\"}",
     "material_specs": { "fabric": "100% Kanvas Katun Duck Tebal, Tali Webbing", "fabric_en": "100% Heavy Cotton Duck Canvas, Woven Webbing", "weight_gsm": "16 oz", "fit": "Kapasitas Laptop 14-15 Inci", "fit_en": "Fits 14-15 Inch Laptop", "care": "Bersihkan titik noda dengan sikat halus", "care_en": "Spot clean with soft brush & mild soap", "sizing_range": "S-M / L-XL" },
     "hover_image_url": ""
   },
@@ -1216,7 +1216,7 @@ function seedDatabase() {
     "name_en": "Merino Wool Ribbed Beanie",
     "description_en": "Rib-knit cuffed beanie spun from soft merino wool blend for itch-free warmth. Flexible double-fold construction adapts comfortably to any fit.",
     "weight_gram": 180,
-    "marketplace_links_json": "{\"shopee\":\"https://shopee.co.id/search?keyword=AryaStore+Kupluk+Rajut+Wol+Merino\",\"tokopedia\":\"https://www.tokopedia.com/search?st=product&q=AryaStore+Kupluk+Rajut+Wol+Merino\",\"tiktokshop\":\"https://www.tiktok.com/search?q=AryaStore+Kupluk+Rajut+Wol+Merino\"}",
+    "marketplace_links_json": "{\"shopee\":\"https://shopee.co.id/search?keyword=croosfaithdevotion+Kupluk+Rajut+Wol+Merino\",\"tokopedia\":\"https://www.tokopedia.com/search?st=product&q=croosfaithdevotion+Kupluk+Rajut+Wol+Merino\",\"tiktokshop\":\"https://www.tiktok.com/search?q=croosfaithdevotion+Kupluk+Rajut+Wol+Merino\"}",
     "material_specs": { "fabric": "80% Wol Merino Halus, 20% Nilon Elastis", "fabric_en": "80% Fine Merino Wool, 20% Stretch Nylon", "weight_gsm": "Rib Knit 7G", "fit": "Adaptif Melingkar Nyaman", "fit_en": "Adaptive Rib-Knit Fit", "care": "Cuci tangan air dingin, keringkan mendatar", "care_en": "Hand wash cold, dry flat", "sizing_range": "One Size" },
     "hover_image_url": ""
   },
@@ -1233,7 +1233,7 @@ function seedDatabase() {
     "name_en": "Atelier Terracotta Bomber Jacket",
     "description_en": "Minimalist zip-up bomber jacket in signature warm terracotta matte nylon twill, finished with a utility sleeve pocket and structured ribbed trims.",
     "weight_gram": 760,
-    "marketplace_links_json": "{\"shopee\":\"https://shopee.co.id/search?keyword=AryaStore+Jaket+Bomber+Terracotta+Atelier\",\"tokopedia\":\"https://www.tokopedia.com/search?st=product&q=AryaStore+Jaket+Bomber+Terracotta+Atelier\",\"tiktokshop\":\"https://www.tiktok.com/search?q=AryaStore+Jaket+Bomber+Terracotta+Atelier\"}",
+    "marketplace_links_json": "{\"shopee\":\"https://shopee.co.id/search?keyword=croosfaithdevotion+Jaket+Bomber+Terracotta+Atelier\",\"tokopedia\":\"https://www.tokopedia.com/search?st=product&q=croosfaithdevotion+Jaket+Bomber+Terracotta+Atelier\",\"tiktokshop\":\"https://www.tiktok.com/search?q=croosfaithdevotion+Jaket+Bomber+Terracotta+Atelier\"}",
     "color_images": {
       "Terracotta": "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=800&q=80",
       "Hitam Arang": "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=800&q=80"
@@ -1254,7 +1254,7 @@ function seedDatabase() {
     "name_en": "Studio Sherpa Collar Denim Jacket",
     "description_en": "Heavyweight cotton trucker denim jacket accented with a soft cream sherpa collar, chest flap pockets, and a clean light-indigo studio wash.",
     "weight_gram": 860,
-    "marketplace_links_json": "{\"shopee\":\"https://shopee.co.id/search?keyword=AryaStore+Jaket+Denim+Kerah+Sherpa\",\"tokopedia\":\"https://www.tokopedia.com/search?st=product&q=AryaStore+Jaket+Denim+Kerah+Sherpa\",\"tiktokshop\":\"https://www.tiktok.com/search?q=AryaStore+Jaket+Denim+Kerah+Sherpa\"}",
+    "marketplace_links_json": "{\"shopee\":\"https://shopee.co.id/search?keyword=croosfaithdevotion+Jaket+Denim+Kerah+Sherpa\",\"tokopedia\":\"https://www.tokopedia.com/search?st=product&q=croosfaithdevotion+Jaket+Denim+Kerah+Sherpa\",\"tiktokshop\":\"https://www.tiktok.com/search?q=croosfaithdevotion+Jaket+Denim+Kerah+Sherpa\"}",
     "material_specs": { "fabric": "100% Katun Denim 13.5 oz, Kerah Sherpa Fleece", "fabric_en": "100% 13.5 oz Cotton Denim, Sherpa Fleece Collar", "weight_gsm": "13.5 oz", "fit": "Boxy Trucker Reguler", "fit_en": "Regular Boxy Trucker", "care": "Cuci dingin terpisah, jangan disetrika bagian sherpa", "care_en": "Cold wash separately, do not iron sherpa", "sizing_range": "XS - 5XL" },
     "hover_image_url": ""
   },
@@ -1271,7 +1271,7 @@ function seedDatabase() {
     "name_en": "Merino Ribbed Turtleneck Sweater",
     "description_en": "Fine-ribbed turtleneck sweater knitted from soft merino wool. Delivers balanced warmth and a clean silhouette made for layering under coats or blazers.",
     "weight_gram": 420,
-    "marketplace_links_json": "{\"shopee\":\"https://shopee.co.id/search?keyword=AryaStore+Sweater+Turtleneck+Rajut+Merino\",\"tokopedia\":\"https://www.tokopedia.com/search?st=product&q=AryaStore+Sweater+Turtleneck+Rajut+Merino\",\"tiktokshop\":\"https://www.tiktok.com/search?q=AryaStore+Sweater+Turtleneck+Rajut+Merino\"}",
+    "marketplace_links_json": "{\"shopee\":\"https://shopee.co.id/search?keyword=croosfaithdevotion+Sweater+Turtleneck+Rajut+Merino\",\"tokopedia\":\"https://www.tokopedia.com/search?st=product&q=croosfaithdevotion+Sweater+Turtleneck+Rajut+Merino\",\"tiktokshop\":\"https://www.tiktok.com/search?q=croosfaithdevotion+Sweater+Turtleneck+Rajut+Merino\"}",
     "material_specs": { "fabric": "100% Wol Merino Extra-Fine Combed", "fabric_en": "100% Extra-Fine Combed Merino Wool", "weight_gsm": "Rib Knit 12G", "fit": "Slim Layering Fit", "fit_en": "Clean Slim Layering Fit", "care": "Cuci tangan dingin, keringkan mendatar", "care_en": "Cold hand wash, lay flat to dry", "sizing_range": "XS - 5XL" },
     "hover_image_url": ""
   },
@@ -1288,7 +1288,7 @@ function seedDatabase() {
     "name_en": "Atelier Cotton Crewneck Pullover",
     "description_en": "Clean unbranded crewneck pullover cut from 340 GSM cotton French terry, featuring relaxed shoulders and structured ribbed cuffs and hem.",
     "weight_gram": 410,
-    "marketplace_links_json": "{\"shopee\":\"https://shopee.co.id/search?keyword=AryaStore+Pullover+Crewneck+Katun+Atelier\",\"tokopedia\":\"https://www.tokopedia.com/search?st=product&q=AryaStore+Pullover+Crewneck+Katun+Atelier\",\"tiktokshop\":\"https://www.tiktok.com/search?q=AryaStore+Pullover+Crewneck+Katun+Atelier\"}",
+    "marketplace_links_json": "{\"shopee\":\"https://shopee.co.id/search?keyword=croosfaithdevotion+Pullover+Crewneck+Katun+Atelier\",\"tokopedia\":\"https://www.tokopedia.com/search?st=product&q=croosfaithdevotion+Pullover+Crewneck+Katun+Atelier\",\"tiktokshop\":\"https://www.tiktok.com/search?q=croosfaithdevotion+Pullover+Crewneck+Katun+Atelier\"}",
     "material_specs": { "fabric": "100% Katun French Terry Loopback", "fabric_en": "100% Loopback Cotton French Terry", "weight_gsm": "340 GSM", "fit": "Relaxed Drop-Shoulder", "fit_en": "Relaxed Drop-Shoulder", "care": "Cuci mesin dingin, jangan pakai pemutih", "care_en": "Machine wash cold, do not bleach", "sizing_range": "XS - 5XL" },
     "hover_image_url": ""
   },
@@ -1305,7 +1305,7 @@ function seedDatabase() {
     "name_en": "Minimalist 5-Pocket Twill Pants",
     "description_en": "Five-pocket straight pants tailored from dense cotton twill with understated copper rivets for a versatile smart-casual staple.",
     "weight_gram": 450,
-    "marketplace_links_json": "{\"shopee\":\"https://shopee.co.id/search?keyword=AryaStore+Celana+Twill+5-Pocket+Minimalis\",\"tokopedia\":\"https://www.tokopedia.com/search?st=product&q=AryaStore+Celana+Twill+5-Pocket+Minimalis\",\"tiktokshop\":\"https://www.tiktok.com/search?q=AryaStore+Celana+Twill+5-Pocket+Minimalis\"}",
+    "marketplace_links_json": "{\"shopee\":\"https://shopee.co.id/search?keyword=croosfaithdevotion+Celana+Twill+5-Pocket+Minimalis\",\"tokopedia\":\"https://www.tokopedia.com/search?st=product&q=croosfaithdevotion+Celana+Twill+5-Pocket+Minimalis\",\"tiktokshop\":\"https://www.tiktok.com/search?q=croosfaithdevotion+Celana+Twill+5-Pocket+Minimalis\"}",
     "material_specs": { "fabric": "98% Katun Twill Tenun Padat, 2% Elastane", "fabric_en": "98% High-Density Cotton Twill, 2% Elastane", "weight_gsm": "280 GSM", "fit": "Straight Tapered Fit", "fit_en": "Straight Tapered Fit", "care": "Cuci mesin dingin terbalik", "care_en": "Cold machine wash inside out", "sizing_range": "XS - 5XL" },
     "hover_image_url": ""
   },
@@ -1322,7 +1322,7 @@ function seedDatabase() {
     "name_en": "Relaxed Utility Tapered Trousers",
     "description_en": "Tapered relaxed trousers with an elasticized waistband, ankle cuffs, and front flap utility pockets sewn in lightweight cotton-linen.",
     "weight_gram": 420,
-    "marketplace_links_json": "{\"shopee\":\"https://shopee.co.id/search?keyword=AryaStore+Celana+Utility+Tapered+Santai\",\"tokopedia\":\"https://www.tokopedia.com/search?st=product&q=AryaStore+Celana+Utility+Tapered+Santai\",\"tiktokshop\":\"https://www.tiktok.com/search?q=AryaStore+Celana+Utility+Tapered+Santai\"}",
+    "marketplace_links_json": "{\"shopee\":\"https://shopee.co.id/search?keyword=croosfaithdevotion+Celana+Utility+Tapered+Santai\",\"tokopedia\":\"https://www.tokopedia.com/search?st=product&q=croosfaithdevotion+Celana+Utility+Tapered+Santai\",\"tiktokshop\":\"https://www.tiktok.com/search?q=croosfaithdevotion+Celana+Utility+Tapered+Santai\"}",
     "material_specs": { "fabric": "70% Katun Ripstop Ringan, 30% Linen", "fabric_en": "70% Lightweight Cotton Ripstop, 30% Linen", "weight_gsm": "210 GSM", "fit": "Relaxed Tapered Elastic", "fit_en": "Relaxed Tapered Elastic", "care": "Cuci air dingin, jemur gantung", "care_en": "Cold wash, line dry", "sizing_range": "XS - 5XL" },
     "hover_image_url": ""
   },
@@ -1339,7 +1339,7 @@ function seedDatabase() {
     "name_en": "Full-Grain Leather Derby Shoes",
     "description_en": "Cognac full-grain leather derby shoes detailed with fine micro-textured vamp panels, clean tonal stitching, and a cushioned insole for all-day formal wear.",
     "weight_gram": 1050,
-    "marketplace_links_json": "{\"shopee\":\"https://shopee.co.id/search?keyword=AryaStore+Sepatu+Derby+Kulit+Full-Grain\",\"tokopedia\":\"https://www.tokopedia.com/search?st=product&q=AryaStore+Sepatu+Derby+Kulit+Full-Grain\",\"tiktokshop\":\"https://www.tiktok.com/search?q=AryaStore+Sepatu+Derby+Kulit+Full-Grain\"}",
+    "marketplace_links_json": "{\"shopee\":\"https://shopee.co.id/search?keyword=croosfaithdevotion+Sepatu+Derby+Kulit+Full-Grain\",\"tokopedia\":\"https://www.tokopedia.com/search?st=product&q=croosfaithdevotion+Sepatu+Derby+Kulit+Full-Grain\",\"tiktokshop\":\"https://www.tiktok.com/search?q=croosfaithdevotion+Sepatu+Derby+Kulit+Full-Grain\"}",
     "material_specs": { "fabric": "100% Kulit Sapi Full-Grain, Lapisan Dalam Kulit", "fabric_en": "100% Full-Grain Calfskin, Leather Lining", "weight_gsm": "1.6mm Upper", "fit": "Classic Dress Last (True to EU Size)", "fit_en": "Classic Dress Last (True to EU Size)", "care": "Semir netral dan simpan dengan shoe tree", "care_en": "Neutral polish & store with shoe trees", "sizing_range": "EU 39 - 44" },
     "hover_image_url": ""
   },
@@ -1356,7 +1356,7 @@ function seedDatabase() {
     "name_en": "Minimalist Low-Top Canvas Sneakers",
     "description_en": "Clean unbranded white low-top sneakers constructed from tightly woven cotton canvas on a flexible vulcanized rubber sole for daily casual pairing.",
     "weight_gram": 950,
-    "marketplace_links_json": "{\"shopee\":\"https://shopee.co.id/search?keyword=AryaStore+Sneakers+Kanvas+Low-Top+Minimalis\",\"tokopedia\":\"https://www.tokopedia.com/search?st=product&q=AryaStore+Sneakers+Kanvas+Low-Top+Minimalis\",\"tiktokshop\":\"https://www.tiktok.com/search?q=AryaStore+Sneakers+Kanvas+Low-Top+Minimalis\"}",
+    "marketplace_links_json": "{\"shopee\":\"https://shopee.co.id/search?keyword=croosfaithdevotion+Sneakers+Kanvas+Low-Top+Minimalis\",\"tokopedia\":\"https://www.tokopedia.com/search?st=product&q=croosfaithdevotion+Sneakers+Kanvas+Low-Top+Minimalis\",\"tiktokshop\":\"https://www.tiktok.com/search?q=croosfaithdevotion+Sneakers+Kanvas+Low-Top+Minimalis\"}",
     "material_specs": { "fabric": "100% Kanvas Katun Tenun Rapat, Sol Karet Vulkanisir", "fabric_en": "100% Tightly Woven Cotton Canvas, Vulcanized Rubber", "weight_gsm": "14 oz Canvas", "fit": "Low-Top Reguler (True to EU Size)", "fit_en": "Regular Low-Top (True to EU Size)", "care": "Sikat lembut dengan sabun cair ringan", "care_en": "Soft brush with mild liquid soap", "sizing_range": "EU 39 - 44" },
     "hover_image_url": ""
   },
@@ -1373,7 +1373,7 @@ function seedDatabase() {
     "name_en": "Atelier Minimalist Round Sunglasses",
     "description_en": "Slim gold-wire round sunglasses fitted with anti-glare dark slate-green UV400 lenses. Featherweight balance complete with a protective canvas sleeve.",
     "weight_gram": 190,
-    "marketplace_links_json": "{\"shopee\":\"https://shopee.co.id/search?keyword=AryaStore+Kacamata+Hitam+Bingkai+Tipis\",\"tokopedia\":\"https://www.tokopedia.com/search?st=product&q=AryaStore+Kacamata+Hitam+Bingkai+Tipis\",\"tiktokshop\":\"https://www.tiktok.com/search?q=AryaStore+Kacamata+Hitam+Bingkai+Tipis\"}",
+    "marketplace_links_json": "{\"shopee\":\"https://shopee.co.id/search?keyword=croosfaithdevotion+Kacamata+Hitam+Bingkai+Tipis\",\"tokopedia\":\"https://www.tokopedia.com/search?st=product&q=croosfaithdevotion+Kacamata+Hitam+Bingkai+Tipis\",\"tiktokshop\":\"https://www.tiktok.com/search?q=croosfaithdevotion+Kacamata+Hitam+Bingkai+Tipis\"}",
     "material_specs": { "fabric": "Bingkai Stainless Steel Tipis, Lensa UV400 Polikarbonat", "fabric_en": "Slim Stainless Steel Frame, UV400 Polycarbonate Lens", "weight_gsm": "24g Frame", "fit": "Lebar Lensa 49mm / Bridge 21mm", "fit_en": "49mm Lens / 21mm Bridge", "care": "Lap dengan kain microfiber yang tersedia", "care_en": "Wipe with included microfiber cloth", "sizing_range": "One Size" },
     "hover_image_url": ""
   },
@@ -1390,7 +1390,7 @@ function seedDatabase() {
     "name_en": "Structured Cotton Twill Cap",
     "description_en": "Six-panel baseball cap crafted from garment-washed charcoal cotton twill with a pre-curved brim and adjustable back strap clasp.",
     "weight_gram": 185,
-    "marketplace_links_json": "{\"shopee\":\"https://shopee.co.id/search?keyword=AryaStore+Topi+Twill+Katun+Minimalis\",\"tokopedia\":\"https://www.tokopedia.com/search?st=product&q=AryaStore+Topi+Twill+Katun+Minimalis\",\"tiktokshop\":\"https://www.tiktok.com/search?q=AryaStore+Topi+Twill+Katun+Minimalis\"}",
+    "marketplace_links_json": "{\"shopee\":\"https://shopee.co.id/search?keyword=croosfaithdevotion+Topi+Twill+Katun+Minimalis\",\"tokopedia\":\"https://www.tokopedia.com/search?st=product&q=croosfaithdevotion+Topi+Twill+Katun+Minimalis\",\"tiktokshop\":\"https://www.tiktok.com/search?q=croosfaithdevotion+Topi+Twill+Katun+Minimalis\"}",
     "material_specs": { "fabric": "100% Katun Twill Garment-Washed", "fabric_en": "100% Garment-Washed Cotton Twill", "weight_gsm": "260 GSM", "fit": "6-Panel Crown dengan Gesper Adjustable", "fit_en": "6-Panel Crown with Adjustable Clasp", "care": "Cuci tangan dingin, bentuk ulang saat lembap", "care_en": "Cold hand wash, reshape while damp", "sizing_range": "S-M / L-XL" },
     "hover_image_url": ""
   }
@@ -2105,7 +2105,7 @@ function seedDatabase() {
   // ----------------------------------------------------------------------------
   var campaignSheet = ss.getSheetByName('CampaignsAndBundles');
   if (campaignSheet) {
-    var existingCampaignIds = getExistingColumnValues(campaignSheet, 0);
+    var existingCampaignIds = getExistingColumnValues_(campaignSheet, 0);
     var sampleBundles = [
   {
     "campaign_id": "BND-001",
@@ -2162,7 +2162,7 @@ function seedDatabase() {
   // ----------------------------------------------------------------------------
   var couponsSheet = ss.getSheetByName('Coupons');
   if (couponsSheet) {
-    var existingCoupons = getExistingColumnValues(couponsSheet, 0);
+    var existingCoupons = getExistingColumnValues_(couponsSheet, 0);
 
     var sampleCoupons = [
       {
@@ -2225,11 +2225,11 @@ function seedDatabase() {
         discount_type: 'SOCIAL_FOLLOW',
         discount_value: 35000,
         min_spend: 250000,
-        description: 'Potongan Rp 35.000 untuk pengikut resmi @aryastore.id di Instagram',
-        is_active: 'TRUE',
+        description: 'Promo mengikuti akun resmi Instagram, dinonaktifkan sampai handle resmi ditetapkan.',
+        is_active: 'FALSE',
         rules_json: JSON.stringify({
           platform: 'Instagram',
-          account_handle: '@aryastore.id',
+          account_handle: '',
           discount_type: 'FIXED',
           discount_value: 35000
         })
@@ -2276,7 +2276,7 @@ function seedDatabase() {
   // ----------------------------------------------------------------------------
   var customersSheet = ss.getSheetByName('Customers');
   if (customersSheet) {
-    var existingCustomers = getExistingColumnValues(customersSheet, 0);
+    var existingCustomers = getExistingColumnValues_(customersSheet, 0);
 
     var sampleCustomers = [
       {
@@ -2366,7 +2366,7 @@ function seedDatabase() {
   // ----------------------------------------------------------------------------
   var ordersSheet = ss.getSheetByName('Orders');
   if (ordersSheet) {
-    var existingOrders = getExistingColumnValues(ordersSheet, 0);
+    var existingOrders = getExistingColumnValues_(ordersSheet, 0);
 
     var sampleOrders = [
       {
@@ -2805,7 +2805,7 @@ function seedDatabase() {
   // ----------------------------------------------------------------------------
   var returnsSheet = ss.getSheetByName('Returns');
   if (returnsSheet) {
-    var existingReturns = getExistingColumnValues(returnsSheet, 0);
+    var existingReturns = getExistingColumnValues_(returnsSheet, 0);
 
     var sampleReturn = {
       return_id: 'RTR-202611-001',
@@ -2886,7 +2886,7 @@ function seedDatabase() {
 /**
  * Reads existing values of a specific column to verify uniqueness.
  */
-function getExistingColumnValues(sheet, colIndex) {
+function getExistingColumnValues_(sheet, colIndex) {
   var lastRow = sheet.getLastRow();
   if (lastRow <= 1) return [];
 
@@ -2901,14 +2901,14 @@ function getExistingColumnValues(sheet, colIndex) {
 /**
  * Appends a record to AuditLogs sheet.
  */
-function logSystemAudit(actorRole, moduleName, detail) {
-  var ss = getSpreadsheet();
+function logSystemAudit_(actorRole, moduleName, detail) {
+  var ss = getSpreadsheet_();
   if (!ss) return;
 
   var auditSheet = ss.getSheetByName('AuditLogs');
   if (auditSheet) {
     auditSheet.appendRow([
-      getTimestamp(),
+      getTimestamp_(),
       actorRole || 'System',
       moduleName || 'GENERAL',
       detail || ''
@@ -2923,15 +2923,15 @@ function logSystemAudit(actorRole, moduleName, detail) {
 /**
  * Audits all 10 sheets and returns detailed status and row counts.
  */
-function checkDatabaseStatus() {
-  var ss = getSpreadsheet();
+function checkDatabaseStatus_() {
+  var ss = getSpreadsheet_();
   if (!ss) return { error: 'Spreadsheet tidak dapat diakses' };
 
   var status = {
     sheets: {},
     isHealthy: true,
     totalSheets: 0,
-    timestamp: getTimestamp()
+    timestamp: getTimestamp_()
   };
 
   var expectedSheets = Object.keys(SCHEMA_DEFINITIONS);
@@ -2967,27 +2967,27 @@ function checkDatabaseStatus() {
 
 /**
  * Triggered automatically when the Google Sheet is opened.
- * Adds the official AryaStore custom menu to execute database setup, seed migration, and health checks easily.
+ * Adds the official croosfaithdevotion custom menu to execute database setup, seed migration, and health checks easily.
  */
 function onOpen() {
   if (typeof SpreadsheetApp === 'undefined') return;
 
   var ui = SpreadsheetApp.getUi();
-  ui.createMenu('🛍️ AryaStore')
-    .addItem('Inisialisasi Database & Skema v2.0', 'menuSetupDatabase')
-    .addItem('Muat Ulang Seed Data (19 Produk & Variasi)', 'menuSeedDatabase')
+  ui.createMenu('🛍️ croosfaithdevotion')
+    .addItem('Inisialisasi Database & Skema v2.0', 'menuSetupDatabase_')
+    .addItem('Muat Ulang Seed Data (19 Produk & Variasi)', 'menuSeedDatabase_')
     .addSeparator()
-    .addItem('Periksa Status Skema Database', 'menuCheckDatabaseStatus')
+    .addItem('Periksa Status Skema Database', 'menuCheckDatabaseStatus_')
     .addToUi();
 }
 
 /**
  * UI Action: Runs setupDatabase with modal alert confirmation.
  */
-function menuSetupDatabase() {
+function menuSetupDatabase_() {
   var ui = SpreadsheetApp.getUi();
   try {
-    var res = setupDatabase();
+    var res = setupDatabase_();
     ui.alert(
       'Inisialisasi Berhasil',
       'Database dan skema tabel telah berhasil disinkronkan ke v2.0.\n' +
@@ -3002,10 +3002,10 @@ function menuSetupDatabase() {
 /**
  * UI Action: Runs seedDatabase with modal alert confirmation.
  */
-function menuSeedDatabase() {
+function menuSeedDatabase_() {
   var ui = SpreadsheetApp.getUi();
   try {
-    var res = seedDatabase();
+    var res = seedDatabase_();
     ui.alert(
       'Seed Data Berhasil',
       'Data seed idempoten v2.0 telah dimuat:\n' +
@@ -3026,10 +3026,10 @@ function menuSeedDatabase() {
 /**
  * UI Action: Runs checkDatabaseStatus and displays status.
  */
-function menuCheckDatabaseStatus() {
+function menuCheckDatabaseStatus_() {
   var ui = SpreadsheetApp.getUi();
   try {
-    var status = checkDatabaseStatus();
+    var status = checkDatabaseStatus_();
     var msg = 'Status Database: ' + (status.isHealthy ? 'SEHAT (Lengkap 10 Sheet v2.0)' : 'PERLU PERBAIKAN') + '\n\n';
     var sheetNames = Object.keys(status.sheets);
 

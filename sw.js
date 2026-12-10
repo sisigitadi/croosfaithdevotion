@@ -1,7 +1,9 @@
-const CACHE_VERSION = 'aryastore-admin-v1';
+const CACHE_VERSION = 'croosfaithdevotion-admin-v3';
 const STATIC_ASSETS = [
   './icon-192.png',
   './icon-512.png',
+  './logo.webp',
+  './favicon.png',
   './logo.svg',
   './favicon.svg',
   './admin-manifest.webmanifest'
@@ -34,7 +36,7 @@ function isHtmlRequest(request, url) {
 }
 
 function isStaticCacheableAsset(url) {
-  return /\.(?:svg|png|webmanifest)$/i.test(url.pathname);
+  return /\.(?:svg|png|webp|webmanifest)$/i.test(url.pathname);
 }
 
 self.addEventListener('fetch', (event) => {

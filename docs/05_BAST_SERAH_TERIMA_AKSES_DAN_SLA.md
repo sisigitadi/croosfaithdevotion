@@ -1,7 +1,7 @@
 # Berita Acara Serah Terima (BAST), Penyerahan Akses & SLA (v3.2.0)
 
 > **Dokumen Penyelesaian Proyek & Garansi Pemeliharaan**  
-> Proyek: **AryaStore E-Commerce Engine v3.2.0**  
+> Proyek: **croosfaithdevotion E-Commerce Engine v3.2.0**  
 > Tampilan Interaktif Portal: [`portal-klien.html?page=bast`](./portal-klien.html?page=bast) | Verifikasi Go-Live: [`07_CHECKLIST_GO_LIVE_CUTOVER_DAN_ADMIN_PWA.md`](./07_CHECKLIST_GO_LIVE_CUTOVER_DAN_ADMIN_PWA.md)  
 > Nomor BAST: `[BAST/ARYA/2026/001]` | Tanggal: `[DD/MM/YYYY]`
 
@@ -14,11 +14,11 @@ Pada hari ini, `[Hari]`, tanggal `[DD/MM/YYYY]`, telah dilakukan serah terima ha
 - **Pihak Kedua (Klien)**: `[Nama Klien / Brand]`
 
 Pihak Kedua menyatakan telah menerima dan memeriksa seluruh hasil pekerjaan berikut dalam kondisi berfungsi sesuai kesepakatan SOW, UAT (`UAT-01` s.d. `UAT-24`), dan Checklist Go-Live Cutover:
-1. Kode sumber aplikasi (`code.gs`, `setup.gs`, `index.html`, aset PWA `admin-manifest.webmanifest`, `sw.js`, `icon-192.png`, `icon-512.png`, identitas `logo.svg`, `favicon.svg`, `og-image.jpg`, serta berkas SEO/GEO `robots.txt`, `sitemap.xml`, `llms.txt`).
+1. Kode sumber aplikasi (`code.gs`, `setup.gs`, `index.html`, aset PWA `admin-manifest.webmanifest`, `sw.js`, `logo.webp`, `logo.svg`, `favicon.png`, `favicon.svg`, `icon-192.png`, `icon-512.png`, `og-image.jpg`, serta berkas SEO/GEO `robots.txt`, `sitemap.xml`, `llms.txt`).
 2. Database Google Sheets berisi 10 tab (`Products` 16 kolom, `ProductVariants`, `CampaignsAndBundles` 3 bundle, `Orders` 24 kolom dengan 38 provinsi & Jastip, `Customers`, `Coupons` 7 kolom dengan 6 tipe promo, `Returns`, `AuditLogs`, `EventLogs`, `Settings`).
-3. Penyimpanan media Google Drive (`ARYASTORE_PAYMENTS` dan `ARYASTORE_PRODUCTS`).
+3. Penyimpanan media Google Drive (`CROOSFAITHDEVOTION_PAYMENTS` dan `CROOSFAITHDEVOTION_PRODUCTS`).
 4. Publikasi Web App Google Apps Script (termasuk injeksi OpenGraph dinamis `doGet(e)`), halaman Linktree `/`, storefront `?view=home`, dan Admin PWA (`./?admin=1`).
-5. Paket **Portal Dokumen Klien Terpadu 8-Halaman** (`docs/portal-klien.html` + `docs/portal-backend.gs`) beserta arsip persetujuan SOW, revisi, data onboarding, invoice termin (`PAID`), UAT, dan dokumentasi operasional serta 3 halaman PDF Panduan Klien ([`Panduan-Website-dan-Admin-AryaStore-untuk-Klien.pdf`](./Panduan-Website-dan-Admin-AryaStore-untuk-Klien.pdf)).
+5. Paket **Portal Dokumen Klien Terpadu 8-Halaman** (`docs/portal-klien.html` + `docs/portal-backend.gs`) beserta arsip persetujuan SOW, revisi, data onboarding, invoice termin (`PAID`), UAT, dan dokumentasi operasional serta 3 halaman PDF Panduan Klien ([`Panduan-Website-dan-Admin-croosfaithdevotion-untuk-Klien.pdf`](./Panduan-Website-dan-Admin-croosfaithdevotion-untuk-Klien.pdf)).
 6. Satu sesi pelatihan penggunaan Admin Console 12-Tab Multi-Account RBAC dan instalasi Admin PWA untuk tim staff klien.
 
 ---
@@ -34,7 +34,7 @@ Pihak Kedua menyatakan telah menerima dan memeriksa seluruh hasil pekerjaan beri
 | **Project Google Apps Script** | `[URL Script Editor]` | `[ ] Sudah Diserahkan` |
 | **URL Web App GAS Aktif** | `[https://script.google.com/macros/s/.../exec]` | `[ ] Sudah Diserahkan` |
 | **URL Linktree `/`, Storefront `?view=home` & Admin PWA `?admin=1`** | `[https://...]` | `[ ] Sudah Diserahkan` |
-| **Folder Drive Bukti Bayar & Produk** | `ARYASTORE_PAYMENTS` & `ARYASTORE_PRODUCTS` | `[ ] Sudah Diserahkan` |
+| **Folder Drive Bukti Bayar & Produk** | `CROOSFAITHDEVOTION_PAYMENTS` & `CROOSFAITHDEVOTION_PRODUCTS` | `[ ] Sudah Diserahkan` |
 | **PIN Super Admin (1 Akun Terkunci) & PIN Cadangan** | Kosong saat instalasi baru (`""`) -> **Status Penetapan**: `[ ] Sudah Diatur` | `[ ] Sudah Diserahkan` |
 | **PIN Multi-Akun Staff (`STAFF_ACCOUNTS_JSON`)** | Array kosong saat instalasi baru (`[]`), dibuat di Tab 11 dengan PIN unik + No. WA CS -> **Status Konfigurasi**: `[ ] Sudah Diatur` | `[ ] Sudah Diserahkan` |
 | **Kredensial API Kurir & Piksel** | Tersimpan aman di sheet `Settings` akun klien | `[ ] Sudah Diserahkan` |

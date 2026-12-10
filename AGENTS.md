@@ -1,4 +1,4 @@
-# Panduan Rekayasa Agen Pengembang: AryaStore E-Commerce Engine
+# Panduan Rekayasa Agen Pengembang: croosfaithdevotion E-Commerce Engine
 
 > **Standar Mutlak Rekayasa Sistem, Tata Kelola Repositori & Kontrak Agen AI Coding**  
 > Mengikat seluruh agen pengembang (*docs-worker*, *setup-worker*, *backend-worker*, *ui-worker*, *verifier*, *catalog-auditor*)  
@@ -17,9 +17,10 @@ d:\Projects\Website E-commerce\
  ├── design.md                      # Token visual Monochrome Gallery, Linktree #333333, Archivo + Jakarta Sans & antislop v3.2
  ├── AGENTS.md                      # Kontrak rekayasa agen, konvensi teknis, & panduan operasional (file ini)
  ├── README.md                      # Dokumentasi arsitektur, panduan konfigurasi deploy & operasional toko
- ├── logo.svg / favicon.svg         # Identitas logo & favicon Monochrome Gallery (Archivo bold italic)
- ├── icon-192.png / icon-512.png    # Ikon raster Admin PWA (192x192 & 512x512)
- ├── og-image.jpg                   # Banner pratinjau media sosial default (1200x630 Monochrome Gallery)
+ ├── logo.webp / logo.svg           # Emblem utama dan wordmark
+ ├── favicon.png / favicon.svg     # Favicon dari emblem utama
+ ├── icon-192.png / icon-512.png    # Ikon raster Admin PWA dari emblem (192x192 & 512x512)
+ ├── og-image.jpg                   # Banner pratinjau media sosial default (1200x630)
  ├── admin-manifest.webmanifest     # Manifest Admin PWA (start_url ./?admin=1, standalone)
  ├── sw.js                          # Service Worker Admin PWA (network-first HTML, cache-first aset statis)
  ├── robots.txt                     # Kebijakan perayapan bot mesin pencari & AI search crawlers + deklarasi sitemap
@@ -204,14 +205,14 @@ const COL_SETTINGS = {
    - **3 paket bundling busana** (`BND-001`, `BND-002`, `BND-003` `'Monochrome Streetwear Capsule'`) dan kupon promo termasuk aturan `rules_json` (`PERCENT`, `FIXED`, `BOGO`, `CHANNEL_EXCLUSIVE`, `SOCIAL_FOLLOW`, `FREE_SHIPPING`).
    - Data awal `Orders` (24 kolom) wajib menyertakan sebaran provinsi Indonesia (`DKI Jakarta`, `Jawa Barat`, `Jawa Timur`, `Bali`, `Sumatera Utara`, `Sulawesi Selatan`, dll.) serta `customer_address_json` terstruktur.
    - Entri `HERO_SLIDES_JSON`, `LINKS_PAGE_CONFIG_JSON`, `WA_CS_HOME_TEMPLATE`/`_EN`, `WA_CS_PRODUCT_TEMPLATE`/`_EN`, `COLLAB_EVENTS_JSON` (3 event kolaborasi), `STAFF_ACCOUNTS_JSON` (array kosong; akun dibuat setelah PIN Super Admin diatur), `JASTIP_CONFIG_JSON`, serta `OG_TITLE`, `OG_DESCRIPTION`, `OG_IMAGE_URL`, `PRODUCT_OG_OVERRIDES_JSON` pada `Settings` tanpa em dash.
-5. **Menu Akses Cepat**: Sediakan fungsi `onOpen()` yang menambahkan menu kustom di Google Sheets: `🛍️ AryaStore > Inisialisasi Database`.
+5. **Menu Akses Cepat**: Sediakan fungsi `onOpen()` yang menambahkan menu kustom di Google Sheets: `🛍️ croosfaithdevotion > Inisialisasi Database`.
 
 ### 2.5 Standar Konfigurasi Sistem & Keamanan `getPublicConfig()` (v3.2)
 Lembar kerja `Settings` pada v3.2 memuat kunci konfigurasi komprehensif (termasuk ekstensi v3.2 di bawah tabel v3.0):
 
 | Kunci Konfigurasi | Nilai Default | Penjelasan |
 |---|---|---|
-| `BRAND_NAME` | `AryaStore` | Nama resmi toko & brand |
+| `BRAND_NAME` | `croosfaithdevotion` | Nama resmi toko & brand |
 | `WA_NUMBER` | `6281234567890` | Nomor WhatsApp resmi pemesanan |
 | `CURRENCY_PREFIX` | `Rp ` | Format prefiks mata uang dasar |
 | `DEFAULT_LANGUAGE` | `id` | Bahasa default antarmuka (`id` / `en`) |
@@ -220,12 +221,12 @@ Lembar kerja `Settings` pada v3.2 memuat kunci konfigurasi komprehensif (termasu
 | `CURRENCY_RATES_JSON` | `{"IDR":1,"USD":0.000063,"EUR":0.000058,"SGD":0.000085,"MYR":0.00028,"JPY":0.0098,"GBP":0.000050,"AUD":0.000096}` | Nilai tukar 8 valuta dunia |
 | `FREE_SHIPPING_THRESHOLD_IDR` | `1500000` | Ambang gratis ongkir domestik (Rp 1.500.000) |
 | `SHIPPING_RATES_JSON` | `{"zones":{"JABODETABEK":{"flat":15000,"perKg":10000},...}}` | Tarif ongkir zona & berat |
-| `MARKETPLACE_LINKS_JSON` | `{"shopee":"https://shopee.co.id/aryastore","tokopedia":"https://tokopedia.com/aryastore","tiktokshop":"https://tiktok.com/@aryastore"}` | Tautan resmi e-commerce eksternal |
-| `SOCIAL_LINKS_JSON` | `{"instagram":"https://instagram.com/aryastore.id","tiktok":"https://tiktok.com/@aryastore","facebook":"https://facebook.com/aryastore","youtube":"https://youtube.com/@aryastore","pinterest":"https://pinterest.com/aryastore","whatsapp":"https://wa.me/6281234567890"}` | Tautan saluran media sosial |
-| `STORE_BASE_URL` | `https://sisigitadi.github.io/AryaStore` | URL basis publikasi toko |
-| `SEO_TITLE` | `AryaStore - Modern Minimalist Fashion & Curated Apparel` | Judul global SEO |
-| `SEO_DESCRIPTION` | `AryaStore menghadirkan koleksi busana minimalis kontemporer berkualitas tinggi dengan kurasi bahan premium, potongan presisi, dan pengiriman ke seluruh dunia.` | Deskripsi global SEO |
-| `SEO_KEYWORDS` | `fashion minimalis, apparel indonesia, aryastore, baju pria wanita, jaket premium, outerwear, belanja baju online` | Kata kunci global SEO |
+| `MARKETPLACE_LINKS_JSON` | `{"shopee":"","tokopedia":"","tiktokshop":""}` | Tautan resmi e-commerce eksternal |
+| `SOCIAL_LINKS_JSON` | `{"instagram":"","tiktok":"","facebook":"","youtube":"","pinterest":"","whatsapp":"https://wa.me/6281234567890"}` | Tautan saluran media sosial |
+| `STORE_BASE_URL` | `https://croosfaithdevotion.com` | URL basis publikasi toko |
+| `SEO_TITLE` | `croosfaithdevotion - Modern Minimalist Fashion & Curated Apparel` | Judul global SEO |
+| `SEO_DESCRIPTION` | `croosfaithdevotion menghadirkan koleksi busana minimalis kontemporer berkualitas tinggi dengan kurasi bahan premium, potongan presisi, dan pengiriman ke seluruh dunia.` | Deskripsi global SEO |
+| `SEO_KEYWORDS` | `fashion minimalis, apparel indonesia, croosfaithdevotion, baju pria wanita, jaket premium, outerwear, belanja baju online` | Kata kunci global SEO |
 | `GA4_MEASUREMENT_ID` | `G-XXXXXXXXXX` | ID Google Analytics 4 |
 | `GOOGLE_ADS_ID` | `AW-XXXXXXXXXX` | ID Google Ads Remarketing |
 | `GOOGLE_ADS_CONVERSION_LABEL` | `XXXXXXXXXXXXX` | Label konversi Google Ads |
@@ -243,8 +244,8 @@ Lembar kerja `Settings` pada v3.2 memuat kunci konfigurasi komprehensif (termasu
 | `PIN_SUPER_ADMIN` | kosong, wajib diatur sebelum login pertama | PIN otorisasi Super Admin (RAHASIA) |
 | `PIN_STORE_MANAGER` | kosong, opsional | PIN cadangan Store Manager (RAHASIA) |
 | `PIN_CUSTOMER_SERVICE` | kosong, opsional | PIN cadangan Customer Service (RAHASIA) |
-| `DRIVE_FOLDER_NAME` | `ARYASTORE_PAYMENTS` | Nama folder Google Drive bukti bayar (RAHASIA) |
-| `DRIVE_PRODUCTS_FOLDER_NAME` | `ARYASTORE_PRODUCTS` | Nama folder Google Drive foto produk & varian warna (RAHASIA) |
+| `DRIVE_FOLDER_NAME` | `CROOSFAITHDEVOTION_PAYMENTS` | Nama folder Google Drive bukti bayar (RAHASIA) |
+| `DRIVE_PRODUCTS_FOLDER_NAME` | `CROOSFAITHDEVOTION_PRODUCTS` | Nama folder Google Drive foto produk & varian warna (RAHASIA) |
 | `HERO_SLIDES_JSON` | `[{"id":"SLIDE-01",...},...]` | Array JSON multi-slide Hero Campaign Carousel (PUBLIK) |
 | `HERO_BADGE` / `HERO_BADGE_EN` | `Koleksi Esensial 2026 : Volume I` | Badge edisi koleksi hero lookbook |
 | `HERO_TITLE` / `HERO_TITLE_EN` | `Siluet Minimalis,<br>Presisi Material Abadi.` | Judul utama hero lookbook (fallback slide) |
@@ -258,17 +259,17 @@ Lembar kerja `Settings` pada v3.2 memuat kunci konfigurasi komprehensif (termasu
 | `ANNOUNCEMENT_TITLE` / `_EN` | `Potongan Spesial Flash Sale Berlangsung` | Judul banner pengumuman berjalan |
 | `ATELIER_ADDRESS` | `Jl. Senopati No. 42, Kebayoran Baru, Jakarta Selatan 12190` | Alamat fisik studio atelier |
 | `CUSTOMER_CARE_HOURS` / `_EN` | `Senin - Sabtu: 09.00 - 18.00 WIB` | Jam operasional concierge |
-| `CUSTOMER_CARE_EMAIL` | `concierge@aryastore.id` | Email resmi layanan pelanggan |
+| `CUSTOMER_CARE_EMAIL` | `` | Email resmi layanan pelanggan |
 | `FOOTER_ABOUT_TEXT` / `_EN` | `Studio busana kontemporer independen yang berdedikasi...` | Teks profil atelier di footer |
 | `VALUE_PROPOSITIONS_JSON` | `[{"title":"Pengiriman Seluruh Dunia",...}]` | Konfigurasi 4 kartu nilai kepercayaan (Trust Bar) |
 | `ORDER_NOTICE_TEXT` / `_EN` | `Pesanan terkonfirmasi sebelum 15.00 WIB...` | Daftar poin "PERHATIKAN SEBELUM ORDER :" dwibahasa pada PDP (PUBLIK) |
-| `LINKS_PAGE_CONFIG_JSON` | `{"title":"ARYASTORE",...,"buttons":[...]}` | Konfigurasi halaman Linktree (`/`) & bottom dock (PUBLIK, hanya diedit Super Admin) |
-| `WA_CS_HOME_TEMPLATE` / `_EN` | `Halo CS AryaStore, saya ingin berkonsultasi...` | Template pesan tombol mengambang WhatsApp CS (PUBLIK) |
-| `WA_CS_PRODUCT_TEMPLATE` / `_EN` | `Halo CS AryaStore, saya ingin menanyakan {product_name}...` | Template pesan WhatsApp per produk dengan interpolasi SKU/warna/ukuran/harga/URL (PUBLIK) |
+| `LINKS_PAGE_CONFIG_JSON` | `{"title":"CROOSFAITHDEVOTION",...,"buttons":[...]}` | Konfigurasi halaman Linktree (`/`) & bottom dock (PUBLIK, hanya diedit Super Admin) |
+| `WA_CS_HOME_TEMPLATE` / `_EN` | `Halo CS croosfaithdevotion, saya ingin berkonsultasi...` | Template pesan tombol mengambang WhatsApp CS (PUBLIK) |
+| `WA_CS_PRODUCT_TEMPLATE` / `_EN` | `Halo CS croosfaithdevotion, saya ingin menanyakan {product_name}...` | Template pesan WhatsApp per produk dengan interpolasi SKU/warna/ukuran/harga/URL (PUBLIK) |
 | `COLLAB_EVENTS_JSON` | `[{"id":"EVT-001",...}]` | 3+ acara kolaborasi editorial (`ongoing`/`upcoming`/`archive`, galeri & produk terkait) (PUBLIK) |
 | `STAFF_ACCOUNTS_JSON` | `[{"id":"SM-01","role":"Store Manager",...}]` | Multi-akun Store Manager & Customer Service beserta PIN unik & `whatsapp_no` CS (RAHASIA) |
 | `JASTIP_CONFIG_JSON` | `{"domestic_enabled":true,"intl_enabled":true,...}` | Konfigurasi pengiriman Jastip (`base_fee`, `fee_pct`, `min_fee`, `max_fee`, `per_kg`, `payment_modes`, `batch_note`) (PUBLIK) |
-| `OG_TITLE` / `OG_DESCRIPTION` / `OG_IMAGE_URL` | `AryaStore...` / `.../og-image.jpg` | Parameter OpenGraph default global untuk injeksi server-side `doGet(e)` & Live OG Simulator (PUBLIK) |
+| `OG_TITLE` / `OG_DESCRIPTION` / `OG_IMAGE_URL` | `croosfaithdevotion...` / `.../og-image.jpg` | Parameter OpenGraph default global untuk injeksi server-side `doGet(e)` & Live OG Simulator (PUBLIK) |
 | `PRODUCT_OG_OVERRIDES_JSON` | `{}` | Override OpenGraph per produk/bundle untuk share preview media sosial (PUBLIK) |
 
 #### Aturan Keamanan Mutlak `getPublicConfig()`
@@ -281,11 +282,11 @@ Fungsi endpoint publik `getPublicConfig()` yang dipanggil oleh antarmuka browser
 
 ### 2.6 Penyimpanan Bukti Pembayaran Menggunakan Google Drive
 - Bukti transfer diunggah oleh pelanggan dalam bentuk string Base64 dari modal pelacakan pesanan (`#order-tracker-modal`).
-- Backend membuat file di folder `DRIVE_FOLDER_NAME` (`ARYASTORE_PAYMENTS`), mengatur akses *Anyone with link can view*, dan menyimpan URL ke `COL_ORDERS.PAYMENT_PROOF_URL`.
+- Backend membuat file di folder `DRIVE_FOLDER_NAME` (`CROOSFAITHDEVOTION_PAYMENTS`), mengatur akses *Anyone with link can view*, dan menyimpan URL ke `COL_ORDERS.PAYMENT_PROOF_URL`.
 
 ### 2.7 Penyimpanan Foto Produk & Galeri Varian Warna di Google Drive (`uploadProductImage`)
 - **Endpoint Backend**: `uploadProductImage(base64Data, mimeType, fileName, productId, colorLabel, role)` hanya untuk `Super Admin` atau `Store Manager`.
-- Kompresi klien maksimal lebar 1200px, disimpan di folder `DRIVE_PRODUCTS_FOLDER_NAME` (`ARYASTORE_PRODUCTS`), dikembalikan sebagai URL CDN `https://lh3.googleusercontent.com/d/<ID>=w1000` dengan fallback thumbnail.
+- Kompresi klien maksimal lebar 1200px, disimpan di folder `DRIVE_PRODUCTS_FOLDER_NAME` (`CROOSFAITHDEVOTION_PRODUCTS`), dikembalikan sebagai URL CDN `https://lh3.googleusercontent.com/d/<ID>=w1000` dengan fallback thumbnail.
 - Mendukung **Live Color Swapping** di kartu produk, PDP (`#product-detail-modal`), Quick-Buy (`#quick-buy-modal`), dan keranjang belanja.
 
 ---

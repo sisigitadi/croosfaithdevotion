@@ -1,4 +1,4 @@
-# Project Kickoff Charter & Milestone Timeline (AryaStore v3.2.0)
+# Project Kickoff Charter & Milestone Timeline (croosfaithdevotion v3.2.0)
 
 > **Piagam Inisiasi Proyek, Jadwal Serah Terima Aset & Pelacak Milestone Fase 0 sampai Fase 7**  
 > Nomor Proyek: `[ARYA-2026-001]` | Referensi SOW: [`01_PROPOSAL_DAN_SOW_KLIEN.md`](./01_PROPOSAL_DAN_SOW_KLIEN.md)  
@@ -12,13 +12,13 @@ Dokumen ini menjadi acuan kerja resmi setelah proposal dan SOW disetujui oleh Kl
 
 | Parameter Proyek | Keterangan / Nilai Resmi |
 |---|---|
-| **Nama Proyek** | Implementasi & Kustomisasi Platform E-Commerce AryaStore v3.2.0 |
+| **Nama Proyek** | Implementasi & Kustomisasi Platform E-Commerce croosfaithdevotion v3.2.0 |
 | **Versi Arsitektur** | Serverless Google Apps Script (`code.gs`, `setup.gs`) + Google Sheets (10 Tab) + SPA (`index.html`) + Admin PWA |
 | **Tanggal Persetujuan SOW** | `[DD/MM/YYYY]` |
 | **Tanggal Kickoff Resmi** | `[DD/MM/YYYY]` |
 | **Target Tanggal UAT** | `[DD/MM/YYYY]` |
 | **Target Tanggal Go-Live** | `[DD/MM/YYYY]` |
-| **URL Staging / Pratinjau** | `[https://sisigitadi.github.io/AryaStore/]` |
+| **URL Staging / Pratinjau** | `[https://croosfaithdevotion.com/]` |
 | **URL Produksi / Web App GAS** | `[https://script.google.com/macros/s/.../exec]` |
 | **Status Termin 1 (DP)** | `[Belum Dibayar / Menunggu Verifikasi / Lunas - Lihat Portal Invoice]` |
 
@@ -40,7 +40,7 @@ Kemajuan di bawah ini disinkronkan secara berkala oleh Project Manager melalui W
 | **Fase 0** | **Komersial, SOW & Persetujuan** : Presentasi sistem, finalisasi SOW, penerbitan & pelunasan Invoice Termin 1 (DP) | [`01_PROPOSAL_DAN_SOW_KLIEN.md`](./01_PROPOSAL_DAN_SOW_KLIEN.md), [`?page=proposal`](./portal-klien.html?page=proposal), [`?page=invoice`](./portal-klien.html?page=invoice) | `[DD/MM/YYYY]` | Agency & Klien | `[Selesai / Berjalan]` |
 | **Fase 1** | **Inisiasi, Kickoff & Penguncian Scope** : Penetapan PIC, jadwal serah aset, dan penguncian daftar tambah/kurang/revisi fitur | [`00_KICKOFF_CHARTER_DAN_MILESTONE_TIMELINE.md`](./00_KICKOFF_CHARTER_DAN_MILESTONE_TIMELINE.md), [`03_FORM_TAMBAH_KURANG_DAN_REVISI_FITUR.md`](./03_FORM_TAMBAH_KURANG_DAN_REVISI_FITUR.md) | `[DD/MM/YYYY]` | Project Manager | `[Berjalan / Menunggu]` |
 | **Fase 2** | **Onboarding Data & Penyerahan Aset** : Pengisian 6 langkah Form Data Klien, unggah logo/OG/banner/QRIS ke Drive, katalog produk & daftar staff | [`02_CLIENT_ONBOARDING_ASET_DAN_KREDENSIAL.md`](./02_CLIENT_ONBOARDING_ASET_DAN_KREDENSIAL.md), [`?page=data`](./portal-klien.html?page=data) | `[DD/MM/YYYY]` | Klien (dibantu PM) | `[Menunggu]` |
-| **Fase 3** | **Setup Database & Backend GAS** : Inisialisasi 10 tab Sheets, folder Drive (`ARYASTORE_PAYMENTS`, `ARYASTORE_PRODUCTS`), `setupDatabase()`, & konfigurasi kurir/piksel | [`../setup.gs`](../setup.gs), [`../code.gs`](../code.gs) | `[DD/MM/YYYY]` | Backend Engineer | `[Menunggu]` |
+| **Fase 3** | **Setup Database & Backend GAS** : Inisialisasi 10 tab Sheets, folder Drive (`CROOSFAITHDEVOTION_PAYMENTS`, `CROOSFAITHDEVOTION_PRODUCTS`), `setupDatabase()`, & konfigurasi kurir/piksel | [`../setup.gs`](../setup.gs), [`../code.gs`](../code.gs) | `[DD/MM/YYYY]` | Backend Engineer | `[Menunggu]` |
 | **Fase 4** | **Kustomisasi Storefront, Linktree & CMS** : Penerapan profil Linktree `/`, Hero Carousel, template WA CS, Collab Events, 6 tipe promo, Jastip, & Dynamic OG | [`../index.html`](../index.html), [`../llms.txt`](../llms.txt) | `[DD/MM/YYYY]` | Frontend Engineer | `[Menunggu]` |
 | **Fase 5** | **Pengujian QA Internal & UAT Klien** : Pengujian 24 skenario UAT (`UAT-01` s.d. `UAT-24`), uji responsif 3 breakpoint, dan sign-off desain dwibahasa | [`04_QA_UAT_DAN_SIGN_OFF.md`](./04_QA_UAT_DAN_SIGN_OFF.md), [`?page=uat`](./portal-klien.html?page=uat) | `[DD/MM/YYYY]` | QA & Klien | `[Menunggu]` |
 | **Fase 6** | **Go-Live Cutover & Admin PWA** : Penetapan `PIN_SUPER_ADMIN` & akun unik `STAFF_ACCOUNTS_JSON`, uji kurir live, verifikasi SEO/GEO/OG, & instalasi Admin PWA | [`07_CHECKLIST_GO_LIVE_CUTOVER_DAN_ADMIN_PWA.md`](./07_CHECKLIST_GO_LIVE_CUTOVER_DAN_ADMIN_PWA.md), [`?page=golive`](./portal-klien.html?page=golive) | `[DD/MM/YYYY]` | Tech Lead & Klien | `[Menunggu]` |
@@ -92,4 +92,4 @@ Keterlambatan penyerahan aset di bawah ini berdampak langsung pada pergeseran ja
    - Setiap termin (DP 50% maupun Pelunasan 50%) diterbitkan sebagai invoice resmi dengan status `UNPAID`.
    - Klien dapat mencetak invoice ke PDF, mentransfer ke rekening/QRIS pengembang yang tertera, lalu mengunggah bukti transfer langsung pada halaman tersebut sehingga status otomatis berubah menjadi `VERIFYING` dan notifikasi masuk ke tim pengembang secara real-time.
    - Setelah diverifikasi, pengembang menandai invoice sebagai `PAID` dan progres milestone di [`?page=kickoff`](./portal-klien.html?page=kickoff) diperbarui.
-3. **Lampiran Panduan Klien**: Unduh paket visual siap baca untuk tim internal klien di [`./Panduan-Website-dan-Admin-AryaStore-untuk-Klien.pdf`](./Panduan-Website-dan-Admin-AryaStore-untuk-Klien.pdf).
+3. **Lampiran Panduan Klien**: Unduh paket visual siap baca untuk tim internal klien di [`./Panduan-Website-dan-Admin-croosfaithdevotion-untuk-Klien.pdf`](./Panduan-Website-dan-Admin-croosfaithdevotion-untuk-Klien.pdf).

@@ -1,4 +1,4 @@
-# Formulir Isian Data Website untuk Klien (AryaStore v3.2.0)
+# Formulir Isian Data Website untuk Klien (croosfaithdevotion v3.2.0)
 
 > **Dokumen Pengumpulan Data Toko Resmi**  
 > Petunjuk Pengisian: Mohon isi kolom bertanda `[ ... ]` sesuai data asli bisnis Anda. Jika ada bagian yang belum tersedia atau ingin memakai bawaan sistem, tulis **"Pakai default"**.  
@@ -11,10 +11,10 @@
 
 | No | Data yang Diperlukan | Contoh Pengisian | Isian Klien |
 |---|---|---|---|
-| 1.1 | **Nama Brand / Toko** (tampil di Linktree, header, judul web & invoice) | `AryaStore` | `[ ... ]` |
+| 1.1 | **Nama Brand / Toko** (tampil di Linktree, header, judul web & invoice) | `croosfaithdevotion` | `[ ... ]` |
 | 1.2 | **Nomor WhatsApp Resmi Admin / Penerima Order** *(format `628...` tanpa `+` atau spasi)* | `6281234567890` | `[ ... ]` |
 | 1.3 | **Alamat Fisik Toko / Studio / Gudang** (tampil di footer & faktur) | `Jl. Senopati No. 42, Kebayoran Baru, Jakarta Selatan 12190` | `[ ... ]` |
-| 1.4 | **Email Layanan Pelanggan** | `concierge@aryastore.id` | `[ ... ]` |
+| 1.4 | **Email Layanan Pelanggan** | Belum dikonfigurasi | `[ ... ]` |
 | 1.5 | **Jam Operasional Layanan Pelanggan (Indonesia)** | `Senin - Sabtu: 09.00 - 18.00 WIB` | `[ ... ]` |
 | 1.6 | **Jam Operasional Layanan Pelanggan (English)** | `Monday - Saturday: 09:00 - 18:00 WIB` | `[ ... ]` |
 | 1.7 | **Alamat Website / Domain yang Diinginkan** | `https://namatoko.com` | `[ ... ]` |
@@ -67,7 +67,7 @@ Data ini digunakan oleh Admin/CS saat mengirim instruksi pembayaran ke WhatsApp 
 ## Bagian 5: Halaman Gerbang Linktree (`/`), Marketplace & Media Sosial Resmi
 
 ### A. Konten Linktree (`LINKS_PAGE_CONFIG_JSON`)
-- **Judul & Bio Singkat (ID & EN)**: `[Judul: ARYASTORE]` | `[Bio ID / EN]`
+- **Judul & Bio Singkat (ID & EN)**: `[Judul: CROOSFAITHDEVOTION]` | `[Bio ID / EN]`
 - **Foto Profil Lingkaran & Video YouTube Lookbook (Opsional)**: `[URL / Unggah di Portal]`
 - **Daftar Tombol Tautan (maks. 6-8 tombol, salah satunya bisa membuka Modal Chat CS)**:
   1. `[Label Tombol 1]` -> `[URL Tujuan atau 'wa_cs']`
@@ -105,7 +105,7 @@ Data ini digunakan oleh Admin/CS saat mengirim instruksi pembayaran ke WhatsApp 
    - Poin 2: `[ Contoh: Toleransi ukuran 1 sampai 2 cm dari tabel panduan ukuran. ]`
    - Poin 3: `[ Contoh: Penukaran ukuran berlaku maksimal 7 hari setelah paket diterima dengan hangtag utuh. ]`
 5. **Kebijakan Toko (`Terms & Conditions`, `Privacy`, `Shipping`, `Refund`)**:
-   - `[ ] Gunakan template kebijakan standar AryaStore (disesuaikan nama & kontak toko)`
+   - `[ ] Gunakan template kebijakan standar croosfaithdevotion (disesuaikan nama & kontak toko)`
    - `[ ] Kami lampirkan dokumen kebijakan hukum khusus`
 
 ---

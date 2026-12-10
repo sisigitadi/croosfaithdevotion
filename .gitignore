@@ -22,5 +22,7 @@ pnpm-debug.log*
 scratch/
 tmp/
 graphify-out/
+.clasp.json
 
-
+# Local Google Drive shortcuts
+*.gsheet

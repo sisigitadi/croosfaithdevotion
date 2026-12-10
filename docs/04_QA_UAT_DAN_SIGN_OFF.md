@@ -1,7 +1,7 @@
 # Checklist QA, Design Sign-Off & Lembar UAT Klien (v3.2.0)
 
 > **Pengujian Mutu Teknis & Uji Terima Pengguna (*User Acceptance Testing*)**  
-> Proyek: **AryaStore E-Commerce Engine v3.2.0**  
+> Proyek: **croosfaithdevotion E-Commerce Engine v3.2.0**  
 > Tampilan Interaktif Portal: [`portal-klien.html?page=uat`](./portal-klien.html?page=uat)  
 > Penguji QA / Klien: `[Nama Penguji]` | Tanggal: `[DD/MM/YYYY]`
 
@@ -36,7 +36,7 @@
 | `UAT-08` | Isi alamat baku **38 Provinsi Indonesia** (atau Internasional) & pilih **Jastip** (`FULL_PREPAID`, `DP_50`, `SPLIT_RUNNER`) | Dropdown 38 provinsi memetakan zona ongkir, rincian fee Jastip & total DP/bagi-bayar tampil transparan | `[ ]` |
 | `UAT-09` | Klik Checkout via WhatsApp -> konfirmasi modal anti-popup-blocker | `createOrder` sukses membuat `INV-YYYYMM-XXX` (`Orders` 24 kolom), stok SKU berkurang di `ProductVariants`, & tombol WhatsApp berfungsi | `[ ]` |
 | `UAT-10` | Uji *Anti-Overselling*: pesan melebihi sisa stok SKU | Sistem menolak order dan menampilkan pesan sisa stok tanpa memotong stok menjadi minus | `[ ]` |
-| `UAT-11` | Buka `#order-tracker-modal` / `#quick-account-fab`, cari invoice (dengan No. WA cocok) & unggah bukti bayar | Bukti transfer tersimpan ke Google Drive (`ARYASTORE_PAYMENTS`) dan status berubah | `[ ]` |
+| `UAT-11` | Buka `#order-tracker-modal` / `#quick-account-fab`, cari invoice (dengan No. WA cocok) & unggah bukti bayar | Bukti transfer tersimpan ke Google Drive (`CROOSFAITHDEVOTION_PAYMENTS`) dan status berubah | `[ ]` |
 | `UAT-12` | Ajukan tukar ukuran / retur melalui `#return-modal` | Sistem membuat ID `RTR-YYYYMM-XXX` berstatus `Diajukan` | `[ ]` |
 
 ### B. Sisi Staff (Admin Console 12-Tab Multi-Account RBAC & Admin PWA)
@@ -47,7 +47,7 @@
 | `UAT-14` | Login sebagai **Store Manager** (PIN multi-akun di `STAFF_ACCOUNTS_JSON`) | 8 tab operasional (`Overview`, `Products`, `Orders`, `Returns`, `Coupons`, `Bundles`, `Content`, `Analytics`) + Tab 12 (`?scope=manager`); PII disanitasi; tombol portal tersembunyi | `[ ]` |
 | `UAT-15` | Login sebagai **Super Admin** (1 akun terkunci, `PIN_SUPER_ADMIN` yang diatur di `Settings`) | Seluruh 12 tab aktif penuh (`?scope=all`), kartu Portal Klien `#admin-superadmin-portal-card` tampil di Tab 12, serta tombol Ekspor KPI 6 Format aktif di Tab 1 | `[ ]` |
 | `UAT-16` | Tab 1 & 9: Periksa **Analisa Peringkat 38 Provinsi** & uji **Ekspor Laporan KPI 6 Format** (Super Admin) | Grafik & tabel provinsi tampil akurat; ekspor `Excel (.xlsx)`, `CSV`, `Google Sheets`, `Markdown`, `PDF`, dan `JSON` berhasil diunduh/dibuat | `[ ]` |
-| `UAT-17` | Tab 2 & 7: Edit produk (`compare_at_price`), upload foto Drive, cek **Live OG Preview**, cetak Hangtag, & CRUD **Collab Events** | Foto tersimpan di `ARYASTORE_PRODUCTS`, etalase & seksi Collab langsung terbarui, hangtag `50mm x 90mm` menampilkan QR + Code128 | `[ ]` |
+| `UAT-17` | Tab 2 & 7: Edit produk (`compare_at_price`), upload foto Drive, cek **Live OG Preview**, cetak Hangtag, & CRUD **Collab Events** | Foto tersimpan di `CROOSFAITHDEVOTION_PRODUCTS`, etalase & seksi Collab langsung terbarui, hangtag `50mm x 90mm` menampilkan QR + Code128 | `[ ]` |
 | `UAT-18` | Tab 3: Verifikasi order (termasuk Jastip & 38 provinsi) -> `Diproses` -> input resi (`dd:mm:yyyy`) -> `Terkirim` | `updateOrderShipping` menyimpan resi; status `Terkirim` otomatis menutup order ke `Selesai`; pembatalan mengembalikan stok SKU | `[ ]` |
 | `UAT-19` | Tab 5 & 8: Buat kupon bertipe `BOGO`/`SOCIAL_FOLLOW`, edit slide Hero Carousel, `ORDER_NOTICE_TEXT`, & **Template WA CS** | Perubahan promo, carousel, notice PDP, dan teks pesan WA CS langsung sinkron di storefront | `[ ]` |
 | `UAT-20` | Tab 11: Uji **Multi-Account Staff Editor**, **Linktree Manager**, **Jastip Config**, *Test Carrier*, & Ekspor CSV Feed | Validasi PIN unik & blokir `Super Admin` ganda bekerja; uji kurir (`RajaOngkir`/`Biteship`) & CSV Google/Meta/TikTok berhasil | `[ ]` |

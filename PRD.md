@@ -1,4 +1,4 @@
-# Product Requirements Document (PRD): AryaStore E-Commerce Engine
+# Product Requirements Document (PRD): croosfaithdevotion E-Commerce Engine
 
 > **Spesifikasi Resmi Platform Global Fashion & Apparel E-Commerce Terpadu (Linktree, Storefront & RBAC Admin Console PWA)**  
 > Versi Dokumen: **v3.2.0 (Linktree Dual-View Routing, Floating & Product WA CS, Jastip 3-Payment & 38-Province Checkout, Collab Events, Future Promos, Multi-Account RBAC, Province KPI & 6-Format Export, Admin PWA, SEO/GEO/llms.txt & Dynamic OG)**  
@@ -9,13 +9,48 @@
 
 ## ZONA ATAS: SPESIFIKASI KEBUTUHAN PRODUK (BLUEPRINT v3.2)
 
+### 0. Identitas & Integrasi yang Diterapkan
+
+Rebrand source dan pengaturan Google Sheets telah diterapkan. Pemilik mengonfirmasi spreadsheet dan project Apps Script yang diberikan adalah salinan AryaStore yang ditujukan untuk croosfaithdevotion; keduanya menjadi target proyek ini, tanpa membuat instance produksi baru. Audit kesiapan deploy dilakukan secara read-only pada 10 Desember 2026. Repository publikasi dan deployment Apps Script adalah dua langkah terpisah; source belum disinkronkan ke salinan Apps Script dan versi URL Web App belum dapat dikaitkan dengan source.
+
+| Elemen | Target | Status |
+|---|---|---|
+| Brand | `croosfaithdevotion` | Diterapkan pada source, dokumentasi teks, logo, ikon, OG image, dan materi grafis klien. |
+| Domain | `https://croosfaithdevotion.com/` | File `CNAME` ditambahkan. Lookup A/AAAA belum mengembalikan alamat sehingga domain belum dapat diverifikasi live. |
+| Repository | [GitHub](https://github.com/sisigitadi/croosfaithdevotion) | Remote `origin` lokal sudah diarahkan ke target. Repo terdeteksi kosong pada audit awal; publikasi source dilakukan atas permintaan pemilik dan dicatat pada log rilis. |
+| Google Sheets | [croosfaithdevotion DB](https://docs.google.com/spreadsheets/d/1OQLXPtI__Sd4RpePd6ME_wPt8Q0R6uqCsDVQWpVOTdo/edit?usp=sharing) | Salinan AryaStore yang ditetapkan pemilik sebagai database croosfaithdevotion. Metadata, 10 tab wajib, header `Products`/`Orders`/`Coupons`, dan nilai brand/URL/SEO/OG diperiksa. Ada tab tambahan `Sheet1` kosong. PIN dikonfirmasi tersedia tanpa membaca atau mencatat nilainya. |
+| Apps Script | [Editor project](https://script.google.com/u/0/home/projects/1kGWKRVrlIHxsuWOAm84rkrS2CloMLD-Lg-rLVUGET-s8bN9lkm3QkIC8/edit), Script ID `1kGWKRVrlIHxsuWOAm84rkrS2CloMLD-Lg-rLVUGET-s8bN9lkm3QkIC8` | Salinan Apps Script AryaStore yang ditetapkan pemilik sebagai backend croosfaithdevotion. `.clasp.json` lokal menunjuk Script ID ini. Source belum disinkronkan atau diterbitkan. |
+| Web App | [URL target](https://script.google.com/macros/s/AKfycbxXmX6kufouOelu5TMIRqCwFKA3Bfrq0YccngKBoCixLVUDZSNkXBU7PQiWEE0PQ94C/exec) | GET read-only merespons HTTP 200 dan judul brand tampil. Nomor versi, source aktif, izin Drive, dan koneksi ke spreadsheet target belum terverifikasi. |
+
+#### Batas ruang lingkup
+
+- Katalog, alur e-commerce, aturan bisnis, peran RBAC, dan skema database tetap dipertahankan.
+- Tautan akun sosial/marketplace dan email CS yang belum dikonfirmasi dikosongkan atau dinonaktifkan. WhatsApp dan alamat studio yang sudah tersimpan dipertahankan. Promo Social Follow seed dinonaktifkan sampai handle resmi tersedia.
+- Portal klien memakai Apps Script API terpisah; URL portal tidak diganti dengan Web App toko.
+- Nama folder Drive di Settings sudah diperbarui. Backend lokal mencari nama lama dan mengganti nama folder di tempat sebelum membuat folder baru.
+- Pada awal audit, repository publik target kosong. Push source ke GitHub dilakukan terpisah dari sinkronisasi/publikasi Apps Script dan aktivasi DNS/domain. DNS lookup belum menemukan alamat A/AAAA dan domain belum merespons.
+
+### 0.1 Audit Kesiapan Deploy (10 Desember 2026)
+
+**Status: SOURCE LOKAL DIPERBAIKI; PRODUKSI MASIH TERTAHAN.** Helper sensitif dan fungsi setup/seed sudah dijadikan private di source lokal. Salinan Apps Script yang live belum disinkronkan, versi aktif tidak terverifikasi, dan frontend GitHub Pages/domain belum siap menjadi aplikasi transaksi.
+
+1. **P0 - Kebocoran data pada source sebelum hardening.** Saat audit, `loadSettingsDictionary()` dan `getSheetDisplayRows(sheetName)` dapat membuka seluruh Settings/tab melalui RPC anonim; fungsi setup/seed juga dapat dipicu tanpa session. Temuan tersebut sudah diperbaiki di source lokal dengan suffix private `_` pada helper pembaca data, setup, seed, dan menu mutasi. Salinan Apps Script live belum disinkronkan; perbaikan belum berlaku pada URL produksi.
+2. **P0 - Hosting frontend dan backend tidak selaras.** Frontend menggunakan `google.script.run` saat berada pada HTML Service GAS, tetapi sengaja masuk ke MockDB saat dibuka sebagai halaman statis. Jika `index.html` dipublikasikan langsung oleh GitHub Pages, checkout dan data admin hanya berjalan di memori browser dan tidak tersimpan ke Sheets. Jangan membuka storefront produksi dalam mode tersebut.
+3. **P1 - Keputusan domain/runtime belum dibuat.** Target domain memakai `CNAME` GitHub Pages, sementara backend/runtime aktif adalah Web App GAS. URL Web App saat ini merespons HTTP 200, tetapi DNS domain tidak menyelesaikan alamat dan repository GitHub kosong. Pilih URL GAS sebagai runtime langsung dengan domain sebagai landing/redirect, atau rancang dan audit jembatan frontend-domain ke GAS sebelum memakai domain sebagai URL aplikasi utama.
+4. **P1 - Framing lintas situs terlalu luas.** `doGet()` mengatur `XFrameOptionsMode.ALLOWALL`. Google mendokumentasikan mode ini sebagai izin framing dari situs mana pun dan meminta pemilik menerapkan perlindungan clickjacking sendiri. Jangan membungkus aplikasi di iframe custom domain sebelum ancaman dan perlindungannya dirancang.
+5. **P1 - Target spreadsheet belum terkunci di source.** `getSpreadsheet()` memanggil `SpreadsheetApp.getActiveSpreadsheet()`; source tidak memuat ID spreadsheet target maupun lookup berdasarkan ID. Karena project GAS terpisah dari spreadsheet pada konfigurasi lokal dan metadata project GAS tidak dapat dibaca lewat konektor Drive, hubungan script ke spreadsheet harus diverifikasi sebelum release. Gunakan binding yang tervalidasi atau ID tersimpan di Script Properties.
+6. **P1 - Aset statis tidak ikut sinkronisasi GAS.** `.claspignore` hanya memasukkan `appsscript.json`, `code.gs`, `setup.gs`, dan `index.html`; favicon, ikon, manifest, OG image, dan `logo.webp` berada di luar project GAS. URL aset pada HTML harus dipastikan menunjuk ke host statis yang aktif sebelum dipakai melalui GAS.
+7. **P2 - Konfigurasi operasional belum lengkap.** API RajaOngkir/Biteship dan email layanan pelanggan kosong; enam ID analytics/ads masih placeholder. Ada nol akun staff tambahan (Super Admin sudah dikonfigurasi). Verifikasi nomor WhatsApp resmi, metode ongkir fallback, metode pembayaran, dan kontak layanan pelanggan sebelum transaksi publik.
+
+Audit menemukan pola autentikasi sesi server-side dan binding role ke session token pada endpoint admin yang ditinjau. Temuan itu tidak meniadakan kebocoran melalui helper publik di butir P0. Tab `Sheet1` kosong tidak dihapus.
+
 ### 1. Identitas & Ruang Lingkup Produk
 
 #### 1.1 Profil Sistem & Brand
 
-- **Nama Resmi Brand / Toko**: **AryaStore** (Modern Minimalist Fashion & Curated Apparel).
-- **Domain Publikasi / Basis URL**: `https://sisigitadi.github.io/AryaStore/`
-- **Identitas Visual v3.2**: **Monochrome Gallery** bergaya streetwear kontemporer (`#FFFFFF` kanvas galeri, `#F5F5F5` permukaan lembut, `#1C1C1C` footer/strip gelap/lencana tajam, `#5E5D5D` CTA primer, `Archivo` + `Plus Jakarta Sans`, Dials `ENERGY 2 / RHYTHM 2 / MOTION 2`) dipadukan dengan halaman gerbang **Linktree (`#linktree-view` pada `/`)** berlatar matte `#333333` dan identitas `logo.svg`/`favicon.svg` monokrom murni.
+- **Nama Resmi Brand / Toko**: **croosfaithdevotion** (Modern Minimalist Fashion & Curated Apparel).
+- **Domain Publikasi / Basis URL**: `https://croosfaithdevotion.com/`
+- **Identitas Visual v3.2**: **Monochrome Gallery** bergaya streetwear kontemporer (`#FFFFFF` kanvas galeri, `#F5F5F5` permukaan lembut, `#1C1C1C` footer/strip gelap/lencana tajam, `#5E5D5D` CTA primer, `Archivo` + `Plus Jakarta Sans`, Dials `ENERGY 2 / RHYTHM 2 / MOTION 2`) dipadukan dengan halaman gerbang **Linktree (`#linktree-view` pada `/`)** berlatar matte `#333333`; emblem utama dari `logo.webp` dipakai pada wordmark `logo.svg`, favicon, ikon PWA, dan OG preview.
 - **Tujuan Utama**: Menyediakan platform e-commerce fashion kurasi tingkat global dengan gerbang tautan bio (`/`), etalase toko Monochrome Gallery (`?view=home`), konsultasi WhatsApp CS mengambang & per produk, pengiriman kurir & **Jastip (3 metode pembayaran)** berbasis **38 provinsi Indonesia**, etalase **Kolaborasi Event**, mesin promo masa depan (**BOGO**, **Channel Exclusive**, **Social Follow**, **Free Shipping**), generator hangtag barcode, **Admin PWA**, SEO/GEO/`llms.txt` & injeksi OpenGraph server-side (`doGet(e)`), serta konsol operasional internal **12 tab berbasis multi-akun RBAC**.
 - **Dukungan Bahasa Ganda (Bilingual i18n)**: Antarmuka mendukung penuh **Bahasa Indonesia (ID)** dan **Bahasa Inggris (EN)** yang dapat dialihkan secara instan melalui `#locale-modal` di header desktop maupun kontrol bahasa di `#mobile-nav-drawer`.
 
@@ -69,7 +104,7 @@ Platform mengintegrasikan arsitektur pengiriman hibrida multi-penyedia yang tang
 
 - Setiap artikel produk menyimpan tautan khusus ke Shopee, Tokopedia, dan TikTok Shop di kolom `marketplace_links_json` dengan fallback ke tautan toko utama.
 - **Footer 4-Kolom Gelap (`#1C1C1C`)**:
-  - Kolom 1: Wordmark `ARYASTORE`, deskripsi atelier dinamis, dan alamat studio.
+  - Kolom 1: Wordmark `CROOSFAITHDEVOTION`, deskripsi atelier dinamis, dan alamat studio.
   - Kolom 2: Tautan Kebijakan (`Terms & Conditions`, `Privacy Policy`, `Shipping Policy`, `Refund Policy`) yang membuka `#policy-modal` berisikan konten dwibahasa yang menginterpolasi `BRAND_NAME`, `ATELIER_ADDRESS`, `CUSTOMER_CARE_EMAIL`, `CUSTOMER_CARE_HOURS`, dan `FREE_SHIPPING_THRESHOLD_IDR`.
   - Kolom 3: Lencana Metode Pembayaran monokrom dan tautan Marketplace resmi.
   - Kolom 4: Ikon media sosial bulat putih, kartu QR Website dengan fitur unduh PNG, tombol `Cookie Settings`, serta tautan hak cipta `&copy; 2026 sigitadi.id`.
@@ -106,7 +141,7 @@ Platform mengintegrasikan arsitektur pengiriman hibrida multi-penyedia yang tang
 
 1. **Header Bertingkat Sticky & Search Overlay**:
    - Strip pengumuman Flash Sale kondisional (`#top-announcement-bar`, `#1C1C1C`) muncul hanya saat terdapat kampanye aktif dan tersembunyi bersih saat tidak ada promo.
-   - Header desktop 2 baris solid `#FFFFFF` menempel rapi (`sticky top-0`): Baris 1 memuat wordmark terpusat `ARYASTORE` dan utilitas kanan (`[ID · IDR ▾]`, Search, Wishlist, Cart, Account/Admin); Baris 2 memuat `NEW ARRIVAL`, `BUNDLES & SET`, `COLLECTIONS ▾` (dropdown popover interaktif), `DISCOUNT`, `SIZE GUIDE`, dan `TRACK ORDER`.
+   - Header desktop 2 baris solid `#FFFFFF` menempel rapi (`sticky top-0`): Baris 1 memuat wordmark terpusat `CROOSFAITHDEVOTION` dan utilitas kanan (`[ID · IDR ▾]`, Search, Wishlist, Cart, Account/Admin); Baris 2 memuat `NEW ARRIVAL`, `BUNDLES & SET`, `COLLECTIONS ▾` (dropdown popover interaktif), `DISCOUNT`, `SIZE GUIDE`, dan `TRACK ORDER`.
    - Header mobile `56px` dengan tombol berlabel `Menu` membuka `#mobile-nav-drawer` (akordeon Collections & pengaturan Locale).
    - `#search-overlay`: Input pencarian langsung, **Popular Search Terms** dari kategori/badge katalog nyata, hasil pencarian instan, dan strip **Recently Viewed** persisten (`localStorage`).
 2. **Full-Bleed Hero Campaign Carousel (`HERO_SLIDES_JSON`)**:
@@ -137,7 +172,7 @@ Platform mengintegrasikan arsitektur pengiriman hibrida multi-penyedia yang tang
 Seluruh data transaksi dan katalog disimpan dalam satu Google Spreadsheet dengan **10 tab lembar kerja mandiri tanpa karakter garis bawah (*underscore*)**:
 
 ```
-Google Spreadsheet (AryaStore Database Engine)
+Google Spreadsheet (croosfaithdevotion Database Engine)
  ├── Products               # 16 Kolom (0..15): Termasuk compare_at_price (13), material_specs_json (14), hover_image_url (15)
  ├── ProductVariants        # 7 Kolom (0..6): Matriks SKU, varian warna, ukuran XS-5XL / EU 39-44, stok & foto
  ├── CampaignsAndBundles    # 8 Kolom (0..7): Flash sale timer & 3 paket bundling pakaian (BND-001..BND-003)
@@ -183,6 +218,63 @@ Google Spreadsheet (AryaStore Database Engine)
   - Sinkronisasi skema aman (safe rightmost-append) aktif untuk 16 kolom `Products`, 24 kolom `Orders`, dan 7 kolom `Coupons` tanpa pernah menghapus data lama.
   - `getPublicConfig()` menyertakan whitelist v3.2 (`HERO_SLIDES_JSON`, `ORDER_NOTICE_TEXT`, `LINKS_PAGE_CONFIG_JSON`, `WA_CS_*`, `COLLAB_EVENTS_JSON`, `JASTIP_CONFIG_JSON`, `OG_*`, `PRODUCT_OG_OVERRIDES_JSON`, serta array tersanitasi `CS_WHATSAPP_CONTACTS`) dan tetap menyaring `PIN_*`, `STAFF_ACCOUNTS_JSON`, API key kurir, dan nama folder Drive.
 
+### 1.1 Peta Sistem Hasil Reverse Engineering
+
+Basis kode saat ini adalah **croosfaithdevotion**, yaitu sistem toko fashion daring beserta alat operasional dan paket serah-terima klien. Rebrand ke `croosfaithdevotion` telah diterapkan pada source lokal dan pengaturan publik Sheets. Versi repository dan Apps Script belum diperbarui.
+
+#### Bagian sistem
+
+| Bagian | Berkas utama | Tanggung jawab |
+|---|---|---|
+| Etalase dan belanja | `index.html` | Halaman bio-link, storefront dwibahasa, katalog, detail produk, cart, checkout, pelacakan order, dan interaksi WhatsApp. |
+| Konsol operasional | `index.html` | Admin PWA dengan 12 menu, login PIN, peran Super Admin/Store Manager/Customer Service, pengelolaan katalog sampai fulfillment, dan laporan KPI. |
+| API toko | `code.gs` | Menyediakan konfigurasi dan katalog publik, menerima order, mengunci stok, memvalidasi promo/ongkir, mengelola media, autentikasi admin, otorisasi, audit, dan analitik. |
+| Database toko | Google Sheets yang disiapkan oleh `setup.gs` | Menyimpan 10 entitas: produk, varian, kampanye, pesanan, pelanggan, kupon, retur, audit, event, dan pengaturan. Migrasi skema menambahkan kolom di sisi kanan. |
+| Portal klien | `docs/portal-klien.html`, `docs/portal-backend.gs` | Mengelola onboarding proyek, proposal, revisi, data klien, invoice, UAT, go-live, BAST, unggahan aset, dan peninjauan dokumen oleh pengembang. |
+| Materi operasional | `docs/`, dua infografis alur, `README.md` | Menjelaskan onboarding, SOP, UAT, cutover, serah-terima, serta panduan pembeli dan staf. |
+| Publikasi dan temu balik | GitHub Pages, GAS Web App, `robots.txt`, `sitemap.xml`, `llms.txt`, OG/PWA assets | Menyediakan URL publik, endpoint backend, metadata mesin pencari, pratinjau sosial, dan instalasi admin sebagai PWA. |
+
+```mermaid
+flowchart TD
+    Buyer[Pengunjung / pembeli] --> Linktree[Linktree /]
+    Buyer --> Store[Storefront ?view=home]
+    Linktree --> Store
+    Store -->|baca katalog dan konfigurasi| API[Google Apps Script: code.gs]
+    Store -->|buat order dan unggah bukti| API
+    Admin[Staf toko: PWA Admin] -->|sesi PIN dan operasi sesuai peran| API
+    API --> Sheets[(Google Sheets: 10 tab)]
+    API --> Drive[(Google Drive: foto dan bukti bayar)]
+    API --> Carrier[API ekspedisi jika dikonfigurasi]
+    Client[Klien proyek] --> Portal[Portal Dokumen Klien]
+    Portal --> PortalAPI[Google Apps Script: portal-backend.gs]
+    PortalAPI --> PortalSheets[(Data proyek, invoice, submission, aset)]
+    PortalAPI --> Drive
+    PortalAPI --> Notify[Email / Telegram opsional]
+    Static[GitHub Pages] --> Linktree
+    Static --> Store
+```
+
+#### Alur inti
+
+1. Pengunjung masuk dari Linktree atau langsung ke storefront. Frontend memuat konfigurasi publik dan katalog melalui `google.script.run` saat berada di GAS; halaman statis memiliki jalur pratinjau lokal.
+2. Pembeli memilih produk dan varian, lalu mengirim checkout. `createOrder()` di backend memeriksa SKU dan stok, menghitung ulang harga, kupon, dan pengiriman di server, mengurangi stok dalam transaksi terkunci, lalu menyimpan invoice dan alamat.
+3. Staf masuk ke konsol dengan PIN. Backend membatasi data dan operasi berdasarkan peran; perubahan pesanan, katalog, pengaturan, dan konten dicatat sesuai modulnya.
+4. Staf meninjau pembayaran, menyiapkan pengiriman dan resi; pembeli dapat melacak invoice dan mengajukan retur.
+5. Untuk proyek klien, klien mengirim dokumen atau bukti pembayaran melalui portal. Backend portal menyimpan state, submission, invoice, dan aset, lalu menyediakan status tinjauan dan dokumen serah-terima.
+
+#### Batas sistem yang perlu dipertahankan
+
+- Storefront dan portal klien merupakan dua antarmuka dengan endpoint GAS dan alur data masing-masing; perubahan autentikasi, spreadsheet, atau deployment salah satunya harus ditelusuri terpisah.
+- Browser hanya menerima whitelist konfigurasi publik. PIN, daftar PIN staf, API key ekspedisi, dan nama folder Drive tetap di sisi server.
+- Harga, diskon, promo, stok, invoice, dan ongkir harus dihitung atau divalidasi ulang di backend. Nilai dari browser bukan sumber kebenaran transaksi.
+- Konfigurasi Google Sheets, Google Drive, deployment GAS, dan kanal notifikasi merupakan prasyarat operasional; keberadaan berkas sumber saja belum membuktikan bahwa integrasi live telah dikonfigurasi.
+
+#### Catatan konsistensi hasil audit
+
+Isi seed yang terlihat pada `setup.gs` dan blok seed di `code.gs` sudah memuat 116 ID varian (`VAR-0001` sampai `VAR-0116`) serta tiga bundle (`BND-001` sampai `BND-003`). Namun komentar ringkas di bagian atas `setup.gs` masih menyebut 73 SKU dan dua bundle, sementara komentar `seedDatabase()` di `code.gs` juga menyebut jumlah lama. Ini ketidaksesuaian komentar sumber dengan data seed; catatan ini tidak mengubah kode atau data produksi.
+
+Status dalam PRD ini mencerminkan inspeksi source lokal, metadata dan header spreadsheet secara read-only, serta GET read-only ke URL Web App. Source/version deployment, binding project ke spreadsheet, izin folder Drive, DNS, workflow GitHub Pages, dan transaksi produksi belum diverifikasi.
+
 ### 2. Matriks 19 Produk Busana Terverifikasi Visual (Baseline Catalog v3.0 dengan Compare-At Price)
 
 | ID | Nama (ID) | Name (EN) | Kategori | Harga Jual (IDR) | Harga Coret (IDR) | Diskon | Berat | Badge | Foto Terverifikasi |
@@ -224,7 +316,7 @@ Google Spreadsheet (AryaStore Database Engine)
 
 | Kunci Konfigurasi | Nilai Default | Penjelasan |
 | --- | --- | --- |
-| `BRAND_NAME` | `AryaStore` | Nama resmi brand e-commerce |
+| `BRAND_NAME` | `croosfaithdevotion` | Nama resmi brand e-commerce |
 | `WA_NUMBER` | `6281234567890` | Nomor WhatsApp tujuan checkout pesanan |
 | `CURRENCY_PREFIX` | `Rp` | Format prefiks mata uang dasar |
 | `DEFAULT_LANGUAGE` | `id` | Bahasa default antarmuka (`id` atau `en`) |
@@ -233,12 +325,12 @@ Google Spreadsheet (AryaStore Database Engine)
 | `CURRENCY_RATES_JSON` | `{"IDR":1,"USD":0.000063,"EUR":0.000058,"SGD":0.000085,"MYR":0.00028,"JPY":0.0098,"GBP":0.000050,"AUD":0.000096}` | Nilai tukar 8 valas dunia |
 | `FREE_SHIPPING_THRESHOLD_IDR` | `1500000` | Batas belanja gratis ongkir domestik (Rp 1.500.000) |
 | `SHIPPING_RATES_JSON` | `{"zones":{"JABODETABEK":{"flat":15000,"perKg":10000},...}}` | Tarif ongkir zona geografis & berat |
-| `MARKETPLACE_LINKS_JSON` | `{"shopee":"https://shopee.co.id/aryastore","tokopedia":"https://tokopedia.com/aryastore","tiktokshop":"https://tiktok.com/@aryastore"}` | Tautan akun resmi di marketplace |
-| `SOCIAL_LINKS_JSON` | `{"instagram":"https://instagram.com/aryastore.id","tiktok":"https://tiktok.com/@aryastore","facebook":"https://facebook.com/aryastore","youtube":"https://youtube.com/@aryastore","pinterest":"https://pinterest.com/aryastore","whatsapp":"https://wa.me/6281234567890"}` | Saluran media sosial resmi brand |
-| `STORE_BASE_URL` | `https://sisigitadi.github.io/AryaStore` | URL basis publikasi toko |
-| `SEO_TITLE` | `AryaStore - Modern Minimalist Fashion & Curated Apparel` | Judul global SEO & OpenGraph |
-| `SEO_DESCRIPTION` | `AryaStore menghadirkan koleksi busana minimalis kontemporer berkualitas tinggi dengan kurasi bahan premium, potongan presisi, dan pengiriman ke seluruh dunia.` | Deskripsi global meta pencarian |
-| `SEO_KEYWORDS` | `fashion minimalis, apparel indonesia, aryastore, baju pria wanita, jaket premium, outerwear, belanja baju online` | Kata kunci global mesin pencari |
+| `MARKETPLACE_LINKS_JSON` | `{"shopee":"","tokopedia":"","tiktokshop":""}` | Tautan akun resmi di marketplace |
+| `SOCIAL_LINKS_JSON` | `{"instagram":"","tiktok":"","facebook":"","youtube":"","pinterest":"","whatsapp":"https://wa.me/6281234567890"}` | Saluran media sosial resmi brand |
+| `STORE_BASE_URL` | `https://croosfaithdevotion.com` | URL basis publikasi toko |
+| `SEO_TITLE` | `croosfaithdevotion - Modern Minimalist Fashion & Curated Apparel` | Judul global SEO & OpenGraph |
+| `SEO_DESCRIPTION` | `croosfaithdevotion menghadirkan koleksi busana minimalis kontemporer berkualitas tinggi dengan kurasi bahan premium, potongan presisi, dan pengiriman ke seluruh dunia.` | Deskripsi global meta pencarian |
+| `SEO_KEYWORDS` | `fashion minimalis, apparel indonesia, croosfaithdevotion, baju pria wanita, jaket premium, outerwear, belanja baju online` | Kata kunci global mesin pencari |
 | `GA4_MEASUREMENT_ID` | `G-XXXXXXXXXX` | ID Google Analytics 4 |
 | `GOOGLE_ADS_ID` | `AW-XXXXXXXXXX` | ID Google Ads Remarketing |
 | `GOOGLE_ADS_CONVERSION_LABEL` | `XXXXXXXXXXXXX` | Label konversi Google Ads |
@@ -256,8 +348,8 @@ Google Spreadsheet (AryaStore Database Engine)
 | `PIN_SUPER_ADMIN` | `""` *(wajib diisi manual sebelum login pertama)* | PIN otorisasi Super Admin (RAHASIA) |
 | `PIN_STORE_MANAGER` | `""` *(opsional)* | PIN cadangan Store Manager (RAHASIA) |
 | `PIN_CUSTOMER_SERVICE` | `""` *(opsional)* | PIN cadangan Customer Service (RAHASIA) |
-| `DRIVE_FOLDER_NAME` | `ARYASTORE_PAYMENTS` | Nama folder Google Drive bukti bayar (RAHASIA) |
-| `DRIVE_PRODUCTS_FOLDER_NAME` | `ARYASTORE_PRODUCTS` | Nama folder Google Drive foto produk & varian warna (RAHASIA) |
+| `DRIVE_FOLDER_NAME` | `CROOSFAITHDEVOTION_PAYMENTS` | Nama folder Google Drive bukti bayar (RAHASIA) |
+| `DRIVE_PRODUCTS_FOLDER_NAME` | `CROOSFAITHDEVOTION_PRODUCTS` | Nama folder Google Drive foto produk & varian warna (RAHASIA) |
 | `HERO_SLIDES_JSON` | `[{"id":"SLIDE-01",...},{"id":"SLIDE-02",...},{"id":"SLIDE-03",...}]` | Array JSON 3+ slide Hero Campaign Carousel dwibahasa + `cta_action` |
 | `HERO_BADGE` / `HERO_BADGE_EN` | `Koleksi Esensial 2026 : Volume I` | Badge edisi koleksi hero lookbook |
 | `HERO_TITLE` / `HERO_TITLE_EN` | `Siluet Minimalis,<br>Presisi Material Abadi.` | Judul utama hero lookbook (fallback slide) |
@@ -271,17 +363,17 @@ Google Spreadsheet (AryaStore Database Engine)
 | `ANNOUNCEMENT_TITLE` / `_EN` | `Potongan Spesial Flash Sale Berlangsung` | Judul banner pengumuman berjalan |
 | `ATELIER_ADDRESS` | `Jl. Senopati No. 42, Kebayoran Baru, Jakarta Selatan 12190` | Alamat fisik studio atelier |
 | `CUSTOMER_CARE_HOURS` / `_EN` | `Senin - Sabtu: 09.00 - 18.00 WIB` | Jam operasional concierge |
-| `CUSTOMER_CARE_EMAIL` | `concierge@aryastore.id` | Email resmi layanan pelanggan |
+| `CUSTOMER_CARE_EMAIL` | `` | Email resmi layanan pelanggan |
 | `FOOTER_ABOUT_TEXT` / `_EN` | `Studio busana kontemporer independen yang berdedikasi...` | Teks profil atelier di footer |
 | `VALUE_PROPOSITIONS_JSON` | `[{"title":"Pengiriman Seluruh Dunia",...}]` | Konfigurasi 4 kartu nilai kepercayaan (Trust Bar) |
 | `ORDER_NOTICE_TEXT` / `_EN` | `Pesanan terkonfirmasi sebelum 15.00 WIB...` | Poin catatan "PERHATIKAN SEBELUM ORDER :" dwibahasa pada modal detail produk |
-| `LINKS_PAGE_CONFIG_JSON` | `{"title":"ARYASTORE",...}` | Konfigurasi halaman Linktree `/` (title, bio, avatar, YouTube, dock, buttons) |
-| `WA_CS_HOME_TEMPLATE` / `_EN` | `Halo CS AryaStore...` | Template pesan tombol WhatsApp CS mengambang di Beranda |
-| `WA_CS_PRODUCT_TEMPLATE` / `_EN` | `Halo CS AryaStore, saya tanya {product_name}...` | Template pesan WhatsApp CS per produk (interpolasi SKU, warna, ukuran, harga, URL) |
+| `LINKS_PAGE_CONFIG_JSON` | `{"title":"CROOSFAITHDEVOTION",...}` | Konfigurasi halaman Linktree `/` (title, bio, avatar, YouTube, dock, buttons) |
+| `WA_CS_HOME_TEMPLATE` / `_EN` | `Halo CS croosfaithdevotion...` | Template pesan tombol WhatsApp CS mengambang di Beranda |
+| `WA_CS_PRODUCT_TEMPLATE` / `_EN` | `Halo CS croosfaithdevotion, saya tanya {product_name}...` | Template pesan WhatsApp CS per produk (interpolasi SKU, warna, ukuran, harga, URL) |
 | `COLLAB_EVENTS_JSON` | `[{"id":"EVT-001",...}]` | Daftar 3+ acara kolaborasi editorial (`ongoing`, `upcoming`, `archive`) |
 | `STAFF_ACCOUNTS_JSON` | `[{"id":"SM-01",...}]` | Multi-akun Store Manager & Customer Service ber-PIN unik & WhatsApp CS (RAHASIA) |
 | `JASTIP_CONFIG_JSON` | `{"domestic_enabled":true,...}` | Pengaturan biaya Jastip (`base_fee`, `fee_pct`, `min_fee`, `max_fee`, `per_kg`, `payment_modes`, `batch_note`) |
-| `OG_TITLE` / `OG_DESCRIPTION` / `OG_IMAGE_URL` | `AryaStore...` / `.../og-image.jpg` | Pengaturan OpenGraph global untuk `doGet(e)` dan pratinjau media sosial |
+| `OG_TITLE` / `OG_DESCRIPTION` / `OG_IMAGE_URL` | `croosfaithdevotion...` / `.../og-image.jpg` | Pengaturan OpenGraph global untuk `doGet(e)` dan pratinjau media sosial |
 | `PRODUCT_OG_OVERRIDES_JSON` | `{}` | Peta override OpenGraph khusus per produk/bundle |
 
 #### Aturan Sanitasi Keamanan `getPublicConfig()`
@@ -319,3 +411,4 @@ Fungsi endpoint publik `getPublicConfig()` yang melayani antarmuka browser `inde
 - **v3.1.0 (2026-12-06)**: Pemurnian kamus dwibahasa penuh ID & EN (233 kunci terjemahan termasuk `placeholder`, `<option>`, lencana, modal retur/tracker, dan footer); penambahan skema kolom `material_specs_json` (indeks 14) & `hover_image_url` (indeks 15) di `Products` serta `ORDER_NOTICE_TEXT`/`ORDER_NOTICE_TEXT_EN` di `Settings`; bagian **"PERHATIKAN SEBELUM ORDER :"** & tabel **Spesifikasi Material** pada setiap item dengan editor CMS penuh di Admin Tab 2 & Tab 8; perbaikan efek hover gambar kartu produk agar selalu menampilkan sudut kedua atau zoom detail item yang sama (serta sinkron swatch warna); ekspansi ukuran menjadi `XS`-`5XL` (`2XL` menggantikan `XXL`), sepatu `EU 39`-`44` (+ tab Alas Kaki di Size Guide), aksesoris `S-M`/`L-XL`/`One Size`, serta pill ukuran dapat diklik langsung di kartu; **auto-zoom mengikuti kursor (`2.25x`)** + galeri multi-sudut (`ArrowLeft`/`ArrowRight`) di PDP; serta peningkatan konversi baru (**Fit Finder** rekomendasi ukuran interaktif, **Active Filter Pills**, **Sticky Mobile PDP Buy Bar**, dan **1-Click Promo Coupon Chips** terhubung ke `getPublicCoupons()`).
 - **v3.1.1 (2026-12-06)**: Penambahan **Tab 12 (`12. Panduan & Infografis`)** khusus **Super Admin** pada Admin Console (`index.html`), 2 infografis interaktif standalone (`infografis-alur-transaksi.html`, `infografis-alur-admin.html`), daftar dokumen SDLC lengkap (`PROJECT_DOCS_CHECKLIST.md`), serta paket dokumen klien di folder `docs/` (Proposal/SOW, Form Onboarding & Form Isian Data Klien interaktif, Form Tambah/Kurang/Revisi Fitur, QA/UAT, BAST/SLA, SOP Staff, serta infografis editorial lookbook klien).
 - **v3.2.0 (2026-12-07)**: Peluncuran **Dual-View Routing** dengan **Linktree Landing Page (`#linktree-view` pada `/`)** berlatar `#333333` dan bottom dock 3 paket (`BND-001`..`BND-003`) + Beranda Toko (`?view=home`); **Floating & Per-Product WhatsApp CS** dengan pemilih agen aktif (`CS_WHATSAPP_CONTACTS`) dan penyesuaian posisi terhadap `#cookie-consent-banner`; **Pengiriman Jastip (3 mode bayar: `FULL_PREPAID`, `DP_50`, `SPLIT_RUNNER`)**, **Formulir Alamat 38 Provinsi Indonesia**, dan modal konfirmasi checkout anti-popup-blocker; **Showoff Kolaborasi Event (`#collab-events-section`, `#collab-event-modal`, `COLLAB_EVENTS_JSON`)**; **Mesin Promo Masa Depan (`Coupons` 7 kolom dengan `rules_json`: `BOGO`, `CHANNEL_EXCLUSIVE`, `SOCIAL_FOLLOW`, `FREE_SHIPPING`)** serta **Orders 24 kolom (`customer_province`, `customer_address_json`)**; **Multi-Account RBAC (`STAFF_ACCOUNTS_JSON`, 1 Super Admin terkunci + multi CS & Store Manager)** serta penguatan otorisasi server & validasi harga/kupon/ongkir di `createOrder` + verifikasi `whatsappNo` di `uploadPaymentProof`; **Analitik Peringkat 38 Provinsi** dan **Ekspor Laporan KPI 6 Format (`#admin-kpi-export-modal`, `exportDashboardToGoogleSheet`) khusus Super Admin**; **Admin PWA (`admin-manifest.webmanifest`, `sw.js`, ikon `192/512`, `logo.svg`/`favicon.svg` monokrom)**; **SEO/GEO/`llms.txt` (`robots.txt` AI search crawlers, 25-URL `sitemap.xml`, `og-image.jpg`, `doGet(e)` Server-Side OG Injection, Live OG Preview Card Simulator)**; kelas cetak terpisah (`printing-hangtag`, `printing-kpi-report`, `printing-infographic`); serta Tab 12 & infografis **100% bahasa awam** dengan cakupan peran `?scope=cs|manager|all`.
+- **Audit deploy (2026-12-10)**: Read-only memverifikasi HTTP 200 pada URL GAS, header skema Sheets, dan beberapa konfigurasi brand. Hardening helper RPC P0 diterapkan pada source lokal, tetapi belum pada deployment GAS. Pages/domain tetap tertahan karena frontend static masuk MockDB, framing `ALLOWALL`, binding spreadsheet belum terbukti, DNS belum aktif, dan repository remote sebelumnya kosong. Rencana deploy di `revisi.md`.

@@ -1,6 +1,6 @@
 /**
  * ================================================================================
- * ARYASTORE E-COMMERCE ENGINE - SERVER-SIDE BACKEND API (v2.0.0)
+ * CROOSFAITHDEVOTION E-COMMERCE ENGINE - SERVER-SIDE BACKEND API (v2.0.0)
  * ================================================================================
  * File: code.gs
  * Target: Google Apps Script Web App (Serverless V8 Engine)
@@ -246,13 +246,13 @@ function resolveDynamicOgMetadata_(params) {
   params = params || {};
   var settings = {};
   try {
-    settings = loadSettingsDictionary();
+    settings = loadSettingsDictionary_();
   } catch (e) {
     settings = {};
   }
 
-  var brandName = settings['BRAND_NAME'] || 'AryaStore';
-  var baseUrl = (settings['STORE_BASE_URL'] || 'https://sisigitadi.github.io/AryaStore').replace(/\/+$/, '');
+  var brandName = settings['BRAND_NAME'] || 'croosfaithdevotion';
+  var baseUrl = (settings['STORE_BASE_URL'] || 'https://croosfaithdevotion.com').replace(/\/+$/, '');
   var ogTitle = settings['OG_TITLE'] || settings['SEO_TITLE'] || (brandName + ' | Modern Minimalist Fashion & Curated Apparel');
   var ogDesc = settings['OG_DESCRIPTION'] || settings['SEO_DESCRIPTION'] || 'Koleksi busana minimalis kontemporer bergaya galeri monokrom dengan material serat alami pilihan.';
   var ogImage = settings['OG_IMAGE_URL'] || (baseUrl + '/og-image.jpg');
@@ -293,7 +293,7 @@ function resolveDynamicOgMetadata_(params) {
   } else if (bundleParam) {
     ogUrl = baseUrl + '/?bundle=' + encodeURIComponent(bundleParam);
     try {
-      var cRows = getSheetDisplayRows(SHEET_NAMES.CAMPAIGNS);
+      var cRows = getSheetDisplayRows_(SHEET_NAMES.CAMPAIGNS);
       for (var c = 0; c < cRows.length; c++) {
         if (String(cRows[c][COL_CAMPAIGNS.CAMPAIGN_ID]).trim() === bundleParam) {
           ogTitle = (cRows[c][COL_CAMPAIGNS.BANNER_TITLE] || 'Bundle Capsule') + ' | ' + brandName;
@@ -422,7 +422,7 @@ function doGet(e) {
       '<meta property="og:description" content="' + escapeHtmlAttr_(ogMeta.description) + '">' +
       '<meta property="og:image" content="' + escapeHtmlAttr_(ogMeta.image) + '">' +
       '</head><body>' +
-      '<h2>AryaStore E-Commerce Engine</h2>' +
+      '<h2>croosfaithdevotion E-Commerce Engine</h2>' +
       '<p>Gagal memuat file index.html: ' + escapeHtmlAttr_(err.toString()) + '</p>' +
       '</body></html>'
     );
@@ -441,7 +441,7 @@ function doGet(e) {
 /**
  * Formats current date and time in Asia/Jakarta (WIB) timezone.
  */
-function getTimestamp() {
+function getTimestamp_() {
   if (typeof Utilities !== 'undefined' && Utilities.formatDate) {
     return Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyy-MM-dd HH:mm:ss');
   }
@@ -451,7 +451,7 @@ function getTimestamp() {
 /**
  * Safely accesses the active Google Spreadsheet.
  */
-function getSpreadsheet() {
+function getSpreadsheet_() {
   if (typeof SpreadsheetApp !== 'undefined') {
     return SpreadsheetApp.getActiveSpreadsheet();
   }
@@ -461,8 +461,8 @@ function getSpreadsheet() {
 /**
  * Reads all rows from a sheet as display strings (skipping header).
  */
-function getSheetDisplayRows(sheetName) {
-  var ss = getSpreadsheet();
+function getSheetDisplayRows_(sheetName) {
+  var ss = getSpreadsheet_();
   if (!ss) return [];
   var sheet = ss.getSheetByName(sheetName);
   if (!sheet) return [];
@@ -475,14 +475,14 @@ function getSheetDisplayRows(sheetName) {
 /**
  * Writes an entry into the AuditLogs sheet.
  */
-function logAudit(actorRole, moduleName, actionDetail) {
+function logAudit_(actorRole, moduleName, actionDetail) {
   try {
-    var ss = getSpreadsheet();
+    var ss = getSpreadsheet_();
     if (!ss) return;
     var sheet = ss.getSheetByName(SHEET_NAMES.AUDIT_LOGS);
     if (!sheet) return;
     sheet.appendRow([
-      getTimestamp(),
+      getTimestamp_(),
       actorRole || 'System',
       moduleName || 'GENERAL',
       actionDetail || ''
@@ -497,8 +497,8 @@ function logAudit(actorRole, moduleName, actionDetail) {
 /**
  * Reads all configuration parameters into a key-value dictionary.
  */
-function loadSettingsDictionary() {
-  var rows = getSheetDisplayRows(SHEET_NAMES.SETTINGS);
+function loadSettingsDictionary_() {
+  var rows = getSheetDisplayRows_(SHEET_NAMES.SETTINGS);
   var dict = {};
   for (var i = 0; i < rows.length; i++) {
     var key = rows[i][COL_SETTINGS.KEY];
@@ -644,7 +644,7 @@ function buildPublicCsContacts_(dict) {
     var fallbackWa = normalizePhoneNumber(dict['WA_NUMBER'] || '6281234567890');
     contacts.push({
       id: 'CS-DEFAULT',
-      name: 'Concierge ' + (dict['BRAND_NAME'] || 'AryaStore'),
+      name: 'Concierge ' + (dict['BRAND_NAME'] || 'croosfaithdevotion'),
       whatsapp_no: fallbackWa
     });
   }
@@ -661,7 +661,7 @@ function buildPublicCsContacts_(dict) {
  */
 function getPublicConfig() {
   try {
-    var dict = loadSettingsDictionary();
+    var dict = loadSettingsDictionary_();
 
     var publicKeys = [
       'BRAND_NAME',
@@ -786,8 +786,8 @@ function getProducts(filters) {
     var page = parseInt(filters.page, 10) || 1;
     var limit = parseInt(filters.limit, 10) || 12;
 
-    var productRows = getSheetDisplayRows(SHEET_NAMES.PRODUCTS);
-    var variantRows = getSheetDisplayRows(SHEET_NAMES.VARIANTS);
+    var productRows = getSheetDisplayRows_(SHEET_NAMES.PRODUCTS);
+    var variantRows = getSheetDisplayRows_(SHEET_NAMES.VARIANTS);
 
     var variantsByProduct = {};
     for (var v = 0; v < variantRows.length; v++) {
@@ -942,7 +942,7 @@ function getProducts(filters) {
 
     var salesByProduct = {};
     if (sortBy === 'popular') {
-      var orderRows = getSheetDisplayRows(SHEET_NAMES.ORDERS);
+      var orderRows = getSheetDisplayRows_(SHEET_NAMES.ORDERS);
       for (var o = 0; o < orderRows.length; o++) {
         if (orderRows[o][COL_ORDERS.STATUS] === 'Dibatalkan') continue;
         try {
@@ -1041,7 +1041,7 @@ function getProductDetail(productId) {
       return { success: false, message: 'ID Produk diperlukan' };
     }
 
-    var productRows = getSheetDisplayRows(SHEET_NAMES.PRODUCTS);
+    var productRows = getSheetDisplayRows_(SHEET_NAMES.PRODUCTS);
     var product = null;
 
     for (var i = 0; i < productRows.length; i++) {
@@ -1100,7 +1100,7 @@ function getProductDetail(productId) {
       return { success: false, message: 'Produk dengan ID ' + productId + ' tidak ditemukan' };
     }
 
-    var variantRows = getSheetDisplayRows(SHEET_NAMES.VARIANTS);
+    var variantRows = getSheetDisplayRows_(SHEET_NAMES.VARIANTS);
     var variants = [];
     var totalStock = 0;
 
@@ -1142,7 +1142,7 @@ function getProductDetail(productId) {
  */
 function getActiveCampaigns() {
   try {
-    var rows = getSheetDisplayRows(SHEET_NAMES.CAMPAIGNS);
+    var rows = getSheetDisplayRows_(SHEET_NAMES.CAMPAIGNS);
     var activeCampaigns = [];
 
     for (var i = 0; i < rows.length; i++) {
@@ -1220,7 +1220,7 @@ function validateCoupon(code, subtotal, context) {
     var cleanCode = String(code).trim().toUpperCase();
     subtotal = parseFloat(subtotal) || 0;
 
-    var rows = getSheetDisplayRows(SHEET_NAMES.COUPONS);
+    var rows = getSheetDisplayRows_(SHEET_NAMES.COUPONS);
     var matchedCoupon = null;
 
     for (var i = 0; i < rows.length; i++) {
@@ -1305,7 +1305,7 @@ function validateCoupon(code, subtotal, context) {
         }
       }
       if (needCatLookup) {
-        var prodRows = getSheetDisplayRows(SHEET_NAMES.PRODUCTS);
+        var prodRows = getSheetDisplayRows_(SHEET_NAMES.PRODUCTS);
         for (var pr = 0; pr < prodRows.length; pr++) {
           prodCatMap[prodRows[pr][COL_PRODUCTS.ID]] = String(prodRows[pr][COL_PRODUCTS.CATEGORY] || '').toLowerCase();
         }
@@ -1372,7 +1372,7 @@ function validateCoupon(code, subtotal, context) {
       }
     } else if (dType === 'SOCIAL_FOLLOW') {
       var platform = String(rules.platform || 'Instagram');
-      var handleTarget = String(rules.account_handle || '@aryastore.id');
+      var handleTarget = String(rules.account_handle || 'akun Instagram resmi brand');
       var followerHandle = String(context.social_handle || context.follower_handle || '').trim();
       var socialVerified = context.social_verified === true || followerHandle.length >= 2;
       if (!socialVerified) {
@@ -1382,7 +1382,7 @@ function validateCoupon(code, subtotal, context) {
           discount: 0,
           requires_social_handle: true,
           platform: platform,
-          account_handle: handleTarget,
+          account_handle: rules.account_handle || '',
           message: 'Masukkan username akun ' + platform + ' Anda yang telah mengikuti ' + handleTarget + ' untuk mengklaim promo.'
         };
       }
@@ -1471,7 +1471,7 @@ function createOrder(payload) {
       return { success: false, message: 'Keranjang belanja Anda masih kosong' };
     }
 
-    var ss = getSpreadsheet();
+    var ss = getSpreadsheet_();
     if (!ss) {
       return { success: false, message: 'Spreadsheet database tidak dapat diakses' };
     }
@@ -1487,7 +1487,7 @@ function createOrder(payload) {
     }
 
     // Load authoritative product prices, categories, and weights
-    var productRows = getSheetDisplayRows(SHEET_NAMES.PRODUCTS);
+    var productRows = getSheetDisplayRows_(SHEET_NAMES.PRODUCTS);
     var productMap = {};
     for (var p = 0; p < productRows.length; p++) {
       var pRow = productRows[p];
@@ -1590,7 +1590,7 @@ function createOrder(payload) {
     }
 
     if (campaignsSheet) {
-      var campRows = getSheetDisplayRows(SHEET_NAMES.CAMPAIGNS);
+      var campRows = getSheetDisplayRows_(SHEET_NAMES.CAMPAIGNS);
       var remainingQtyByPid = {};
       for (var rq = 0; rq < verifiedItems.length; rq++) {
         var rPid = verifiedItems[rq].product_id;
@@ -1639,7 +1639,7 @@ function createOrder(payload) {
     }
 
     // 2. Parse structured address & province, and validate shipping_cost server-side
-    var settings = loadSettingsDictionary();
+    var settings = loadSettingsDictionary_();
     var addressObj = {};
     if (payload.customer_address && typeof payload.customer_address === 'object') {
       addressObj = payload.customer_address;
@@ -1776,7 +1776,7 @@ function createOrder(payload) {
       }
     }
 
-    var timestamp = getTimestamp();
+    var timestamp = getTimestamp_();
 
     if (existingCustomerRowIdx > 0) {
       var currentOrderCount = parseInt(customersSheet.getRange(existingCustomerRowIdx, COL_CUSTOMERS.TOTAL_ORDERS + 1).getValue(), 10) || 0;
@@ -1842,7 +1842,7 @@ function createOrder(payload) {
     ordersSheet.appendRow(newOrderRow);
     SpreadsheetApp.flush();
 
-    logAudit('Customer', 'Orders', 'Pesanan baru berhasil dibuat: ' + invoiceNo + ' (' + currencyCode + ' ' + grandTotal + ', ' + customerProvince + ') oleh ' + customerName);
+    logAudit_('Customer', 'Orders', 'Pesanan baru berhasil dibuat: ' + invoiceNo + ' (' + currencyCode + ' ' + grandTotal + ', ' + customerProvince + ') oleh ' + customerName);
     logEvent('wa_checkout', {
       invoice_no: invoiceNo,
       grand_total: grandTotal,
@@ -1885,7 +1885,7 @@ function lookupOrder(invoiceNo, whatsappNo) {
     var cleanInv = String(invoiceNo).trim().toUpperCase();
     var cleanPhone = normalizePhoneNumber(whatsappNo);
 
-    var orderRows = getSheetDisplayRows(SHEET_NAMES.ORDERS);
+    var orderRows = getSheetDisplayRows_(SHEET_NAMES.ORDERS);
     var foundOrder = null;
 
     for (var i = 0; i < orderRows.length; i++) {
@@ -1954,7 +1954,7 @@ function lookupOrder(invoiceNo, whatsappNo) {
       return { success: false, message: 'Pesanan dengan nomor invoice ' + cleanInv + ' tidak ditemukan' };
     }
 
-    var returnRows = getSheetDisplayRows(SHEET_NAMES.RETURNS);
+    var returnRows = getSheetDisplayRows_(SHEET_NAMES.RETURNS);
     var returnList = [];
 
     for (var r = 0; r < returnRows.length; r++) {
@@ -1987,6 +1987,28 @@ function lookupOrder(invoiceNo, whatsappNo) {
  * Uploads a base64-encoded payment proof receipt to Google Drive after verifying WhatsApp ownership.
  * Sets public view permissions, and saves direct embed lh3 URL to the Orders sheet.
  */
+function getOrCreateStoreDriveFolder_(folderName) {
+  var legacyNames = {
+    CROOSFAITHDEVOTION_PAYMENTS: ['ARYASTORE_PAYMENTS'],
+    CROOSFAITHDEVOTION_PRODUCTS: ['ARYASTORE_PRODUCTS']
+  };
+  var searchNames = [folderName].concat(legacyNames[folderName] || []);
+  var matches = [];
+  searchNames.forEach(function (name) {
+    var iterator = DriveApp.getFoldersByName(name);
+    while (iterator.hasNext()) matches.push(iterator.next());
+  });
+  if (matches.length > 1) {
+    throw new Error('Ditemukan lebih dari satu folder Drive untuk ' + folderName + '. Selesaikan duplikasi sebelum upload.');
+  }
+  if (matches.length === 1) {
+    var folder = matches[0];
+    if (folder.getName() !== folderName) folder.setName(folderName);
+    return folder;
+  }
+  return DriveApp.createFolder(folderName);
+}
+
 function uploadPaymentProof(invoiceNo, base64Data, mimeType, fileName, whatsappNo) {
   try {
     if (!invoiceNo || !base64Data) {
@@ -2000,7 +2022,7 @@ function uploadPaymentProof(invoiceNo, base64Data, mimeType, fileName, whatsappN
     var cleanInv = String(invoiceNo).trim().toUpperCase();
     var cleanPhone = normalizePhoneNumber(whatsappNo);
 
-    var ss = getSpreadsheet();
+    var ss = getSpreadsheet_();
     if (!ss) return { success: false, message: 'Spreadsheet tidak dapat diakses' };
     var ordersSheet = ss.getSheetByName(SHEET_NAMES.ORDERS);
     if (!ordersSheet) return { success: false, message: 'Sheet Orders tidak ditemukan' };
@@ -2025,7 +2047,7 @@ function uploadPaymentProof(invoiceNo, base64Data, mimeType, fileName, whatsappN
     }
 
     if (!cleanPhone || cleanPhone !== registeredPhone) {
-      logAudit('System', 'Security', 'Penolakan unggah bukti transfer untuk ' + cleanInv + ': nomor WhatsApp tidak cocok.');
+      logAudit_('System', 'Security', 'Penolakan unggah bukti transfer untuk ' + cleanInv + ': nomor WhatsApp tidak cocok.');
       return {
         success: false,
         message: 'Nomor WhatsApp tidak cocok dengan nomor yang terdaftar pada invoice ' + cleanInv
@@ -2049,12 +2071,11 @@ function uploadPaymentProof(invoiceNo, base64Data, mimeType, fileName, whatsappN
 
     var blob = Utilities.newBlob(decodedBytes, mimeType, fileName);
 
-    var settings = loadSettingsDictionary();
-    var folderName = settings['DRIVE_FOLDER_NAME'] || 'ARYASTORE_PAYMENTS';
+    var settings = loadSettingsDictionary_();
+    var folderName = settings['DRIVE_FOLDER_NAME'] || 'CROOSFAITHDEVOTION_PAYMENTS';
 
     if (typeof DriveApp !== 'undefined') {
-      var folderIterator = DriveApp.getFoldersByName(folderName);
-      var targetFolder = folderIterator.hasNext() ? folderIterator.next() : DriveApp.createFolder(folderName);
+      var targetFolder = getOrCreateStoreDriveFolder_(folderName);
 
       var driveFile = targetFolder.createFile(blob);
       driveFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
@@ -2065,7 +2086,7 @@ function uploadPaymentProof(invoiceNo, base64Data, mimeType, fileName, whatsappN
       ordersSheet.getRange(targetRowIndex, COL_ORDERS.STATUS + 1).setValue('Bukti Diupload');
       SpreadsheetApp.flush();
 
-      logAudit('Customer', 'Orders', 'Bukti transfer diunggah untuk invoice ' + cleanInv + ' (Drive File ID: ' + fileId + ')');
+      logAudit_('Customer', 'Orders', 'Bukti transfer diunggah untuk invoice ' + cleanInv + ' (Drive File ID: ' + fileId + ')');
 
       return {
         success: true,
@@ -2100,7 +2121,7 @@ function uploadPaymentProof(invoiceNo, base64Data, mimeType, fileName, whatsappN
 }
 
 /**
- * Uploads a product or variant color photograph directly to Google Drive (folder ARYASTORE_PRODUCTS).
+ * Uploads a product or variant color photograph directly to Google Drive (folder CROOSFAITHDEVOTION_PRODUCTS).
  * Returns direct embeddable lh3.googleusercontent.com URLs for reliable cross-origin rendering.
  * Protected by RBAC (Super Admin, Store Manager).
  * 
@@ -2141,12 +2162,11 @@ function uploadProductImage(base64Data, mimeType, fileName, productId, colorLabe
 
     var blob = Utilities.newBlob(decodedBytes, mimeType, fileName);
 
-    var settings = loadSettingsDictionary();
-    var folderName = settings['DRIVE_PRODUCTS_FOLDER_NAME'] || 'ARYASTORE_PRODUCTS';
+    var settings = loadSettingsDictionary_();
+    var folderName = settings['DRIVE_PRODUCTS_FOLDER_NAME'] || 'CROOSFAITHDEVOTION_PRODUCTS';
 
     if (typeof DriveApp !== 'undefined') {
-      var folderIterator = DriveApp.getFoldersByName(folderName);
-      var targetFolder = folderIterator.hasNext() ? folderIterator.next() : DriveApp.createFolder(folderName);
+      var targetFolder = getOrCreateStoreDriveFolder_(folderName);
 
       var driveFile = targetFolder.createFile(blob);
       driveFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
@@ -2155,7 +2175,7 @@ function uploadProductImage(base64Data, mimeType, fileName, productId, colorLabe
       var directImageUrl = 'https://lh3.googleusercontent.com/d/' + fileId + '=w1000';
       var directThumbUrl = 'https://drive.google.com/thumbnail?id=' + fileId + '&sz=w1000';
 
-      logAudit(role, 'Products', 'Foto produk baru diunggah ke Google Drive: ' + fileName + ' (ID: ' + fileId + ', Warna: ' + (colorLabel || 'Utama') + ')');
+      logAudit_(role, 'Products', 'Foto produk baru diunggah ke Google Drive: ' + fileName + ' (ID: ' + fileId + ', Warna: ' + (colorLabel || 'Utama') + ')');
 
       return {
         success: true,
@@ -2199,7 +2219,7 @@ function submitReturn(payload) {
 
     var cleanInv = String(payload.invoice_no).trim().toUpperCase();
 
-    var ss = getSpreadsheet();
+    var ss = getSpreadsheet_();
     if (!ss) return { success: false, message: 'Spreadsheet tidak dapat diakses' };
     var returnsSheet = ss.getSheetByName(SHEET_NAMES.RETURNS);
     if (!returnsSheet) return { success: false, message: 'Sheet Returns tidak ditemukan' };
@@ -2236,7 +2256,7 @@ function submitReturn(payload) {
     ]);
 
     SpreadsheetApp.flush();
-    logAudit('Customer', 'Returns', 'Pengajuan retur baru: ' + returnId + ' untuk invoice ' + cleanInv);
+    logAudit_('Customer', 'Returns', 'Pengajuan retur baru: ' + returnId + ' untuk invoice ' + cleanInv);
 
     return {
       success: true,
@@ -2259,7 +2279,7 @@ function submitReturn(payload) {
  */
 function logEvent(eventName, eventData) {
   try {
-    var ss = getSpreadsheet();
+    var ss = getSpreadsheet_();
     if (!ss) return { success: false };
     var sheet = ss.getSheetByName(SHEET_NAMES.EVENT_LOGS);
     if (!sheet) return { success: false };
@@ -2267,7 +2287,7 @@ function logEvent(eventName, eventData) {
     var payloadStr = typeof eventData === 'string' ? eventData : JSON.stringify(eventData || {});
 
     sheet.appendRow([
-      getTimestamp(),
+      getTimestamp_(),
       eventName || 'unknown',
       payloadStr
     ]);
@@ -2296,7 +2316,7 @@ function searchShippingDestination(query, destinationType, providerPref) {
     destinationType = destinationType || 'domestic';
     providerPref = providerPref || 'AUTO';
 
-    var settings = loadSettingsDictionary();
+    var settings = loadSettingsDictionary_();
     var rajaKey = (settings['RAJAONGKIR_API_KEY'] || '').trim();
     var biteshipKey = (settings['BITESHIP_API_KEY'] || '').trim();
     var globalPref = settings['SHIPPING_PROVIDER'] || 'AUTO';
@@ -2476,7 +2496,7 @@ function calculateLiveShippingRates(payload) {
     var providerPref = payload.providerPref || 'AUTO';
     var items = payload.items || [];
 
-    var settings = loadSettingsDictionary();
+    var settings = loadSettingsDictionary_();
     var rajaKey = (settings['RAJAONGKIR_API_KEY'] || '').trim();
     var biteshipKey = (settings['BITESHIP_API_KEY'] || '').trim();
     var globalPref = settings['SHIPPING_PROVIDER'] || 'AUTO';
@@ -2778,7 +2798,7 @@ function calculateLiveShippingRates(payload) {
         {
           id: 'mat_dom_store_pickup',
           courierCode: 'STORE',
-          courierName: 'AryaStore Studio Pickup',
+          courierName: 'croosfaithdevotion Studio Pickup',
           serviceName: 'Ambil di Studio Langsung',
           etd: 'Jam Kerja Studio (10.00-20.00)',
           costIDR: 0,
@@ -2798,7 +2818,7 @@ function calculateLiveShippingRates(payload) {
         matrixRates.push({
           id: 'jastip_' + (destinationType === 'international' ? 'intl' : 'dom'),
           courierCode: 'JASTIP',
-          courierName: 'AryaStore Jastip Runner',
+          courierName: 'croosfaithdevotion Jastip Runner',
           serviceName: destinationType === 'international' ? 'Jastip Handcarry Internasional' : 'Jastip Runner Domestik',
           etd: jastipCfg.batch_note || 'Batch Rabu & Sabtu',
           costIDR: jFee.totalCost,
@@ -2841,7 +2861,7 @@ function testShippingProvider(provider, role, sessionToken) {
     }
 
     provider = (provider || 'RAJAONGKIR').toUpperCase();
-    var settings = loadSettingsDictionary();
+    var settings = loadSettingsDictionary_();
 
     if (provider === 'RAJAONGKIR') {
       var rajaKey = (settings['RAJAONGKIR_API_KEY'] || '').trim();
@@ -2960,7 +2980,7 @@ function verifyAdminPin_(pin) {
   var cleanPin = String(pin).trim();
   if (!cleanPin) return null;
 
-  var settings = loadSettingsDictionary();
+  var settings = loadSettingsDictionary_();
   var pinSuperAdmin = String(settings['PIN_SUPER_ADMIN'] || '').trim();
 
   if (pinSuperAdmin && cleanPin === pinSuperAdmin) {
@@ -3031,7 +3051,7 @@ function adminLogin(pin, operatorName) {
     var resolved = verifyAdminPin_(pin);
 
     if (!resolved) {
-      logAudit('System', 'Security', 'Percobaan login admin gagal dengan PIN tidak dikenal' + (cleanOperator ? ' (Petugas: ' + cleanOperator + ')' : ''));
+      logAudit_('System', 'Security', 'Percobaan login admin gagal dengan PIN tidak dikenal' + (cleanOperator ? ' (Petugas: ' + cleanOperator + ')' : ''));
       return { success: false, message: 'PIN otentikasi salah. Akses ditolak.' };
     }
 
@@ -3039,7 +3059,7 @@ function adminLogin(pin, operatorName) {
     var finalName = resolved.staff_name || cleanOperator;
     var actorDisplay = finalName ? (role + ' (' + finalName + ')') : role;
     var sessionToken = createAdminSession_(resolved);
-    logAudit(actorDisplay, 'Auth', 'Login admin berhasil sebagai ' + actorDisplay);
+    logAudit_(actorDisplay, 'Auth', 'Login admin berhasil sebagai ' + actorDisplay);
 
     return {
       success: true,
@@ -3177,11 +3197,11 @@ function getAdminDashboard(role, sessionToken) {
     var isCS = baseRole === 'Customer Service';
     var isManager = baseRole === 'Store Manager';
 
-    var orderRows = getSheetDisplayRows(SHEET_NAMES.ORDERS);
-    var customerRows = getSheetDisplayRows(SHEET_NAMES.CUSTOMERS);
-    var variantRows = getSheetDisplayRows(SHEET_NAMES.VARIANTS);
-    var returnRows = getSheetDisplayRows(SHEET_NAMES.RETURNS);
-    var productRows = getSheetDisplayRows(SHEET_NAMES.PRODUCTS);
+    var orderRows = getSheetDisplayRows_(SHEET_NAMES.ORDERS);
+    var customerRows = getSheetDisplayRows_(SHEET_NAMES.CUSTOMERS);
+    var variantRows = getSheetDisplayRows_(SHEET_NAMES.VARIANTS);
+    var returnRows = getSheetDisplayRows_(SHEET_NAMES.RETURNS);
+    var productRows = getSheetDisplayRows_(SHEET_NAMES.PRODUCTS);
 
     var productCategoryMap = {};
     for (var p = 0; p < productRows.length; p++) {
@@ -3493,7 +3513,7 @@ function getOrders(filters, role, sessionToken) {
     var page = parseInt(filters.page, 10) || 1;
     var limit = parseInt(filters.limit, 10) || 20;
 
-    var rows = getSheetDisplayRows(SHEET_NAMES.ORDERS);
+    var rows = getSheetDisplayRows_(SHEET_NAMES.ORDERS);
     var filtered = [];
 
     for (var i = rows.length - 1; i >= 0; i--) {
@@ -3613,7 +3633,7 @@ function updateOrderStatus(invoiceNo, newStatus, manualOngkir, notes, role, sess
 
     var cleanInv = String(invoiceNo).trim().toUpperCase();
 
-    var ss = getSpreadsheet();
+    var ss = getSpreadsheet_();
     if (!ss) return { success: false, message: 'Spreadsheet tidak dapat diakses' };
     var ordersSheet = ss.getSheetByName(SHEET_NAMES.ORDERS);
     var variantsSheet = ss.getSheetByName(SHEET_NAMES.VARIANTS);
@@ -3711,7 +3731,7 @@ function updateOrderStatus(invoiceNo, newStatus, manualOngkir, notes, role, sess
     if (statusChanged) actionSummary += 'Status ' + oldStatus + ' -> ' + newStatus + '. ';
     if (hasOngkirUpdate) actionSummary += 'Ongkir diatur Rp ' + currentOngkir.toLocaleString('id-ID') + ' (Grand Total Rp ' + grandTotal.toLocaleString('id-ID') + '). ';
 
-    logAudit(role || 'Admin', 'Orders', actionSummary);
+    logAudit_(role || 'Admin', 'Orders', actionSummary);
 
     return {
       success: true,
@@ -3764,7 +3784,7 @@ function updateOrderShipping(invoiceNo, shippingPayload, role, sessionToken) {
       autoUpdateOrderStatus = false;
     }
 
-    var ss = getSpreadsheet();
+    var ss = getSpreadsheet_();
     if (!ss) return { success: false, message: 'Spreadsheet tidak dapat diakses' };
     var ordersSheet = ss.getSheetByName(SHEET_NAMES.ORDERS);
     if (!ordersSheet) return { success: false, message: 'Sheet Orders tidak ditemukan' };
@@ -3827,7 +3847,7 @@ function updateOrderShipping(invoiceNo, shippingPayload, role, sessionToken) {
 
     SpreadsheetApp.flush();
 
-    logAudit(role, 'Orders', 'Resi pengiriman ' + cleanInv + ' diperbarui: ' + (courierMethod || 'Kurir') + ' | Resi: ' + (trackingNo || '-') + ' | Status Kirim: ' + shipStatus + ' | Tgl Kirim: ' + (shippedAt || '-'));
+    logAudit_(role, 'Orders', 'Resi pengiriman ' + cleanInv + ' diperbarui: ' + (courierMethod || 'Kurir') + ' | Resi: ' + (trackingNo || '-') + ' | Status Kirim: ' + shipStatus + ' | Tgl Kirim: ' + (shippedAt || '-'));
 
     return {
       success: true,
@@ -3860,7 +3880,7 @@ function addProduct(productData, role, sessionToken) {
       return { success: false, message: 'Nama dan kategori produk wajib diisi' };
     }
 
-    var ss = getSpreadsheet();
+    var ss = getSpreadsheet_();
     if (!ss) return { success: false, message: 'Spreadsheet tidak dapat diakses' };
     var sheet = ss.getSheetByName(SHEET_NAMES.PRODUCTS);
     if (!sheet) return { success: false, message: 'Sheet Products tidak ditemukan' };
@@ -3869,7 +3889,7 @@ function addProduct(productData, role, sessionToken) {
     var nextSeq = Math.max(1, lastRow);
     var newId = 'PRD-' + ('000' + nextSeq).slice(-3);
 
-    var timestamp = getTimestamp();
+    var timestamp = getTimestamp_();
     var mpJson = typeof productData.marketplace_links === 'object'
       ? JSON.stringify(productData.marketplace_links)
       : (productData.marketplace_links_json || '{}');
@@ -3902,7 +3922,7 @@ function addProduct(productData, role, sessionToken) {
     ]);
 
     SpreadsheetApp.flush();
-    logAudit(role, 'Products', 'Produk baru ditambahkan: ' + newId + ' (' + productData.name + ')');
+    logAudit_(role, 'Products', 'Produk baru ditambahkan: ' + newId + ' (' + productData.name + ')');
 
     return {
       success: true,
@@ -3930,7 +3950,7 @@ function updateProduct(productData, role, sessionToken) {
       return { success: false, message: 'ID produk wajib disertakan' };
     }
 
-    var ss = getSpreadsheet();
+    var ss = getSpreadsheet_();
     if (!ss) return { success: false, message: 'Spreadsheet tidak dapat diakses' };
     var sheet = ss.getSheetByName(SHEET_NAMES.PRODUCTS);
     if (!sheet) return { success: false, message: 'Sheet Products tidak ditemukan' };
@@ -3987,7 +4007,7 @@ function updateProduct(productData, role, sessionToken) {
     }
 
     SpreadsheetApp.flush();
-    logAudit(role, 'Products', 'Produk diperbarui: ' + productData.id);
+    logAudit_(role, 'Products', 'Produk diperbarui: ' + productData.id);
 
     return {
       success: true,
@@ -4014,7 +4034,7 @@ function addVariant(variantData, role, sessionToken) {
       return { success: false, message: 'Product ID dan SKU varian wajib diisi' };
     }
 
-    var ss = getSpreadsheet();
+    var ss = getSpreadsheet_();
     if (!ss) return { success: false, message: 'Spreadsheet tidak dapat diakses' };
     var sheet = ss.getSheetByName(SHEET_NAMES.VARIANTS);
     if (!sheet) return { success: false, message: 'Sheet ProductVariants tidak ditemukan' };
@@ -4034,7 +4054,7 @@ function addVariant(variantData, role, sessionToken) {
     ]);
 
     SpreadsheetApp.flush();
-    logAudit(role, 'ProductVariants', 'Varian baru ditambahkan: ' + newVariantId + ' (SKU: ' + variantData.sku + ')');
+    logAudit_(role, 'ProductVariants', 'Varian baru ditambahkan: ' + newVariantId + ' (SKU: ' + variantData.sku + ')');
 
     return {
       success: true,
@@ -4062,7 +4082,7 @@ function updateVariant(variantData, role, sessionToken) {
       return { success: false, message: 'ID Varian atau SKU wajib disertakan' };
     }
 
-    var ss = getSpreadsheet();
+    var ss = getSpreadsheet_();
     if (!ss) return { success: false, message: 'Spreadsheet tidak dapat diakses' };
     var sheet = ss.getSheetByName(SHEET_NAMES.VARIANTS);
     if (!sheet) return { success: false, message: 'Sheet ProductVariants tidak ditemukan' };
@@ -4093,7 +4113,7 @@ function updateVariant(variantData, role, sessionToken) {
     if (variantData.image_url !== undefined) sheet.getRange(targetRowIdx, COL_VARIANTS.IMAGE_URL + 1).setValue(variantData.image_url);
 
     SpreadsheetApp.flush();
-    logAudit(role, 'ProductVariants', 'Varian SKU ' + (variantData.sku || variantData.variant_id) + ' diperbarui');
+    logAudit_(role, 'ProductVariants', 'Varian SKU ' + (variantData.sku || variantData.variant_id) + ' diperbarui');
 
     return {
       success: true,
@@ -4120,7 +4140,7 @@ function deleteProduct(productId, role, sessionToken) {
       return { success: false, message: 'ID produk wajib disertakan' };
     }
 
-    var ss = getSpreadsheet();
+    var ss = getSpreadsheet_();
     if (!ss) return { success: false, message: 'Spreadsheet tidak dapat diakses' };
     var prodSheet = ss.getSheetByName(SHEET_NAMES.PRODUCTS);
     var varSheet = ss.getSheetByName(SHEET_NAMES.VARIANTS);
@@ -4159,7 +4179,7 @@ function deleteProduct(productId, role, sessionToken) {
 
     prodSheet.deleteRow(targetRowIdx);
     SpreadsheetApp.flush();
-    logAudit(role, 'Products', 'Produk dihapus: ' + productId + ' (' + targetName + ') beserta variannya');
+    logAudit_(role, 'Products', 'Produk dihapus: ' + productId + ' (' + targetName + ') beserta variannya');
 
     return {
       success: true,
@@ -4186,7 +4206,7 @@ function deleteVariant(variantId, role, sessionToken) {
       return { success: false, message: 'ID Varian wajib disertakan' };
     }
 
-    var ss = getSpreadsheet();
+    var ss = getSpreadsheet_();
     if (!ss) return { success: false, message: 'Spreadsheet tidak dapat diakses' };
     var sheet = ss.getSheetByName(SHEET_NAMES.VARIANTS);
     if (!sheet) return { success: false, message: 'Sheet ProductVariants tidak ditemukan' };
@@ -4212,7 +4232,7 @@ function deleteVariant(variantId, role, sessionToken) {
 
     sheet.deleteRow(targetRowIdx);
     SpreadsheetApp.flush();
-    logAudit(role, 'ProductVariants', 'Varian SKU ' + (targetSku || variantId) + ' dihapus');
+    logAudit_(role, 'ProductVariants', 'Varian SKU ' + (targetSku || variantId) + ' dihapus');
 
     return {
       success: true,
@@ -4244,7 +4264,7 @@ function updateVariantStock(variantId, newStock, role, sessionToken) {
       return { success: false, message: 'Jumlah stok harus berupa angka non-negatif (>= 0)' };
     }
 
-    var ss = getSpreadsheet();
+    var ss = getSpreadsheet_();
     if (!ss) return { success: false, message: 'Spreadsheet tidak dapat diakses' };
     var sheet = ss.getSheetByName(SHEET_NAMES.VARIANTS);
     if (!sheet) return { success: false, message: 'Sheet ProductVariants tidak ditemukan' };
@@ -4270,7 +4290,7 @@ function updateVariantStock(variantId, newStock, role, sessionToken) {
 
     sheet.getRange(targetRowIdx, COL_VARIANTS.STOCK + 1).setValue(stockNum);
     SpreadsheetApp.flush();
-    logAudit(role, 'ProductVariants', 'Stok varian ' + (targetSku || variantId) + ' diubah menjadi: ' + stockNum);
+    logAudit_(role, 'ProductVariants', 'Stok varian ' + (targetSku || variantId) + ' diubah menjadi: ' + stockNum);
 
     return {
       success: true,
@@ -4295,7 +4315,7 @@ function getCoupons(role, sessionToken) {
     if (!verifyRoleAuthorization(role, ['Super Admin', 'Store Manager'], sessionToken)) {
       return { success: false, message: 'Otorisasi ditolak. Peran tidak berwenang melihat daftar kupon admin.', coupons: [] };
     }
-    var rows = getSheetDisplayRows(SHEET_NAMES.COUPONS);
+    var rows = getSheetDisplayRows_(SHEET_NAMES.COUPONS);
     var list = [];
 
     for (var i = 0; i < rows.length; i++) {
@@ -4330,7 +4350,7 @@ function getCoupons(role, sessionToken) {
  */
 function getPublicCoupons() {
   try {
-    var rows = getSheetDisplayRows(SHEET_NAMES.COUPONS);
+    var rows = getSheetDisplayRows_(SHEET_NAMES.COUPONS);
     var active = [];
 
     for (var i = 0; i < rows.length; i++) {
@@ -4376,7 +4396,7 @@ function addCoupon(couponData, role, sessionToken) {
 
     var cleanCode = String(couponData.code).trim().toUpperCase();
 
-    var ss = getSpreadsheet();
+    var ss = getSpreadsheet_();
     if (!ss) return { success: false, message: 'Spreadsheet tidak dapat diakses' };
     var sheet = ss.getSheetByName(SHEET_NAMES.COUPONS);
     if (!sheet) return { success: false, message: 'Sheet Coupons tidak ditemukan' };
@@ -4406,7 +4426,7 @@ function addCoupon(couponData, role, sessionToken) {
     ]);
 
     SpreadsheetApp.flush();
-    logAudit(role, 'Coupons', 'Kupon promo baru ditambahkan: ' + cleanCode + ' (' + (couponData.discount_type || 'PERCENT') + ')');
+    logAudit_(role, 'Coupons', 'Kupon promo baru ditambahkan: ' + cleanCode + ' (' + (couponData.discount_type || 'PERCENT') + ')');
 
     return { success: true, message: 'Kupon ' + cleanCode + ' berhasil ditambahkan' };
   } catch (err) {
@@ -4429,7 +4449,7 @@ function updateCoupon(couponData, role, sessionToken) {
 
     var cleanCode = String(couponData.code).trim().toUpperCase();
 
-    var ss = getSpreadsheet();
+    var ss = getSpreadsheet_();
     if (!ss) return { success: false, message: 'Spreadsheet tidak dapat diakses' };
     var sheet = ss.getSheetByName(SHEET_NAMES.COUPONS);
     if (!sheet) return { success: false, message: 'Sheet Coupons tidak ditemukan' };
@@ -4464,7 +4484,7 @@ function updateCoupon(couponData, role, sessionToken) {
     }
 
     SpreadsheetApp.flush();
-    logAudit(role, 'Coupons', 'Kupon ' + cleanCode + ' diperbarui');
+    logAudit_(role, 'Coupons', 'Kupon ' + cleanCode + ' diperbarui');
 
     return { success: true, message: 'Kupon ' + cleanCode + ' berhasil diperbarui' };
   } catch (err) {
@@ -4486,7 +4506,7 @@ function getCustomers(role, sessionToken) {
       };
     }
 
-    var rows = getSheetDisplayRows(SHEET_NAMES.CUSTOMERS);
+    var rows = getSheetDisplayRows_(SHEET_NAMES.CUSTOMERS);
     var list = [];
 
     for (var i = 0; i < rows.length; i++) {
@@ -4513,7 +4533,7 @@ function getCustomers(role, sessionToken) {
  */
 function getCampaigns() {
   try {
-    var rows = getSheetDisplayRows(SHEET_NAMES.CAMPAIGNS);
+    var rows = getSheetDisplayRows_(SHEET_NAMES.CAMPAIGNS);
     var list = [];
 
     for (var i = 0; i < rows.length; i++) {
@@ -4554,7 +4574,7 @@ function addCampaign(campaignData, role, sessionToken) {
       return { success: false, message: 'Judul kampanye wajib diisi' };
     }
 
-    var ss = getSpreadsheet();
+    var ss = getSpreadsheet_();
     if (!ss) return { success: false, message: 'Spreadsheet tidak dapat diakses' };
     var sheet = ss.getSheetByName(SHEET_NAMES.CAMPAIGNS);
     if (!sheet) return { success: false, message: 'Sheet CampaignsAndBundles tidak ditemukan' };
@@ -4579,7 +4599,7 @@ function addCampaign(campaignData, role, sessionToken) {
     ]);
 
     SpreadsheetApp.flush();
-    logAudit(role, 'Campaigns', 'Kampanye bundling baru ditambahkan: ' + newId);
+    logAudit_(role, 'Campaigns', 'Kampanye bundling baru ditambahkan: ' + newId);
 
     return { success: true, campaign_id: newId, message: 'Kampanye berhasil dibuat' };
   } catch (err) {
@@ -4600,7 +4620,7 @@ function updateCampaign(campaignData, role, sessionToken) {
       return { success: false, message: 'ID kampanye wajib disertakan' };
     }
 
-    var ss = getSpreadsheet();
+    var ss = getSpreadsheet_();
     if (!ss) return { success: false, message: 'Spreadsheet tidak dapat diakses' };
     var sheet = ss.getSheetByName(SHEET_NAMES.CAMPAIGNS);
     if (!sheet) return { success: false, message: 'Sheet CampaignsAndBundles tidak ditemukan' };
@@ -4634,7 +4654,7 @@ function updateCampaign(campaignData, role, sessionToken) {
     if (campaignData.bundle_price !== undefined) sheet.getRange(targetRowIdx, COL_CAMPAIGNS.BUNDLE_PRICE + 1).setValue(parseFloat(campaignData.bundle_price) || 0);
 
     SpreadsheetApp.flush();
-    logAudit(role, 'Campaigns', 'Kampanye ' + campaignData.campaign_id + ' diperbarui');
+    logAudit_(role, 'Campaigns', 'Kampanye ' + campaignData.campaign_id + ' diperbarui');
 
     return { success: true, message: 'Kampanye berhasil diperbarui' };
   } catch (err) {
@@ -4655,7 +4675,7 @@ function deleteCampaign(campaignId, role, sessionToken) {
       return { success: false, message: 'ID kampanye wajib disertakan' };
     }
 
-    var ss = getSpreadsheet();
+    var ss = getSpreadsheet_();
     if (!ss) return { success: false, message: 'Spreadsheet tidak dapat diakses' };
     var sheet = ss.getSheetByName(SHEET_NAMES.CAMPAIGNS);
     if (!sheet) return { success: false, message: 'Sheet CampaignsAndBundles tidak ditemukan' };
@@ -4681,7 +4701,7 @@ function deleteCampaign(campaignId, role, sessionToken) {
 
     sheet.deleteRow(targetRowIdx);
     SpreadsheetApp.flush();
-    logAudit(role, 'Campaigns', 'Kampanye ' + campaignId + ' (' + targetTitle + ') dihapus');
+    logAudit_(role, 'Campaigns', 'Kampanye ' + campaignId + ' (' + targetTitle + ') dihapus');
 
     return {
       success: true,
@@ -4737,16 +4757,15 @@ function uploadBundleImage(base64Data, mimeType, fileName, campaignId, role, ses
 
     var blob = Utilities.newBlob(decodedBytes, mimeType, fileName);
 
-    var settings = loadSettingsDictionary();
-    var folderName = settings['DRIVE_PRODUCTS_FOLDER_NAME'] || 'ARYASTORE_PRODUCTS';
+    var settings = loadSettingsDictionary_();
+    var folderName = settings['DRIVE_PRODUCTS_FOLDER_NAME'] || 'CROOSFAITHDEVOTION_PRODUCTS';
 
     var directImageUrl = '';
     var directThumbUrl = '';
     var fileId = '';
 
     if (typeof DriveApp !== 'undefined') {
-      var folderIterator = DriveApp.getFoldersByName(folderName);
-      var targetFolder = folderIterator.hasNext() ? folderIterator.next() : DriveApp.createFolder(folderName);
+      var targetFolder = getOrCreateStoreDriveFolder_(folderName);
 
       var driveFile = targetFolder.createFile(blob);
       driveFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
@@ -4755,7 +4774,7 @@ function uploadBundleImage(base64Data, mimeType, fileName, campaignId, role, ses
       directImageUrl = 'https://lh3.googleusercontent.com/d/' + fileId + '=w1000';
       directThumbUrl = 'https://drive.google.com/thumbnail?id=' + fileId + '&sz=w1000';
 
-      logAudit(role, 'Bundles', 'Foto sampul bundle diunggah ke Google Drive: ' + fileName + ' (ID: ' + fileId + ', Kampanye: ' + (campaignId || 'Baru') + ')');
+      logAudit_(role, 'Bundles', 'Foto sampul bundle diunggah ke Google Drive: ' + fileName + ' (ID: ' + fileId + ', Kampanye: ' + (campaignId || 'Baru') + ')');
 
       return {
         success: true,
@@ -4794,7 +4813,7 @@ function getReturns(role, sessionToken) {
       };
     }
 
-    var rows = getSheetDisplayRows(SHEET_NAMES.RETURNS);
+    var rows = getSheetDisplayRows_(SHEET_NAMES.RETURNS);
     var list = [];
 
     for (var i = rows.length - 1; i >= 0; i--) {
@@ -4831,7 +4850,7 @@ function updateReturn(returnId, newStatus, adminNotes, role, sessionToken) {
 
     var cleanId = String(returnId).trim().toUpperCase();
 
-    var ss = getSpreadsheet();
+    var ss = getSpreadsheet_();
     if (!ss) return { success: false, message: 'Spreadsheet tidak dapat diakses' };
     var sheet = ss.getSheetByName(SHEET_NAMES.RETURNS);
     if (!sheet) return { success: false, message: 'Sheet Returns tidak ditemukan' };
@@ -4857,7 +4876,7 @@ function updateReturn(returnId, newStatus, adminNotes, role, sessionToken) {
     if (adminNotes !== undefined) sheet.getRange(targetRowIdx, COL_RETURNS.ADMIN_NOTES + 1).setValue(adminNotes);
 
     SpreadsheetApp.flush();
-    logAudit(role, 'Returns', 'Retur ' + cleanId + ' diubah ke status ' + newStatus + ' (' + (adminNotes || '') + ')');
+    logAudit_(role, 'Returns', 'Retur ' + cleanId + ' diubah ke status ' + newStatus + ' (' + (adminNotes || '') + ')');
 
     return { success: true, message: 'Status retur ' + cleanId + ' berhasil diperbarui' };
   } catch (err) {
@@ -4879,7 +4898,7 @@ function getAuditLogs(role, sessionToken) {
       };
     }
 
-    var rows = getSheetDisplayRows(SHEET_NAMES.AUDIT_LOGS);
+    var rows = getSheetDisplayRows_(SHEET_NAMES.AUDIT_LOGS);
     var list = [];
 
     var startIdx = Math.max(0, rows.length - 100);
@@ -4907,7 +4926,7 @@ function getConversionFunnel(role, sessionToken) {
     if (!verifyRoleAuthorization(role, ['Super Admin', 'Store Manager'], sessionToken)) {
       return { success: false, message: 'Otorisasi ditolak. Akses funnel konversi memerlukan peran Super Admin atau Store Manager.' };
     }
-    var rows = getSheetDisplayRows(SHEET_NAMES.EVENT_LOGS);
+    var rows = getSheetDisplayRows_(SHEET_NAMES.EVENT_LOGS);
 
     var countViews = 0;
     var countCart = 0;
@@ -4927,7 +4946,7 @@ function getConversionFunnel(role, sessionToken) {
       }
     }
 
-    var orderRows = getSheetDisplayRows(SHEET_NAMES.ORDERS);
+    var orderRows = getSheetDisplayRows_(SHEET_NAMES.ORDERS);
     if (countCheckout === 0 && orderRows.length > 0) {
       countCheckout = orderRows.length;
     }
@@ -4981,7 +5000,7 @@ function exportOrdersCSV(role, sessionToken) {
       };
     }
 
-    var rows = getSheetDisplayRows(SHEET_NAMES.ORDERS);
+    var rows = getSheetDisplayRows_(SHEET_NAMES.ORDERS);
     var headers = [
       'No Invoice',
       'Tanggal',
@@ -5069,8 +5088,8 @@ function exportOrdersCSV(role, sessionToken) {
     }
 
     var csvContent = csvLines.join('\r\n');
-    var filename = 'rekap_pesanan_aryastore_' + Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyyMMdd_HHmmss') + '.csv';
-    logAudit(role, 'Orders', 'Ekspor CSV pesanan (' + rows.length + ' baris) diunduh');
+    var filename = 'rekap_pesanan_croosfaithdevotion_' + Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyyMMdd_HHmmss') + '.csv';
+    logAudit_(role, 'Orders', 'Ekspor CSV pesanan (' + rows.length + ' baris) diunduh');
 
     return {
       success: true,
@@ -5128,7 +5147,7 @@ function exportDashboardToGoogleSheet(exportPayload, role, sessionToken) {
     }
 
     var stamp = Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyy-MM-dd HH:mm');
-    var reportTitle = exportPayload.title || ('AryaStore Laporan KPI Eksekutif (' + stamp + ' WIB)');
+    var reportTitle = exportPayload.title || ('croosfaithdevotion Laporan KPI Eksekutif (' + stamp + ' WIB)');
     var newSs = SpreadsheetApp.create(reportTitle);
     var defaultSheet = newSs.getSheets()[0];
     var createdTabNames = [];
@@ -5315,7 +5334,7 @@ function exportDashboardToGoogleSheet(exportPayload, role, sessionToken) {
     } catch (eDel) {}
 
     SpreadsheetApp.flush();
-    logAudit(role, 'KPI_EXPORT', 'Laporan KPI diekspor ke Google Sheets: ' + reportTitle + ' (' + createdTabNames.join(', ') + ')');
+    logAudit_(role, 'KPI_EXPORT', 'Laporan KPI diekspor ke Google Sheets: ' + reportTitle + ' (' + createdTabNames.join(', ') + ')');
 
     return {
       success: true,
@@ -5342,7 +5361,7 @@ function getSettings(role, sessionToken) {
     if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
       return { success: false, message: 'Otorisasi ditolak. Pengaturan sistem hanya untuk Super Admin.', settings: {} };
     }
-    var dict = loadSettingsDictionary();
+    var dict = loadSettingsDictionary_();
 
     var parsedShipping = [];
     if (dict['SHIPPING_METHODS']) {
@@ -5467,7 +5486,7 @@ function updateSettings(newSettings, role, sessionToken) {
       return { success: false, message: 'Data konfigurasi baru kosong' };
     }
 
-    var currentDict = loadSettingsDictionary();
+    var currentDict = loadSettingsDictionary_();
     var effectiveSuperPin = newSettings['PIN_SUPER_ADMIN'] !== undefined
       ? String(newSettings['PIN_SUPER_ADMIN']).trim()
       : String(currentDict['PIN_SUPER_ADMIN'] || '').trim();
@@ -5494,7 +5513,7 @@ function updateSettings(newSettings, role, sessionToken) {
       }
     }
 
-    var ss = getSpreadsheet();
+    var ss = getSpreadsheet_();
     if (!ss) return { success: false, message: 'Spreadsheet tidak dapat diakses' };
     var sheet = ss.getSheetByName(SHEET_NAMES.SETTINGS);
     if (!sheet) return { success: false, message: 'Sheet Settings tidak ditemukan' };
@@ -5542,7 +5561,7 @@ function updateSettings(newSettings, role, sessionToken) {
     }
 
     SpreadsheetApp.flush();
-    logAudit(role || 'Super Admin', 'Settings', 'Konfigurasi sistem diperbarui (' + updatedCount + ' parameter)');
+    logAudit_(role || 'Super Admin', 'Settings', 'Konfigurasi sistem diperbarui (' + updatedCount + ' parameter)');
 
     return {
       success: true,
@@ -5619,7 +5638,7 @@ function updateStorefrontContent(contentSettings, role, sessionToken) {
       allowedCmsKeys.push('OG_IMAGE_URL');
     }
 
-    var ss = getSpreadsheet();
+    var ss = getSpreadsheet_();
     if (!ss) return { success: false, message: 'Spreadsheet tidak dapat diakses' };
     var sheet = ss.getSheetByName(SHEET_NAMES.SETTINGS);
     if (!sheet) return { success: false, message: 'Sheet Settings tidak ditemukan' };
@@ -5653,7 +5672,7 @@ function updateStorefrontContent(contentSettings, role, sessionToken) {
     }
 
     SpreadsheetApp.flush();
-    logAudit(role, 'CMS', 'Konten etalase storefront diperbarui (' + updatedCount + ' parameter)');
+    logAudit_(role, 'CMS', 'Konten etalase storefront diperbarui (' + updatedCount + ' parameter)');
 
     return {
       success: true,
@@ -5701,16 +5720,15 @@ function uploadHeroImage(base64Data, mimeType, fileName, role, skipOverwriteMain
 
     var blob = Utilities.newBlob(decodedBytes, mimeType, fileName);
 
-    var settings = loadSettingsDictionary();
-    var folderName = settings['DRIVE_PRODUCTS_FOLDER_NAME'] || 'ARYASTORE_PRODUCTS';
+    var settings = loadSettingsDictionary_();
+    var folderName = settings['DRIVE_PRODUCTS_FOLDER_NAME'] || 'CROOSFAITHDEVOTION_PRODUCTS';
 
     var directImageUrl = '';
     var directThumbUrl = '';
     var fileId = '';
 
     if (typeof DriveApp !== 'undefined') {
-      var folderIterator = DriveApp.getFoldersByName(folderName);
-      var targetFolder = folderIterator.hasNext() ? folderIterator.next() : DriveApp.createFolder(folderName);
+      var targetFolder = getOrCreateStoreDriveFolder_(folderName);
 
       var driveFile = targetFolder.createFile(blob);
       driveFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
@@ -5725,7 +5743,7 @@ function uploadHeroImage(base64Data, mimeType, fileName, role, skipOverwriteMain
     }
 
     if (skipOverwriteMain !== true) {
-      var ss = getSpreadsheet();
+      var ss = getSpreadsheet_();
       if (ss) {
         var settingsSheet = ss.getSheetByName(SHEET_NAMES.SETTINGS);
         if (settingsSheet) {
@@ -5745,9 +5763,9 @@ function uploadHeroImage(base64Data, mimeType, fileName, role, skipOverwriteMain
           SpreadsheetApp.flush();
         }
       }
-      logAudit(role, 'CMS', 'Foto Lookbook Hero diperbarui di Google Drive: ' + fileName + ' (ID: ' + fileId + ')');
+      logAudit_(role, 'CMS', 'Foto Lookbook Hero diperbarui di Google Drive: ' + fileName + ' (ID: ' + fileId + ')');
     } else {
-      logAudit(role, 'CMS', 'Foto slide campaign hero diunggah ke Google Drive: ' + fileName + ' (ID: ' + fileId + ')');
+      logAudit_(role, 'CMS', 'Foto slide campaign hero diunggah ke Google Drive: ' + fileName + ' (ID: ' + fileId + ')');
     }
 
     return {
@@ -5776,8 +5794,8 @@ function uploadHeroImage(base64Data, mimeType, fileName, role, skipOverwriteMain
  * synchronizes missing columns at the rightmost position without data loss,
  * and executes idempotent seeding.
  */
-function setupDatabase() {
-  var ss = getSpreadsheet();
+function setupDatabase_() {
+  var ss = getSpreadsheet_();
   if (!ss) {
     throw new Error('SpreadsheetApp tidak tersedia. Pastikan script ini dijalankan di dalam Google Sheets container.');
   }
@@ -5831,13 +5849,13 @@ function setupDatabase() {
     }
   }
 
-  var seedResult = seedDatabase();
+  var seedResult = seedDatabase_();
   SpreadsheetApp.flush();
-  logAudit('Super Admin', 'SYSTEM_MIGRATION', 'setupDatabase executed successfully. ' + migrationReport.join(' | '));
+  logAudit_('Super Admin', 'SYSTEM_MIGRATION', 'setupDatabase executed successfully. ' + migrationReport.join(' | '));
 
   return {
     success: true,
-    timestamp: getTimestamp(),
+    timestamp: getTimestamp_(),
     migrationReport: migrationReport,
     seedResult: seedResult
   };
@@ -5846,8 +5864,8 @@ function setupDatabase() {
 /**
  * Seeds all 19 products, 73 variants, 2 bundles, coupons, and v2.0 Settings idempotently.
  */
-function seedDatabase() {
-  var ss = getSpreadsheet();
+function seedDatabase_() {
+  var ss = getSpreadsheet_();
   if (!ss) return { success: false, message: 'Spreadsheet tidak dapat diakses' };
 
   var results = {
@@ -5863,15 +5881,15 @@ function seedDatabase() {
     eventLogsAdded: 0
   };
 
-  var now = getTimestamp();
+  var now = getTimestamp_();
 
   // A. Settings v2.0 including RajaOngkir, Biteship, and Drive Product images
   var settingsSheet = ss.getSheetByName(SHEET_NAMES.SETTINGS);
   if (settingsSheet) {
-    var existingKeys = getExistingColumnValues(settingsSheet, 0);
+    var existingKeys = getExistingColumnValues_(settingsSheet, 0);
 
     var defaultSettings = [
-      { key: 'BRAND_NAME', value: 'AryaStore', description: 'Nama resmi toko dan brand' },
+      { key: 'BRAND_NAME', value: 'croosfaithdevotion', description: 'Nama resmi toko dan brand' },
       { key: 'WA_NUMBER', value: '6281234567890', description: 'Nomor WhatsApp resmi pemesanan' },
       { key: 'CURRENCY_PREFIX', value: 'Rp ', description: 'Format prefiks mata uang dasar' },
       { key: 'DEFAULT_LANGUAGE', value: 'id', description: 'Bahasa default antarmuka (id / en)' },
@@ -5903,12 +5921,12 @@ function seedDatabase() {
           INTERNATIONAL_GLOBAL: { flat: 350000, perKg: 200000, label_id: 'Internasional Global', label_en: 'Global International', group: 'INTERNATIONAL' }
         }
       }), description: 'Matriks tarif ongkos kirim lengkap 8 zona domestik dan 8 zona internasional' },
-      { key: 'MARKETPLACE_LINKS_JSON', value: '{"shopee":"https://shopee.co.id/aryastore","tokopedia":"https://tokopedia.com/aryastore","tiktokshop":"https://tiktok.com/@aryastore"}', description: 'Tautan resmi e-commerce eksternal' },
-      { key: 'SOCIAL_LINKS_JSON', value: '{"instagram":"https://instagram.com/aryastore.id","tiktok":"https://tiktok.com/@aryastore","facebook":"https://facebook.com/aryastore","youtube":"https://youtube.com/@aryastore","pinterest":"https://pinterest.com/aryastore","whatsapp":"https://wa.me/6281234567890"}', description: 'Tautan saluran media sosial' },
-      { key: 'STORE_BASE_URL', value: 'https://sisigitadi.github.io/AryaStore', description: 'URL basis publikasi toko' },
-      { key: 'SEO_TITLE', value: 'AryaStore - Modern Minimalist Fashion & Curated Apparel', description: 'Judul global SEO' },
-      { key: 'SEO_DESCRIPTION', value: 'AryaStore menghadirkan koleksi busana minimalis kontemporer berkualitas tinggi dengan kurasi bahan premium, potongan presisi, dan pengiriman ke seluruh dunia.', description: 'Deskripsi global SEO' },
-      { key: 'SEO_KEYWORDS', value: 'fashion minimalis, apparel indonesia, aryastore, baju pria wanita, jaket premium, outerwear, belanja baju online', description: 'Kata kunci global SEO' },
+      { key: 'MARKETPLACE_LINKS_JSON', value: '{"shopee":"","tokopedia":"","tiktokshop":""}', description: 'Tautan resmi e-commerce eksternal' },
+      { key: 'SOCIAL_LINKS_JSON', value: '{"instagram":"","tiktok":"","facebook":"","youtube":"","pinterest":"","whatsapp":"https://wa.me/6281234567890"}', description: 'Tautan saluran media sosial' },
+      { key: 'STORE_BASE_URL', value: 'https://croosfaithdevotion.com', description: 'URL basis publikasi toko' },
+      { key: 'SEO_TITLE', value: 'croosfaithdevotion - Modern Minimalist Fashion & Curated Apparel', description: 'Judul global SEO' },
+      { key: 'SEO_DESCRIPTION', value: 'croosfaithdevotion menghadirkan koleksi busana minimalis kontemporer berkualitas tinggi dengan kurasi bahan premium, potongan presisi, dan pengiriman ke seluruh dunia.', description: 'Deskripsi global SEO' },
+      { key: 'SEO_KEYWORDS', value: 'fashion minimalis, apparel indonesia, croosfaithdevotion, baju pria wanita, jaket premium, outerwear, belanja baju online', description: 'Kata kunci global SEO' },
       { key: 'GA4_MEASUREMENT_ID', value: 'G-XXXXXXXXXX', description: 'ID Google Analytics 4' },
       { key: 'GOOGLE_ADS_ID', value: 'AW-XXXXXXXXXX', description: 'ID Google Ads Remarketing' },
       { key: 'GOOGLE_ADS_CONVERSION_LABEL', value: 'XXXXXXXXXXXXX', description: 'Label konversi Google Ads' },
@@ -5918,8 +5936,8 @@ function seedDatabase() {
       { key: 'PIN_SUPER_ADMIN', value: '', description: 'PIN Super Admin wajib diatur sebelum login pertama (RAHASIA)' },
       { key: 'PIN_STORE_MANAGER', value: '', description: 'PIN cadangan Store Manager opsional (RAHASIA)' },
       { key: 'PIN_CUSTOMER_SERVICE', value: '', description: 'PIN cadangan Customer Service opsional (RAHASIA)' },
-      { key: 'DRIVE_FOLDER_NAME', value: 'ARYASTORE_PAYMENTS', description: 'Nama folder Google Drive bukti bayar' },
-      { key: 'DRIVE_PRODUCTS_FOLDER_NAME', value: 'ARYASTORE_PRODUCTS', description: 'Nama folder Google Drive penampung foto produk & varian warna' },
+      { key: 'DRIVE_FOLDER_NAME', value: 'CROOSFAITHDEVOTION_PAYMENTS', description: 'Nama folder Google Drive bukti bayar' },
+      { key: 'DRIVE_PRODUCTS_FOLDER_NAME', value: 'CROOSFAITHDEVOTION_PRODUCTS', description: 'Nama folder Google Drive penampung foto produk & varian warna' },
       {
         key: 'SHIPPING_METHODS',
         value: JSON.stringify([
@@ -6011,9 +6029,9 @@ function seedDatabase() {
       { key: 'ATELIER_ADDRESS', value: 'Atelier Studio: Jl. Senopati No. 42, Kebayoran Baru, Jakarta Selatan 12190', description: 'Alamat fisik studio atelier pada footer dan faktur' },
       { key: 'CUSTOMER_CARE_HOURS', value: 'Senin - Sabtu: 09.00 - 18.00 WIB', description: 'Jam operasional layanan pelanggan (Bahasa Indonesia)' },
       { key: 'CUSTOMER_CARE_HOURS_EN', value: 'Monday - Saturday: 09.00 - 18.00 WIB (UTC+7)', description: 'Jam operasional layanan pelanggan (English)' },
-      { key: 'CUSTOMER_CARE_EMAIL', value: 'concierge@aryastore.id', description: 'Email resmi concierge atelier' },
-      { key: 'FOOTER_ABOUT_TEXT', value: 'Studio busana kontemporer independen yang berdedikasi pada siluet minimalis, presisi material abadi, dan keanggunan berkarakter.', description: 'Narasi ringkas tentang brand AryaStore pada footer (Bahasa Indonesia)' },
-      { key: 'FOOTER_ABOUT_TEXT_EN', value: 'Independent contemporary apparel studio dedicated to structured silhouettes, timeless textile precision, and quiet poise.', description: 'Narasi ringkas tentang brand AryaStore pada footer (English)' },
+      { key: 'CUSTOMER_CARE_EMAIL', value: '', description: 'Email resmi concierge atelier' },
+      { key: 'FOOTER_ABOUT_TEXT', value: 'Studio busana kontemporer independen yang berdedikasi pada siluet minimalis, presisi material abadi, dan keanggunan berkarakter.', description: 'Narasi ringkas tentang brand croosfaithdevotion pada footer (Bahasa Indonesia)' },
+      { key: 'FOOTER_ABOUT_TEXT_EN', value: 'Independent contemporary apparel studio dedicated to structured silhouettes, timeless textile precision, and quiet poise.', description: 'Narasi ringkas tentang brand croosfaithdevotion pada footer (English)' },
       {
         key: 'VALUE_PROPOSITIONS_JSON',
         value: JSON.stringify([
@@ -6027,7 +6045,7 @@ function seedDatabase() {
       {
         key: 'LINKS_PAGE_CONFIG_JSON',
         value: JSON.stringify({
-          title: 'AryaStore Studio Atelier',
+          title: 'croosfaithdevotion Studio Atelier',
           bio: 'Siluet Minimalis Kontemporer & Kurasi Busana Jakarta. Kirim Seluruh Dunia.',
           bio_en: 'Contemporary Minimalist Silhouettes & Jakarta Apparel Curation. Worldwide Dispatch.',
           avatar_url: 'logo.svg',
@@ -6038,24 +6056,24 @@ function seedDatabase() {
             { id: 'BTN-01', label: 'Katalog Resmi & Belanja Langsung', label_en: 'Official Storefront & Shop Direct', subtitle: 'Harga Website Lebih Hemat + Promo Eksklusif', subtitle_en: 'Direct Web Pricing + Exclusive Offers', url: '?view=home', icon: 'store', is_active: true },
             { id: 'BTN-02', label: 'Konsultasi Ukuran & Order via WhatsApp CS', label_en: 'Sizing Advice & Order via WhatsApp CS', subtitle: 'Respon cepat Senin - Sabtu 09.00 - 18.00 WIB', subtitle_en: 'Fast response Mon - Sat 09.00 - 18.00 WIB', url: 'wa_cs', icon: 'whatsapp', is_active: true },
             { id: 'BTN-03', label: 'Penawaran Eksklusif & Bundle Capsule', label_en: 'Exclusive Offers & Capsule Bundles', subtitle: 'Gunakan kode WEBONLY15 khusus Linktree & Website', subtitle_en: 'Use code WEBONLY15 for Linktree & Website', url: '?view=home#bundles', icon: 'sparkles', is_active: true },
-            { id: 'BTN-04', label: 'AryaStore Official Shopee', label_en: 'AryaStore Official Shopee', subtitle: 'Official Store Indonesia', subtitle_en: 'Official Indonesia Marketplace', url: 'https://shopee.co.id/aryastore', icon: 'bag', is_active: true },
-            { id: 'BTN-05', label: 'AryaStore Official Tokopedia', label_en: 'AryaStore Official Tokopedia', subtitle: 'Official Store Indonesia', subtitle_en: 'Official Indonesia Marketplace', url: 'https://tokopedia.com/aryastore', icon: 'bag', is_active: true },
+            { id: 'BTN-04', label: 'croosfaithdevotion Official Shopee', label_en: 'croosfaithdevotion Official Shopee', subtitle: 'Official Store Indonesia', subtitle_en: 'Official Indonesia Marketplace', url: '', icon: 'bag', is_active: false },
+            { id: 'BTN-05', label: 'croosfaithdevotion Official Tokopedia', label_en: 'croosfaithdevotion Official Tokopedia', subtitle: 'Official Store Indonesia', subtitle_en: 'Official Indonesia Marketplace', url: '', icon: 'bag', is_active: false },
             { id: 'BTN-06', label: 'Lacak Pesanan & Upload Bukti Bayar', label_en: 'Track Order & Upload Payment Proof', subtitle: 'Cek status pengiriman JNE / SiCepat / J&T / Jastip', subtitle_en: 'Track JNE / SiCepat / J&T / Jastip shipments', url: '?view=home#tracker', icon: 'truck', is_active: true }
           ]
         }),
-        description: 'Konfigurasi halaman bio link Linktree AryaStore (dikelola Super Admin)'
+        description: 'Konfigurasi halaman bio link Linktree croosfaithdevotion (dikelola Super Admin)'
       },
-      { key: 'WA_CS_HOME_TEMPLATE', value: 'Halo CS AryaStore ({cs_name}), saya ingin berkonsultasi mengenai koleksi busana, panduan ukuran, atau pemesanan di {store_url}.', description: 'Template pesan WhatsApp CS dari halaman utama / Linktree (Bahasa Indonesia)' },
-      { key: 'WA_CS_HOME_TEMPLATE_EN', value: 'Hello AryaStore CS ({cs_name}), I would like to inquire about your apparel collection, sizing guide, or placing an order from {store_url}.', description: 'Template pesan WhatsApp CS dari halaman utama / Linktree (English)' },
-      { key: 'WA_CS_PRODUCT_TEMPLATE', value: 'Halo CS AryaStore ({cs_name}), saya tertarik dengan produk:\n- Nama: {product_name} ({product_id})\n- Varian: {color} / Ukuran {size} (SKU: {sku})\n- Harga: {price}\n- Tautan: {product_url}\nApakah stoknya tersedia dan cocok untuk ukuran saya?', description: 'Template pesan WhatsApp CS per produk (Bahasa Indonesia)' },
-      { key: 'WA_CS_PRODUCT_TEMPLATE_EN', value: 'Hello AryaStore CS ({cs_name}), I am interested in this item:\n- Item: {product_name} ({product_id})\n- Variant: {color} / Size {size} (SKU: {sku})\n- Price: {price}\n- Link: {product_url}\nCould you confirm availability and sizing advice?', description: 'Template pesan WhatsApp CS per produk (English)' },
+      { key: 'WA_CS_HOME_TEMPLATE', value: 'Halo CS croosfaithdevotion ({cs_name}), saya ingin berkonsultasi mengenai koleksi busana, panduan ukuran, atau pemesanan di {store_url}.', description: 'Template pesan WhatsApp CS dari halaman utama / Linktree (Bahasa Indonesia)' },
+      { key: 'WA_CS_HOME_TEMPLATE_EN', value: 'Hello croosfaithdevotion CS ({cs_name}), I would like to inquire about your apparel collection, sizing guide, or placing an order from {store_url}.', description: 'Template pesan WhatsApp CS dari halaman utama / Linktree (English)' },
+      { key: 'WA_CS_PRODUCT_TEMPLATE', value: 'Halo CS croosfaithdevotion ({cs_name}), saya tertarik dengan produk:\n- Nama: {product_name} ({product_id})\n- Varian: {color} / Ukuran {size} (SKU: {sku})\n- Harga: {price}\n- Tautan: {product_url}\nApakah stoknya tersedia dan cocok untuk ukuran saya?', description: 'Template pesan WhatsApp CS per produk (Bahasa Indonesia)' },
+      { key: 'WA_CS_PRODUCT_TEMPLATE_EN', value: 'Hello croosfaithdevotion CS ({cs_name}), I am interested in this item:\n- Item: {product_name} ({product_id})\n- Variant: {color} / Size {size} (SKU: {sku})\n- Price: {price}\n- Link: {product_url}\nCould you confirm availability and sizing advice?', description: 'Template pesan WhatsApp CS per produk (English)' },
       {
         key: 'COLLAB_EVENTS_JSON',
         value: JSON.stringify([
           {
             id: 'EVT-001',
-            title: 'AryaStore x Senopati Architectural Guild: Vol. I',
-            title_en: 'AryaStore x Senopati Architectural Guild: Vol. I',
+            title: 'croosfaithdevotion x Senopati Architectural Guild: Vol. I',
+            title_en: 'croosfaithdevotion x Senopati Architectural Guild: Vol. I',
             subtitle: 'Instalasi Ruang Monokrom & Kapsul Outerwear Musim Ini',
             subtitle_en: 'Monochrome Spatial Installation & Seasonal Outerwear Capsule',
             date_label: '01 Des - 31 Des 2026',
@@ -6100,8 +6118,8 @@ function seedDatabase() {
             date_label: '10 Okt - 25 Okt 2026',
             date_label_en: 'Oct 10 - Oct 25, 2026',
             location: 'M Bloc Creative Hall, Jakarta Selatan',
-            description: 'Dokumentasi peragaan malam perdana AryaStore yang menampilkan jaket bomber, denim selvedge 14 oz, dan alas kaki kulit full-grain.',
-            description_en: 'Archive of AryaStore inaugural nocturnal presentation spotlighting matte bomber outerwear, 14 oz selvedge denim, and full-grain leather footwear.',
+            description: 'Dokumentasi peragaan malam perdana croosfaithdevotion yang menampilkan jaket bomber, denim selvedge 14 oz, dan alas kaki kulit full-grain.',
+            description_en: 'Archive of croosfaithdevotion inaugural nocturnal presentation spotlighting matte bomber outerwear, 14 oz selvedge denim, and full-grain leather footwear.',
             cover_image_url: 'https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=1200&q=80',
             gallery_urls: [
               'https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=1000&q=80',
@@ -6137,9 +6155,9 @@ function seedDatabase() {
         }),
         description: 'Konfigurasi tarif dan mode pembayaran layanan Titip Belanja (Jastip) Domestik & Internasional'
       },
-      { key: 'OG_TITLE', value: 'AryaStore | Modern Minimalist Fashion & Curated Apparel', description: 'Judul OpenGraph default untuk pratinjau tautan WhatsApp & media sosial' },
+      { key: 'OG_TITLE', value: 'croosfaithdevotion | Modern Minimalist Fashion & Curated Apparel', description: 'Judul OpenGraph default untuk pratinjau tautan WhatsApp & media sosial' },
       { key: 'OG_DESCRIPTION', value: 'Koleksi busana minimalis kontemporer bergaya galeri monokrom dengan material serat alami pilihan dan pengiriman ke seluruh dunia.', description: 'Deskripsi OpenGraph default untuk pratinjau tautan media sosial' },
-      { key: 'OG_IMAGE_URL', value: 'https://sisigitadi.github.io/AryaStore/og-image.jpg', description: 'URL gambar banner OpenGraph default (1200x630 px)' },
+      { key: 'OG_IMAGE_URL', value: 'https://croosfaithdevotion.com/og-image.jpg', description: 'URL gambar banner OpenGraph default (1200x630 px)' },
       { key: 'PRODUCT_OG_OVERRIDES_JSON', value: '{}', description: 'Override metadata OpenGraph per ID produk dalam format JSON object' }
     ];
 
@@ -6157,8 +6175,8 @@ function seedDatabase() {
   var variantsSheet = ss.getSheetByName(SHEET_NAMES.VARIANTS);
 
   if (productsSheet && variantsSheet) {
-    var existingProductIds = getExistingColumnValues(productsSheet, 0);
-    var existingVariantIds = getExistingColumnValues(variantsSheet, 0);
+    var existingProductIds = getExistingColumnValues_(productsSheet, 0);
+    var existingVariantIds = getExistingColumnValues_(variantsSheet, 0);
 
     var canonicalProducts = [
   {
@@ -6174,11 +6192,7 @@ function seedDatabase() {
     "weight_gram": 920,
     "image_url": "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=800&q=80",
     "created_at": "2026-11-01 10:00:00",
-    "marketplace_links": {
-      "shopee": "https://shopee.co.id/search?keyword=AryaStore+Mantel+Wol+Terstruktur+Atelier",
-      "tokopedia": "https://www.tokopedia.com/search?st=product&q=AryaStore+Mantel+Wol+Terstruktur+Atelier",
-      "tiktokshop": "https://www.tiktok.com/search?q=AryaStore+Mantel+Wol+Terstruktur+Atelier"
-    },
+    "marketplace_links": {},
     "variants": [
       {
         "variant_id": "VAR-0001",
@@ -6250,11 +6264,7 @@ function seedDatabase() {
     "weight_gram": 300,
     "image_url": "https://images.unsplash.com/photo-1603252109303-2751441dd157?auto=format&fit=crop&w=800&q=80",
     "created_at": "2026-11-02 11:30:00",
-    "marketplace_links": {
-      "shopee": "https://shopee.co.id/search?keyword=AryaStore+Kemeja+Linen+Santai+Minimalis",
-      "tokopedia": "https://www.tokopedia.com/search?st=product&q=AryaStore+Kemeja+Linen+Santai+Minimalis",
-      "tiktokshop": "https://www.tiktok.com/search?q=AryaStore+Kemeja+Linen+Santai+Minimalis"
-    },
+    "marketplace_links": {},
     "variants": [
       {
         "variant_id": "VAR-0006",
@@ -6316,11 +6326,7 @@ function seedDatabase() {
     "weight_gram": 460,
     "image_url": "https://images.unsplash.com/photo-1517445312882-bc9910d016b7?auto=format&fit=crop&w=800&q=80",
     "created_at": "2026-11-03 14:00:00",
-    "marketplace_links": {
-      "shopee": "https://shopee.co.id/search?keyword=AryaStore+Celana+Lipit+Wide-Leg+Atelier",
-      "tokopedia": "https://www.tokopedia.com/search?st=product&q=AryaStore+Celana+Lipit+Wide-Leg+Atelier",
-      "tiktokshop": "https://www.tiktok.com/search?q=AryaStore+Celana+Lipit+Wide-Leg+Atelier"
-    },
+    "marketplace_links": {},
     "variants": [
       {
         "variant_id": "VAR-0010",
@@ -6379,11 +6385,7 @@ function seedDatabase() {
     "weight_gram": 1120,
     "image_url": "https://images.unsplash.com/photo-1608256246200-53e635b5b65f?auto=format&fit=crop&w=800&q=80",
     "created_at": "2026-11-04 09:15:00",
-    "marketplace_links": {
-      "shopee": "https://shopee.co.id/search?keyword=AryaStore+Sepatu+Bot+Kulit+Heritage",
-      "tokopedia": "https://www.tokopedia.com/search?st=product&q=AryaStore+Sepatu+Bot+Kulit+Heritage",
-      "tiktokshop": "https://www.tiktok.com/search?q=AryaStore+Sepatu+Bot+Kulit+Heritage"
-    },
+    "marketplace_links": {},
     "variants": [
       {
         "variant_id": "VAR-0014",
@@ -6441,11 +6443,7 @@ function seedDatabase() {
     "weight_gram": 250,
     "image_url": "https://images.unsplash.com/photo-1581655353564-df123a1eb820?auto=format&fit=crop&w=800&q=80",
     "created_at": "2026-11-05 16:40:00",
-    "marketplace_links": {
-      "shopee": "https://shopee.co.id/search?keyword=AryaStore+Kaos+Katun+Tebal+Oversized",
-      "tokopedia": "https://www.tokopedia.com/search?st=product&q=AryaStore+Kaos+Katun+Tebal+Oversized",
-      "tiktokshop": "https://www.tiktok.com/search?q=AryaStore+Kaos+Katun+Tebal+Oversized"
-    },
+    "marketplace_links": {},
     "variants": [
       {
         "variant_id": "VAR-0018",
@@ -6517,11 +6515,7 @@ function seedDatabase() {
     "weight_gram": 780,
     "image_url": "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=800&q=80",
     "created_at": "2026-11-06 13:20:00",
-    "marketplace_links": {
-      "shopee": "https://shopee.co.id/search?keyword=AryaStore+Blazer+Single-Breasted+Terstruktur",
-      "tokopedia": "https://www.tokopedia.com/search?st=product&q=AryaStore+Blazer+Single-Breasted+Terstruktur",
-      "tiktokshop": "https://www.tiktok.com/search?q=AryaStore+Blazer+Single-Breasted+Terstruktur"
-    },
+    "marketplace_links": {},
     "variants": [
       {
         "variant_id": "VAR-0023",
@@ -6580,11 +6574,7 @@ function seedDatabase() {
     "weight_gram": 540,
     "image_url": "https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=800&q=80",
     "created_at": "2026-11-07 11:00:00",
-    "marketplace_links": {
-      "shopee": "https://shopee.co.id/search?keyword=AryaStore+Celana+Jeans+Selvedge+Lurus",
-      "tokopedia": "https://www.tokopedia.com/search?st=product&q=AryaStore+Celana+Jeans+Selvedge+Lurus",
-      "tiktokshop": "https://www.tiktok.com/search?q=AryaStore+Celana+Jeans+Selvedge+Lurus"
-    },
+    "marketplace_links": {},
     "variants": [
       {
         "variant_id": "VAR-0027",
@@ -6635,11 +6625,7 @@ function seedDatabase() {
     "weight_gram": 450,
     "image_url": "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=800&q=80",
     "created_at": "2026-11-08 15:30:00",
-    "marketplace_links": {
-      "shopee": "https://shopee.co.id/search?keyword=AryaStore+Tas+Tote+Kanvas+Atelier",
-      "tokopedia": "https://www.tokopedia.com/search?st=product&q=AryaStore+Tas+Tote+Kanvas+Atelier",
-      "tiktokshop": "https://www.tiktok.com/search?q=AryaStore+Tas+Tote+Kanvas+Atelier"
-    },
+    "marketplace_links": {},
     "variants": [
       {
         "variant_id": "VAR-0030",
@@ -6686,11 +6672,7 @@ function seedDatabase() {
     "weight_gram": 180,
     "image_url": "https://images.unsplash.com/photo-1576871337632-b9aef4c17ab9?auto=format&fit=crop&w=800&q=80",
     "created_at": "2026-11-09 08:45:00",
-    "marketplace_links": {
-      "shopee": "https://shopee.co.id/search?keyword=AryaStore+Kupluk+Rajut+Wol+Merino",
-      "tokopedia": "https://www.tokopedia.com/search?st=product&q=AryaStore+Kupluk+Rajut+Wol+Merino",
-      "tiktokshop": "https://www.tiktok.com/search?q=AryaStore+Kupluk+Rajut+Wol+Merino"
-    },
+    "marketplace_links": {},
     "variants": [
       {
         "variant_id": "VAR-0033",
@@ -6737,11 +6719,7 @@ function seedDatabase() {
     "weight_gram": 760,
     "image_url": "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=800&q=80",
     "created_at": "2026-11-10 10:15:00",
-    "marketplace_links": {
-      "shopee": "https://shopee.co.id/search?keyword=AryaStore+Jaket+Bomber+Terracotta+Atelier",
-      "tokopedia": "https://www.tokopedia.com/search?st=product&q=AryaStore+Jaket+Bomber+Terracotta+Atelier",
-      "tiktokshop": "https://www.tiktok.com/search?q=AryaStore+Jaket+Bomber+Terracotta+Atelier"
-    },
+    "marketplace_links": {},
     "variants": [
       {
         "variant_id": "VAR-0036",
@@ -6803,11 +6781,7 @@ function seedDatabase() {
     "weight_gram": 860,
     "image_url": "https://images.unsplash.com/photo-1543076447-215ad9ba6923?auto=format&fit=crop&w=800&q=80",
     "created_at": "2026-11-11 11:20:00",
-    "marketplace_links": {
-      "shopee": "https://shopee.co.id/search?keyword=AryaStore+Jaket+Denim+Kerah+Sherpa",
-      "tokopedia": "https://www.tokopedia.com/search?st=product&q=AryaStore+Jaket+Denim+Kerah+Sherpa",
-      "tiktokshop": "https://www.tiktok.com/search?q=AryaStore+Jaket+Denim+Kerah+Sherpa"
-    },
+    "marketplace_links": {},
     "variants": [
       {
         "variant_id": "VAR-0040",
@@ -6865,11 +6839,7 @@ function seedDatabase() {
     "weight_gram": 420,
     "image_url": "https://images.unsplash.com/photo-1623183949963-0557c9532763?auto=format&fit=crop&w=800&q=80",
     "created_at": "2026-11-12 09:50:00",
-    "marketplace_links": {
-      "shopee": "https://shopee.co.id/search?keyword=AryaStore+Sweater+Turtleneck+Rajut+Merino",
-      "tokopedia": "https://www.tokopedia.com/search?st=product&q=AryaStore+Sweater+Turtleneck+Rajut+Merino",
-      "tiktokshop": "https://www.tiktok.com/search?q=AryaStore+Sweater+Turtleneck+Rajut+Merino"
-    },
+    "marketplace_links": {},
     "variants": [
       {
         "variant_id": "VAR-0044",
@@ -6928,11 +6898,7 @@ function seedDatabase() {
     "weight_gram": 410,
     "image_url": "https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?auto=format&fit=crop&w=800&q=80",
     "created_at": "2026-11-13 13:10:00",
-    "marketplace_links": {
-      "shopee": "https://shopee.co.id/search?keyword=AryaStore+Pullover+Crewneck+Katun+Atelier",
-      "tokopedia": "https://www.tokopedia.com/search?st=product&q=AryaStore+Pullover+Crewneck+Katun+Atelier",
-      "tiktokshop": "https://www.tiktok.com/search?q=AryaStore+Pullover+Crewneck+Katun+Atelier"
-    },
+    "marketplace_links": {},
     "variants": [
       {
         "variant_id": "VAR-0048",
@@ -6991,11 +6957,7 @@ function seedDatabase() {
     "weight_gram": 450,
     "image_url": "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=800&q=80",
     "created_at": "2026-11-14 10:00:00",
-    "marketplace_links": {
-      "shopee": "https://shopee.co.id/search?keyword=AryaStore+Celana+Twill+5-Pocket+Minimalis",
-      "tokopedia": "https://www.tokopedia.com/search?st=product&q=AryaStore+Celana+Twill+5-Pocket+Minimalis",
-      "tiktokshop": "https://www.tiktok.com/search?q=AryaStore+Celana+Twill+5-Pocket+Minimalis"
-    },
+    "marketplace_links": {},
     "variants": [
       {
         "variant_id": "VAR-0052",
@@ -7054,11 +7016,7 @@ function seedDatabase() {
     "weight_gram": 420,
     "image_url": "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=800&q=80",
     "created_at": "2026-11-15 14:25:00",
-    "marketplace_links": {
-      "shopee": "https://shopee.co.id/search?keyword=AryaStore+Celana+Utility+Tapered+Santai",
-      "tokopedia": "https://www.tokopedia.com/search?st=product&q=AryaStore+Celana+Utility+Tapered+Santai",
-      "tiktokshop": "https://www.tiktok.com/search?q=AryaStore+Celana+Utility+Tapered+Santai"
-    },
+    "marketplace_links": {},
     "variants": [
       {
         "variant_id": "VAR-0056",
@@ -7116,11 +7074,7 @@ function seedDatabase() {
     "weight_gram": 1050,
     "image_url": "https://images.unsplash.com/photo-1614252235316-8c857d38b5f4?auto=format&fit=crop&w=800&q=80",
     "created_at": "2026-11-16 09:30:00",
-    "marketplace_links": {
-      "shopee": "https://shopee.co.id/search?keyword=AryaStore+Sepatu+Derby+Kulit+Full-Grain",
-      "tokopedia": "https://www.tokopedia.com/search?st=product&q=AryaStore+Sepatu+Derby+Kulit+Full-Grain",
-      "tiktokshop": "https://www.tiktok.com/search?q=AryaStore+Sepatu+Derby+Kulit+Full-Grain"
-    },
+    "marketplace_links": {},
     "variants": [
       {
         "variant_id": "VAR-0060",
@@ -7178,11 +7132,7 @@ function seedDatabase() {
     "weight_gram": 950,
     "image_url": "https://images.unsplash.com/photo-1499321889027-736489e2f5a5?auto=format&fit=crop&w=800&q=80",
     "created_at": "2026-11-17 11:45:00",
-    "marketplace_links": {
-      "shopee": "https://shopee.co.id/search?keyword=AryaStore+Sneakers+Kanvas+Low-Top+Minimalis",
-      "tokopedia": "https://www.tokopedia.com/search?st=product&q=AryaStore+Sneakers+Kanvas+Low-Top+Minimalis",
-      "tiktokshop": "https://www.tiktok.com/search?q=AryaStore+Sneakers+Kanvas+Low-Top+Minimalis"
-    },
+    "marketplace_links": {},
     "variants": [
       {
         "variant_id": "VAR-0064",
@@ -7240,11 +7190,7 @@ function seedDatabase() {
     "weight_gram": 190,
     "image_url": "https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=800&q=80",
     "created_at": "2026-11-18 15:00:00",
-    "marketplace_links": {
-      "shopee": "https://shopee.co.id/search?keyword=AryaStore+Kacamata+Hitam+Bingkai+Tipis",
-      "tokopedia": "https://www.tokopedia.com/search?st=product&q=AryaStore+Kacamata+Hitam+Bingkai+Tipis",
-      "tiktokshop": "https://www.tiktok.com/search?q=AryaStore+Kacamata+Hitam+Bingkai+Tipis"
-    },
+    "marketplace_links": {},
     "variants": [
       {
         "variant_id": "VAR-0068",
@@ -7291,11 +7237,7 @@ function seedDatabase() {
     "weight_gram": 185,
     "image_url": "https://images.unsplash.com/photo-1521369909029-2afed882baee?auto=format&fit=crop&w=800&q=80",
     "created_at": "2026-11-19 16:20:00",
-    "marketplace_links": {
-      "shopee": "https://shopee.co.id/search?keyword=AryaStore+Topi+Twill+Katun+Minimalis",
-      "tokopedia": "https://www.tokopedia.com/search?st=product&q=AryaStore+Topi+Twill+Katun+Minimalis",
-      "tiktokshop": "https://www.tiktok.com/search?q=AryaStore+Topi+Twill+Katun+Minimalis"
-    },
+    "marketplace_links": {},
     "variants": [
       {
         "variant_id": "VAR-0071",
@@ -7389,7 +7331,7 @@ function seedDatabase() {
   // C. Bundles (3 Verified Bundles: BND-001, BND-002, BND-003)
   var campaignSheet = ss.getSheetByName(SHEET_NAMES.CAMPAIGNS);
   if (campaignSheet) {
-    var existingCampaignIds = getExistingColumnValues(campaignSheet, 0);
+    var existingCampaignIds = getExistingColumnValues_(campaignSheet, 0);
     var canonicalBundles = [
   {
     "campaign_id": "BND-001",
@@ -7526,7 +7468,7 @@ function seedDatabase() {
   // D. Coupons (7 Columns with Future Promo Rules Engine)
   var couponsSheet = ss.getSheetByName(SHEET_NAMES.COUPONS);
   if (couponsSheet) {
-    var existingCoupons = getExistingColumnValues(couponsSheet, 0);
+    var existingCoupons = getExistingColumnValues_(couponsSheet, 0);
     var sampleCoupons = [
       {
         code: 'WELCOME10',
@@ -7588,11 +7530,11 @@ function seedDatabase() {
         discount_type: 'SOCIAL_FOLLOW',
         discount_value: 35000,
         min_spend: 250000,
-        description: 'Potongan Rp 35.000 untuk pengikut resmi @aryastore.id di Instagram',
-        is_active: 'TRUE',
+        description: 'Promo mengikuti akun resmi Instagram, dinonaktifkan sampai handle resmi ditetapkan.',
+        is_active: 'FALSE',
         rules_json: JSON.stringify({
           platform: 'Instagram',
-          account_handle: '@aryastore.id',
+          account_handle: '',
           discount_type: 'FIXED',
           discount_value: 35000
         })
@@ -7637,7 +7579,7 @@ function seedDatabase() {
   // E. Seed Sample Customers
   var customersSheet = ss.getSheetByName(SHEET_NAMES.CUSTOMERS);
   if (customersSheet) {
-    var existingCustomers = getExistingColumnValues(customersSheet, 0);
+    var existingCustomers = getExistingColumnValues_(customersSheet, 0);
     var sampleCustomers = [
       { customer_id: 'CST-001', name: 'Dimas Pratama', whatsapp_no: '6281234567891', total_orders: 2, total_spent: 1045000, created_at: now, notes: 'Pelanggan reguler Jakarta menyukai warna monokrom gelap' },
       { customer_id: 'CST-002', name: 'Siti Rahma', whatsapp_no: '6281898765432', total_orders: 1, total_spent: 1225000, created_at: now, notes: 'Pelanggan Bandung, membeli mantel wol untuk perjalanan luar negeri' },
@@ -7668,7 +7610,7 @@ function seedDatabase() {
   // F. Seed Sample Orders (24 Columns with Diverse Indonesian Provinces & Address JSON)
   var ordersSheet = ss.getSheetByName(SHEET_NAMES.ORDERS);
   if (ordersSheet) {
-    var existingOrders = getExistingColumnValues(ordersSheet, 0);
+    var existingOrders = getExistingColumnValues_(ordersSheet, 0);
     var sampleOrders = [
       {
         invoice_no: 'INV-202611-001',
@@ -7806,7 +7748,7 @@ function seedDatabase() {
   // G. Seed Sample Returns
   var returnsSheet = ss.getSheetByName(SHEET_NAMES.RETURNS);
   if (returnsSheet) {
-    var existingReturns = getExistingColumnValues(returnsSheet, 0);
+    var existingReturns = getExistingColumnValues_(returnsSheet, 0);
     if (existingReturns.indexOf('RTR-202611-001') === -1) {
       returnsSheet.appendRow([
         'RTR-202611-001', 'INV-202611-001', 'Dimas Pratama',
@@ -7848,7 +7790,7 @@ function seedDatabase() {
   return results;
 }
 
-function getExistingColumnValues(sheet, colIndex) {
+function getExistingColumnValues_(sheet, colIndex) {
   var lastRow = sheet.getLastRow();
   if (lastRow <= 1) return [];
   var data = sheet.getRange(2, colIndex + 1, lastRow - 1, 1).getDisplayValues();

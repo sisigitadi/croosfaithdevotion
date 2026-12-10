@@ -51,5 +51,5 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(3456, '127.0.0.1', () => {
-  console.log('AryaStore Local Server is active at http://127.0.0.1:3456/');
+  console.log('croosfaithdevotion Local Server is active at http://127.0.0.1:3456/');
 });

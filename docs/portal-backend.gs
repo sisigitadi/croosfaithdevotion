@@ -1,5 +1,5 @@
 /**
- * AryaStore Agency Client Portal backend (Google Apps Script).
+ * croosfaithdevotion Agency Client Portal backend (Google Apps Script).
  * Standalone Google Sheets + Google Drive hub for client onboarding, approvals,
  * assets, milestones, invoices, and developer review workflows.
  */
@@ -290,7 +290,7 @@ function setupPortalDatabase() {
 
   const defaultSettings = [
     ['ADMIN_PIN', '202699', 'PIN pengelola portal (WAJIB DIGANTI dari default sebelum dibagikan)'],
-    ['AGENCY_NAME', 'AryaStore Studio', 'Nama pengembang / studio pada header portal & email'],
+    ['AGENCY_NAME', 'croosfaithdevotion Studio', 'Nama pengembang / studio pada header portal & email'],
     ['EMAIL_ENABLED', 'TRUE', 'Aktifkan notifikasi email otomatis saat klien submit dokumen'],
     ['ADMIN_EMAIL', '', 'Email tujuan notifikasi (kosong = otomatis pakai email pemilik Spreadsheet)'],
     ['EMAIL_CLIENT_COPY', 'TRUE', 'Kirim salinan konfirmasi ke email klien jika diisi'],
@@ -299,7 +299,7 @@ function setupPortalDatabase() {
     ['TELEGRAM_BOT_TOKEN', '', 'Token Bot Telegram dari @BotFather'],
     ['TELEGRAM_CHAT_ID', '', 'Chat ID atau Group ID Telegram penerima notifikasi'],
     ['TELEGRAM_ON_DRAFT', 'FALSE', 'Kirim notifikasi Telegram juga saat Simpan Draf'],
-    ['PORTAL_DRIVE_FOLDER_NAME', 'ARYASTORE_CLIENT_ASSETS', 'Nama folder Google Drive untuk aset dan bukti bayar klien'],
+    ['PORTAL_DRIVE_FOLDER_NAME', 'CROOSFAITHDEVOTION_CLIENT_ASSETS', 'Nama folder Google Drive untuk aset dan bukti bayar klien'],
     ['MAX_UPLOAD_MB', '5', 'Batas ukuran maksimum file unggahan klien (dalam MB)'],
     ['DEVELOPER_BANK_JSON', JSON.stringify(defaultDeveloperBank_()), 'Rekening tujuan pembayaran & QRIS pengembang untuk invoice']
   ];
@@ -343,7 +343,7 @@ function setupPortalDatabase() {
       }),
       JSON.stringify({
         sow_number: 'SOW/ARYA/2026/001',
-        developer_name: 'Sigit Adi / AryaStore Studio',
+        developer_name: 'Sigit Adi / croosfaithdevotion Studio',
         developer_contact: '6281234567890',
         package_price: 'Rp 7.500.000',
         dp_percent: '50%',
@@ -539,7 +539,7 @@ function handleGetPortalState_(params) {
   const settings = getSettingsMap_();
   const projectId = normalizeProjectId_(params.project);
   const project = findProjectRow_(projectId);
-  const agencyName = settings.AGENCY_NAME || 'AryaStore Studio';
+  const agencyName = settings.AGENCY_NAME || 'croosfaithdevotion Studio';
 
   if (!project) {
     return {
@@ -648,7 +648,7 @@ function getOrCreateFolderByName_(parent, name) {
 }
 
 function getOrCreateProjectDriveFolder_(ss, settings, project, subfolderName) {
-  const rootName = String(settings.PORTAL_DRIVE_FOLDER_NAME || 'ARYASTORE_CLIENT_ASSETS').trim() || 'ARYASTORE_CLIENT_ASSETS';
+  const rootName = String(settings.PORTAL_DRIVE_FOLDER_NAME || 'CROOSFAITHDEVOTION_CLIENT_ASSETS').trim() || 'CROOSFAITHDEVOTION_CLIENT_ASSETS';
   const rootFolder = getOrCreateFolderByName_(null, rootName);
   let projectFolder = null;
 
@@ -755,7 +755,7 @@ function sendEmailNotification_(settings, info) {
   if (!recipient) return 'NO_ADMIN_EMAIL';
 
   const ssUrl = SpreadsheetApp.getActiveSpreadsheet().getUrl();
-  const agency = String(settings.AGENCY_NAME || 'AryaStore Studio');
+  const agency = String(settings.AGENCY_NAME || 'croosfaithdevotion Studio');
   const pageTitle = String(PAGE_LABELS[info.pageKey] || info.pageKey);
   const badgeText = info.mode === 'SUBMIT' ? 'SUBMIT FINAL' : 'SIMPAN DRAF';
   const subject = '[' + agency + '] ' + badgeText + ': ' + pageTitle + ' (' + info.projectId + ' - ' + (info.clientName || 'Klien') + ')';
@@ -849,7 +849,7 @@ function sendTelegramNotification_(settings, info) {
   const pageTitle = PAGE_LABELS[info.pageKey] || info.pageKey;
   const ssUrl = SpreadsheetApp.getActiveSpreadsheet().getUrl();
   const msg =
-    '[' + (settings.AGENCY_NAME || 'AryaStore Studio') + '] ' + (info.mode === 'SUBMIT' ? 'SUBMIT FINAL' : 'DRAF') + '\n' +
+    '[' + (settings.AGENCY_NAME || 'croosfaithdevotion Studio') + '] ' + (info.mode === 'SUBMIT' ? 'SUBMIT FINAL' : 'DRAF') + '\n' +
     'Dokumen: ' + pageTitle + '\n' +
     'Proyek: ' + info.projectId + '\n' +
     'Klien: ' + (info.clientName || '-') + '\n' +
@@ -883,7 +883,7 @@ function sendInvoicePaymentEmail_(settings, info) {
   if (!recipient) return 'NO_ADMIN_EMAIL';
 
   const ssUrl = SpreadsheetApp.getActiveSpreadsheet().getUrl();
-  const agency = String(settings.AGENCY_NAME || 'AryaStore Studio');
+  const agency = String(settings.AGENCY_NAME || 'croosfaithdevotion Studio');
   const subject = '[' + agency + '] Konfirmasi Pembayaran Invoice ' + info.invoiceNo + ' (' + info.projectId + ')';
 
   const plainBody =
@@ -940,7 +940,7 @@ function sendInvoiceReceiptToClient_(settings, project, inv) {
   if (!project || !project.client_email || project.client_email.indexOf('@') < 1) {
     return 'NO_CLIENT_EMAIL';
   }
-  const agency = String(settings.AGENCY_NAME || 'AryaStore Studio');
+  const agency = String(settings.AGENCY_NAME || 'croosfaithdevotion Studio');
   const statusLabel = inv.status === 'PAID'
     ? 'LUNAS (PAID)'
     : (inv.status === 'UNPAID' ? 'TAGIHAN TERBIT (UNPAID)' : inv.status);
@@ -1008,7 +1008,7 @@ function sendPageReviewEmail_(settings, project, pageKey, reviewStatus, reviewNo
   if (!project || !project.client_email || project.client_email.indexOf('@') < 1) {
     return 'NO_CLIENT_EMAIL';
   }
-  const agency = String(settings.AGENCY_NAME || 'AryaStore Studio');
+  const agency = String(settings.AGENCY_NAME || 'croosfaithdevotion Studio');
   const pageTitle = String(PAGE_LABELS[pageKey] || pageKey);
   const statusLabel = reviewStatus === 'APPROVED'
     ? 'Disetujui Pengembang'
@@ -1443,7 +1443,7 @@ function handleAdminOverview_(adminPin) {
     spreadsheet_url: ss.getUrl(),
     resolved_admin_email: resolveAdminEmail_(settings),
     settings: {
-      AGENCY_NAME: settings.AGENCY_NAME || 'AryaStore Studio',
+      AGENCY_NAME: settings.AGENCY_NAME || 'croosfaithdevotion Studio',
       EMAIL_ENABLED: String(settings.EMAIL_ENABLED || 'TRUE').toUpperCase() === 'TRUE',
       ADMIN_EMAIL: settings.ADMIN_EMAIL || '',
       EMAIL_CLIENT_COPY: String(settings.EMAIL_CLIENT_COPY || 'TRUE').toUpperCase() === 'TRUE',
@@ -1452,7 +1452,7 @@ function handleAdminOverview_(adminPin) {
       TELEGRAM_BOT_TOKEN: settings.TELEGRAM_BOT_TOKEN || '',
       TELEGRAM_CHAT_ID: settings.TELEGRAM_CHAT_ID || '',
       TELEGRAM_ON_DRAFT: String(settings.TELEGRAM_ON_DRAFT || 'FALSE').toUpperCase() === 'TRUE',
-      PORTAL_DRIVE_FOLDER_NAME: settings.PORTAL_DRIVE_FOLDER_NAME || 'ARYASTORE_CLIENT_ASSETS',
+      PORTAL_DRIVE_FOLDER_NAME: settings.PORTAL_DRIVE_FOLDER_NAME || 'CROOSFAITHDEVOTION_CLIENT_ASSETS',
       MAX_UPLOAD_MB: Number(settings.MAX_UPLOAD_MB || 5) || 5,
       DEVELOPER_BANK_JSON: developerBankJson,
       developer_bank: parseJsonSafe_(developerBankJson, defaultDeveloperBank_())
@@ -1879,7 +1879,7 @@ function handleAdminSaveSettings_(body) {
     if (s.TELEGRAM_CHAT_ID !== undefined) setSettingValue_('TELEGRAM_CHAT_ID', String(s.TELEGRAM_CHAT_ID).trim());
     if (s.TELEGRAM_ON_DRAFT !== undefined) setSettingValue_('TELEGRAM_ON_DRAFT', s.TELEGRAM_ON_DRAFT ? 'TRUE' : 'FALSE');
     if (s.PORTAL_DRIVE_FOLDER_NAME !== undefined) {
-      const folderName = String(s.PORTAL_DRIVE_FOLDER_NAME || '').trim() || 'ARYASTORE_CLIENT_ASSETS';
+      const folderName = String(s.PORTAL_DRIVE_FOLDER_NAME || '').trim() || 'CROOSFAITHDEVOTION_CLIENT_ASSETS';
       setSettingValue_('PORTAL_DRIVE_FOLDER_NAME', folderName, 'Nama folder Google Drive untuk aset dan bukti bayar klien');
     }
     if (s.MAX_UPLOAD_MB !== undefined) {
@@ -1914,7 +1914,7 @@ function handleAdminTestNotification_(body) {
     mode: 'SUBMIT',
     clientName: 'Uji Koneksi Portal',
     clientEmail: '',
-    summaryText: 'Ini adalah pesan uji koneksi real-time dari Portal Klien AryaStore v3.2.',
+    summaryText: 'Ini adalah pesan uji koneksi real-time dari Portal Klien croosfaithdevotion v3.2.',
     signatureName: 'Developer Test',
     timestamp: nowWib_()
   };
@@ -1934,7 +1934,7 @@ function doGet(e) {
     const params = (e && e.parameter) ? e.parameter : {};
     const action = String(params.action || 'getPortalState');
     if (action === 'ping') {
-      return jsonOut_({ ok: true, backend_version: BACKEND_VERSION, service: 'AryaStore Client Portal Backend', version: BACKEND_VERSION, time: nowWib_() });
+      return jsonOut_({ ok: true, backend_version: BACKEND_VERSION, service: 'croosfaithdevotion Client Portal Backend', version: BACKEND_VERSION, time: nowWib_() });
     }
     if (action === 'getPortalState') {
       return jsonOut_(handleGetPortalState_(params));

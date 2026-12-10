@@ -3,7 +3,7 @@
 > **Dokumen Komersial & Legal Proyek Website E-Commerce**  
 > Nomor Dokumen: `[SOW/ARYA/2026/001]`  
 > Tanggal: `[DD/MM/YYYY]`  
-> Versi Platform: **AryaStore E-Commerce Engine v3.2.0**  
+> Versi Platform: **croosfaithdevotion E-Commerce Engine v3.2.0**  
 > Status: `[Draft Presentasi / Disetujui]`
 
 ---
@@ -36,13 +36,13 @@ Pihak Pertama akan menyiapkan, mengkustomisasi, menguji, dan melakukan *deployme
    - Paket **SEO, GEO & Dynamic OG**: `robots.txt` ramah mesin pencari & perayap AI search, `sitemap.xml` (25 URL), `llms.txt` (`llmstxt.org`), Rich Schema.org JSON-LD `@graph`, dan injeksi OpenGraph dinamis server-side (`doGet(e)`).
 2. **Admin Console Operasional PWA (12 Tab Multi-Account RBAC)**:
    - **Multi-Account RBAC**: 1 akun **Super Admin** terkunci, ditambah multi-akun **Store Manager** dan multi-akun **Customer Service** (masing-masing dengan PIN unik, nama operator tercatat di `AuditLogs`, nomor WA untuk CS, dan auto-lock 30 menit tanpa aktivitas).
-   - Manajemen produk, varian SKU, harga diskon coret (`compare_at_price`), unggah foto produk & warna ke Google Drive (`ARYASTORE_PRODUCTS`), Live OG Preview Simulator, dan generator cetak Hangtag Barcode (`QR 2D` + `Code128 1D`).
+   - Manajemen produk, varian SKU, harga diskon coret (`compare_at_price`), unggah foto produk & warna ke Google Drive (`CROOSFAITHDEVOTION_PRODUCTS`), Live OG Preview Simulator, dan generator cetak Hangtag Barcode (`QR 2D` + `Code128 1D`).
    - Manajemen pesanan (38 provinsi, Jastip, verifikasi bukti bayar, input resi `dd:mm:yyyy`), antrean retur, 6 jenis kupon promo (`Coupons` 7 kolom), direktori pelanggan, Flash Sale, 3 Bundle & **Collab Events** CRUD (Tab 7), CMS Hero, Order Notice & Template WA CS (Tab 8), Analitik **Peringkat 38 Provinsi**, UTM & Funnel (Tab 9), Log Audit & Event (Tab 10), Pengaturan Toko & Ekspor CSV Feed (Tab 11), serta **Tab 12 Panduan & Infografis** berbahasa awam dengan cakupan per peran (`?scope=all|manager|cs`) + pintasan Portal Klien khusus Super Admin.
    - **Ekspor Laporan KPI 6 Format** (eksklusif Super Admin): Google Sheets, Excel (`.xlsx`), CSV, Markdown (`.md`), PDF, dan JSON.
    - **Admin PWA (`./?admin=1`)**: Dapat diinstal sebagai aplikasi standalone di Android, iOS, dan Desktop (`admin-manifest.webmanifest`, `sw.js`, ikon `192x192` & `512x512`).
 3. **Portal Dokumen Klien Terpadu 8-Halaman, Deployment & Pelatihan**:
    - Penyediaan **Portal Dokumen Klien Real-Time** ([`portal-klien.html`](./portal-klien.html) + [`portal-backend.gs`](./portal-backend.gs)) dengan pemisahan Workspace Klien & Workspace Pengembang (akses rahasia klik logo 9x / `?admin=1`), tracker milestone Fase 0-7 (`kickoff`), persetujuan SOW (`proposal`), pengajuan revisi (`revisi`), form data 6-langkah (`data`), **Invoice Builder & verifikasi pembayaran termin (`invoice`)**, UAT (`uat`), Go-Live (`golive`), dan BAST (`bast`), lengkap dengan notifikasi Email/Telegram, unggah aset ke Google Drive, dan Export Pack v3.2.
-   - Inisialisasi 10 tab Google Sheets, penyiapan folder Google Drive (`ARYASTORE_PAYMENTS` & `ARYASTORE_PRODUCTS`), publikasi Web App Google Apps Script, paket PDF Panduan Klien 3 halaman ([`Panduan-Website-dan-Admin-AryaStore-untuk-Klien.pdf`](./Panduan-Website-dan-Admin-AryaStore-untuk-Klien.pdf)), serta 1 sesi pelatihan operasional tim klien.
+   - Inisialisasi 10 tab Google Sheets, penyiapan folder Google Drive (`CROOSFAITHDEVOTION_PAYMENTS` & `CROOSFAITHDEVOTION_PRODUCTS`), publikasi Web App Google Apps Script, paket PDF Panduan Klien 3 halaman ([`Panduan-Website-dan-Admin-croosfaithdevotion-untuk-Klien.pdf`](./Panduan-Website-dan-Admin-croosfaithdevotion-untuk-Klien.pdf)), serta 1 sesi pelatihan operasional tim klien.
 
 ### B. Pengecualian Ruang Lingkup (*Out-of-Scope*, Kecuali Ditambahkan via Change Request)
 - Integrasi *payment gateway* otomatis (kartu kredit/VA/e-wallet otomatis seperti Midtrans/Xendit) selain alur transfer manual + unggah bukti bayar + konfirmasi WhatsApp.
@@ -94,7 +94,7 @@ Sistem inti berjalan 100% serverless di Google Apps Script & Google Sheets tanpa
 
 1. **Mekanisme Revisi & Tambah/Kurang Fitur**: Seluruh permintaan penambahan, pengurangan, atau perubahan fungsi setelah SOW ditandatangani wajib dicatat melalui dokumen [`03_FORM_TAMBAH_KURANG_DAN_REVISI_FITUR.md`](./03_FORM_TAMBAH_KURANG_DAN_REVISI_FITUR.md) atau melalui tab `revisi` di [`portal-klien.html`](./portal-klien.html?page=revisi) untuk menyepakati penyesuaian biaya dan jadwal sebelum dikerjakan.
 2. **Alur Persetujuan & Peninjauan Portal Klien**: Setiap dokumen yang dikirimkan klien melalui Portal Klien memiliki status peninjauan (`Menunggu Review`, `Disetujui`, atau `Perlu Revisi` beserta catatan pengembang) serta rekaman persetujuan digital.
-3. **Kepemilikan Aset & Kode**: Setelah pelunasan Termin 2 diverifikasi dan berstatus `PAID`, seluruh akun Google Spreadsheet, folder Google Drive (`ARYASTORE_PAYMENTS` dan `ARYASTORE_PRODUCTS`), URL deployment Web App, serta repositori kode konfigurasi toko menjadi milik Pihak Kedua.
+3. **Kepemilikan Aset & Kode**: Setelah pelunasan Termin 2 diverifikasi dan berstatus `PAID`, seluruh akun Google Spreadsheet, folder Google Drive (`CROOSFAITHDEVOTION_PAYMENTS` dan `CROOSFAITHDEVOTION_PRODUCTS`), URL deployment Web App, serta repositori kode konfigurasi toko menjadi milik Pihak Kedua.
 4. **Kerahasiaan Data (*Non-Disclosure*)**: Pihak Pertama menjaga kerahasiaan seluruh data pelanggan, transaksi, harga pokok, API key, dan kredensial milik Pihak Kedua serta tidak akan menyebarluaskan atau memakainya di luar kepentingan pengembangan proyek ini.
 
 ---
