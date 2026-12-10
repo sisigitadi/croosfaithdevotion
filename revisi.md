@@ -10,6 +10,12 @@ Tanggal: 10 Desember 2026. Disetujui langsung melalui instruksi go live producti
 
 ## Audit Akses Staf, Sinkronisasi, dan QR Produk
 
+### Perbaikan koneksi staf
+
+Jalur `/staff/` menempatkan storefront di iframe. Bridge Apps Script sebelumnya hanya mengirim handshake ke `window.top`, sehingga storefront di dalam iframe tidak menerima koneksi. Bridge sekarang mengirim handshake ke rantai jendela induk dan mengikat permintaan pada satu sumber domain resmi dengan channel yang cocok. Uji protokol mencakup storefront langsung, iframe staf, respons RPC, dan penolakan origin/sumber/channel tidak sah.
+
+Deployment produksi diperbarui ke versi 8 pada 10 Desember 2026. Verifikasi browser pada `/staff/` berhasil masuk sebagai Super Admin menggunakan form yang sudah diisi pemilik, kemudian dashboard memuat data Sheets. Tidak ada order uji atau reset data pada perbaikan koneksi ini.
+
 - Login tidak lagi memiliki tombol dari storefront, navigasi mobile, atau pelacakan pesanan. Jalur staf adalah `https://croosfaithdevotion.com/staff/`, dengan login PIN dan RBAC yang sama. Jalur query `?admin=1` saja tidak membuka login.
 - Setiap produk mendapatkan URL kanonis berbentuk `https://croosfaithdevotion.com/?product=<ID>`. QR dan URL ditampilkan otomatis setelah produk baru dibuat; tidak ada kolom URL/QR tersimpan yang berisiko tidak sinkron.
 - Pembuatan produk memakai lock dan ID berikutnya ditentukan dari ID tertinggi untuk mencegah duplikasi setelah baris dihapus.

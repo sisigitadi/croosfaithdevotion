@@ -6,11 +6,22 @@
     var channel = <?!= JSON.stringify(bridgeChannel) ?>;
     var origins = ['https://croosfaithdevotion.com', 'https://www.croosfaithdevotion.com'];
     var namespace = 'croosfaithdevotion-api';
+    var ancestors = [];
+    var ancestor = window;
+    while (ancestor !== ancestor.parent) {
+      ancestor = ancestor.parent;
+      ancestors.push(ancestor);
+    }
+    var clientSource = null;
+    var clientOrigin = null;
     window.addEventListener('message', function (event) {
-      if (origins.indexOf(event.origin) === -1 || event.source !== window.top) return;
+      if (origins.indexOf(event.origin) === -1 || ancestors.indexOf(event.source) === -1) return;
       var data = event.data;
       if (!data || data.namespace !== namespace || data.channel !== channel || data.type !== 'request') return;
       if (typeof data.id !== 'string' || typeof data.method !== 'string' || !Array.isArray(data.args)) return;
+      if (clientSource && (event.source !== clientSource || event.origin !== clientOrigin)) return;
+      clientSource = event.source;
+      clientOrigin = event.origin;
       function reply(result, error) {
         event.source.postMessage({ namespace: namespace, channel: channel, type: 'response', id: data.id, result: result, error: error }, event.origin);
       }
@@ -18,8 +29,10 @@
         .withFailureHandler(function (error) { reply(null, error.message || 'Operasi server gagal.'); })
         .storefrontRpc(data.method, data.args);
     });
-    origins.forEach(function (origin) {
-      window.top.postMessage({ namespace: namespace, channel: channel, type: 'ready' }, origin);
+    ancestors.forEach(function (target) {
+      origins.forEach(function (origin) {
+        target.postMessage({ namespace: namespace, channel: channel, type: 'ready' }, origin);
+      });
     });
   })();
 </script>
