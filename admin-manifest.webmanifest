@@ -1,10 +1,10 @@
 {
-  "id": "./?admin=1",
+  "id": "/staff/",
   "name": "croosfaithdevotion Admin Console",
   "short_name": "croosfaithdevotion Admin",
   "description": "RBAC Admin Dashboard for croosfaithdevotion catalog, inventory, orders, shipping, and CMS management.",
-  "start_url": "./?admin=1",
-  "scope": "./",
+  "start_url": "/staff/",
+  "scope": "/staff/",
   "display": "standalone",
   "orientation": "any",
   "theme_color": "#1C1C1C",

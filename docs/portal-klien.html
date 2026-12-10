@@ -981,7 +981,7 @@
                   <li>Hero Campaign Carousel, katalog 3 tab (All, Discount, Bundles), seksi Collab Events, filter ukuran <code>XS-5XL</code> &amp; <code>39-44</code>, Wishlist, Search, dan PDP Auto-Zoom 2.25x.</li>
                   <li>Keranjang 1-klik dengan 6 jenis promo (<code>PERCENT</code>, <code>FIXED</code>, <code>BOGO</code>, <code>CHANNEL_EXCLUSIVE</code>, <code>SOCIAL_FOLLOW</code>, <code>FREE_SHIPPING</code>), checkout 38 Provinsi Indonesia, serta layanan Jastip 3 mode pembayaran (<code>FULL_PREPAID</code>, <code>DP_50</code>, <code>SPLIT_RUNNER</code>).</li>
                   <li>Pelacakan pesanan mandiri (Order Tracker), unggah bukti transfer ke Google Drive, dan pengajuan retur <code>RTR-YYYYMM-XXX</code>.</li>
-                  <li>Admin Console 12 Tab berbasis RBAC Multi-Akun (1 Super Admin terkunci + banyak Store Manager &amp; CS), KPI Provinsi dengan Ekspor 6 Format (Sheets/CSV/Excel/JSON/HTML/PDF), dan Admin PWA siap pasang (<code>?admin=1</code>).</li>
+                  <li>Admin Console 12 Tab berbasis RBAC Multi-Akun (1 Super Admin terkunci + banyak Store Manager &amp; CS), KPI Provinsi dengan Ekspor 6 Format (Sheets/CSV/Excel/JSON/HTML/PDF), dan Admin PWA siap pasang (<code>/staff/</code>).</li>
                   <li>SEO/GEO (<code>robots.txt</code>, <code>sitemap.xml</code>, <code>llms.txt</code>), Dynamic Server-Side OpenGraph (<code>doGet(e)</code>), 10 tab Google Sheets (<code>Orders</code> 24 kolom), serta Panduan Klien PDF 3 halaman.</li>
                 </ul>
               </div>
@@ -1670,19 +1670,19 @@
             <h2 class="font-display" style="font-size:14px; margin:0 0 10px;">Checklist Verifikasi Cutover Produksi</h2>
             <div id="golive-checklist-wrap" style="margin-bottom:18px;"></div>
 
-            <h2 class="font-display" style="font-size:14px; margin:0 0 10px;">Panduan Pasang Aplikasi Admin PWA (<code>./?admin=1</code>)</h2>
+            <h2 class="font-display" style="font-size:14px; margin:0 0 10px;">Panduan Pasang Aplikasi Admin PWA (<code>/staff/</code>)</h2>
             <div class="grid-3" style="margin-bottom:16px;">
               <div class="card-subtle" style="margin:0;">
                 <strong class="font-display" style="font-size:12px;">Android (Chrome)</strong>
-                <p class="hint" style="margin:6px 0 0;">Buka URL <code>?admin=1</code>, ketuk tombol <strong>Install Aplikasi Admin</strong> di header Konsol Admin atau pilih menu titik tiga lalu <strong>Tambahkan ke Layar Utama</strong>.</p>
+                <p class="hint" style="margin:6px 0 0;">Buka URL <code>/staff/</code>, ketuk tombol <strong>Install Aplikasi Admin</strong> di header Konsol Admin atau pilih menu titik tiga lalu <strong>Tambahkan ke Layar Utama</strong>.</p>
               </div>
               <div class="card-subtle" style="margin:0;">
                 <strong class="font-display" style="font-size:12px;">iPhone / iPad (Safari)</strong>
-                <p class="hint" style="margin:6px 0 0;">Buka URL <code>?admin=1</code> di Safari, ketuk ikon <strong>Bagikan (Share)</strong> di bilah bawah, lalu pilih <strong>Tambahkan ke Layar Utama (Add to Home Screen)</strong>.</p>
+                <p class="hint" style="margin:6px 0 0;">Buka URL <code>/staff/</code> di Safari, ketuk ikon <strong>Bagikan (Share)</strong> di bilah bawah, lalu pilih <strong>Tambahkan ke Layar Utama (Add to Home Screen)</strong>.</p>
               </div>
               <div class="card-subtle" style="margin:0;">
                 <strong class="font-display" style="font-size:12px;">Desktop (Chrome / Edge)</strong>
-                <p class="hint" style="margin:6px 0 0;">Buka URL <code>?admin=1</code>, klik ikon <strong>Install App</strong> di ujung kanan bilah alamat browser agar Konsol Admin berjalan sebagai jendela aplikasi mandiri.</p>
+                <p class="hint" style="margin:6px 0 0;">Buka URL <code>/staff/</code>, klik ikon <strong>Install App</strong> di ujung kanan bilah alamat browser agar Konsol Admin berjalan sebagai jendela aplikasi mandiri.</p>
               </div>
             </div>
 
@@ -1880,7 +1880,7 @@
           <div class="grid-3" style="margin-bottom:18px;">
             <div class="field"><label for="ms-url-staging">URL Staging / Pratinjau</label><input type="url" id="ms-url-staging" placeholder="https://..."></div>
             <div class="field"><label for="ms-url-live">URL Produksi Linktree / Storefront</label><input type="url" id="ms-url-live" placeholder="https://..."></div>
-            <div class="field"><label for="ms-url-admin">URL Admin PWA (?admin=1)</label><input type="url" id="ms-url-admin" placeholder="https://...?admin=1"></div>
+            <div class="field"><label for="ms-url-admin">URL Admin PWA (/staff/)</label><input type="url" id="ms-url-admin" placeholder="https://croosfaithdevotion.com/staff/"></div>
           </div>
 
           <div id="adm-milestones-editor"></div>
@@ -2319,7 +2319,7 @@
       { code: 'AD-09', name: 'Tab 10: Log Audit Operator & Log Event Storefront' },
       { code: 'AD-10', name: 'Tab 11: Multi-Akun Staf, Linktree Manager, Jastip Config, Simulator OG, Kurir & Ekspor CSV' },
       { code: 'AD-11', name: 'Tab 12: Panduan & Infografis Interaktif Terfilter Peran (?scope=cs|manager|all) + Pintasan Portal' },
-      { code: 'AD-12', name: 'Admin PWA (?admin=1, admin-manifest.webmanifest, sw.js) siap pasang di HP & Desktop' }
+      { code: 'AD-12', name: 'Admin PWA (/staff/, admin-manifest.webmanifest, sw.js) siap pasang di HP & Desktop' }
     ];
 
     const UAT_DESIGN_ITEMS = [
@@ -2353,7 +2353,7 @@
       { id: 'UAT-18', label: 'Tab 3 Pesanan: input resi dd:mm:yyyy, status Terkirim -> Selesai & Batal mengembalikan stok' },
       { id: 'UAT-19', label: 'Tab 7, 8 & 11: Collab Events CRUD, CMS Hero/WA CS, Linktree Manager, Jastip & Live OG Simulator' },
       { id: 'UAT-20', label: 'Tab 12 Infografis: cakupan otomatis mengikuti peran (?scope=cs, ?scope=manager, ?scope=all)' },
-      { id: 'UAT-21', label: 'Admin PWA (?admin=1): manifest & sw.js terdaftar serta tombol Install Aplikasi Admin berfungsi' },
+      { id: 'UAT-21', label: 'Admin PWA (/staff/): manifest & sw.js terdaftar serta tombol Install Aplikasi Admin berfungsi' },
       { id: 'UAT-22', label: 'SEO/GEO & OG: robots.txt, sitemap.xml, llms.txt & server-side doGet(e) OG tag tervalidasi' },
       { id: 'UAT-23', label: 'Keamanan getPublicConfig(): nol kebocoran PIN, STAFF_ACCOUNTS_JSON, API key, atau folder Drive' },
       { id: 'UAT-24', label: 'Responsif 375px/768px/1280px (>=44x44px target), ESC LIFO modal & auto-lock admin 30 menit' }
@@ -2366,14 +2366,14 @@
       'Simulasi pesan WhatsApp CS Mengambang, Tanya CS Produk, dan Checkout Order mengarah ke nomor WA aktif yang benar',
       'Izin folder Google Drive CROOSFAITHDEVOTION_PAYMENTS dan CROOSFAITHDEVOTION_PRODUCTS teruji dapat menyimpan & menampilkan gambar',
       'Verifikasi berkas SEO/GEO (robots.txt, sitemap.xml, llms.txt) dan pratinjau tautan OpenGraph WhatsApp telah sesuai',
-      'Aplikasi Admin PWA (?admin=1) telah dipasang di perangkat pemilik/manajer/CS dan diuji login per peran'
+      'Aplikasi Admin PWA (/staff/) telah dipasang di perangkat pemilik/manajer/CS dan diuji login per peran'
     ];
 
     const BAST_ITEMS = [
       'Kode sumber aplikasi v3.2.0 (code.gs, setup.gs, index.html, admin-manifest.webmanifest, sw.js, icon-192.png, icon-512.png, robots.txt, sitemap.xml, llms.txt, og-image.jpg)',
       'Database Google Sheets berisi 10 tab operasional (termasuk Products 16 kolom, Orders 24 kolom, Coupons 7 kolom)',
       'Folder Google Drive penyimpanan bukti bayar dan foto produk aktif',
-      'URL Web App Google Apps Script, gerbang Linktree (/), Storefront (?view=home), dan Admin PWA (?admin=1) aktif',
+      'URL Web App Google Apps Script, gerbang Linktree (/), Storefront (?view=home), dan Admin PWA (/staff/) aktif',
       'Paket dokumen operasional, infografis interaktif, serta PDF Panduan Klien 3 halaman diterima tim klien',
       'Sesi pelatihan operasional 12 tab Admin Console untuk Super Admin, Store Manager, dan Customer Service selesai',
       'Penetapan PIN_SUPER_ADMIN unik dan konfigurasi PIN rahasia STAFF_ACCOUNTS_JSON selesai dilakukan sebelum Go-Live'
@@ -2577,7 +2577,7 @@
               urls: {
                 staging: 'https://croosfaithdevotion.com/?view=home',
                 live: 'https://croosfaithdevotion.com/',
-                admin: 'https://croosfaithdevotion.com/?admin=1'
+                admin: 'https://croosfaithdevotion.com/staff/'
               },
               phases: JSON.parse(JSON.stringify(DEFAULT_MILESTONES_SEED))
             },

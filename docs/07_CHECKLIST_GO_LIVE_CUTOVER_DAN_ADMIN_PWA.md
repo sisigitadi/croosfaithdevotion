@@ -99,9 +99,9 @@ Dokumen ini wajib dijalankan berurutan dari Bagian 1 sampai Bagian 7 sebelum tau
 
 ---
 
-## 7. Panduan Instalasi Admin Console sebagai Aplikasi PWA (`./?admin=1`)
+## 7. Panduan Instalasi Admin Console sebagai Aplikasi PWA (`/staff/`)
 
-croosfaithdevotion v3.2.0 menyediakan **Admin PWA (Progressive Web App)** yang langsung membuka jendela Login Admin (`./?admin=1`) dengan ikon khusus (`icon-192.png` & `icon-512.png`), manifest (`admin-manifest.webmanifest`), dan Service Worker (`sw.js`) yang mem-bypass domain Google Apps Script agar data pesanan selalu live.
+croosfaithdevotion v3.2.0 menyediakan **Admin PWA (Progressive Web App)** yang membuka jalur staf `/staff/` dengan ikon khusus (`icon-192.png` & `icon-512.png`), manifest (`admin-manifest.webmanifest`), dan Service Worker (`sw.js`) yang mem-bypass domain Google Apps Script agar data pesanan selalu live.
 
 ### A. Android (Google Chrome / Microsoft Edge)
 1. Buka URL Admin langsung di Chrome Android: `<URL_TOKO>/?admin=1` (contoh: `https://croosfaithdevotion.com/?admin=1`).
@@ -134,4 +134,4 @@ croosfaithdevotion v3.2.0 menyediakan **Admin PWA (Progressive Web App)** yang l
 | Rotasi PIN Legacy & `STAFF_ACCOUNTS_JSON` + Audit `getPublicConfig()` | `[Nama Tech Lead / Owner]` | `[DD/MM/YYYY HH:mm]` | `[ ] PASS` |
 | Linktree `/`, Storefront `?view=home`, WA CS, Jastip 38 Provinsi, 6 Promo | `[Nama QA / Manager]` | `[DD/MM/YYYY HH:mm]` | `[ ] PASS` |
 | SEO/GEO (`robots.txt`, `sitemap.xml`, `llms.txt`), Dynamic OG & Piksel | `[Nama Tech Lead]` | `[DD/MM/YYYY HH:mm]` | `[ ] PASS` |
-| Instalasi Admin PWA (`./?admin=1`) di Perangkat Staff | `[Nama Admin / CS]` | `[DD/MM/YYYY HH:mm]` | `[ ] PASS` |
+| Instalasi Admin PWA (`/staff/`) di Perangkat Staff | `[Nama Admin / CS]` | `[DD/MM/YYYY HH:mm]` | `[ ] PASS` |

@@ -58,7 +58,7 @@
 |---|---|---|---|
 | `UAT-21` | Periksa respons `getPublicConfig()` di browser console / network | Tidak ada `PIN_*`, `STAFF_ACCOUNTS_JSON`, `RAJAONGKIR_API_KEY`, `BITESHIP_API_KEY`, atau `DRIVE_*` yang bocor; hanya `CS_WHATSAPP_CONTACTS` tersanitasi | `[ ]` |
 | `UAT-22` | Periksa `robots.txt`, `sitemap.xml` (25 URL), `llms.txt`, & OpenGraph `doGet(e)` (`?product=PRD-001`) | Seluruh file merespons HTTP 200 dan meta tag `og:*`/`twitter:*` terinjeksi dinamis di HTML | `[ ]` |
-| `UAT-23` | Uji instalasi **Admin PWA** dari `./?admin=1` (Chrome Android / Safari iOS / Desktop) | Aplikasi terpasang dengan ikon `192`/`512`, mode `standalone`, dan Service Worker `sw.js` aktif tanpa mengganggu request GAS | `[ ]` |
+| `UAT-23` | Uji instalasi **Admin PWA** dari `/staff/` (Chrome Android / Safari iOS / Desktop) | Aplikasi terpasang dengan ikon `192`/`512`, mode `standalone`, dan Service Worker `sw.js` aktif tanpa mengganggu request GAS | `[ ]` |
 | `UAT-24` | Uji layout 375px / 768px / Desktop, keyboard `Escape` LIFO, & auto-lock 30 menit | Zero horizontal scroll, tombol >= `44x44px`, input mobile `16px`, modal tertutup LIFO via `ESC`, sesi terkunci otomatis setelah 30 menit | `[ ]` |
 
 ---

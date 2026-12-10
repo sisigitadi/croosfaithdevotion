@@ -17,7 +17,7 @@ Pihak Kedua menyatakan telah menerima dan memeriksa seluruh hasil pekerjaan beri
 1. Kode sumber aplikasi (`code.gs`, `setup.gs`, `index.html`, aset PWA `admin-manifest.webmanifest`, `sw.js`, `logo.webp`, `logo.svg`, `favicon.png`, `favicon.svg`, `icon-192.png`, `icon-512.png`, `og-image.jpg`, serta berkas SEO/GEO `robots.txt`, `sitemap.xml`, `llms.txt`).
 2. Database Google Sheets berisi 10 tab (`Products` 16 kolom, `ProductVariants`, `CampaignsAndBundles` 3 bundle, `Orders` 24 kolom dengan 38 provinsi & Jastip, `Customers`, `Coupons` 7 kolom dengan 6 tipe promo, `Returns`, `AuditLogs`, `EventLogs`, `Settings`).
 3. Penyimpanan media Google Drive (`CROOSFAITHDEVOTION_PAYMENTS` dan `CROOSFAITHDEVOTION_PRODUCTS`).
-4. Publikasi Web App Google Apps Script (termasuk injeksi OpenGraph dinamis `doGet(e)`), halaman Linktree `/`, storefront `?view=home`, dan Admin PWA (`./?admin=1`).
+4. Publikasi Web App Google Apps Script (termasuk injeksi OpenGraph dinamis `doGet(e)`), halaman Linktree `/`, storefront `?view=home`, dan Admin PWA (`/staff/`).
 5. Paket **Portal Dokumen Klien Terpadu 8-Halaman** (`docs/portal-klien.html` + `docs/portal-backend.gs`) beserta arsip persetujuan SOW, revisi, data onboarding, invoice termin (`PAID`), UAT, dan dokumentasi operasional serta 3 halaman PDF Panduan Klien ([`Panduan-Website-dan-Admin-croosfaithdevotion-untuk-Klien.pdf`](./Panduan-Website-dan-Admin-croosfaithdevotion-untuk-Klien.pdf)).
 6. Satu sesi pelatihan penggunaan Admin Console 12-Tab Multi-Account RBAC dan instalasi Admin PWA untuk tim staff klien.
 

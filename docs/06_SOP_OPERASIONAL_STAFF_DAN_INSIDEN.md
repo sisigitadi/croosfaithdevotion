@@ -8,7 +8,7 @@
 
 ## 1. Aturan Masuk, Multi-Account RBAC & Keamanan Sesi Staff
 
-1. **Akses Ruang Admin**: Buka `./?admin=1` (atau melalui aplikasi **Admin PWA** yang terinstal di HP/Desktop, ikon Akun/Admin di header storefront, atau pintasan di modal `Order Tracker`).
+1. **Akses Ruang Admin**: Buka `https://croosfaithdevotion.com/staff/` atau aplikasi **Admin PWA** yang terinstal di HP/Desktop. Storefront publik tidak menyediakan tombol masuk admin.
 2. **Login Multi-Account PIN Unik**:
    - **Super Admin (1 Akun Terkunci)**: Masuk menggunakan PIN rahasia utama (`PIN_SUPER_ADMIN`). Tidak boleh dibuatkan duplikat di daftar staff.
    - **Store Manager & Customer Service (Multi-Akun)**: Masing-masing staff masuk memakai **PIN pribadi unik** yang terdaftar pada `STAFF_ACCOUNTS_JSON` (setiap nama staff dan peran tercatat otomatis ke `AuditLogs` tanpa bisa memalsukan nama akun lain).

@@ -39,7 +39,7 @@ Klien dapat mencentang status setiap modul saat ini sebagai acuan awal sebelum m
 
 | Kode | Fitur / Fungsi Saat Ini | Status Klien (Pilih 1) | Catatan Penyesuaian Klien |
 |---|---|---|---|
-| `AD-01` | **Multi-Account RBAC & Admin PWA (`./?admin=1`)**: 1 Super Admin terkunci + multi Store Manager + multi CS (WA CS + PIN unik), nama operator di `AuditLogs`, Auto-Lock 30 menit, & instalasi aplikasi PWA (`admin-manifest.webmanifest`, `sw.js`) | `[ ] Pertahankan [ ] Revisi [ ] Nonaktifkan` | `[...]` |
+| `AD-01` | **Multi-Account RBAC & Admin PWA (`/staff/`)**: 1 Super Admin terkunci + multi Store Manager + multi CS (WA CS + PIN unik), nama operator di `AuditLogs`, Auto-Lock 30 menit, & instalasi aplikasi PWA (`admin-manifest.webmanifest`, `sw.js`) | `[ ] Pertahankan [ ] Revisi [ ] Nonaktifkan` | `[...]` |
 | `AD-02` | **Tab 1 (`Overview`)**: Ringkasan KPI, Grafik SVG, **Analisa Peringkat 38 Provinsi**, & **Ekspor Laporan KPI 6 Format** (Google Sheets, Excel `.xlsx`, CSV, Markdown `.md`, PDF, JSON) eksklusif Super Admin | `[ ] Pertahankan [ ] Revisi [ ] Nonaktifkan` | `[...]` |
 | `AD-03` | **Tab 2 (`Products`)**: CRUD Produk (16 col), `compare_at_price`, Spesifikasi Material, 116 SKU Varian, Upload Foto Drive, **Live OG Preview Simulator**, & Cetak Hangtag QR + Code128 | `[ ] Pertahankan [ ] Revisi [ ] Nonaktifkan` | `[...]` |
 | `AD-04` | **Tab 3 (`Orders`)**: Manajemen Pesanan (24 kolom: 38 Provinsi, Alamat JSON, Mode Jastip), Cek Bukti Bayar, Atur Ongkir Manual, Pembatalan (Restock Otomatis), & Input Resi `dd:mm:yyyy` | `[ ] Pertahankan [ ] Revisi [ ] Nonaktifkan` | `[...]` |

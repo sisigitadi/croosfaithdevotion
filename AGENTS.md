@@ -31,7 +31,7 @@ d:\Projects\Website E-commerce\
  ├── favicon.png / favicon.svg     # Favicon dari emblem utama
  ├── icon-192.png / icon-512.png    # Ikon raster Admin PWA dari emblem (192x192 & 512x512)
  ├── og-image.jpg                   # Banner pratinjau media sosial default (1200x630)
- ├── admin-manifest.webmanifest     # Manifest Admin PWA (start_url ./?admin=1, standalone)
+ ├── admin-manifest.webmanifest     # Manifest Admin PWA (start_url /staff/, standalone)
  ├── sw.js                          # Worker penghenti dan pembersih cache PWA lama
  ├── robots.txt                     # Kebijakan perayapan bot mesin pencari & AI search crawlers + deklarasi sitemap
  ├── llms.txt                       # Ringkasan terstruktur Markdown standar llmstxt.org untuk AI Search / GEO
@@ -374,7 +374,7 @@ Fungsi endpoint publik `getPublicConfig()` yang dipanggil oleh antarmuka browser
 
 ### 3.3 Runtime Pre-production Tanpa Mock
 1. **Dual-View Routing (`#linktree-view` vs Home `?view=home`) & SEO/GEO**:
-   - Root (`/`) merender `#linktree-view` (kecuali terdapat parameter `?view=home`, `#home`, `?product=`, `?bundle=`, `?event=`, `?admin=1`). `?admin=1` membuka modal Login Admin secara langsung (pintu masuk Admin PWA).
+   - Root (`/`) merender `#linktree-view` (kecuali terdapat parameter `?view=home`, `#home`, `?product=`, `?bundle=`, `?event=`). Jalur konsol staf adalah `/staff/`; tidak ada tombol masuk admin pada storefront publik dan `?admin=1` saja tidak membuka modal login.
    - `<head>` memuat `<link rel="manifest" href="admin-manifest.webmanifest">`, registrasi `sw.js` yang aman (dilewati pada domain `script.google.com` / `googleusercontent.com`), `updateDynamicOgAndSeoTags()`, Rich Schema.org JSON-LD `@graph` (`Organization`, `OnlineStore`, `WebSite`, `ItemList`, `Event`, `Product`), serta SheetJS CDN + fallback pure-JS SpreadsheetML `.xls`.
 2. **Floating WA CS (`#floating-wa-cs-btn`), Jastip, 38 Provinsi, Collab Events & Future Promos**:
    - `#floating-wa-cs-btn` & `#quick-account-fab` otomatis bergeser ke atas `#cookie-consent-banner` saat banner cookie tampil dan melayani konsultasi umum via `#wa-cs-dispatch-modal`; tombol Tanya CS per produk di Product Card, PDP, dan Quick-Buy membuka panel inline langsung di dalam modal produk (`#pdp-wa-cs-inline-panel` & `#qb-wa-cs-inline-panel`) dengan live variant sync dan pilihan agen CS aktif.
