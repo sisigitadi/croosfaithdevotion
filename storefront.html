@@ -43,20 +43,6 @@
   <meta name="twitter:image"
     content="https://croosfaithdevotion.com/logo.webp">
 
-  <!-- Google Consent Mode v2 Default Denied Setup -->
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag() { dataLayer.push(arguments); }
-    gtag('consent', 'default', {
-      'ad_storage': 'denied',
-      'ad_user_data': 'denied',
-      'ad_personalization': 'denied',
-      'analytics_storage': 'denied',
-      'wait_for_update': 500
-    });
-    gtag('set', 'ads_data_redaction', true);
-  </script>
-
   <!-- Google Fonts: Archivo (Display/Headings) & Plus Jakarta Sans (Body/UI/Tabular) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -614,10 +600,11 @@
       <nav id="linktree-core-navigation" class="w-full mt-6 grid grid-cols-2 gap-2" aria-label="Navigasi toko"></nav>
       <!-- Tautan khusus yang dapat diatur pemilik -->
       <div id="linktree-buttons-list" class="w-full mt-3 space-y-3"></div>
-      <div id="linktree-marketplaces-row" class="w-full flex flex-wrap items-center justify-center gap-2 mt-5" aria-label="Marketplace"></div>
+      <section id="linktree-best-sellers" class="hidden w-full mt-6" aria-labelledby="linktree-best-sellers-title"></section>
+      <div id="linktree-marketplaces-row" class="w-full flex flex-nowrap items-center justify-start sm:justify-center gap-2 mt-5 overflow-x-auto scrollbar-none px-1" aria-label="Marketplace"></div>
 
       <!-- Social Icons Row -->
-      <div id="linktree-socials-row" class="flex flex-wrap items-center justify-center gap-3 mt-7"></div>
+      <div id="linktree-socials-row" class="flex flex-nowrap items-center justify-start sm:justify-center gap-3 mt-7 overflow-x-auto scrollbar-none px-1" aria-label="Media sosial"></div>
     </div>
 
     <!-- Fixed White Bottom Dock (max-w-480px, 3 square bundle thumbnails + 1 Home icon tile) -->
@@ -1677,17 +1664,7 @@
 
     <!-- Bottom-Right Fixed WhatsApp CS Button & Multi-CS Picker Popover -->
     <div id="floating-wa-cs-wrapper" class="fixed right-4 bottom-4 z-40 flex flex-col items-end gap-2 transition-all">
-      <div id="wa-cs-picker-popover" role="dialog" aria-modal="false" aria-labelledby="wa-cs-picker-title"
-        class="hidden w-72 bg-[#FFFFFF] border border-[#1C1C1C] rounded-lg shadow-2xl p-3 space-y-2 text-xs">
-        <div class="flex items-center justify-between border-b border-[#E5E5E5] pb-2">
-          <span id="wa-cs-picker-title" data-i18n="wa_cs_picker_title"
-            class="font-display font-bold uppercase tracking-wider text-[11px] text-[#000000]">Pilih Tim CS WhatsApp</span>
-          <button type="button" onclick="closeWaCsPickerPopover()"
-            class="min-h-[36px] min-w-[36px] flex items-center justify-center text-[#525252] hover:text-[#000000]"
-            aria-label="Tutup pilihan CS">&times;</button>
-        </div>
-        <div id="wa-cs-picker-list" class="space-y-1.5 max-h-56 overflow-y-auto"></div>
-      </div>
+
 
       <button type="button" id="floating-wa-cs-btn" onclick="openHomeWhatsAppCS()"
         class="min-h-[44px] px-3.5 py-2.5 bg-[#1C1C1C] hover:bg-[#404040] text-[#FFFFFF] rounded-xl shadow-lg border border-[#404040] flex items-center gap-2 transition-colors"
@@ -1705,73 +1682,7 @@
   <!-- BAGIAN 2: MODAL, DRAWER & DIALOG INTERAKTIF -->
   <!-- ========================================== -->
 
-  <!-- 0. UNIFIED WHATSAPP CS DISPATCH MODAL (#wa-cs-dispatch-modal, z-[65] above PDP/Quick-Buy) -->
-  <div id="wa-cs-dispatch-modal" class="fixed inset-0 z-[65] overflow-y-auto hidden"
-    aria-labelledby="wa-cs-dispatch-title" role="dialog" aria-modal="true">
-    <div class="fixed inset-0 modal-backdrop transition-opacity" onclick="closeWaCsDispatchModal()"></div>
-    <div class="flex min-h-full items-center justify-center p-3 sm:p-4 text-center">
-      <div
-        class="relative transform overflow-hidden bg-[#FFFFFF] text-left shadow-2xl transition-all sm:my-8 w-full max-w-lg border border-[#1C1C1C] rounded-lg animate-modal-enter p-5 sm:p-6 space-y-4">
-        <div class="flex items-start justify-between gap-3 border-b border-[#E5E5E5] pb-3">
-          <div class="space-y-1">
-            <span id="wa-cs-modal-badge"
-              class="inline-block px-2.5 py-1 bg-[#1C1C1C] text-[#FFFFFF] text-[10px] font-display font-bold uppercase tracking-widest rounded-xs">
-              Tanya Produk via WhatsApp
-            </span>
-            <h2 id="wa-cs-dispatch-title" data-i18n="wa_cs_modal_title"
-              class="font-display text-lg font-bold uppercase tracking-tight text-[#000000]">
-              Kirim Pesan ke Customer Service
-            </h2>
-          </div>
-          <button type="button" onclick="closeWaCsDispatchModal()"
-            class="min-h-[44px] min-w-[44px] flex items-center justify-center border border-[#E5E5E5] hover:border-[#1C1C1C] rounded-lg text-[#1C1C1C] hover:bg-[#F5F5F5] shrink-0"
-            aria-label="Tutup dialog WhatsApp CS">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
 
-        <!-- Konteks Produk (Ditampilkan saat Tanya CS Produk dari Katalog / PDP / Quick-Buy) -->
-        <div id="wa-cs-product-card"
-          class="hidden p-3 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg flex items-center gap-3">
-          <img id="wa-cs-prod-img" src="" alt="Product Preview"
-            class="w-16 h-20 object-cover bg-[#FFFFFF] border border-[#E5E5E5] rounded-xs shrink-0">
-          <div class="min-w-0 flex-1 space-y-1">
-            <p id="wa-cs-prod-title" class="font-display font-bold text-xs sm:text-sm uppercase text-[#000000] truncate"></p>
-            <p id="wa-cs-prod-meta" class="text-[11px] font-mono text-[#525252] break-words"></p>
-            <p id="wa-cs-prod-price" class="text-xs font-bold text-[#1C1C1C]"></p>
-          </div>
-        </div>
-
-        <!-- Pratinjau Template Pesan (Dapat Diedit Sebelum Mengirim) -->
-        <div class="space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <label for="wa-cs-message-preview" data-i18n="wa_cs_message_label"
-              class="text-[11px] font-display font-bold uppercase tracking-wider text-[#1C1C1C]">
-              Pratinjau Pesan (Dapat Diedit)
-            </label>
-            <button type="button" onclick="copyWaCsPreviewMessage()"
-              class="min-h-[36px] px-2.5 py-1 border border-[#E5E5E5] hover:border-[#1C1C1C] bg-[#F5F5F5] text-[#1C1C1C] text-[11px] font-semibold rounded-xs transition-colors"
-              data-i18n="wa_cs_copy_message">
-              Salin Pesan
-            </button>
-          </div>
-          <textarea id="wa-cs-message-preview" rows="6"
-            class="w-full p-3 bg-[#FFFFFF] border border-[#1C1C1C] rounded-lg text-xs text-[#1C1C1C] font-sans leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#1C1C1C]"></textarea>
-        </div>
-
-        <!-- Daftar Tim CS Aktif -->
-        <div class="space-y-2 pt-1 border-t border-[#E5E5E5]">
-          <p data-i18n="wa_cs_choose_agent"
-            class="text-[11px] font-display font-bold uppercase tracking-wider text-[#525252]">
-            Pilih Tim CS untuk Mengirim ke WhatsApp
-          </p>
-          <div id="wa-cs-agent-list" class="space-y-2 max-h-52 overflow-y-auto"></div>
-        </div>
-      </div>
-    </div>
-  </div>
 
   <!-- 1. PRODUCT DETAIL MODAL (#product-detail-modal) -->
   <div id="product-detail-modal" class="fixed inset-0 z-50 overflow-y-auto hidden" aria-labelledby="detail-product-name"
@@ -1995,7 +1906,7 @@
 
                 <!-- Per-Product Tanya CS via WhatsApp Button (separate from Share bar) -->
                 <button type="button" id="detail-ask-cs-btn" onclick="openProductWhatsAppCS(null, 'pdp')"
-                  aria-expanded="false" aria-controls="pdp-wa-cs-inline-panel"
+                  aria-label="Buka WhatsApp dengan pesan produk"
                   class="w-full border border-[#1C1C1C] bg-[#F5F5F5] hover:bg-[#1C1C1C] hover:text-[#FFFFFF] text-[#1C1C1C] py-2.5 min-h-[44px] font-display text-xs font-bold uppercase tracking-wider rounded-xl transition-colors flex items-center justify-center gap-2">
                   <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969s-4.453-10-9.969-10zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.719-.641-3.016-1.297-4.984-4.328-5.141-4.531-.141-.203-1.234-1.641-1.234-3.125s.781-2.219 1.063-2.516c.281-.297.609-.375.813-.375.203 0 .406 0 .578.016.188 0 .438-.078.688.531.25.609.859 2.094.938 2.25.078.156.125.344.016.547-.094.203-.156.328-.297.5-.156.172-.313.391-.453.516-.156.156-.313.313-.141.625.172.313.781 1.281 1.672 2.078 1.156 1.031 2.125 1.344 2.438 1.5.313.156.484.125.672-.078.188-.203.781-.906.984-1.219.203-.313.406-.266.688-.156.281.109 1.797.844 2.109 1 .313.156.516.234.594.359.078.125.078.734-.172 1.438z"/>
@@ -2004,41 +1915,7 @@
                 </button>
 
                 <!-- Inline Product WhatsApp CS Panel (Ditampilkan langsung di dalam Modal Produk) -->
-                <div id="pdp-wa-cs-inline-panel"
-                  class="hidden p-3.5 bg-[#F5F5F5] border border-[#1C1C1C] rounded-xl space-y-3 text-left">
-                  <div class="flex items-start justify-between gap-2 border-b border-[#E5E5E5] pb-2">
-                    <div class="space-y-0.5 min-w-0">
-                      <span data-i18n="wa_cs_modal_badge_product"
-                        class="inline-block px-2 py-0.5 bg-[#1C1C1C] text-[#FFFFFF] text-[10px] font-display font-bold uppercase tracking-wider rounded-xs">
-                        Tanya Produk via WhatsApp
-                      </span>
-                      <p id="pdp-wa-cs-variant-badge" class="text-[11px] font-mono text-[#525252] break-words"></p>
-                    </div>
-                    <div class="flex items-center gap-1 shrink-0">
-                      <button type="button" onclick="copyInlineProductWa('pdp')"
-                        class="min-h-[36px] px-2.5 py-1 border border-[#E5E5E5] hover:border-[#1C1C1C] bg-[#FFFFFF] text-[#1C1C1C] text-[11px] font-semibold rounded-xs transition-colors"
-                        data-i18n="wa_cs_copy_message">Salin Pesan</button>
-                      <button type="button" onclick="closeInlineProductWa('pdp')"
-                        class="min-h-[36px] min-w-[36px] flex items-center justify-center border border-[#E5E5E5] hover:border-[#1C1C1C] bg-[#FFFFFF] text-[#1C1C1C] rounded-xs text-sm"
-                        aria-label="Tutup panel WhatsApp produk">&times;</button>
-                    </div>
-                  </div>
-                  <div class="space-y-1">
-                    <label for="pdp-wa-cs-message" data-i18n="wa_cs_message_label"
-                      class="block text-[10px] font-display font-bold uppercase tracking-wider text-[#1C1C1C]">
-                      Pratinjau Pesan (Dapat Diedit)
-                    </label>
-                    <textarea id="pdp-wa-cs-message" rows="5"
-                      class="w-full p-2.5 bg-[#FFFFFF] border border-[#1C1C1C] rounded-lg text-xs text-[#1C1C1C] font-sans leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#1C1C1C]"></textarea>
-                  </div>
-                  <div class="space-y-1.5">
-                    <p data-i18n="wa_cs_choose_agent"
-                      class="text-[10px] font-display font-bold uppercase tracking-wider text-[#525252]">
-                      Pilih Tim CS untuk Mengirim ke WhatsApp
-                    </p>
-                    <div id="pdp-wa-cs-agent-list" class="space-y-1.5"></div>
-                  </div>
-                </div>
+
               </div>
 
               <!-- Collapsible Delivery Estimator Box (Cleaner Mobile UX) -->
@@ -2229,7 +2106,7 @@
             <span data-i18n="modal_add_to_cart">Tambah ke Tas Belanja</span>
           </button>
           <button type="button" id="quick-buy-ask-cs-btn" onclick="openProductWhatsAppCS(null, 'quickbuy')"
-            aria-expanded="false" aria-controls="qb-wa-cs-inline-panel"
+            aria-label="Buka WhatsApp dengan pesan produk"
             class="w-full border border-[#1C1C1C] bg-[#FFFFFF] hover:bg-[#1C1C1C] hover:text-[#FFFFFF] text-[#1C1C1C] py-2.5 min-h-[44px] font-display text-xs font-bold uppercase tracking-wider rounded-xl transition-colors flex items-center justify-center gap-2">
             <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969s-4.453-10-9.969-10zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.719-.641-3.016-1.297-4.984-4.328-5.141-4.531-.141-.203-1.234-1.641-1.234-3.125s.781-2.219 1.063-2.516c.281-.297.609-.375.813-.375.203 0 .406 0 .578.016.188 0 .438-.078.688.531.25.609.859 2.094.938 2.25.078.156.125.344.016.547-.094.203-.156.328-.297.5-.156.172-.313.391-.453.516-.156.156-.313.313-.141.625.172.313.781 1.281 1.672 2.078 1.156 1.031 2.125 1.344 2.438 1.5.313.156.484.125.672-.078.188-.203.781-.906.984-1.219.203-.313.406-.266.688-.156.281.109 1.797.844 2.109 1 .313.156.516.234.594.359.078.125.078.734-.172 1.438z"/>
@@ -2238,41 +2115,7 @@
           </button>
 
           <!-- Inline Quick-Buy Product WhatsApp CS Panel -->
-          <div id="qb-wa-cs-inline-panel"
-            class="hidden p-3 bg-[#F5F5F5] border border-[#1C1C1C] rounded-xl space-y-2.5 text-left">
-            <div class="flex items-start justify-between gap-2 border-b border-[#E5E5E5] pb-2">
-              <div class="space-y-0.5 min-w-0">
-                <span data-i18n="wa_cs_modal_badge_product"
-                  class="inline-block px-2 py-0.5 bg-[#1C1C1C] text-[#FFFFFF] text-[10px] font-display font-bold uppercase tracking-wider rounded-xs">
-                  Tanya Produk via WhatsApp
-                </span>
-                <p id="qb-wa-cs-variant-badge" class="text-[11px] font-mono text-[#525252] break-words"></p>
-              </div>
-              <div class="flex items-center gap-1 shrink-0">
-                <button type="button" onclick="copyInlineProductWa('quickbuy')"
-                  class="min-h-[36px] px-2 py-1 border border-[#E5E5E5] hover:border-[#1C1C1C] bg-[#FFFFFF] text-[#1C1C1C] text-[11px] font-semibold rounded-xs transition-colors"
-                  data-i18n="wa_cs_copy_message">Salin Pesan</button>
-                <button type="button" onclick="closeInlineProductWa('quickbuy')"
-                  class="min-h-[36px] min-w-[36px] flex items-center justify-center border border-[#E5E5E5] hover:border-[#1C1C1C] bg-[#FFFFFF] text-[#1C1C1C] rounded-xs text-sm"
-                  aria-label="Tutup panel WhatsApp Quick-Buy">&times;</button>
-              </div>
-            </div>
-            <div class="space-y-1">
-              <label for="qb-wa-cs-message" data-i18n="wa_cs_message_label"
-                class="block text-[10px] font-display font-bold uppercase tracking-wider text-[#1C1C1C]">
-                Pratinjau Pesan (Dapat Diedit)
-              </label>
-              <textarea id="qb-wa-cs-message" rows="4"
-                class="w-full p-2.5 bg-[#FFFFFF] border border-[#1C1C1C] rounded-lg text-xs text-[#1C1C1C] font-sans leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#1C1C1C]"></textarea>
-            </div>
-            <div class="space-y-1.5">
-              <p data-i18n="wa_cs_choose_agent"
-                class="text-[10px] font-display font-bold uppercase tracking-wider text-[#525252]">
-                Pilih Tim CS untuk Mengirim ke WhatsApp
-              </p>
-              <div id="qb-wa-cs-agent-list" class="space-y-1.5"></div>
-            </div>
-          </div>
+
         </div>
       </div>
     </div>
@@ -2563,7 +2406,7 @@
                   class="font-display text-[11px] font-bold uppercase tracking-wider text-[#000000]">2. Tujuan Pengiriman &amp; Ongkir</span>
               </div>
               <span id="shipping-engine-status-pill" data-i18n="cart_shipping_engine_zone"
-                class="text-[10px] font-mono font-semibold px-2 py-0.5 border border-[#E5E5E5] bg-[#F5F5F5] text-[#525252]">Tarif Zona Matriks</span>
+                class="text-[10px] font-mono font-semibold px-2 py-0.5 border border-[#E5E5E5] bg-[#F5F5F5] text-[#525252]">Tarif Manual Area</span>
             </summary>
 
             <div class="space-y-3 pt-3">
@@ -2612,45 +2455,8 @@
               <p id="cart-jastip-batch-note" class="text-[10px] text-[#525252] italic"></p>
             </div>
 
-            <!-- Panel Cek Ongkir Real-Time / Live Carrier Lookup -->
-            <div id="cart-live-shipping-panel"
-              class="p-3 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg space-y-2 text-xs">
-              <div class="flex items-center justify-between">
-                <span data-i18n="cart_shipping_live_title"
-                  class="font-display font-bold uppercase tracking-wider text-[11px] text-[#1C1C1C]">Cek Ongkir
-                  Real-Time</span>
-                <span id="cart-shipping-provider-tag"
-                  class="text-[9px] font-mono px-1.5 py-0.5 bg-[#E5E5E5] text-[#1C1C1C] font-bold">AUTO</span>
-              </div>
-              <p data-i18n="cart_shipping_live_subtitle" class="text-[10px] text-[#525252]">Cari kota, kecamatan, atau
-                negara untuk tarif kurir langsung.</p>
-
-              <div class="flex space-x-1.5">
-                <input type="text" id="live-shipping-search-input"
-                  onkeydown="if(event.key==='Enter'){event.preventDefault(); searchLiveShippingDestinations();}"
-                  data-i18n-placeholder="cart_shipping_search_placeholder"
-                  placeholder="Ketik kota, kecamatan, atau kode pos..."
-                  class="flex-1 bg-[#FFFFFF] border border-[#E5E5E5] rounded-lg px-3 py-2 text-base sm:text-xs text-[#1C1C1C] focus:border-[#000000] min-h-[44px]">
-                <button type="button" id="live-shipping-search-btn" onclick="searchLiveShippingDestinations()"
-                  class="px-3.5 py-2 bg-[#1C1C1C] hover:bg-[#404040] text-[#FFFFFF] text-xs font-semibold whitespace-nowrap min-h-[44px] rounded-xl flex items-center justify-center">
-                  <span id="live-shipping-search-btn-text" data-i18n="cart_shipping_btn_lookup">Cari &amp; Hitung</span>
-                </button>
-              </div>
-
-              <div id="live-shipping-destinations-list"
-                class="hidden max-h-36 overflow-y-auto bg-[#FFFFFF] border border-[#E5E5E5] rounded-lg divide-y divide-[#E5E5E5] text-xs">
-              </div>
-
-              <div id="live-shipping-rates-container" class="hidden space-y-1.5 pt-1">
-                <div class="flex items-center justify-between text-[11px] font-semibold text-[#1C1C1C]">
-                  <span data-i18n="cart_shipping_live_rates_title">Pilihan Layanan Ekspedisi Langsung:</span>
-                  <button type="button" onclick="resetToMatrixRates()" data-i18n="cart_shipping_btn_reset_matrix"
-                    class="text-[10px] text-[#1C1C1C] underline font-normal">Gunakan Tarif Zona Matriks</button>
-                </div>
-                <div id="live-shipping-rates-options" class="space-y-1"></div>
-              </div>
-
-              <p id="live-shipping-note" class="text-[10px] text-[#525252] italic hidden"></p>
+            <div id="cart-live-shipping-panel" class="p-3 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg text-xs text-[#525252]">
+              Ongkir mengikuti area dan tarif manual yang ditetapkan toko.
             </div>
 
             <div id="cart-zone-matrix-container">
@@ -2667,11 +2473,7 @@
                 kg)</span>
             </div>
 
-            <div id="cart-matrix-couriers-container">
-              <label data-i18n="cart_select_courier" class="block text-[11px] font-semibold text-[#525252] mb-1">Pilih
-                Layanan Ekspedisi:</label>
-              <div id="cart-courier-options" class="space-y-1.5"></div>
-            </div>
+            <p id="cart-manual-shipping-note" class="text-[11px] text-[#525252]">Tarif diperiksa kembali saat pesanan dikirim.</p>
             </div>
           </details>
 
@@ -3055,7 +2857,7 @@
         class="relative transform overflow-hidden bg-[#FFFFFF] text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-md border border-[#E5E5E5] rounded-lg p-6 space-y-4">
         <div class="flex items-center justify-between border-b border-[#E5E5E5] pb-3">
           <h3 id="cookie-settings-title" class="font-display text-base font-extrabold uppercase text-[#000000]">
-            Preferensi Cookie &amp; Telemetri</h3>
+            Preferensi Cookie</h3>
           <button type="button" onclick="closeCookieSettings()"
             class="text-[#525252] hover:text-[#000000] p-2 min-h-[44px] min-w-[44px] flex items-center justify-center"
             aria-label="Close Cookie Settings">
@@ -3074,17 +2876,10 @@
           </div>
           <div class="flex items-center justify-between p-2.5 bg-[#FFFFFF] border border-[#E5E5E5] rounded">
             <div>
-              <p class="font-bold text-[#1C1C1C]">Analitik Performa Toko (GA4 / GTM)</p>
-              <p class="text-[11px] text-[#525252]">Pengukuran anonim kecepatan dan popularitas produk.</p>
+              <p class="font-bold text-[#1C1C1C]">Catatan penggunaan</p>
+              <p class="text-[11px] text-[#525252]">Izinkan catatan navigasi toko digunakan untuk ringkasan internal.</p>
             </div>
             <input type="checkbox" id="consent-opt-analytics" checked class="accent-[#1C1C1C] w-4 h-4 cursor-pointer">
-          </div>
-          <div class="flex items-center justify-between p-2.5 bg-[#FFFFFF] border border-[#E5E5E5] rounded">
-            <div>
-              <p class="font-bold text-[#1C1C1C]">Iklan &amp; Remarketing (Google/Meta/TikTok)</p>
-              <p class="text-[11px] text-[#525252]">Atur pratinjau produk saat tautan dibagikan.</p>
-            </div>
-            <input type="checkbox" id="consent-opt-ads" checked class="accent-[#1C1C1C] w-4 h-4 cursor-pointer">
           </div>
         </div>
         <button type="button" onclick="saveCookiePreferences()"
@@ -3485,8 +3280,7 @@
             <div>
               <h2 class="font-display uppercase tracking-tight text-xl font-bold text-[#1C1C1C]">Katalog Produk &
                 Matriks Varian SKU</h2>
-              <p class="text-xs text-[#525252]">Kelola artikel busana, ukuran XS-5XL, stok varian, dan cetak label
-                barcode.</p>
+              <p class="text-xs text-[#525252]">Kelola produk, warna, ukuran, dan jumlah stok untuk setiap SKU.</p>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
@@ -3494,27 +3288,6 @@
                 class="px-3 py-2 bg-[#1C1C1C] text-white text-xs font-semibold uppercase hover:bg-[#404040]">
                 + Tambah Produk
               </button>
-              <button onclick="printBulkHangtags()"
-                class="px-3 py-2 border border-[#1C1C1C] text-[#1C1C1C] text-xs font-semibold uppercase hover:bg-[#F5F5F5]">
-                Cetak Hangtag Massal
-              </button>
-
-              <!-- File katalog untuk diunggah ke platform iklan/merchant -->
-              <div class="flex items-center space-x-1">
-                <button onclick="exportCatalogFeed('google')"
-                  class="px-2.5 py-2 bg-[#F5F5F5] border border-[#E5E5E5] hover:border-[#1C1C1C] text-[11px] font-mono">
-                  Feed Google
-                </button>
-                <button onclick="exportCatalogFeed('meta')"
-                  class="px-2.5 py-2 bg-[#F5F5F5] border border-[#E5E5E5] hover:border-[#1C1C1C] text-[11px] font-mono">
-                  Feed Meta
-                </button>
-                <button onclick="exportCatalogFeed('tiktok')"
-                  class="px-2.5 py-2 bg-[#F5F5F5] border border-[#E5E5E5] hover:border-[#1C1C1C] text-[11px] font-mono">
-                  Feed TikTok
-                </button>
-              </div>
-              <p class="basis-full text-[10px] text-[#525252]">Unduh file katalog untuk Google Merchant Center, Meta Commerce Manager, atau TikTok Ads Manager. File ini tidak menyinkronkan perubahan otomatis.</p>
             </div>
           </div>
 
@@ -3909,10 +3682,8 @@
         <!-- TAB 9: LOG AUDIT & EVENT -->
         <div id="admin-panel-audit" class="admin-panel hidden space-y-6">
           <div class="border-b border-[#E5E5E5] pb-4">
-            <h2 class="font-display uppercase tracking-tight text-xl font-bold text-[#1C1C1C]">Log Audit & Aliran Event
-              Sistem</h2>
-            <p class="text-xs text-[#525252]">Jejak audit seluruh aktivitas operasional admin dan riwayat event
-              telemetri.</p>
+            <h2 class="font-display uppercase tracking-tight text-xl font-bold text-[#1C1C1C]">Log Aktivitas Admin</h2>
+            <p class="text-xs text-[#525252]">Jejak perubahan yang dilakukan melalui konsol admin.</p>
           </div>
 
           <div class="space-y-4">
@@ -3921,21 +3692,14 @@
               <!-- Populated dynamically -->
             </div>
 
-            <h3 class="text-xs font-bold uppercase tracking-wider text-[#1C1C1C] pt-4 border-t border-[#E5E5E5]">Riwayat
-              Telemetri Event Terbaru</h3>
-            <div id="admin-event-stream-container" class="overflow-x-auto max-h-72">
-              <!-- Populated dynamically -->
-            </div>
           </div>
         </div>
 
         <!-- TAB 10: PENGATURAN TOKO & PIXEL DIAGNOSTICS -->
         <div id="admin-panel-settings" class="admin-panel hidden space-y-6">
           <div class="border-b border-[#E5E5E5] pb-4">
-            <h2 class="font-display uppercase tracking-tight text-xl font-bold text-[#1C1C1C]">Konfigurasi Toko &
-              Diagnostik Pixel</h2>
-            <p class="text-xs text-[#525252]">Kelola parameter brand, nilai tukar mata uang, ekspedisi, tautan, dan
-              pixel iklan.</p>
+            <h2 class="font-display uppercase tracking-tight text-xl font-bold text-[#1C1C1C]">Pengaturan Toko</h2>
+            <p class="text-xs text-[#525252]">Kelola identitas toko, tautan, area pengiriman, dan tarif manual.</p>
           </div>
 
           <!-- Structured Form Settings -->
@@ -4031,136 +3795,21 @@
               </div>
             </div>
 
-            <!-- Seksi 3: Ekspedisi & Pengaturan Shipping Hub Multi-Provider -->
-            <div class="p-4 bg-[#F5F5F5] border border-[#E5E5E5] space-y-4">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-[#E5E5E5] pb-2">
-                <div>
-                  <h3 class="font-bold uppercase tracking-wider text-[#1C1C1C] text-xs">3. Ekspedisi & Multi-Carrier
-                    Shipping Hub</h3>
-                  <p class="text-[11px] text-[#525252]">Integrasi RajaOngkir (Komerce v2), Biteship v1, dan Fallback
-                    Matriks Zona Terkurasi.</p>
-                </div>
-                <div class="mt-2 sm:mt-0">
-                  <span class="text-[10px] font-mono px-2 py-0.5 bg-[#E5E5E5] text-stone-700 rounded-sm">Hybrid
-                    Engine</span>
-                </div>
+            <!-- Seksi 3: Area dan ongkir manual -->
+            <section class="p-4 bg-[#F5F5F5] border border-[#E5E5E5] space-y-4" aria-labelledby="shipping-areas-title">
+              <div class="border-b border-[#E5E5E5] pb-2">
+                <h3 id="shipping-areas-title" class="font-bold uppercase tracking-wider text-[#1C1C1C] text-xs">3. Area Pengiriman &amp; Ongkir</h3>
+                <p class="text-[11px] text-[#525252] mt-1">Tambahkan area tujuan dan tarif dasar. Ongkir dihitung ulang dari tarif tersimpan saat pesanan dibuat.</p>
               </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <!-- Mode Ekspedisi (SHIPPING_PROVIDER) -->
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1 text-xs">Mode Ekspedisi Utama
-                    (SHIPPING_PROVIDER)</label>
-                  <select id="cfg-shipping-provider" class="w-full p-2 bg-white border border-[#E5E5E5] text-xs">
-                    <option value="AUTO">AUTO (Prioritaskan Live API, Fallback ke Matriks)</option>
-                    <option value="RAJAONGKIR">RAJAONGKIR (Khusus RajaOngkir Komerce v2)</option>
-                    <option value="BITESHIP">BITESHIP (Khusus Biteship v1)</option>
-                    <option value="MATRIX">MATRIX (Hanya Gunakan Matriks Zona Manual)</option>
-                  </select>
-                </div>
-
-                <!-- Ambang Batas Bebas Ongkir Domestik (IDR) -->
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1 text-xs">Ambang Batas Bebas Ongkir Domestik
-                    (IDR)</label>
-                  <input type="number" id="cfg-free-ship-threshold" placeholder="Ambang yang sudah disetujui"
-                    class="w-full p-2 bg-white border border-[#E5E5E5] font-mono text-xs">
-                </div>
+              <div id="shipping-areas-editor" class="space-y-3"></div>
+              <button type="button" onclick="addShippingAreaEditorRow()" class="min-h-[40px] px-3 py-2 border border-[#1C1C1C] bg-white text-[#1C1C1C] text-xs font-semibold hover:bg-[#E5E5E5]">+ Tambah area</button>
+              <p class="text-[10px] text-[#525252]">Tarif dasar berlaku untuk 1 kg pertama. Tarif per kg berlaku untuk setiap kg berikutnya. Area dapat berupa kota, provinsi, atau wilayah layanan.</p>
+              <textarea id="cfg-shipping-rates-json" class="hidden" aria-hidden="true"></textarea>
+              <div>
+                <label class="block font-semibold text-[#525252] mb-1 text-xs">Ambang bebas ongkir domestik (opsional)</label>
+                <input type="number" min="0" id="cfg-free-ship-threshold" placeholder="Kosongkan jika tidak digunakan" class="w-full sm:max-w-xs p-2 bg-white border border-[#E5E5E5] font-mono text-xs">
               </div>
-
-              <!-- Subseksi: RajaOngkir (Komerce API v2) -->
-              <div class="p-3 bg-white border border-[#E5E5E5] space-y-2">
-                <div class="flex items-center justify-between border-b border-[#E5E5E5] pb-1.5">
-                  <div class="flex items-center space-x-2">
-                    <span class="font-bold text-xs text-[#1C1C1C]">RajaOngkir (Komerce API v2)</span>
-                    <span
-                      class="text-[9px] font-mono px-1.5 py-0.2 bg-[#F5F5F5] text-[#525252] border border-stone-200">Domestic
-                      & Intl</span>
-                  </div>
-                  <button type="button" onclick="testShippingConnection('RAJAONGKIR', this)"
-                    class="px-3 py-1 bg-[#1C1C1C] hover:bg-[#404040] text-white text-[11px] font-semibold min-h-[30px] flex items-center justify-center">
-                    <span>Uji Koneksi RajaOngkir</span>
-                  </button>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                  <div class="sm:col-span-2">
-                    <label class="block font-semibold text-[#525252] mb-0.5">Kunci API RajaOngkir Komerce
-                      (RAJAONGKIR_API_KEY : RAHASIA)</label>
-                    <input type="password" id="cfg-rajaongkir-api-key" placeholder="Masukkan API Key Komerce v2..."
-                      class="w-full p-2 bg-[#F5F5F5] border border-[#E5E5E5] font-mono text-xs">
-                  </div>
-                  <div>
-                    <label class="block font-semibold text-[#525252] mb-0.5">ID Lokasi Asal Toko (Komerce Sub-district
-                      ID)</label>
-                    <input type="text" id="cfg-rajaongkir-origin-id" placeholder="ID asal dari dashboard provider"
-                      class="w-full p-2 bg-[#F5F5F5] border border-[#E5E5E5] font-mono text-xs">
-                  </div>
-                  <div>
-                    <label class="block font-semibold text-[#525252] mb-0.5">Kurir Domestik (dipisahkan titik
-                      dua)</label>
-                    <input type="text" id="cfg-rajaongkir-couriers-dom" placeholder="jne:sicepat:jnt:pos:tiki:anteraja"
-                      class="w-full p-2 bg-[#F5F5F5] border border-[#E5E5E5] font-mono text-xs">
-                  </div>
-                  <div class="sm:col-span-2">
-                    <label class="block font-semibold text-[#525252] mb-0.5">Kurir Internasional (dipisahkan titik
-                      dua)</label>
-                    <input type="text" id="cfg-rajaongkir-couriers-intl" placeholder="pos:jne:tiki"
-                      class="w-full p-2 bg-[#F5F5F5] border border-[#E5E5E5] font-mono text-xs">
-                  </div>
-                </div>
-              </div>
-
-              <!-- Subseksi: Biteship API v1 -->
-              <div class="p-3 bg-white border border-[#E5E5E5] space-y-2">
-                <div class="flex items-center justify-between border-b border-[#E5E5E5] pb-1.5">
-                  <div class="flex items-center space-x-2">
-                    <span class="font-bold text-xs text-[#1C1C1C]">Biteship API v1</span>
-                    <span
-                      class="text-[9px] font-mono px-1.5 py-0.2 bg-[#F5F5F5] text-[#525252] border border-stone-200">REST
-                      Integration</span>
-                  </div>
-                  <button type="button" onclick="testShippingConnection('BITESHIP', this)"
-                    class="px-3 py-1 bg-[#1C1C1C] hover:bg-[#404040] text-white text-[11px] font-semibold min-h-[30px] flex items-center justify-center">
-                    <span>Uji Koneksi Biteship</span>
-                  </button>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                  <div>
-                    <label class="block font-semibold text-[#525252] mb-0.5">Kunci API Biteship (BITESHIP_API_KEY :
-                      RAHASIA)</label>
-                    <input type="password" id="cfg-biteship-api-key" placeholder="biteship_test.eyJ..."
-                      class="w-full p-2 bg-[#F5F5F5] border border-[#E5E5E5] font-mono text-xs">
-                  </div>
-                  <div>
-                    <label class="block font-semibold text-[#525252] mb-0.5">Kode Pos Asal Toko (Origin Postal
-                      Code)</label>
-                    <input type="text" id="cfg-biteship-origin-postal" placeholder="Kode pos asal yang telah dikonfirmasi"
-                      class="w-full p-2 bg-[#F5F5F5] border border-[#E5E5E5] font-mono text-xs">
-                  </div>
-                  <div class="sm:col-span-2">
-                    <label class="block font-semibold text-[#525252] mb-0.5">Daftar Kurir Biteship (dipisahkan
-                      koma)</label>
-                    <input type="text" id="cfg-biteship-couriers"
-                      placeholder="jne,jnt,sicepat,paxel,anteraja,pos,dhl,tlx,rayspeed"
-                      class="w-full p-2 bg-[#F5F5F5] border border-[#E5E5E5] font-mono text-xs">
-                  </div>
-                </div>
-              </div>
-
-              <!-- Subseksi: Editor Matriks Tarif Zona & Kurir (SHIPPING_RATES_JSON) -->
-              <div class="space-y-1">
-                <div class="flex items-center justify-between">
-                  <label class="block font-semibold text-[#525252] text-xs">Editor Skema Matriks Tarif Zona & Kurir
-                    (SHIPPING_RATES_JSON)</label>
-                  <span class="text-[10px] text-[#1C1C1C] font-mono">Format JSON Baku</span>
-                </div>
-                <textarea id="cfg-shipping-rates-json" rows="6"
-                  class="w-full p-2 bg-white border border-[#E5E5E5] font-mono text-[11px] leading-tight"
-                  placeholder='{"domestic":[...],"international":[...],"domesticCouriers":[...],"internationalCouriers":[...]}'></textarea>
-                <p class="text-[10px] text-[#525252]">Memuat 8 zona domestik, 8 zona internasional, dan matriks kurir
-                  resmi. Perubahan akan langsung memvalidasi sintaks dan memperbarui kalkulator.</p>
-              </div>
-            </div>
+            </section>
 
             <!-- Seksi 4: Tautan Marketplace & Media Sosial (Form Terstruktur) -->
             <div class="p-4 bg-[#F5F5F5] border border-[#E5E5E5] space-y-4">
@@ -4330,9 +3979,9 @@
               <div id="cfg-linktree-buttons-list" class="space-y-2"></div>
             </div>
 
-            <!-- Seksi 5: SEO Global, OG Preview & Simulator + Pixel Diagnostics -->
+            <!-- Seksi 5: SEO Global & Pratinjau OG -->
             <div class="p-4 bg-[#F5F5F5] border border-[#E5E5E5] space-y-4">
-              <h3 class="font-bold uppercase tracking-wider text-[#1C1C1C] text-xs">5. SEO Global, Pratinjau Share (OG Preview) &amp; Pixel Iklan</h3>
+              <h3 class="font-bold uppercase tracking-wider text-[#1C1C1C] text-xs">5. SEO &amp; Pratinjau Tautan</h3>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label class="block font-semibold text-[#525252] mb-1">Judul Global SEO Toko</label>
@@ -4373,50 +4022,7 @@
                 </div>
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#E5E5E5]">
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1">Google Analytics 4 Measurement ID</label>
-                  <input type="text" id="cfg-ga4-id" placeholder="G-XXXXXXXXXX"
-                    class="w-full p-2 bg-white border border-[#E5E5E5] font-mono">
-                </div>
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1">Google Ads Conversion ID</label>
-                  <input type="text" id="cfg-gads-id" placeholder="AW-XXXXXXXXXX"
-                    class="w-full p-2 bg-white border border-[#E5E5E5] font-mono">
-                </div>
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1">Google Tag Manager (GTM) Container ID</label>
-                  <input type="text" id="cfg-gtm-id" placeholder="GTM-XXXXXXX"
-                    class="w-full p-2 bg-white border border-[#E5E5E5] font-mono">
-                </div>
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1">Meta Pixel ID</label>
-                  <input type="text" id="cfg-meta-pixel-id" placeholder="123456789012345"
-                    class="w-full p-2 bg-white border border-[#E5E5E5] font-mono">
-                </div>
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1">TikTok Pixel ID</label>
-                  <input type="text" id="cfg-tiktok-pixel-id" placeholder="CXXXXXXXXXXXXXXXXX"
-                    class="w-full p-2 bg-white border border-[#E5E5E5] font-mono">
-                </div>
-              </div>
 
-              <!-- PIXEL STATUS BADGES (Aliran log lengkap ada di Tab 10) -->
-              <div class="pt-3 border-t border-[#E5E5E5] space-y-2">
-                <p class="font-bold uppercase tracking-wider text-[11px] text-[#1C1C1C]">Status Koneksi Pelacak Iklan (Pixel)</p>
-                <div class="flex flex-wrap gap-2 text-[11px] font-mono">
-                  <span id="badge-diag-ga4" class="px-2 py-1 bg-[#E5E5E5] text-[#525252] border border-[#737373]/40">GA4:
-                    Unset</span>
-                  <span id="badge-diag-gads"
-                    class="px-2 py-1 bg-[#E5E5E5] text-[#525252] border border-[#737373]/40">Google Ads: Unset</span>
-                  <span id="badge-diag-gtm" class="px-2 py-1 bg-[#E5E5E5] text-[#525252] border border-[#737373]/40">GTM:
-                    Unset</span>
-                  <span id="badge-diag-meta" class="px-2 py-1 bg-[#E5E5E5] text-[#525252] border border-[#737373]/40">Meta
-                    Pixel: Unset</span>
-                  <span id="badge-diag-tiktok"
-                    class="px-2 py-1 bg-[#E5E5E5] text-[#525252] border border-[#737373]/40">TikTok Pixel: Unset</span>
-                </div>
-              </div>
             </div>
 
             <button type="submit"
@@ -5006,20 +4612,9 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block font-semibold text-[#525252] mb-1">Ekspedisi / Layanan Kurir</label>
-              <select id="ship-form-courier" class="w-full p-2 bg-[#F5F5F5] border border-[#E5E5E5] font-semibold">
-                <option value="JNE Regular">JNE Regular</option>
-                <option value="JNE YES">JNE YES (Yakin Esok Sampai)</option>
-                <option value="SiCepat Regular">SiCepat Regular</option>
-                <option value="SiCepat BEST">SiCepat BEST</option>
-                <option value="J&T Express">J&amp;T Express</option>
-                <option value="AnterAja Regular">AnterAja Regular</option>
-                <option value="Paxel SameDay">Paxel SameDay / NextDay</option>
-                <option value="Pos Indonesia EMS">Pos Indonesia EMS / Domestik</option>
-                <option value="DHL Express International">DHL Express International</option>
-                <option value="FedEx International">FedEx International</option>
-                <option value="Kurir Toko">Kurir Toko</option>
-              </select>
+              <label class="block font-semibold text-[#525252] mb-1">Layanan pengiriman</label>
+              <input id="ship-form-courier" type="text" maxlength="80" placeholder="Contoh: Kurir toko / layanan pilihan"
+                class="w-full p-2 bg-[#F5F5F5] border border-[#E5E5E5] font-semibold">
             </div>
             <div>
               <label class="block font-semibold text-[#525252] mb-1">Status Pengiriman Terkini</label>
@@ -5038,7 +4633,7 @@
           <div>
             <label class="block font-semibold text-[#525252] mb-1">Nomor Resi Pengiriman (Airwaybill / Tracking
               No.)</label>
-            <input type="text" id="ship-form-tracking" placeholder="Contoh: JNE8821049210 atau SICEPAT004192883"
+            <input type="text" id="ship-form-tracking" placeholder="Masukkan nomor resi bila tersedia"
               class="w-full p-2.5 bg-[#F5F5F5] border border-[#E5E5E5] font-mono uppercase font-bold text-[#1C1C1C] tracking-wider">
           </div>
 
@@ -5086,7 +4681,7 @@
           <div>
             <label class="block font-semibold text-[#525252] mb-1">Catatan Pengiriman / Lokasi Paket Terkini</label>
             <textarea id="ship-form-notes" rows="2"
-              placeholder="Contoh: Paket telah diserahkan ke gerai JNE Senopati, estimasi tiba 2 hari kerja."
+              placeholder="Catatan lokasi paket atau perkiraan tiba (opsional)"
               class="w-full p-2 bg-[#F5F5F5] border border-[#E5E5E5]"></textarea>
           </div>
 
@@ -5598,29 +5193,7 @@
         "cart_dest_international": "Internasional (Worldwide)",
         "cart_select_zone": "Pilih Wilayah / Provinsi Tujuan:",
         "cart_total_weight": "Total Berat Kiriman:",
-        "cart_select_courier": "Pilih Layanan Ekspedisi:",
-        "cart_shipping_engine_zone": "Tarif Zona Matriks",
-        "cart_shipping_engine_rajaongkir": "Live RajaOngkir",
-        "cart_shipping_engine_biteship": "Live Biteship",
-        "cart_shipping_live_title": "Cek Ongkir Real-Time",
-        "cart_shipping_live_subtitle": "Cari kota, kecamatan, atau negara untuk tarif kurir langsung.",
-        "cart_shipping_dest_placeholder_dom": "Ketik kota, kecamatan, atau kode pos...",
-        "cart_shipping_dest_placeholder_intl": "Ketik nama negara tujuan...",
-        "cart_shipping_btn_lookup": "Cari & Hitung",
-        "cart_shipping_btn_reset_matrix": "Gunakan Tarif Zona Matriks",
-        "cart_shipping_select_destination": "Pilih Lokasi Tujuan:",
-        "cart_shipping_live_rates_title": "Pilihan Layanan Ekspedisi Langsung:",
-        "cart_shipping_no_destinations": "Tujuan tidak ditemukan. Coba kata kunci lain.",
-        "cart_shipping_preview_note": "Mode Pratinjau: Menghitung estimasi berbasis matriks terkurasi.",
-        "cart_shipping_live_applied": "Tarif ekspedisi langsung diterapkan ke total pesanan.",
-        "cart_shipping_etd_label": "Estimasi:",
-        "cart_shipping_live_active_badge": "Ekspedisi Langsung",
-        "admin_shipping_provider": "Mode Ekspedisi Utama",
-        "admin_test_connection": "Uji Koneksi",
-        "admin_testing": "Menguji...",
-        "admin_rates_json_label": "Editor Skema Tarif Zona & Kurir (JSON)",
-        "admin_rates_json_invalid": "Format JSON tidak valid",
-        "admin_rates_json_valid": "Skema JSON tarif berhasil dimuat",
+        "cart_shipping_engine_zone": "Tarif Manual Area",
         "admin_upload_drive": "Unggah ke Google Drive",
         "admin_uploading": "Mengunggah...",
         "admin_color_gallery_title": "Foto Varian Warna (Upload ke Google Drive)",
@@ -5686,7 +5259,7 @@
         "footer_cookie_settings": "Pengaturan Cookie",
         "footer_copyright": "Hak Cipta Dilindungi.",
         "cookie_title": "Privasi & Preferensi Cookie",
-        "cookie_desc": "Kami menggunakan cookie dan teknologi pelacakan untuk mengoptimalkan navigasi etalase, menganalisis performa toko, dan menyajikan penawaran yang relevan sesuai persetujuan Anda.",
+        "cookie_desc": "Preferensi ini mengatur penyimpanan catatan navigasi internal untuk membantu pemilik toko memahami penggunaan etalase.",
         "cookie_accept_all": "Setujui Semua",
         "cookie_essential": "Hanya Esensial",
         "cookie_manage": "Atur Preferensi",
@@ -5751,7 +5324,6 @@
         "nav_bio_links": "Tautan Bio",
         "linktree_dock_home": "Beranda",
         "floating_wa_cs_label": "Chat CS",
-        "wa_cs_picker_title": "Pilih Petugas Layanan Pelanggan",
         "pdp_ask_cs_wa": "Tanya CS via WhatsApp",
         "collab_kicker": "Edisi Kurasi &amp; Kolaborasi",
         "collab_section_title": "Kolaborasi &amp; Acara",
@@ -5798,14 +5370,6 @@
         "checkout_copy_inv": "Salin Invoice",
         "checkout_popup_hint": "Klik tombol di bawah untuk membuka WhatsApp secara langsung agar tidak terhalang pemblokir popup browser.",
         "checkout_open_tracker_btn": "Lacak Pesanan / Unggah Bukti Bayar",
-        "wa_cs_modal_badge_product": "Tanya Produk via WhatsApp",
-        "wa_cs_modal_badge_home": "Bantuan melalui WhatsApp",
-        "wa_cs_modal_title": "Kirim Pesan ke Customer Service",
-        "wa_cs_message_label": "Pratinjau Pesan (Dapat Diedit)",
-        "wa_cs_copy_message": "Salin Pesan",
-        "wa_cs_choose_agent": "Pilih Tim CS untuk Mengirim ke WhatsApp",
-        "wa_cs_open_agent_btn": "Chat WhatsApp",
-        "wa_cs_copied_toast": "Template pesan disalin ke clipboard"
       },
       "en": {
         "announcement_tag": "",
@@ -5965,29 +5529,7 @@
         "cart_dest_international": "International (Worldwide)",
         "cart_select_zone": "Select Destination Region / Country:",
         "cart_total_weight": "Total Parcel Weight:",
-        "cart_select_courier": "Select Courier Service:",
-        "cart_shipping_engine_zone": "Zone Matrix Rates",
-        "cart_shipping_engine_rajaongkir": "Live RajaOngkir",
-        "cart_shipping_engine_biteship": "Live Biteship",
-        "cart_shipping_live_title": "Live Carrier Rate Lookup",
-        "cart_shipping_live_subtitle": "Search city, district, or country for real-time courier rates.",
-        "cart_shipping_dest_placeholder_dom": "Type city, district, or postal code...",
-        "cart_shipping_dest_placeholder_intl": "Type destination country name...",
-        "cart_shipping_btn_lookup": "Lookup Rates",
-        "cart_shipping_btn_reset_matrix": "Use Zone Matrix Rates",
-        "cart_shipping_select_destination": "Select Destination:",
-        "cart_shipping_live_rates_title": "Available Direct Carrier Services:",
-        "cart_shipping_no_destinations": "Destination not found. Try another keyword.",
-        "cart_shipping_preview_note": "Preview Mode: Calculating estimates based on curated matrix.",
-        "cart_shipping_live_applied": "Live shipping rate applied to order total.",
-        "cart_shipping_etd_label": "ETD:",
-        "cart_shipping_live_active_badge": "Direct Carrier",
-        "admin_shipping_provider": "Primary Shipping Engine",
-        "admin_test_connection": "Test Connection",
-        "admin_testing": "Testing...",
-        "admin_rates_json_label": "Zone & Courier Rates Schema Editor (JSON)",
-        "admin_rates_json_invalid": "Invalid JSON format",
-        "admin_rates_json_valid": "Rates JSON schema successfully loaded",
+        "cart_shipping_engine_zone": "Manual Area Rate",
         "admin_upload_drive": "Upload to Google Drive",
         "admin_uploading": "Uploading...",
         "admin_color_gallery_title": "Color Variant Gallery (Google Drive Upload)",
@@ -6118,7 +5660,6 @@
         "nav_bio_links": "Bio Links",
         "linktree_dock_home": "Home",
         "floating_wa_cs_label": "Ask CS",
-        "wa_cs_picker_title": "Choose a support agent",
         "pdp_ask_cs_wa": "Ask CS via WhatsApp",
         "collab_kicker": "Curated Editions &amp; Collaborations",
         "collab_section_title": "Collaborations &amp; Events",
@@ -6165,14 +5706,6 @@
         "checkout_copy_inv": "Copy Invoice",
         "checkout_popup_hint": "Tap the button below to open WhatsApp directly without browser popup-blocker interference.",
         "checkout_open_tracker_btn": "Track Order / Upload Proof",
-        "wa_cs_modal_badge_product": "Product Inquiry via WhatsApp",
-        "wa_cs_modal_badge_home": "WhatsApp Support",
-        "wa_cs_modal_title": "Message Customer Service",
-        "wa_cs_message_label": "Message Preview (Editable)",
-        "wa_cs_copy_message": "Copy Message",
-        "wa_cs_choose_agent": "Select CS Consultant to Open WhatsApp",
-        "wa_cs_open_agent_btn": "Chat on WhatsApp",
-        "wa_cs_copied_toast": "Message template copied to clipboard"
       }
     };
 
@@ -6243,15 +5776,9 @@
         zone: '',
         province: '',
         country: 'Indonesia',
-        courier: '',
         totalWeightGram: 0,
         calculatedCost: 0,
         isFreeShipping: false,
-        isLiveRate: false,
-        selectedLiveRate: null,
-        liveDestinations: [],
-        selectedLiveDestination: null,
-        liveRates: [],
         jastipPaymentMode: 'FULL_PREPAID',
         jastipFeeBreakdown: { flat: 0, percentFee: 0, weightFee: 0, total: 0, etd: '' }
       },
@@ -6502,7 +6029,6 @@
         {
           const sessionProtectedArity = {
             uploadProductImage: 6,
-            testShippingProvider: 2,
             getAdminDashboard: 1,
             getOrders: 2,
             updateOrderStatus: 5,
@@ -6964,6 +6490,43 @@
         });
       }
 
+      const bestSellersSection = document.getElementById('linktree-best-sellers');
+      if (bestSellersSection) {
+        const bestSellers = (AppState.products || [])
+          .filter(product => String(product.badge || '').trim().toLowerCase() === 'best seller' && Number(product.total_stock) > 0)
+          .slice(0, 6);
+        bestSellersSection.classList.remove('hidden');
+        if (bestSellers.length) {
+          bestSellersSection.innerHTML = `
+            <div class="flex items-end justify-between gap-3 mb-3 text-left">
+              <div><p class="font-display text-xs font-bold uppercase tracking-widest">${isEn ? 'Best sellers' : 'Terlaris'}</p>
+                <h2 id="linktree-best-sellers-title" class="text-[11px] text-white/70">${isEn ? 'Popular picks from the store' : 'Pilihan populer dari toko'}</h2></div>
+              <button type="button" onclick="handleLinktreeButtonNav(event, '?view=home#katalog-section')" class="text-[10px] underline underline-offset-4 shrink-0">${isEn ? 'View store' : 'Lihat toko'}</button>
+            </div>
+            <div class="flex gap-3 overflow-x-auto scrollbar-none pb-2 snap-x">
+              ${bestSellers.map(product => {
+                const title = isEn && product.name_en ? product.name_en : product.name;
+                const image = resolveDriveImageUrl(product.image_url) || staticBase + '/logo.webp';
+                return `<article class="w-36 sm:w-40 shrink-0 overflow-hidden rounded-lg bg-white text-[#1C1C1C] snap-start">
+                  <button type="button" onclick="openProductDetailModal('${escapeJsAttr(product.id)}')" class="block w-full text-left">
+                    <img src="${escapeHtml(image)}" alt="${escapeHtml(title)}" loading="lazy" class="w-full aspect-[4/5] object-cover" onerror="this.onerror=null;this.src='${staticBase}/logo.webp'">
+                    <span class="block px-2.5 pt-2 font-display text-[10px] font-bold uppercase leading-snug line-clamp-2">${escapeHtml(title)}</span>
+                    <span class="block px-2.5 pt-1 pb-2 text-[11px] font-mono">${escapeHtml(formatMoney(product.base_price))}</span>
+                  </button>
+                  <button type="button" onclick="openQuickBuyModal('${escapeJsAttr(product.id)}')" class="w-full min-h-[40px] border-t border-[#E5E5E5] font-display text-[9px] font-bold uppercase tracking-wider">${isEn ? 'Choose color & size' : 'Pilih warna & ukuran'}</button>
+                </article>`;
+              }).join('')}
+            </div>`;
+        } else {
+          bestSellersSection.innerHTML = `
+            <div class="rounded-xl border border-white/25 bg-white/10 p-4 text-left">
+              <h2 id="linktree-best-sellers-title" class="font-display text-xs font-bold uppercase tracking-widest">${isEn ? 'Best sellers' : 'Produk terlaris'}</h2>
+              <p class="mt-1 text-[11px] text-white/70">${isEn ? 'Featured products will appear here.' : 'Produk pilihan akan tampil di sini.'}</p>
+              <button type="button" onclick="handleLinktreeButtonNav(event, '?view=home#katalog-section')" class="mt-3 text-[10px] underline underline-offset-4">${isEn ? 'Browse the store' : 'Jelajahi toko'}</button>
+            </div>`;
+        }
+      }
+
       const socialsRow = document.getElementById('linktree-socials-row');
       if (socialsRow) {
         let soc = {};
@@ -7187,227 +6750,26 @@
       return { message, pName, sku, color, size, priceText };
     }
 
-    function renderInlineProductWaPanel(mode, action) {
-      const isQb = mode === 'quickbuy';
-      const prefix = isQb ? 'qb' : 'pdp';
-      const panel = document.getElementById(prefix + '-wa-cs-inline-panel');
-      const triggerBtn = document.getElementById(isQb ? 'quick-buy-ask-cs-btn' : 'detail-ask-cs-btn');
-      const badgeEl = document.getElementById(prefix + '-wa-cs-variant-badge');
-      const textarea = document.getElementById(prefix + '-wa-cs-message');
-      const agentList = document.getElementById(prefix + '-wa-cs-agent-list');
-      const prod = isQb ? AppState.quickBuyProduct : AppState.activeDetailProduct;
-      const variant = isQb ? AppState.quickBuyVariant : AppState.selectedDetailVariant;
-      if (!panel || !prod) return;
-
-      if (action === 'toggle') {
-        const willOpen = panel.classList.contains('hidden');
-        if (!willOpen) {
-          closeInlineProductWa(mode);
-          return;
-        }
-      }
-
-      const payload = buildProductWaPayload(prod, variant);
-      if (badgeEl) {
-        badgeEl.textContent = 'SKU: ' + payload.sku + ' | ' + payload.color + ' / ' + payload.size + ' (' + payload.priceText + ')';
-      }
-      if (textarea) {
-        textarea.value = payload.message;
-      }
-      if (agentList) {
-        const contacts = getActiveCsContacts();
-        agentList.innerHTML = contacts.map(c => `
-          <button type="button" onclick="openInlineProductWaAgent('${isQb ? 'quickbuy' : 'pdp'}', '${escapeHtml(c.whatsapp_no)}')"
-            class="w-full min-h-[44px] px-3 py-2 bg-[#FFFFFF] border border-[#1C1C1C] hover:bg-[#1C1C1C] hover:text-[#FFFFFF] text-[#000000] rounded-lg flex items-center justify-between text-left transition-colors group">
-            <div class="min-w-0 pr-2">
-              <p class="font-bold text-xs truncate">${escapeHtml(c.name)}</p>
-              <p class="text-[11px] font-mono text-[#525252] group-hover:text-[#E5E5E5]">+${escapeHtml(c.whatsapp_no)}</p>
-            </div>
-            <span class="px-2.5 py-1 bg-[#1C1C1C] group-hover:bg-[#FFFFFF] text-[#FFFFFF] group-hover:text-[#000000] rounded-xs text-[10px] font-display font-bold uppercase tracking-wider shrink-0">
-              ${escapeHtml(t('wa_cs_open_agent_btn'))} &rarr;
-            </span>
-          </button>
-        `).join('');
-      }
-
-      if (action === 'open' || action === 'toggle') {
-        panel.classList.remove('hidden');
-        if (triggerBtn) triggerBtn.setAttribute('aria-expanded', 'true');
-        setTimeout(() => {
-          try { panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
-        }, 60);
-      }
-    }
-
-    function refreshInlineProductWaIfOpen(mode) {
-      const prefix = mode === 'quickbuy' ? 'qb' : 'pdp';
-      const panel = document.getElementById(prefix + '-wa-cs-inline-panel');
-      if (panel && !panel.classList.contains('hidden')) {
-        renderInlineProductWaPanel(mode, 'refresh');
-      }
-    }
-
-    function closeInlineProductWa(mode) {
-      const isQb = mode === 'quickbuy';
-      const prefix = isQb ? 'qb' : 'pdp';
-      const panel = document.getElementById(prefix + '-wa-cs-inline-panel');
-      const triggerBtn = document.getElementById(isQb ? 'quick-buy-ask-cs-btn' : 'detail-ask-cs-btn');
-      if (panel) panel.classList.add('hidden');
-      if (triggerBtn) triggerBtn.setAttribute('aria-expanded', 'false');
-    }
-
-    function copyInlineProductWa(mode) {
-      const prefix = mode === 'quickbuy' ? 'qb' : 'pdp';
-      const textarea = document.getElementById(prefix + '-wa-cs-message');
-      const text = textarea ? textarea.value : '';
-      if (!text) return;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast(t('wa_cs_copied_toast'), 'success')).catch(() => {});
-      } else if (textarea) {
-        textarea.select();
-        document.execCommand('copy');
-        showToast(t('wa_cs_copied_toast'), 'success');
-      }
-    }
-
-    function openInlineProductWaAgent(mode, waNum) {
-      const prefix = mode === 'quickbuy' ? 'qb' : 'pdp';
-      const textarea = document.getElementById(prefix + '-wa-cs-message');
-      const msg = textarea ? textarea.value : '';
-      const cleanNum = String(waNum || '').replace(/[^\d]/g, '');
-      if (cleanNum.length < 8 || cleanNum.length > 15) {
-        showToast('Kontak WhatsApp resmi belum dikonfigurasi.', 'error');
+    function dispatchWhatsAppToCs(messageText) {
+      const contacts = getActiveCsContacts();
+      const cfg = AppState.publicConfig || {};
+      const rawNumber = (contacts[0] && contacts[0].whatsapp_no) || cfg.WA_NUMBER || '';
+      const cleanNumber = String(rawNumber).replace(/[^\d]/g, '');
+      if (cleanNumber.length < 8 || cleanNumber.length > 15) {
+        showToast('Nomor WhatsApp layanan belum diatur.', 'error');
         return;
       }
-      window.open('https://wa.me/' + cleanNum + '?text=' + encodeURIComponent(msg), '_blank', 'noopener,noreferrer');
+      window.open('https://wa.me/' + cleanNumber + '?text=' + encodeURIComponent(String(messageText || '')), '_blank', 'noopener,noreferrer');
     }
 
     function openProductWhatsAppCS(productId, source) {
       const targetProd = productId
         ? ((AppState.products || []).find(p => p.id === productId) || AppState.activeDetailProduct || AppState.quickBuyProduct)
-        : (source === 'pdp'
-          ? (AppState.activeDetailProduct || (AppState.products || [])[0])
-          : (source === 'quickbuy' ? (AppState.quickBuyProduct || AppState.activeDetailProduct) : (AppState.products || [])[0]));
+        : (source === 'pdp' ? AppState.activeDetailProduct : (source === 'quickbuy' ? AppState.quickBuyProduct : null));
       if (!targetProd) return;
-
-      if (source === 'pdp') {
-        renderInlineProductWaPanel('pdp', 'toggle');
-        return;
-      }
-      if (source === 'quickbuy') {
-        renderInlineProductWaPanel('quickbuy', 'toggle');
-        return;
-      }
-      // Klik dari Product Card: langsung buka Modal Produk dengan panel Tanya CS Produk terbuka (tanpa memanggil Chat CS halaman utama)
-      openProductDetailModal(targetProd.id, { expandWaCs: true });
-    }
-
-    function dispatchWhatsAppToCs(messageText, context) {
-      closeWaCsPickerPopover();
-      const ctx = context || { mode: 'home' };
-      const contacts = getActiveCsContacts();
-      AppState.pendingWaCsMessage = messageText;
-      AppState.pendingWaCsContext = ctx;
-
-      const modal = document.getElementById('wa-cs-dispatch-modal');
-      const badgeEl = document.getElementById('wa-cs-modal-badge');
-      const prodCard = document.getElementById('wa-cs-product-card');
-      const prodImg = document.getElementById('wa-cs-prod-img');
-      const prodTitle = document.getElementById('wa-cs-prod-title');
-      const prodMeta = document.getElementById('wa-cs-prod-meta');
-      const prodPrice = document.getElementById('wa-cs-prod-price');
-      const textarea = document.getElementById('wa-cs-message-preview');
-      const agentList = document.getElementById('wa-cs-agent-list');
-
-      if (!modal || !textarea || !agentList) {
-        const waNum = (contacts[0] && contacts[0].whatsapp_no) || '';
-        if (!waNum) {
-          showToast('Kontak WhatsApp resmi belum dikonfigurasi.', 'error');
-          return;
-        }
-        window.open('https://wa.me/' + waNum + '?text=' + encodeURIComponent(messageText), '_blank', 'noopener,noreferrer');
-        return;
-      }
-
-      if (badgeEl) {
-        badgeEl.textContent = ctx.mode === 'product'
-          ? t('wa_cs_modal_badge_product')
-          : t('wa_cs_modal_badge_home');
-      }
-
-      if (prodCard) {
-        if (ctx.mode === 'product' && ctx.product) {
-          prodCard.classList.remove('hidden');
-          if (prodImg) {
-            prodImg.src = ctx.image || 'logo.webp';
-            prodImg.alt = ctx.title || ctx.product.name || 'Product';
-          }
-          if (prodTitle) prodTitle.textContent = ctx.title || ctx.product.name || '-';
-          if (prodMeta) {
-            prodMeta.textContent = 'SKU: ' + (ctx.sku || '-') + ' | ' + (ctx.color || '-') + ' / ' + (ctx.size || '-');
-          }
-          if (prodPrice) prodPrice.textContent = ctx.price || '';
-        } else {
-          prodCard.classList.add('hidden');
-        }
-      }
-
-      textarea.value = messageText;
-
-      agentList.innerHTML = contacts.map(c => `
-        <button type="button" onclick="selectWaCsContactAndOpen('${escapeHtml(c.whatsapp_no)}')"
-          class="w-full min-h-[44px] px-3.5 py-2.5 bg-[#FFFFFF] border border-[#1C1C1C] hover:bg-[#1C1C1C] hover:text-[#FFFFFF] text-[#000000] rounded-lg flex items-center justify-between text-left transition-colors group">
-          <div class="min-w-0 pr-2">
-            <p class="font-bold text-xs truncate">${escapeHtml(c.name)}</p>
-            <p class="text-[11px] font-mono text-[#525252] group-hover:text-[#E5E5E5]">+${escapeHtml(c.whatsapp_no)}</p>
-          </div>
-          <span class="px-2.5 py-1 bg-[#1C1C1C] group-hover:bg-[#FFFFFF] text-[#FFFFFF] group-hover:text-[#000000] rounded-xs text-[10px] font-display font-bold uppercase tracking-wider shrink-0">
-            ${escapeHtml(t('wa_cs_open_agent_btn'))} &rarr;
-          </span>
-        </button>
-      `).join('');
-
-      modal.classList.remove('hidden');
-      document.body.style.overflow = 'hidden';
-    }
-
-    function closeWaCsDispatchModal() {
-      const modal = document.getElementById('wa-cs-dispatch-modal');
-      if (modal) modal.classList.add('hidden');
-      const pdpOpen = !document.getElementById('product-detail-modal')?.classList.contains('hidden');
-      const qbOpen = !document.getElementById('quick-buy-modal')?.classList.contains('hidden');
-      const cartOpen = !document.getElementById('cart-drawer')?.classList.contains('hidden');
-      if (!pdpOpen && !qbOpen && !cartOpen) {
-        document.body.style.overflow = '';
-      }
-    }
-
-    function copyWaCsPreviewMessage() {
-      const textarea = document.getElementById('wa-cs-message-preview');
-      const text = textarea ? textarea.value : (AppState.pendingWaCsMessage || '');
-      if (!text) return;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast(t('wa_cs_copied_toast'), 'success')).catch(() => {});
-      } else if (textarea) {
-        textarea.select();
-        document.execCommand('copy');
-        showToast(t('wa_cs_copied_toast'), 'success');
-      }
-    }
-
-    function closeWaCsPickerPopover() {
-      const popover = document.getElementById('wa-cs-picker-popover');
-      if (popover) popover.classList.add('hidden');
-    }
-
-    function selectWaCsContactAndOpen(waNum) {
-      const textarea = document.getElementById('wa-cs-message-preview');
-      const msg = (textarea && !document.getElementById('wa-cs-dispatch-modal')?.classList.contains('hidden'))
-        ? textarea.value
-        : (AppState.pendingWaCsMessage || '');
-      closeWaCsPickerPopover();
-      closeWaCsDispatchModal();
-      window.open('https://wa.me/' + String(waNum).replace(/[^\d]/g, '') + '?text=' + encodeURIComponent(msg), '_blank', 'noopener,noreferrer');
+      const variant = source === 'pdp' ? AppState.selectedDetailVariant
+        : (source === 'quickbuy' ? AppState.quickBuyVariant : null);
+      dispatchWhatsAppToCs(buildProductWaPayload(targetProd, variant).message);
     }
 
     function getCollabEvents() {
@@ -8167,11 +7529,11 @@
           body: isEn
             ? `<p><strong>${escapeHtml(brand)}</strong> respects your privacy and protects personal order details.</p>
                <p><strong>1. Data Collection:</strong> We collect recipient name, WhatsApp number, and shipping address strictly for order fulfillment and courier dispatch.</p>
-               <p><strong>2. Cookies & Telemetry:</strong> Analytics and ad pixels run only according to your Cookie Consent preferences, changeable anytime from the footer.</p>
+               <p><strong>2. Cookies & Usage Events:</strong> Optional usage events help measure store navigation and can be disabled from the cookie preferences in the footer.</p>
                <p><strong>3. Data Inquiries:</strong> Contact ${escapeHtml(email)} for data updates or removal requests.</p>`
             : `<p><strong>${escapeHtml(brand)}</strong> menghormati privasi dan melindungi data transaksi pelanggan.</p>
                <p><strong>1. Pengumpulan Data:</strong> Nama penerima, nomor WhatsApp, dan alamat pengiriman digunakan secara eksklusif untuk pemrosesan pesanan dan pengiriman kurir.</p>
-               <p><strong>2. Cookie & Telemetri:</strong> Analitik dan pixel berjalan sesuai preferensi persetujuan Cookie Anda yang dapat diubah kapan saja di bagian bawah situs.</p>
+               <p><strong>2. Cookie & Catatan Penggunaan:</strong> Catatan penggunaan opsional membantu mengukur navigasi toko dan dapat dinonaktifkan melalui pengaturan cookie di bagian bawah situs.</p>
                <p><strong>3. Permintaan Data:</strong> Hubungi ${escapeHtml(email)} untuk pembaruan atau penghapusan data pribadi.</p>`
         },
         shipping: {
@@ -8179,10 +7541,10 @@
           body: isEn
             ? `<p><strong>${escapeHtml(brand)}</strong> dispatches orders from ${escapeHtml(addr)}.</p>
                <p><strong>1. Free Domestic Shipping:</strong> Domestic Indonesia orders totaling <strong>${escapeHtml(threshold)}</strong> or above qualify automatically for free standard shipping.</p>
-               <p><strong>2. Carriers & Tracking:</strong> Domestic shipments use JNE, SiCepat, J&amp;T, Paxel, or AnterAja. International orders (50+ countries) use DHL Express, FedEx, Aramex, or Pos EMS. Airwaybill tracking numbers are published in Order Tracker.</p>`
+               <p><strong>2. Carriers & Tracking:</strong> Delivery areas and shipping rates are set manually by the store. Tracking details are shown in Order Tracker when provided.</p>`
             : `<p><strong>${escapeHtml(brand)}</strong> mengirimkan seluruh pesanan dari ${escapeHtml(addr)}.</p>
                <p><strong>1. Bebas Ongkir Domestik:</strong> Pesanan domestik Indonesia dengan subtotal minimal <strong>${escapeHtml(threshold)}</strong> berhak mendapatkan bebas ongkos kirim reguler secara otomatis.</p>
-               <p><strong>2. Ekspedisi & Nomor Resi:</strong> Pengiriman domestik menggunakan JNE, SiCepat, J&amp;T, Paxel, atau AnterAja. Pengiriman internasional (50+ negara) menggunakan DHL Express, FedEx, Aramex, atau Pos EMS. Nomor resi dapat dipantau di menu Lacak Pesanan.</p>`
+               <p><strong>2. Ekspedisi & Nomor Resi:</strong> Area tujuan dan tarif pengiriman diatur manual oleh toko. Nomor resi dapat dipantau di menu Lacak Pesanan bila tersedia.</p>`
         },
         refund: {
           title: isEn ? 'Return & 3-Day Size Exchange Policy' : 'Kebijakan Retur & Garansi Tukar Ukuran 3 Hari',
@@ -8374,147 +7736,91 @@
 
     // 13. Unified Marketing Telemetry & UTM Attribution
     const MarketingTracker = {
-      init() {
-        // Capture UTM parameters from URL on landing
-        const urlParams = new URLSearchParams(window.location.search);
-        ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid', 'ttclid'].forEach(p => {
-          if (urlParams.has(p)) {
-            AppState.utm[p] = urlParams.get(p);
-          }
-        });
-        if (Object.keys(AppState.utm).length > 0) {
-          safeSetStorage('croosfaithdevotion_utm', AppState.utm);
-        } else {
-          AppState.utm = safeGetStorage('croosfaithdevotion_utm', {});
-        }
-
-        // Initialize pixels if consented
-        if (AppState.consent.analytics || AppState.consent.ads) {
-          this.injectPixels();
-        }
-
-      },
-
-      injectPixels() {
-        if (AppState.publicConfig?.PREPRODUCTION_MODE !== 'FALSE') return;
-        // GA4 / GTM / Google Ads
-        const ga4Id = (AppState.publicConfig || {}).GA4_MEASUREMENT_ID;
-        const gadsId = (AppState.publicConfig || {}).GOOGLE_ADS_ID;
-        if (window.gtag && (ga4Id || gadsId)) {
-          if (ga4Id && ga4Id.startsWith('G-')) {
-            window.gtag('config', ga4Id);
-          }
-          if (gadsId && gadsId.startsWith('AW-')) {
-            window.gtag('config', gadsId);
-          }
-        }
-
-        // Meta Pixel Stub
-        const metaId = (AppState.publicConfig || {}).META_PIXEL_ID;
-        if (metaId && !window.fbq) {
-          window.fbq = function () { (window.fbq.q = window.fbq.q || []).push(arguments); };
-          window.fbq.loaded = true;
-          window.fbq.version = '2.0';
-        }
-
-        // TikTok Pixel Stub
-        const ttId = (AppState.publicConfig || {}).TIKTOK_PIXEL_ID;
-        if (ttId && !window.ttq) {
-          window.ttq = window.ttq || [];
-          window.ttq.track = function (e, p) { window.ttq.push(['track', e, p]); };
-        }
-
-        this.updateDiagnosticsBadges();
-      },
-
+      init() {},
       track(eventName, payload = {}) {
         if (AppState.publicConfig?.PREPRODUCTION_MODE !== 'FALSE') return;
-        const eventItem = {
-          timestamp: new Date().toLocaleTimeString('id-ID'),
-          name: eventName,
-          payload: payload
-        };
-        AppState.diagnosticsEvents.unshift(eventItem);
-        if (AppState.diagnosticsEvents.length > 10) AppState.diagnosticsEvents.pop();
-
-        // 1. Dispatch Google Analytics 4 & Ads
-        if (window.gtag && AppState.consent.analytics) {
-          window.gtag('event', eventName, payload);
-        }
-
-        // 2. Dispatch Meta Pixel
-        if (window.fbq && AppState.consent.ads) {
-          window.fbq('trackCustom', eventName, payload);
-        }
-
-        // 3. Dispatch TikTok Pixel
-        if (window.ttq && AppState.consent.ads) {
-          window.ttq.track(eventName, payload);
-        }
-
-        // 4. Log event melalui backend
-        callApi('logEvent', eventName, payload).catch(() => { });
-
-        this.renderDiagnosticsEvents();
-      },
-
-      updateDiagnosticsBadges() {
-        const updateBadge = (id, val, name) => {
-          const el = document.getElementById(id);
-          if (el) {
-            if (val && val !== 'G-XXXXXXXXXX' && val !== 'AW-XXXXXXXXXX' && val !== '123456789012345') {
-              el.className = 'px-2 py-1 bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold';
-              el.textContent = name + ': Aktif (' + val + ')';
-            } else {
-              el.className = 'px-2 py-1 bg-[#E5E5E5] text-[#525252] border border-[#737373]/40';
-              el.textContent = name + ': Belum Diatur';
-            }
-          }
-        };
-        updateBadge('badge-diag-ga4', (AppState.publicConfig || {}).GA4_MEASUREMENT_ID, 'GA4');
-        updateBadge('badge-diag-gads', (AppState.publicConfig || {}).GOOGLE_ADS_ID, 'Google Ads');
-        updateBadge('badge-diag-gtm', (AppState.publicConfig || {}).GTM_ID, 'GTM');
-        updateBadge('badge-diag-meta', (AppState.publicConfig || {}).META_PIXEL_ID, 'Meta Pixel');
-        updateBadge('badge-diag-tiktok', (AppState.publicConfig || {}).TIKTOK_PIXEL_ID, 'TikTok');
-      },
-
-      renderDiagnosticsEvents() {
-        const container = document.getElementById('diagnostics-recent-events');
-        if (!container) return;
-        container.innerHTML = AppState.diagnosticsEvents.map(e => `
-          <div class="flex items-center justify-between border-b border-[#E5E5E5] py-0.5">
-            <span class="text-[#525252] font-mono">${e.timestamp}</span>
-            <span class="font-bold text-[#1C1C1C]">${e.name}</span>
-            <span class="text-[#525252] truncate max-w-xs">${JSON.stringify(e.payload)}</span>
-          </div>
-        `).join('') || '<p class="text-[#525252]">Belum ada event telemetri tercatat.</p>';
+        if (!AppState.consent || AppState.consent.analytics !== true) return;
+        callApi('logEvent', eventName, payload).catch(() => {});
       }
     };
 
     // 14. Shipping quotes come from the active Settings configuration.
-    let SHIPPING_DATA = { domestic: [], international: [], domesticCouriers: [], internationalCouriers: [] };
+    let SHIPPING_DATA = { domestic: [], international: [] };
 
-    function normalizeCourierOptions(rawList, isInternational) {
-      const labels = {
-        jne: ['JNE Regular', 'JNE International'],
-        sicepat: ['SiCepat Regular', 'SiCepat International'],
-        jnt: ['J&T Express', 'J&T International'],
-        pos: ['Pos Indonesia', 'Pos EMS'],
-        tiki: ['TIKI Regular', 'TIKI International'],
-        anteraja: ['AnterAja Regular', 'AnterAja International'],
-        paxel: ['Paxel', 'Paxel International'],
-        dhl: ['DHL Express', 'DHL Express'],
-        fedex: ['FedEx', 'FedEx International'],
-        aramex: ['Aramex', 'Aramex International']
-      };
-      return String(rawList || '').split(/[:,]/).map(code => code.trim().toLowerCase()).filter(Boolean).map(code => ({
-        id: code.toUpperCase() + (code === 'jnt' ? '_EXP' : '_REG'),
-        name: (labels[code] || [code.toUpperCase(), code.toUpperCase()])[isInternational ? 1 : 0],
-        name_en: (labels[code] || [code.toUpperCase(), code.toUpperCase()])[isInternational ? 1 : 0],
-        etd: '',
-        etd_en: '',
-        multiplier: 1
-      }));
+    function getShippingAreaKey(label) {
+      const base = String(label || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toUpperCase()
+        .replace(/[^A-Z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 36);
+      return base ? 'AREA_' + base : '';
+    }
+
+    function renderShippingAreasEditor(rawConfig) {
+      const container = document.getElementById('shipping-areas-editor');
+      const jsonField = document.getElementById('cfg-shipping-rates-json');
+      if (!container || !jsonField) return;
+      let config = rawConfig || {};
+      try { config = typeof config === 'string' ? JSON.parse(config || '{}') : config; } catch (e) { config = {}; }
+      const zones = config && config.zones && typeof config.zones === 'object' ? config.zones : {};
+      container.innerHTML = Object.entries(zones).map(([key, area]) => `
+        <fieldset class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2 p-3 bg-white border border-[#E5E5E5]" data-shipping-area-row="${escapeHtml(key)}">
+          <legend class="sr-only">Area ${escapeHtml(area.label_id || key)}</legend>
+          <div class="lg:col-span-2"><label class="block mb-1 font-semibold">Nama area</label><input data-area-label value="${escapeHtml(area.label_id || area.name || key)}" oninput="syncShippingAreasJson()" class="w-full min-h-[40px] px-2 border border-[#E5E5E5]" required></div>
+          <div><label class="block mb-1 font-semibold">Jenis</label><select data-area-group onchange="syncShippingAreasJson()" class="w-full min-h-[40px] px-2 border border-[#E5E5E5]"><option value="DOMESTIC" ${String(area.group || 'DOMESTIC').toUpperCase() !== 'INTERNATIONAL' ? 'selected' : ''}>Dalam negeri</option><option value="INTERNATIONAL" ${String(area.group || '').toUpperCase() === 'INTERNATIONAL' ? 'selected' : ''}>Internasional</option></select></div>
+          <div><label class="block mb-1 font-semibold">Tarif 1 kg pertama</label><input data-area-flat type="number" min="0" step="1" value="${Number(area.flat) || 0}" oninput="syncShippingAreasJson()" class="w-full min-h-[40px] px-2 border border-[#E5E5E5] font-mono" required></div>
+          <div><label class="block mb-1 font-semibold">Tarif tiap kg berikutnya</label><input data-area-perkg type="number" min="0" step="1" value="${Number(area.perKg) || 0}" oninput="syncShippingAreasJson()" class="w-full min-h-[40px] px-2 border border-[#E5E5E5] font-mono" required></div>
+          <div class="flex items-end"><button type="button" onclick="removeShippingAreaEditorRow('${escapeJsAttr(key)}')" class="w-full min-h-[40px] px-2 border border-[#B91C1C] text-[#B91C1C] hover:bg-red-50">Hapus area</button></div>
+          <div class="sm:col-span-2 lg:col-span-6"><label class="block mb-1 font-semibold">Provinsi yang termasuk (pisahkan dengan koma, opsional)</label><input data-area-provinces value="${escapeHtml(Array.isArray(area.provinces) ? area.provinces.join(', ') : '')}" oninput="syncShippingAreasJson()" placeholder="Contoh: DKI Jakarta, Banten" class="w-full min-h-[40px] px-2 border border-[#E5E5E5]"></div>
+        </fieldset>`).join('');
+      syncShippingAreasJson();
+    }
+
+    function addShippingAreaEditorRow() {
+      const container = document.getElementById('shipping-areas-editor');
+      if (!container) return;
+      const key = 'AREA_' + Date.now().toString(36).toUpperCase();
+      const row = document.createElement('fieldset');
+      row.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2 p-3 bg-white border border-[#E5E5E5]';
+      row.dataset.shippingAreaRow = key;
+      row.innerHTML = `<legend class="sr-only">Area baru</legend>
+        <div class="lg:col-span-2"><label class="block mb-1 font-semibold">Nama area</label><input data-area-label oninput="syncShippingAreasJson()" placeholder="Nama kota atau wilayah" class="w-full min-h-[40px] px-2 border border-[#E5E5E5]" required></div>
+        <div><label class="block mb-1 font-semibold">Jenis</label><select data-area-group onchange="syncShippingAreasJson()" class="w-full min-h-[40px] px-2 border border-[#E5E5E5]"><option value="DOMESTIC">Dalam negeri</option><option value="INTERNATIONAL">Internasional</option></select></div>
+        <div><label class="block mb-1 font-semibold">Tarif 1 kg pertama</label><input data-area-flat type="number" min="0" step="1" value="0" oninput="syncShippingAreasJson()" class="w-full min-h-[40px] px-2 border border-[#E5E5E5] font-mono" required></div>
+        <div><label class="block mb-1 font-semibold">Tarif tiap kg berikutnya</label><input data-area-perkg type="number" min="0" step="1" value="0" oninput="syncShippingAreasJson()" class="w-full min-h-[40px] px-2 border border-[#E5E5E5] font-mono" required></div>
+        <div class="flex items-end"><button type="button" onclick="removeShippingAreaEditorRow('${key}')" class="w-full min-h-[40px] px-2 border border-[#B91C1C] text-[#B91C1C]">Hapus area</button></div>
+        <div class="sm:col-span-2 lg:col-span-6"><label class="block mb-1 font-semibold">Provinsi yang termasuk (opsional)</label><input data-area-provinces oninput="syncShippingAreasJson()" placeholder="Contoh: DKI Jakarta, Banten" class="w-full min-h-[40px] px-2 border border-[#E5E5E5]"></div>`;
+      container.appendChild(row);
+      syncShippingAreasJson();
+    }
+
+    function removeShippingAreaEditorRow(key) {
+      const row = Array.from(document.querySelectorAll('[data-shipping-area-row]'))
+        .find(item => item.dataset.shippingAreaRow === String(key));
+      if (row) row.remove();
+      syncShippingAreasJson();
+    }
+
+    function syncShippingAreasJson() {
+      const container = document.getElementById('shipping-areas-editor');
+      const jsonField = document.getElementById('cfg-shipping-rates-json');
+      if (!container || !jsonField) return false;
+      const zones = {};
+      for (const row of container.querySelectorAll('[data-shipping-area-row]')) {
+        const label = row.querySelector('[data-area-label]')?.value.trim() || '';
+        if (!label) continue;
+        const key = getShippingAreaKey(label);
+        const flat = Number(row.querySelector('[data-area-flat]')?.value);
+        const perKg = Number(row.querySelector('[data-area-perkg]')?.value);
+        if (!key || Object.prototype.hasOwnProperty.call(zones, key)) {
+          return false;
+        }
+        if (!Number.isFinite(flat) || flat < 0 || !Number.isFinite(perKg) || perKg < 0) {
+          return false;
+        }
+        const provinces = (row.querySelector('[data-area-provinces]')?.value || '').split(',').map(v => v.trim()).filter(Boolean);
+        const group = row.querySelector('[data-area-group]')?.value === 'INTERNATIONAL' ? 'INTERNATIONAL' : 'DOMESTIC';
+        zones[key] = { label_id: label, label_en: label, group, flat, perKg, provinces };
+      }
+      jsonField.value = JSON.stringify({ zones });
+      return true;
     }
 
     function applyShippingSettings(config) {
@@ -8530,18 +7836,16 @@
         id: id,
         name: item.label_id || item.name || id,
         name_en: item.label_en || item.name_en || id,
+        provinces: Array.isArray(item.provinces) ? item.provinces : [],
         group: String(item.group || (['SINGAPORE','MALAYSIA','SOUTHEAST_ASIA','EAST_ASIA','AU_NZ','EUROPE','NORTH_AMERICA','REST_OF_WORLD'].includes(id) ? 'INTERNATIONAL' : 'DOMESTIC')).toUpperCase(),
         flat: Number(item.flat) || 0,
         perKg: Number(item.perKg) || 0
       }));
       SHIPPING_DATA = {
         domestic: zones.filter(zone => zone.group !== 'INTERNATIONAL'),
-        international: zones.filter(zone => zone.group === 'INTERNATIONAL'),
-        domesticCouriers: normalizeCourierOptions(config.RAJAONGKIR_COURIERS_DOMESTIC || config.BITESHIP_COURIERS, false),
-        internationalCouriers: normalizeCourierOptions(config.RAJAONGKIR_COURIERS_INTL || config.BITESHIP_COURIERS, true)
+        international: zones.filter(zone => zone.group === 'INTERNATIONAL')
       };
       AppState.shipping.zone = (AppState.shipping.destinationType === 'domestic' ? SHIPPING_DATA.domestic : SHIPPING_DATA.international)[0]?.id || '';
-      AppState.shipping.courier = (AppState.shipping.destinationType === 'domestic' ? SHIPPING_DATA.domesticCouriers : SHIPPING_DATA.internationalCouriers)[0]?.id || '';
       populateShippingZonesDropdown();
       renderCourierOptions();
     }
@@ -8656,11 +7960,13 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
 
     function onCartProvinceSelected(provName) {
       AppState.shipping.province = provName || '';
-      const found = INDONESIA_PROVINCES_38.find(p => p.name === provName);
-      if (found && AppState.shipping.destinationType === 'domestic') {
-        AppState.shipping.zone = found.zone;
+      const matchingArea = getShippingDestinationZones().find(zone =>
+        Array.isArray(zone.provinces) && zone.provinces.some(province => String(province).trim().toLowerCase() === String(provName || '').trim().toLowerCase())
+      );
+      if (matchingArea && AppState.shipping.destinationType === 'domestic') {
+        AppState.shipping.zone = matchingArea.id;
         const zoneSel = document.getElementById('cart-shipping-zone-select');
-        if (zoneSel) zoneSel.value = found.zone;
+        if (zoneSel) zoneSel.value = matchingArea.id;
         resetToMatrixRates();
         renderCourierOptions();
         updateCartDrawerSummary();
@@ -8683,15 +7989,8 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         return calculateJastipCost();
       }
 
-      // If live rate is active from carrier lookup, return it directly
-      if (AppState.shipping.isLiveRate && AppState.shipping.selectedLiveRate) {
-        AppState.shipping.calculatedCost = AppState.shipping.selectedLiveRate.cost;
-        return AppState.shipping.selectedLiveRate.cost;
-      }
-
       const type = AppState.shipping.destinationType;
       const zoneId = AppState.shipping.zone;
-      const courierId = AppState.shipping.courier;
       const billableKg = Math.max(1, Math.ceil(totalGrams / 1000));
 
       // 2. Check domestic free shipping threshold
@@ -8709,7 +8008,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       // 3. Find zone rates
       const zones = getShippingDestinationZones();
       const currentZone = zones.find(z => z.id === zoneId);
-      if (!currentZone || !AppState.shipping.courier) {
+      if (!currentZone) {
         AppState.shipping.calculatedCost = 0;
         return 0;
       }
@@ -8719,17 +8018,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       // Base weight rate calculation
       let baseRate = flat + ((billableKg - 1) * perKg);
 
-      // 4. Courier multiplier
-      const couriers = isDomestic ? SHIPPING_DATA.domesticCouriers : SHIPPING_DATA.internationalCouriers;
-      const courierObj = couriers.find(c => c.id === courierId) || couriers[0];
-
-      if (courierObj && courierObj.flatRate !== undefined) {
-        AppState.shipping.calculatedCost = courierObj.flatRate;
-        return courierObj.flatRate;
-      }
-
-      const multiplier = courierObj ? (courierObj.multiplier || 1.0) : 1.0;
-      const finalCost = Math.round(baseRate * multiplier);
+      const finalCost = Math.round(baseRate);
       AppState.shipping.calculatedCost = finalCost;
       return finalCost;
     }
@@ -8867,7 +8156,6 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         AppState.rates = Object.assign({ IDR: 1 }, configuredRates);
         applyShippingSettings(res.config);
         hydrateStorefrontContent();
-        MarketingTracker.injectPixels();
         if (!AppState.pageViewTracked) {
           AppState.pageViewTracked = true;
           MarketingTracker.track('PageView', { page: window.location.pathname + window.location.search });
@@ -8887,6 +8175,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         if (!res || !res.success || !Array.isArray(res.products)) throw new Error('Katalog tidak tersedia dari server.');
         AppState.products = res.products;
         renderProductsGrid();
+        renderLinktreeView();
         renderRecentlyViewedStrips();
         renderCollabEventsSection();
         const urlParamsNow = new URLSearchParams(window.location.search);
@@ -8906,6 +8195,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       }).catch(err => {
         AppState.products = [];
         renderProductsGrid();
+        renderLinktreeView();
         renderRecentlyViewedStrips();
         renderCollabEventsSection();
         console.error('Katalog storefront gagal dimuat:', err);
@@ -9459,7 +8749,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
                   ${hasDiscount ? `<span class="font-mono text-[11px] text-[#737373] line-through tabular-nums">${formatMoney(comparePrice)}</span>` : ''}
                 </div>
                 <div class="flex items-center gap-1.5">
-                  <button type="button" onclick="openQuickBuyModal('${p.id}')" class="interactive-btn flex-1 min-h-[44px] border border-[#1C1C1C] bg-[#FFFFFF] hover:bg-[#1C1C1C] hover:text-[#FFFFFF] text-[#1C1C1C] font-display text-xs font-bold uppercase tracking-wider rounded-xl transition-colors">
+                  <button type="button" onclick="${isOutOfStock ? `openProductDetailModal('${escapeJsAttr(p.id)}')` : `openQuickBuyModal('${escapeJsAttr(p.id)}')`}" class="interactive-btn flex-1 min-h-[44px] border border-[#1C1C1C] bg-[#FFFFFF] hover:bg-[#1C1C1C] hover:text-[#FFFFFF] text-[#1C1C1C] font-display text-xs font-bold uppercase tracking-wider rounded-xl transition-colors">
                     ${isOutOfStock ? t('product_view_detail') : t('product_buy_btn')}
                   </button>
                   <button type="button" onclick="openProductWhatsAppCS('${p.id}', 'card')" title="${t('pdp_ask_cs_wa')}" aria-label="${t('pdp_ask_cs_wa')}: ${escapeHtml(title)}"
@@ -9666,11 +8956,6 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       recordRecentlyViewed(prod.id);
       renderProductDetailModalContent(prod);
 
-      if (options && options.expandWaCs) {
-        renderInlineProductWaPanel('pdp', 'open');
-      } else {
-        closeInlineProductWa('pdp');
-      }
       if (options && options.expandProductQr) {
         const qrDetails = document.getElementById('product-qr-canvas-container')?.closest('details');
         if (qrDetails) qrDetails.open = true;
@@ -10454,7 +9739,6 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       AppState.quickBuyVariant = preferredVar || (variants.length > 0 ? variants[0] : null);
 
       renderQuickBuyModalContent(prod);
-      closeInlineProductWa('quickbuy');
       const modal = document.getElementById('quick-buy-modal');
       if (modal) modal.classList.remove('hidden');
     }
@@ -10979,25 +10263,14 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
 
       const domBtn = document.getElementById('dest-btn-dom');
       const intBtn = document.getElementById('dest-btn-int');
-      const searchInp = document.getElementById('live-shipping-search-input');
-      const destList = document.getElementById('live-shipping-destinations-list');
-
-      if (destList) destList.classList.add('hidden');
-      if (searchInp) {
-        searchInp.value = '';
-        searchInp.placeholder = type === 'domestic' ? t('cart_shipping_dest_placeholder_dom') : t('cart_shipping_dest_placeholder_intl');
-      }
-
       if (type === 'domestic') {
         if (domBtn) domBtn.className = 'py-2 min-h-[40px] border border-[#1C1C1C] bg-[#1C1C1C] text-[#FFFFFF] font-semibold rounded-lg';
         if (intBtn) intBtn.className = 'py-2 min-h-[40px] border border-[#E5E5E5] text-[#525252] font-semibold hover:border-[#1C1C1C] rounded-lg';
         AppState.shipping.zone = SHIPPING_DATA.domestic[0]?.id || '';
-        AppState.shipping.courier = SHIPPING_DATA.domesticCouriers[0]?.id || '';
       } else {
         if (intBtn) intBtn.className = 'py-2 min-h-[40px] border border-[#1C1C1C] bg-[#1C1C1C] text-[#FFFFFF] font-semibold rounded-lg';
         if (domBtn) domBtn.className = 'py-2 min-h-[40px] border border-[#E5E5E5] text-[#525252] font-semibold hover:border-[#1C1C1C] rounded-lg';
         AppState.shipping.zone = SHIPPING_DATA.international[0]?.id || '';
-        AppState.shipping.courier = SHIPPING_DATA.internationalCouriers[0]?.id || '';
       }
       populateShippingZonesDropdown();
       updateCartDrawerSummary();
@@ -11033,225 +10306,14 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
     }
 
     function renderCourierOptions() {
-      const container = document.getElementById('cart-courier-options');
-      if (!container) return;
-      const isDom = AppState.shipping.destinationType === 'domestic';
-      const couriers = isDom ? SHIPPING_DATA.domesticCouriers : SHIPPING_DATA.internationalCouriers;
-      const isEn = AppState.language === 'en';
-
-      if (!couriers.length) {
-        container.innerHTML = '<p class="text-xs text-[#737373]">Opsi kurir belum tersedia dari konfigurasi.</p>';
-        return;
-      }
-      container.innerHTML = couriers.map(c => {
-        if (c.requiresZone && c.requiresZone !== AppState.shipping.zone) return '';
-        const isChecked = c.id === AppState.shipping.courier;
-        return `
-          <label class="flex items-center justify-between p-2.5 border rounded-lg ${isChecked ? 'border-[#1C1C1C] bg-[#F5F5F5]' : 'border-[#E5E5E5] bg-[#FFFFFF]'} cursor-pointer text-xs">
-            <div class="flex items-center space-x-2">
-              <input type="radio" name="courier_choice" value="${c.id}" ${isChecked ? 'checked' : ''} onchange="selectCourier('${c.id}')" class="accent-[#1C1C1C]">
-              <div>
-                <p class="font-bold text-[#1C1C1C]">${c.name}</p>
-                <p class="text-[10px] text-[#525252]">ETD: ${isEn && c.etd_en ? c.etd_en : c.etd}</p>
-              </div>
-            </div>
-            <span class="font-mono font-semibold text-[#1C1C1C]">${c.flatRate === 0 ? 'GRATIS' : ''}</span>
-          </label>
-        `;
-      }).join('');
-    }
-
-    function selectCourier(cId) {
-      AppState.shipping.courier = cId;
-      resetToMatrixRates();
-      renderCourierOptions();
-      updateCartDrawerSummary();
-    }
-
-    // Live Carrier Lookup & Calculator Functions
-    function searchLiveShippingDestinations() {
-      const inp = document.getElementById('live-shipping-search-input');
-      const query = (inp ? inp.value : '').trim();
-      const listEl = document.getElementById('live-shipping-destinations-list');
-      const btn = document.getElementById('live-shipping-search-btn');
-      const btnText = document.getElementById('live-shipping-search-btn-text');
-      const noteEl = document.getElementById('live-shipping-note');
-
-      if (!listEl) return;
-
-      const originalText = btnText ? btnText.textContent : 'Cari & Hitung';
-      if (btnText) btnText.innerHTML = '<span class="spinner-border mr-1"></span> ' + t('admin_testing');
-      if (btn) btn.disabled = true;
-
-      const destType = AppState.shipping.destinationType;
-      callApi('searchShippingDestination', query, destType, 'AUTO').then(res => {
-        if (btn) btn.disabled = false;
-        if (btnText) btnText.textContent = originalText;
-
-        if (res && res.success && res.destinations && res.destinations.length > 0) {
-          AppState.shipping.liveDestinations = res.destinations;
-          listEl.innerHTML = res.destinations.map(d => `
-            <button type="button" onclick="selectLiveDestination('${d.id}')" class="w-full text-left p-2.5 hover:bg-[#F5F5F5] transition-colors flex items-center justify-between group">
-              <span class="font-medium text-[#1C1C1C]">${escapeHtml(d.label)}</span>
-              <span class="text-[10px] font-mono text-[#525252] group-hover:text-[#000000]">&rarr;</span>
-            </button>
-          `).join('');
-          listEl.classList.remove('hidden');
-
-          if (noteEl) {
-            noteEl.textContent = res.isPreview ? t('cart_shipping_preview_note') : '';
-            if (res.isPreview) noteEl.classList.remove('hidden');
-            else noteEl.classList.add('hidden');
-          }
-        } else {
-          listEl.innerHTML = `<div class="p-2 text-[#525252] text-center">${t('cart_shipping_no_destinations')}</div>`;
-          listEl.classList.remove('hidden');
-        }
-      }).catch(err => {
-        if (btn) btn.disabled = false;
-        if (btnText) btnText.textContent = originalText;
-        showToast('Gagal mencari tujuan: ' + (err.message || 'Error jaringan'), 'error');
-      });
-    }
-
-    function selectLiveDestination(destId) {
-      const dest = (AppState.shipping.liveDestinations || []).find(d => String(d.id) === String(destId));
-      if (!dest) return;
-      AppState.shipping.selectedLiveDestination = dest;
-
-      const inp = document.getElementById('live-shipping-search-input');
-      if (inp) inp.value = dest.label;
-      const listEl = document.getElementById('live-shipping-destinations-list');
-      if (listEl) listEl.classList.add('hidden');
-
-      if (dest.zone) {
-        AppState.shipping.zone = dest.zone;
-        const zoneSel = document.getElementById('cart-shipping-zone-select');
-        if (zoneSel) zoneSel.value = dest.zone;
-      }
-
-      calculateLiveShippingRatesForDestination(dest);
-    }
-
-    function calculateLiveShippingRatesForDestination(dest) {
-      if (!dest) dest = AppState.shipping.selectedLiveDestination;
-      if (!dest) return;
-
-      const container = document.getElementById('live-shipping-rates-container');
-      const optionsEl = document.getElementById('live-shipping-rates-options');
-      if (!container || !optionsEl) return;
-
-      optionsEl.innerHTML = '<div class="p-3 text-center text-xs text-[#525252]"><span class="spinner-border mr-1"></span> Menghitung tarif kurir langsung...</div>';
-      container.classList.remove('hidden');
-
-      const subtotalIDR = AppState.cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
-      let weightGram = AppState.cart.reduce((sum, item) => sum + ((Number(item.weight_gram) || 0) * item.qty), 0);
-      if (!Number.isFinite(weightGram) || weightGram <= 0) {
-        optionsEl.innerHTML = '<div class="p-2 text-center text-xs text-[#525252]">Tarif belum dapat dihitung karena berat produk resmi belum dicatat.</div>';
-        return;
-      }
-
-      const payload = {
-        destinationType: AppState.shipping.destinationType,
-        destinationId: dest.id,
-        destinationPostalCode: dest.postalCode || '',
-        countryCode: dest.countryCode || 'ID',
-        weightGram: weightGram,
-        subtotalIDR: subtotalIDR,
-        items: AppState.cart,
-        providerPref: 'AUTO'
-      };
-
-      callApi('calculateLiveShippingRates', payload).then(res => {
-        if (res && res.success && res.rates && res.rates.length > 0) {
-          const normalizedRates = res.rates.map(rate => {
-            const courier = rate.courierName || rate.courier || rate.courierCode || '';
-            const service = rate.serviceName || rate.service || '';
-            const cost = Number(rate.effectiveCostIDR !== undefined ? rate.effectiveCostIDR : rate.costIDR);
-            return Object.assign({}, rate, {
-              name: [courier, service].filter(Boolean).join(' : '),
-              courier: courier,
-              service: service,
-              cost: Number.isFinite(cost) ? cost : NaN,
-              isFree: rate.isFreeShipping === true
-            });
-          }).filter(rate => Number.isFinite(rate.cost) && rate.cost >= 0 && rate.id);
-          if (normalizedRates.length === 0) {
-            optionsEl.innerHTML = '<div class="p-2 text-center text-xs text-[#525252]">Quote provider tidak valid. Silakan coba lagi.</div>';
-            resetToMatrixRates();
-            return;
-          }
-          AppState.shipping.liveRates = normalizedRates;
-          renderLiveShippingRates(normalizedRates);
-          selectLiveShippingRate(0);
-        } else {
-          optionsEl.innerHTML = '<div class="p-2 text-[#525252] text-center">Tidak ada layanan ekspedisi langsung yang tersedia. Menggunakan tarif zona matriks.</div>';
-          resetToMatrixRates();
-        }
-      }).catch(() => {
-        optionsEl.innerHTML = '<div class="p-2 text-[#525252] text-center">Gagal menghitung tarif live. Menggunakan tarif zona matriks.</div>';
-        resetToMatrixRates();
-      });
-    }
-
-    function renderLiveShippingRates(rates) {
-      const optionsEl = document.getElementById('live-shipping-rates-options');
-      if (!optionsEl) return;
-
-      optionsEl.innerHTML = rates.map((r, idx) => {
-        const isSelected = AppState.shipping.selectedLiveRate && AppState.shipping.selectedLiveRate.name === r.name;
-        const formattedPrice = r.cost === 0 ? '<span class="text-[#1C1C1C] font-bold">GRATIS</span>' : formatMoney(r.cost);
-        return `
-          <div onclick="selectLiveShippingRate(${idx})" class="p-2.5 border rounded-lg cursor-pointer transition-colors ${isSelected ? 'border-[#1C1C1C] bg-[#FFFFFF] shadow-sm' : 'border-[#E5E5E5] bg-[#F5F5F5] hover:border-[#1C1C1C]'}">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center space-x-2">
-                <input type="radio" name="live-courier-choice" ${isSelected ? 'checked' : ''} class="accent-[#1C1C1C]">
-                <span class="font-bold text-xs text-[#1C1C1C]">${escapeHtml(r.name || r.courier)}</span>
-                ${r.isFree ? '<span class="bg-[#1C1C1C] text-[#FFFFFF] text-[9px] px-1.5 py-0.5 font-bold">Bebas Ongkir</span>' : ''}
-              </div>
-              <span class="font-mono text-xs font-bold text-[#000000] tabular-nums">${formattedPrice}</span>
-            </div>
-            <div class="flex items-center justify-between text-[10px] text-[#525252] mt-1 pl-5">
-              <span>${escapeHtml(r.description || '')}</span>
-              <span class="font-mono">${t('cart_shipping_etd_label')} ${escapeHtml(r.etd || '-')}</span>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function selectLiveShippingRate(index) {
-      const rate = (AppState.shipping.liveRates || [])[index];
-      if (!rate) return;
-
-      AppState.shipping.isLiveRate = true;
-      AppState.shipping.selectedLiveRate = rate;
-      AppState.shipping.calculatedCost = rate.cost;
-
-      const pill = document.getElementById('shipping-engine-status-pill');
-      if (pill) {
-        pill.textContent = (rate.courier || 'Live') + ' : ' + (rate.service || 'Ekspedisi Langsung');
-        pill.className = 'text-[10px] font-mono font-semibold px-2 py-0.5 border border-[#1C1C1C] bg-[#1C1C1C] text-[#FFFFFF]';
-      }
-
-      renderLiveShippingRates(AppState.shipping.liveRates);
-      updateCartDrawerSummary();
+      const note = document.getElementById('cart-manual-shipping-note');
+      if (note) note.textContent = AppState.language === 'en'
+        ? 'The store sets a manual rate for the selected delivery area.'
+        : 'Toko menetapkan tarif manual untuk area pengiriman yang dipilih.';
     }
 
     function resetToMatrixRates() {
-      AppState.shipping.isLiveRate = false;
-      AppState.shipping.selectedLiveRate = null;
-
-      const container = document.getElementById('live-shipping-rates-container');
-      if (container) container.classList.add('hidden');
-
-      const pill = document.getElementById('shipping-engine-status-pill');
-      if (pill) {
-        pill.textContent = t('cart_shipping_engine_zone');
-        pill.className = 'text-[10px] font-mono font-semibold px-2 py-0.5 border border-[#E5E5E5] bg-[#F5F5F5] text-[#525252]';
-      }
-
-      calculateShippingCost();
+      AppState.shipping.calculatedCost = calculateShippingCost();
       updateCartDrawerSummary();
     }
 
@@ -11563,18 +10625,17 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         : 0;
       const grandTotalIDR = Math.max(0, subtotalIDR - discountIDR + shippingCostIDR);
       const isJastip = AppState.shipping.mode === 'jastip';
-      if (!isJastip && !AppState.shipping.isLiveRate) {
+      if (!isJastip) {
         const zones = getShippingDestinationZones();
-        const couriers = AppState.shipping.destinationType === 'domestic' ? SHIPPING_DATA.domesticCouriers : SHIPPING_DATA.internationalCouriers;
-        if (!zones.some(z => z.id === AppState.shipping.zone) || !couriers.some(c => c.id === AppState.shipping.courier)) {
-          showToast('Checkout belum tersedia: zona dan kurir resmi belum dikonfigurasi.', 'error');
+        if (!zones.some(z => z.id === AppState.shipping.zone)) {
+          showToast('Checkout belum tersedia: atur area pengiriman dan tarif manual terlebih dahulu.', 'error');
           return;
         }
       }
       const jastipMode = document.getElementById('cart-jastip-payment-mode')?.value || AppState.shipping.jastipPaymentMode || 'FULL_PREPAID';
       const shippingMethodLabel = isJastip
         ? ('JASTIP ' + (isDomestic ? 'Domestik' : 'Internasional') + ' (' + jastipMode + ')')
-        : (AppState.shipping.isLiveRate && AppState.shipping.selectedLiveRate ? AppState.shipping.selectedLiveRate.name : AppState.shipping.courier);
+        : 'Ongkir manual area';
 
       const payload = {
         customer_name: name,
@@ -11596,16 +10657,14 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         social_handle: AppState.appliedCoupon ? (AppState.appliedCoupon.social_handle || '') : '',
         shipping_mode: AppState.shipping.mode || 'expedition',
         jastip_payment_mode: isJastip ? jastipMode : '',
-        shipping_method: shippingMethodLabel,
+        shipping_method: isJastip ? shippingMethodLabel : 'Ongkir manual area',
         shipping_cost: shippingCostIDR,
-        shipping_zone: AppState.shipping.selectedLiveDestination ? AppState.shipping.selectedLiveDestination.label : AppState.shipping.zone,
+        shipping_zone: AppState.shipping.zone,
         shipping_zone_key: AppState.shipping.zone,
-        shipping_courier_id: AppState.shipping.courier,
-        shipping_rate_id: AppState.shipping.selectedLiveRate ? AppState.shipping.selectedLiveRate.id : '',
-        shipping_destination_id: AppState.shipping.selectedLiveDestination ? AppState.shipping.selectedLiveDestination.id : '',
-        shipping_postal_code: AppState.shipping.selectedLiveDestination ? AppState.shipping.selectedLiveDestination.postalCode : '',
+        shipping_courier_id: 'MANUAL',
+        shipping_rate_id: '',
         destination_type: AppState.shipping.destinationType,
-        country_code: AppState.shipping.selectedLiveDestination ? AppState.shipping.selectedLiveDestination.countryCode : (isDomestic ? 'ID' : country),
+        country_code: isDomestic ? 'ID' : country,
         shipping_notes: [notes, jastipNote ? ('Jastip: ' + jastipNote) : ''].filter(Boolean).join(' | '),
         currency_code: AppState.currency,
         exchange_rate: AppState.rates[AppState.currency] || 1,
@@ -11981,22 +11040,6 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       runScopedPrint('printing-hangtag');
     }
 
-    function printBulkHangtags() {
-      const printSheet = document.getElementById('hangtag-print-sheet');
-      const allCards = [];
-      AppState.products.forEach(p => {
-        (p.variants || []).forEach(v => {
-          allCards.push(renderHangtagCardHTML(p, v));
-        });
-      });
-      printSheet.innerHTML = `
-        <div style="display: flex; flex-wrap: wrap; gap: 16px; padding: 20px; justify-content: center;">
-          ${allCards.join('')}
-        </div>
-      `;
-      runScopedPrint('printing-hangtag');
-    }
-
     function renderHangtagCardHTML(prod, variant) {
       const barcodeSvg = generateCode128SVG(variant.sku, 38, 1.3);
       return `
@@ -12169,26 +11212,17 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
     }
 
     function acceptAllCookies() {
-      AppState.consent = { analytics: true, ads: true };
+      AppState.consent = { analytics: true };
       safeSetStorage('croosfaithdevotion_consent', AppState.consent);
       safeSetStorage('croosfaithdevotion_consent_set', true);
       document.getElementById('cookie-consent-banner').classList.add('hidden');
       syncFloatingButtonsOffset();
 
-      if (window.gtag) {
-        window.gtag('consent', 'update', {
-          'ad_storage': 'granted',
-          'ad_user_data': 'granted',
-          'ad_personalization': 'granted',
-          'analytics_storage': 'granted'
-        });
-      }
-      MarketingTracker.injectPixels();
       showToast('Seluruh preferensi cookie diterima.', 'success');
     }
 
     function acceptEssentialCookies() {
-      AppState.consent = { analytics: false, ads: false };
+      AppState.consent = { analytics: false };
       safeSetStorage('croosfaithdevotion_consent', AppState.consent);
       safeSetStorage('croosfaithdevotion_consent_set', true);
       document.getElementById('cookie-consent-banner').classList.add('hidden');
@@ -12197,6 +11231,8 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
     }
 
     function openCookieSettings() {
+      const analyticsInput = document.getElementById('consent-opt-analytics');
+      if (analyticsInput) analyticsInput.checked = AppState.consent.analytics === true;
       document.getElementById('cookie-settings-modal').classList.remove('hidden');
     }
 
@@ -12206,22 +11242,13 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
 
     function saveCookiePreferences() {
       const analytics = document.getElementById('consent-opt-analytics').checked;
-      const ads = document.getElementById('consent-opt-ads').checked;
-      AppState.consent = { analytics, ads };
+      AppState.consent = { analytics };
       safeSetStorage('croosfaithdevotion_consent', AppState.consent);
       safeSetStorage('croosfaithdevotion_consent_set', true);
       closeCookieSettings();
       document.getElementById('cookie-consent-banner').classList.add('hidden');
       syncFloatingButtonsOffset();
 
-      if (window.gtag) {
-        window.gtag('consent', 'update', {
-          'ad_storage': ads ? 'granted' : 'denied',
-          'ad_user_data': ads ? 'granted' : 'denied',
-          'ad_personalization': ads ? 'granted' : 'denied',
-          'analytics_storage': analytics ? 'granted' : 'denied'
-        });
-      }
       showToast('Preferensi privasi Anda berhasil disimpan.', 'success');
     }
 
@@ -12263,44 +11290,6 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       }
       updateTimer();
       setInterval(updateTimer, 1000);
-    }
-
-    // 32. Product Catalog Feed CSV Exporters
-    function exportCatalogFeed(platform = 'google') {
-      const schemas = {
-        google: ['id', 'title', 'description', 'link', 'image_link', 'availability', 'price', 'brand', 'condition'],
-        meta: ['id', 'title', 'description', 'availability', 'condition', 'price', 'link', 'image_link', 'brand'],
-        tiktok: ['sku_id', 'title', 'description', 'availability', 'price', 'link', 'image_url', 'brand']
-      };
-      if (!schemas[platform]) return showToast('Format feed tidak dikenal.', 'error');
-      const products = Array.isArray(AppState.products) ? AppState.products : [];
-      if (!products.length) return showToast('Belum ada produk untuk diekspor. Tambahkan produk terlebih dahulu.', 'warning');
-      const isEn = AppState.language === 'en';
-      const baseUrl = getConfiguredStoreBaseUrl().replace(/\/$/, '');
-      const csvCell = value => '"' + String(value == null ? '' : value).replace(/"/g, '""').replace(/\r?\n/g, ' ') + '"';
-      const money = value => (Number(value) || 0).toFixed(2) + ' IDR';
-      const rows = products.map(product => {
-        const id = String(product.id || '').trim();
-        const title = (isEn && product.name_en ? product.name_en : product.name) || '';
-        const description = (isEn && product.description_en ? product.description_en : product.description) || '';
-        const image = normalizeExternalLink(product.image_url) || '';
-        const link = product.product_url || (baseUrl + '/?product=' + encodeURIComponent(id));
-        const availability = Number(product.total_stock) > 0;
-        const common = { id, title, description, availability: availability ? 'in stock' : 'out of stock', price: money(product.base_price), link, image_link: image, image_url: image, brand: 'croosfaithdevotion', condition: 'new' };
-        if (platform === 'tiktok') { common.sku_id = id; common.availability = availability ? 'IN_STOCK' : 'OUT_OF_STOCK'; }
-        return schemas[platform].map(key => csvCell(common[key]));
-      });
-      const csvContent = [schemas[platform].join(','), ...rows.map(row => row.join(','))].join('\r\n') + '\r\n';
-      const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
-      const objectUrl = URL.createObjectURL(blob);
-      const linkEl = document.createElement('a');
-      linkEl.href = objectUrl;
-      linkEl.download = 'croosfaithdevotion-feed-' + platform + '.csv';
-      document.body.appendChild(linkEl);
-      linkEl.click();
-      linkEl.remove();
-      setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
-      showToast('File CSV feed ' + platform.toUpperCase() + ' diunduh. Unggah atau jadwalkan file ini di platform tujuan.', 'success');
     }
 
     // 33. RBAC Admin Dashboard Controllers
@@ -13543,6 +12532,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       return callApi('getProducts').then(res => {
         if (res && res.success) {
           AppState.products = res.products;
+          AppState.expandedProductVariants = new Set((res.products || []).map(product => product.id));
           renderAdminProductsTable();
         }
       });
@@ -13726,7 +12716,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
                   <td class="p-2.5">${stockBadgeHtml}</td>
                   <td class="p-2.5">
                     <button onclick="toggleProductVariants('${escapeJsAttr(p.id)}')" class="px-2 py-1 bg-[#F5F5F5] hover:bg-[#E5E5E5] border border-[#E5E5E5] rounded text-[11px] font-mono font-semibold flex items-center space-x-1">
-                      <span>${variants.length} SKU</span>
+                      <span>${isExpanded ? 'Tutup stok' : 'Atur stok'} (${variants.length} SKU)</span>
                       <span>${isExpanded ? '▴' : '▾'}</span>
                     </button>
                   </td>
@@ -16157,26 +15147,9 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
           } catch (e) { AppState.adminStaffDraft = []; }
           renderAdminStaffEditor();
 
-          // Shipping Provider & Courier APIs
-          setV('cfg-shipping-provider', s.SHIPPING_PROVIDER || 'AUTO');
-          setV('cfg-rajaongkir-api-key', s.RAJAONGKIR_API_KEY || '');
-          setV('cfg-rajaongkir-origin-id', s.RAJAONGKIR_ORIGIN_ID || '');
-          setV('cfg-rajaongkir-couriers-dom', s.RAJAONGKIR_COURIERS_DOMESTIC || 'jne:sicepat:jnt:pos:tiki:anteraja');
-          setV('cfg-rajaongkir-couriers-intl', s.RAJAONGKIR_COURIERS_INTL || 'pos:jne:tiki');
-          setV('cfg-biteship-api-key', s.BITESHIP_API_KEY || '');
-          setV('cfg-biteship-origin-postal', s.BITESHIP_ORIGIN_POSTAL_CODE || '');
-          setV('cfg-biteship-couriers', s.BITESHIP_COURIERS || 'jne,jnt,sicepat,paxel,anteraja,pos,dhl,tlx,rayspeed');
-
           const ratesTextEl = document.getElementById('cfg-shipping-rates-json');
           if (ratesTextEl) {
-            let formattedJson = '';
-            try {
-              if (s.SHIPPING_RATES_JSON) {
-                const parsed = typeof s.SHIPPING_RATES_JSON === 'string' ? JSON.parse(s.SHIPPING_RATES_JSON) : s.SHIPPING_RATES_JSON;
-                formattedJson = JSON.stringify(parsed, null, 2);
-              }
-            } catch (e) { formattedJson = s.SHIPPING_RATES_JSON || ''; }
-            ratesTextEl.value = formattedJson;
+            renderShippingAreasEditor(s.SHIPPING_RATES_JSON || '{}');
           }
 
           // Structured Marketplace & Social URLs
@@ -16236,13 +15209,6 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
           setV('cfg-og-desc', s.OG_DESCRIPTION || s.SEO_DESCRIPTION || '');
           setV('cfg-og-image', s.OG_IMAGE_URL || 'https://croosfaithdevotion.com/logo.webp');
           updateMainOgLivePreview();
-          setV('cfg-ga4-id', s.GA4_MEASUREMENT_ID || '');
-          setV('cfg-gads-id', s.GOOGLE_ADS_ID || '');
-          setV('cfg-gtm-id', s.GTM_ID || '');
-          setV('cfg-meta-pixel-id', s.META_PIXEL_ID || '');
-          setV('cfg-tiktok-pixel-id', s.TIKTOK_PIXEL_ID || '');
-
-          MarketingTracker.updateDiagnosticsBadges();
         }
       });
     }
@@ -16254,6 +15220,10 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
 
       const ratesJsonInput = document.getElementById('cfg-shipping-rates-json');
       let validatedRatesJson = '';
+      if (!syncShippingAreasJson()) {
+        showToast('Periksa nama area dan tarif pengiriman.', 'error');
+        return;
+      }
       if (ratesJsonInput && ratesJsonInput.value.trim()) {
         try {
           const parsed = JSON.parse(ratesJsonInput.value.trim());
@@ -16363,14 +15333,6 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         CURRENCY_AUTO_SYNC: getV('cfg-auto-sync-rates'),
         CURRENCY_RATES_JSON: getV('cfg-currency-rates-json'),
         FREE_SHIPPING_THRESHOLD_IDR: getV('cfg-free-ship-threshold'),
-        SHIPPING_PROVIDER: getV('cfg-shipping-provider') || 'AUTO',
-        RAJAONGKIR_API_KEY: getV('cfg-rajaongkir-api-key'),
-        RAJAONGKIR_ORIGIN_ID: getV('cfg-rajaongkir-origin-id'),
-        RAJAONGKIR_COURIERS_DOMESTIC: getV('cfg-rajaongkir-couriers-dom') || 'jne:sicepat:jnt:pos:tiki:anteraja',
-        RAJAONGKIR_COURIERS_INTL: getV('cfg-rajaongkir-couriers-intl') || 'pos:jne:tiki',
-        BITESHIP_API_KEY: getV('cfg-biteship-api-key'),
-        BITESHIP_ORIGIN_POSTAL_CODE: getV('cfg-biteship-origin-postal'),
-        BITESHIP_COURIERS: getV('cfg-biteship-couriers') || 'jne,jnt,sicepat,paxel,anteraja,pos,dhl,tlx,rayspeed',
         SHIPPING_RATES_JSON: validatedRatesJson,
         MARKETPLACE_LINKS_JSON: marketplaceJson,
         SOCIAL_LINKS_JSON: socialJson,
@@ -16379,12 +15341,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         SEO_TITLE: getV('cfg-seo-title'),
         OG_TITLE: getV('cfg-og-title'),
         OG_DESCRIPTION: getV('cfg-og-desc'),
-        OG_IMAGE_URL: getV('cfg-og-image') || 'https://croosfaithdevotion.com/logo.webp',
-        GA4_MEASUREMENT_ID: getV('cfg-ga4-id'),
-        GOOGLE_ADS_ID: getV('cfg-gads-id'),
-        GTM_ID: getV('cfg-gtm-id'),
-        META_PIXEL_ID: getV('cfg-meta-pixel-id'),
-        TIKTOK_PIXEL_ID: getV('cfg-tiktok-pixel-id')
+        OG_IMAGE_URL: getV('cfg-og-image') || 'https://croosfaithdevotion.com/logo.webp'
       };
 
       const btn = form.querySelector('button[type="submit"]');
@@ -16396,11 +15353,10 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
             hydrateStorefrontContent();
             renderFooterChannels();
             showToast('Konfigurasi toko, staf, Jastip, dan Bio Links berhasil disimpan.', 'success');
-            MarketingTracker.updateDiagnosticsBadges();
             if (validatedRatesJson) {
               try {
-                const newShippingData = JSON.parse(validatedRatesJson);
-                Object.assign(SHIPPING_DATA, newShippingData);
+                AppState.publicConfig.SHIPPING_RATES_JSON = validatedRatesJson;
+                applyShippingSettings(AppState.publicConfig);
                 populateShippingZonesDropdown();
                 renderCourierOptions();
                 updateCartDrawerSummary();
@@ -16410,27 +15366,6 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
             showToast((res && res.message) || 'Gagal menyimpan konfigurasi.', 'error');
           }
         });
-      });
-    }
-
-    function testShippingConnection(provider, btnEl) {
-      if (!btnEl) return;
-      const originalText = btnEl.innerHTML;
-      btnEl.disabled = true;
-      btnEl.innerHTML = '<span class="spinner-border mr-1"></span> ' + t('admin_testing');
-
-      callApi('testShippingProvider', provider, AppState.adminUser ? AppState.adminUser.role : '').then(res => {
-        btnEl.disabled = false;
-        btnEl.innerHTML = originalText;
-        if (res && res.success) {
-          showToast(res.message || ('Koneksi ' + provider + ' berhasil terhubung.'), 'success');
-        } else {
-          showToast((res && res.message) ? res.message : ('Gagal menghubungkan ke ' + provider + '. Periksa kembali API Key Anda.'), 'error');
-        }
-      }).catch(err => {
-        btnEl.disabled = false;
-        btnEl.innerHTML = originalText;
-        showToast('Error koneksi ' + provider + ': ' + (err.message || 'Gagal menghubungi server.'), 'error');
       });
     }
 
@@ -16530,7 +15465,6 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
 
     const MODAL_ESC_REGISTRY = [
       { id: 'admin-confirm-modal', close: () => closeAdminConfirmModal(null) },
-      { id: 'wa-cs-dispatch-modal', close: () => closeWaCsDispatchModal() },
       { id: 'admin-kpi-export-modal', close: () => closeAdminKpiExportModal() },
       { id: 'admin-collab-modal', close: () => closeAdminCollabModal() },
       { id: 'admin-shipping-modal', close: () => closeAdminShippingModal() },
@@ -16555,8 +15489,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       { id: 'cart-drawer', close: () => closeCartDrawer() },
       { id: 'product-detail-modal', close: () => closeProductDetailModal() },
       { id: 'mobile-filter-drawer', close: () => closeMobileFilterDrawer() },
-      { id: 'mobile-nav-drawer', close: () => closeMobileNav() },
-      { id: 'wa-cs-picker-popover', close: () => closeWaCsPickerPopover() }
+      { id: 'mobile-nav-drawer', close: () => closeMobileNav() }
     ];
 
     function handleGlobalEscapeKey(evt) {
@@ -16705,7 +15638,6 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
     window.removeCartItem = removeCartItem;
     window.setShippingDestinationType = setShippingDestinationType;
     window.onShippingZoneChanged = onShippingZoneChanged;
-    window.selectCourier = selectCourier;
     window.submitApplyCoupon = submitApplyCoupon;
     window.executeCheckout = executeCheckout;
     window.openSizeGuideModal = openSizeGuideModal;
@@ -16787,7 +15719,6 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
     window.saveCouponAction = saveCouponAction;
     window.printSingleProductHangtag = printSingleProductHangtag;
     window.printSingleProductHangtagFromAdmin = printSingleProductHangtagFromAdmin;
-    window.printBulkHangtags = printBulkHangtags;
     window.filterAdminOrders = filterAdminOrders;
     window.advanceOrderStatus = advanceOrderStatus;
     window.updateInlineOngkir = updateInlineOngkir;
@@ -16796,13 +15727,8 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
     window.decideReturn = decideReturn;
     window.saveStoreSettings = saveStoreSettings;
     window.exportOrdersCSVAction = exportOrdersCSVAction;
-    window.exportCatalogFeed = exportCatalogFeed;
     window.MarketingTracker = MarketingTracker;
-    window.searchLiveShippingDestinations = searchLiveShippingDestinations;
-    window.selectLiveDestination = selectLiveDestination;
-    window.selectLiveShippingRate = selectLiveShippingRate;
     window.resetToMatrixRates = resetToMatrixRates;
-    window.testShippingConnection = testShippingConnection;
     window.openMobileNav = openMobileNav;
     window.closeMobileNav = closeMobileNav;
     window.setLanguage = setLanguage;
@@ -16830,13 +15756,6 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
     window.openBundleFromLinktreeDock = openBundleFromLinktreeDock;
     window.openHomeWhatsAppCS = openHomeWhatsAppCS;
     window.openProductWhatsAppCS = openProductWhatsAppCS;
-    window.closeInlineProductWa = closeInlineProductWa;
-    window.copyInlineProductWa = copyInlineProductWa;
-    window.openInlineProductWaAgent = openInlineProductWaAgent;
-    window.closeWaCsDispatchModal = closeWaCsDispatchModal;
-    window.copyWaCsPreviewMessage = copyWaCsPreviewMessage;
-    window.closeWaCsPickerPopover = closeWaCsPickerPopover;
-    window.selectWaCsContactAndOpen = selectWaCsContactAndOpen;
     window.openCollabEventModal = openCollabEventModal;
     window.closeCollabEventModal = closeCollabEventModal;
     window.copyCollabEventLink = copyCollabEventLink;

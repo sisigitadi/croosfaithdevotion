@@ -17,7 +17,7 @@
  * 7. Real-time conversion funnel telemetry and audit logging
  * 8. getPublicConfig() secure configuration endpoint (strict PIN and secret redaction)
  * 9. Multi-currency, bilingual metadata, international shipping, and UTM attribution support
- * 10. Live Shipping Integration: RajaOngkir (Komerce v2) + Biteship v1 + Editable Zone Matrix
+ * 10. Manual shipping areas with server-side rate calculation and destination validation
  * 11. Google Drive Product Image Upload & Multi-Color Gallery support (lh3 direct embed)
  * ================================================================================
  */
@@ -27,7 +27,7 @@
 // ================================================================================
 
 // Production release explicitly approved by the project owner.
-var CROOSFAITH_CLIENT_TEST_MODE = true;
+var CROOSFAITH_CLIENT_TEST_MODE = false;
 
 var COL_PRODUCTS = {
   ID: 0,
@@ -727,6 +727,7 @@ function buildPublicCsContacts_(dict) {
  */
 function getPublicConfig() {
   try {
+    clearRetiredIntegrationSettings_();
     var dict = loadSettingsDictionary_();
 
     var publicKeys = [
@@ -746,14 +747,6 @@ function getPublicConfig() {
       'SEO_TITLE',
       'SEO_DESCRIPTION',
       'SEO_KEYWORDS',
-      'GA4_MEASUREMENT_ID',
-      'GOOGLE_ADS_ID',
-      'GOOGLE_ADS_CONVERSION_LABEL',
-      'GTM_ID',
-      'META_PIXEL_ID',
-      'TIKTOK_PIXEL_ID',
-      'SHIPPING_METHODS',
-      'SHIPPING_PROVIDER',
       'HERO_BADGE_EN',
       'HERO_TITLE_EN',
       'HERO_DESC_EN',
@@ -797,9 +790,6 @@ function getPublicConfig() {
     }
 
     publicConfig['PREPRODUCTION_MODE'] = CROOSFAITH_CLIENT_TEST_MODE ? 'TRUE' : 'FALSE';
-    publicConfig['SHIPPING_PROVIDER'] = dict['SHIPPING_PROVIDER'] || 'AUTO';
-    publicConfig['RAJAONGKIR_CONFIGURED'] = Boolean(dict['RAJAONGKIR_API_KEY'] && String(dict['RAJAONGKIR_API_KEY']).trim() !== '');
-    publicConfig['BITESHIP_CONFIGURED'] = Boolean(dict['BITESHIP_API_KEY'] && String(dict['BITESHIP_API_KEY']).trim() !== '');
     publicConfig['CS_WHATSAPP_CONTACTS'] = buildPublicCsContacts_(dict);
 
     // Explicit security purge to prevent any secret or PIN leak
@@ -809,8 +799,6 @@ function getPublicConfig() {
     delete publicConfig['STAFF_ACCOUNTS_JSON'];
     delete publicConfig['DRIVE_FOLDER_NAME'];
     delete publicConfig['DRIVE_PRODUCTS_FOLDER_NAME'];
-    delete publicConfig['RAJAONGKIR_API_KEY'];
-    delete publicConfig['BITESHIP_API_KEY'];
 
     return {
       success: true,
@@ -823,6 +811,33 @@ function getPublicConfig() {
       config: {}
     };
   }
+}
+
+/**
+ * One-way cleanup for settings explicitly removed from the active product.
+ * Safe to call on each config request until the legacy rows no longer contain values.
+ */
+function clearRetiredIntegrationSettings_() {
+  var ss = getSpreadsheet_();
+  if (!ss) return;
+  var sheet = ss.getSheetByName(SHEET_NAMES.SETTINGS);
+  if (!sheet || sheet.getLastRow() <= 1) return;
+  var lastColumn = sheet.getLastColumn();
+  var rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, lastColumn).getDisplayValues();
+  var retiredKeys = [
+    'GA4_MEASUREMENT_ID', 'GOOGLE_ADS_ID', 'GOOGLE_ADS_CONVERSION_LABEL', 'GTM_ID',
+    'META_PIXEL_ID', 'TIKTOK_PIXEL_ID', 'SHIPPING_PROVIDER', 'RAJAONGKIR_API_KEY',
+    'RAJAONGKIR_ORIGIN_ID', 'RAJAONGKIR_COURIERS_DOMESTIC', 'RAJAONGKIR_COURIERS_INTL',
+    'BITESHIP_API_KEY', 'BITESHIP_ORIGIN_POSTAL_CODE', 'BITESHIP_COURIERS'
+  ];
+  var changed = false;
+  rows.forEach(function(row, index) {
+    if (retiredKeys.indexOf(String(row[COL_SETTINGS.KEY] || '').trim()) > -1 && String(row[COL_SETTINGS.VALUE] || '') !== '') {
+      sheet.getRange(index + 2, COL_SETTINGS.VALUE + 1).clearContent();
+      changed = true;
+    }
+  });
+  if (changed) SpreadsheetApp.flush();
 }
 
 /**
@@ -1729,18 +1744,35 @@ function createOrder(payload) {
     }
 
     var customerProvince = String(payload.customer_province || (addressObj && addressObj.province) || '').trim();
-    var shippingMethod = String(payload.shipping_method || 'Reguler (JNE/J&T)').trim();
+    var shippingMethod = String(payload.shipping_method || 'Ongkir manual area').trim();
     var shippingZone = String(payload.shipping_zone || '').trim();
     var countryStr = String((addressObj && addressObj.country) || payload.country_code || 'Indonesia').trim();
-    var isIntl = (payload.destination_type === 'international') ||
-      (countryStr.toLowerCase() !== 'indonesia' && countryStr.toLowerCase() !== 'id') ||
-      ['SINGAPORE', 'MALAYSIA', 'SOUTHEAST_ASIA', 'EAST_ASIA', 'AUSTRALIA_NZ', 'EUROPE', 'NORTH_AMERICA', 'REST_OF_WORLD', 'INTERNATIONAL_SEA', 'INTERNATIONAL_GLOBAL'].indexOf(shippingZone.toUpperCase()) > -1;
+    var zoneMatrix = {};
+    try { zoneMatrix = JSON.parse(settings['SHIPPING_RATES_JSON'] || '{}'); } catch (e) { zoneMatrix = {}; }
+    var requestedZoneKey = String(payload.shipping_zone_key || shippingZone || '').trim();
+    var requestedZoneCfg = zoneMatrix.zones && zoneMatrix.zones[requestedZoneKey];
+    var destinationIsIntl = String(payload.destination_type || '').toLowerCase() === 'international';
+    var isIntl = countryStr.toLowerCase() !== 'indonesia' && countryStr.toLowerCase() !== 'id';
+    if (payload.destination_type && destinationIsIntl !== isIntl) {
+      return { success: false, message: 'Jenis tujuan tidak sesuai dengan negara pada alamat.' };
+    }
 
     if (!shippingZone) {
       shippingZone = isIntl ? 'INTERNATIONAL_GLOBAL' : mapProvinceToZone_(customerProvince);
     }
     if (!customerProvince) {
       customerProvince = isIntl ? ('Internasional (' + countryStr + ')') : inferProvinceFromZone_(shippingZone);
+    }
+
+    if (requestedZoneCfg) {
+      var configuredGroup = String(requestedZoneCfg.group || 'DOMESTIC').toUpperCase();
+      if ((configuredGroup === 'INTERNATIONAL') !== isIntl) {
+        return { success: false, message: 'Area pengiriman tidak sesuai dengan negara tujuan.' };
+      }
+      var areaProvinces = Array.isArray(requestedZoneCfg.provinces) ? requestedZoneCfg.provinces : [];
+      if (!isIntl && areaProvinces.length && areaProvinces.map(function(p) { return String(p).trim().toLowerCase(); }).indexOf(customerProvince.toLowerCase()) === -1) {
+        return { success: false, message: 'Provinsi tidak termasuk dalam area pengiriman yang dipilih.' };
+      }
     }
 
     var shippingCost = 0;
@@ -1759,22 +1791,8 @@ function createOrder(payload) {
       if (!jastipCalc.success) return { success: false, message: jastipCalc.message };
       shippingCost = jastipCalc.totalCost;
     } else {
-      var zoneMatrix = {};
-      try {
-        zoneMatrix = JSON.parse(settings['SHIPPING_RATES_JSON'] || '{}');
-      } catch (e) { zoneMatrix = {}; }
       var zoneKey = String(payload.shipping_zone_key || (isIntl ? shippingZone : mapProvinceToZone_(customerProvince)) || '').trim();
       var zoneCfg = zoneMatrix.zones && zoneMatrix.zones[zoneKey];
-      if (!payload.shipping_rate_id) {
-        var courierSettingKey = isIntl ? 'RAJAONGKIR_COURIERS_INTL' : 'RAJAONGKIR_COURIERS_DOMESTIC';
-        var courierRaw = String(settings[courierSettingKey] || settings['BITESHIP_COURIERS'] || '').toLowerCase();
-        var submittedCourier = String(payload.shipping_courier_id || '').toUpperCase();
-        var courierCode = submittedCourier.replace(/_(REG|EXP)$/, '').toLowerCase();
-        var configuredCourierCodes = courierRaw.split(/[:,]/).map(function(code) { return code.trim(); }).filter(Boolean);
-        if (!submittedCourier || configuredCourierCodes.indexOf(courierCode) === -1) {
-          return { success: false, message: 'Kurir yang dipilih belum terdaftar pada konfigurasi.' };
-        }
-      }
       var flatRate = zoneCfg ? parseFloat(zoneCfg.flat) : NaN;
       var perKgRate = zoneCfg ? parseFloat(zoneCfg.perKg) : NaN;
       if (!zoneKey || !Number.isFinite(flatRate) || flatRate < 0 || !Number.isFinite(perKgRate) || perKgRate < 0) {
@@ -1785,28 +1803,7 @@ function createOrder(payload) {
       var freeThreshold = parseFloat(settings['FREE_SHIPPING_THRESHOLD_IDR']);
       var isConfiguredFreeShipping = !isIntl && Number.isFinite(freeThreshold) && freeThreshold > 0 && verifiedSubtotal >= freeThreshold;
       shippingCost = isConfiguredFreeShipping ? 0 : matrixCost;
-
-      if (payload.shipping_rate_id) {
-        var liveQuote = calculateLiveShippingRates({
-          destinationType: isIntl ? 'international' : 'domestic',
-          destinationId: payload.shipping_destination_id || '',
-          destinationPostalCode: payload.shipping_postal_code || '',
-          countryCode: payload.country_code || (isIntl ? '' : 'ID'),
-          province: customerProvince,
-          weightGram: totalWeightGram,
-          subtotalIDR: verifiedSubtotal,
-          items: verifiedItems,
-          providerPref: 'AUTO'
-        });
-        var selectedRate = liveQuote && liveQuote.success && Array.isArray(liveQuote.rates)
-          ? liveQuote.rates.find(function(rate) { return String(rate.id) === String(payload.shipping_rate_id); })
-          : null;
-        if (!selectedRate) return { success: false, message: 'Tarif live sudah tidak tersedia. Hitung ulang sebelum membuat pesanan.' };
-        shippingCost = Number(selectedRate.effectiveCostIDR !== undefined ? selectedRate.effectiveCostIDR : selectedRate.costIDR);
-        if (!Number.isFinite(shippingCost) || shippingCost < 0) {
-          return { success: false, message: 'Tarif live dari provider tidak valid.' };
-        }
-      }
+      if (payload.shipping_rate_id) return { success: false, message: 'Tarif ekspedisi otomatis tidak digunakan. Pilih area pengiriman yang tersedia.' };
     }
 
     // 3. Server-side coupon validation (prevent discount tampering)
@@ -2437,478 +2434,6 @@ function logEvent(eventName, eventData) {
   }
 }
 
-// ================================================================================
-// 5. LIVE SHIPPING INTEGRATION ENDPOINTS (RajaOngkir + Biteship + Matrix)
-// ================================================================================
-
-/**
- * Searches shipping destinations across RajaOngkir Komerce or Biteship using live provider data only.
- */
-function searchShippingDestination(query, destinationType, providerPref) {
-  try {
-    query = (query || '').trim();
-    if (!query) {
-      return { success: true, provider: 'NONE', destinations: [] };
-    }
-
-    destinationType = destinationType || 'domestic';
-    providerPref = providerPref || 'AUTO';
-
-    var settings = loadSettingsDictionary_();
-    var rajaKey = (settings['RAJAONGKIR_API_KEY'] || '').trim();
-    var biteshipKey = (settings['BITESHIP_API_KEY'] || '').trim();
-    var globalPref = settings['SHIPPING_PROVIDER'] || 'AUTO';
-
-    if (providerPref === 'AUTO') {
-      providerPref = globalPref;
-    }
-
-    var canUseRaja = (providerPref === 'RAJAONGKIR' || providerPref === 'AUTO') && rajaKey !== '';
-    if (canUseRaja && typeof UrlFetchApp !== 'undefined') {
-      try {
-        var rajaUrl = destinationType === 'international'
-          ? 'https://rajaongkir.komerce.id/api/v1/destination/international-destination?search=' + encodeURIComponent(query) + '&limit=10'
-          : 'https://rajaongkir.komerce.id/api/v1/destination/domestic-destination?search=' + encodeURIComponent(query) + '&limit=10';
-
-        var resp = UrlFetchApp.fetch(rajaUrl, {
-          method: 'get',
-          headers: { 'key': rajaKey },
-          muteHttpExceptions: true
-        });
-
-        if (resp.getResponseCode() === 200) {
-          var json = JSON.parse(resp.getContentText());
-          var items = json.data || [];
-          var mapped = [];
-
-          for (var i = 0; i < items.length; i++) {
-            var it = items[i];
-            var label = it.label || (it.subdistrict_name ? (it.subdistrict_name + ', ' + it.city_name + ', ' + it.province_name) : (it.country_name || it.name));
-            mapped.push({
-              id: String(it.id || it.subdistrict_id || it.city_id || it.code),
-              label: label,
-              postalCode: it.zip_code || it.postal_code || '',
-              countryCode: destinationType === 'international' ? (it.code || it.country_code || 'INTL') : 'ID',
-              provider: 'RAJAONGKIR'
-            });
-          }
-
-          if (mapped.length > 0) {
-            return {
-              success: true,
-              provider: 'RAJAONGKIR',
-              destinations: mapped
-            };
-          }
-        }
-      } catch (errRaja) {
-        if (typeof Logger !== 'undefined') Logger.log('RajaOngkir search error: ' + errRaja.toString());
-      }
-    }
-
-    var canUseBiteship = (providerPref === 'BITESHIP' || providerPref === 'AUTO') && biteshipKey !== '' && Boolean((settings['BITESHIP_ORIGIN_POSTAL_CODE'] || '').trim()) && Boolean((settings['BITESHIP_COURIERS'] || '').trim());
-    if (canUseBiteship && typeof UrlFetchApp !== 'undefined') {
-      try {
-        var countryFilter = destinationType === 'international' ? 'ALL' : 'ID';
-        var biteUrl = 'https://api.biteship.com/v1/maps/areas?countries=' + countryFilter + '&input=' + encodeURIComponent(query) + '&type=single';
-
-        var respBite = UrlFetchApp.fetch(biteUrl, {
-          method: 'get',
-          headers: { 'Authorization': 'Bearer ' + biteshipKey },
-          muteHttpExceptions: true
-        });
-
-        if (respBite.getResponseCode() === 200) {
-          var jsonBite = JSON.parse(respBite.getContentText());
-          var areas = jsonBite.areas || [];
-          var mappedBite = [];
-
-          for (var j = 0; j < areas.length; j++) {
-            var ar = areas[j];
-            mappedBite.push({
-              id: String(ar.id),
-              label: ar.name,
-              postalCode: String(ar.postal_code || ''),
-              countryCode: ar.country_code || (destinationType === 'international' ? 'INTL' : 'ID'),
-              provider: 'BITESHIP'
-            });
-          }
-
-          if (mappedBite.length > 0) {
-            return {
-              success: true,
-              provider: 'BITESHIP',
-              destinations: mappedBite
-            };
-          }
-        }
-      } catch (errBite) {
-        if (typeof Logger !== 'undefined') Logger.log('Biteship search error: ' + errBite.toString());
-      }
-    }
-
-    return { success: false, provider: 'NONE', message: 'Layanan pencarian tujuan belum tersedia; tidak ada destinasi contoh.', destinations: [] };
-  } catch (err) {
-    return {
-      success: false,
-      message: 'Gagal mencari destinasi pengiriman: ' + err.toString(),
-      destinations: []
-    };
-  }
-}
-
-/**
- * Calculates live shipping rates using configured RajaOngkir or Biteship providers.
- * Applies domestic Free Shipping threshold rules cleanly.
- */
-function calculateLiveShippingRates(payload) {
-  try {
-    payload = payload || {};
-    var destinationType = payload.destinationType || 'domestic';
-    var destinationId = payload.destinationId || '';
-    var destinationPostalCode = payload.destinationPostalCode || '';
-    var countryCode = payload.countryCode || (destinationType === 'international' ? 'SG' : 'ID');
-    var weightGram = parseInt(payload.weightGram, 10);
-    if (!Number.isFinite(weightGram) || weightGram <= 0) {
-      return { success: false, source: 'NONE', message: 'Berat produk resmi diperlukan untuk menghitung ongkir.', rates: [] };
-    }
-    var subtotalIDR = parseFloat(payload.subtotalIDR) || 0;
-    var providerPref = payload.providerPref || 'AUTO';
-    var items = payload.items || [];
-
-    var settings = loadSettingsDictionary_();
-    var rajaKey = (settings['RAJAONGKIR_API_KEY'] || '').trim();
-    var biteshipKey = (settings['BITESHIP_API_KEY'] || '').trim();
-    var globalPref = settings['SHIPPING_PROVIDER'] || 'AUTO';
-    var freeThreshold = parseFloat(settings['FREE_SHIPPING_THRESHOLD_IDR']);
-
-    if (providerPref === 'AUTO') {
-      providerPref = globalPref;
-    }
-
-    var isDomestic = destinationType !== 'international' && (countryCode === 'ID' || !countryCode);
-    var isFreeShipping = isDomestic && Number.isFinite(freeThreshold) && freeThreshold > 0 && subtotalIDR >= freeThreshold;
-
-    var rajaOriginConfigured = Boolean((settings['RAJAONGKIR_ORIGIN_ID'] || '').trim());
-    var rajaCouriersConfigured = Boolean((settings[destinationType === 'international' ? 'RAJAONGKIR_COURIERS_INTL' : 'RAJAONGKIR_COURIERS_DOMESTIC'] || '').trim());
-    var canUseRaja = (providerPref === 'RAJAONGKIR' || providerPref === 'AUTO') && rajaKey !== '' && destinationId !== '' && rajaOriginConfigured && rajaCouriersConfigured;
-    if (canUseRaja && typeof UrlFetchApp !== 'undefined') {
-      try {
-        var originId = settings['RAJAONGKIR_ORIGIN_ID'] || '';
-        var couriers = isDomestic
-          ? (settings['RAJAONGKIR_COURIERS_DOMESTIC'] || '')
-          : (settings['RAJAONGKIR_COURIERS_INTL'] || '');
-
-        var calcUrl = isDomestic
-          ? 'https://rajaongkir.komerce.id/api/v1/calculate/domestic-cost'
-          : 'https://rajaongkir.komerce.id/api/v1/calculate/international-cost';
-
-        var formBody = 'origin=' + encodeURIComponent(originId) +
-          '&destination=' + encodeURIComponent(destinationId) +
-          '&weight=' + encodeURIComponent(weightGram) +
-          '&courier=' + encodeURIComponent(couriers);
-
-        var resp = UrlFetchApp.fetch(calcUrl, {
-          method: 'post',
-          headers: {
-            'key': rajaKey,
-            'Content-Type': 'application/x-www-form-urlencoded'
-          },
-          payload: formBody,
-          muteHttpExceptions: true
-        });
-
-        if (resp.getResponseCode() === 200) {
-          var rajaData = JSON.parse(resp.getContentText());
-          var rawList = rajaData.data || [];
-          var rates = [];
-
-          for (var i = 0; i < rawList.length; i++) {
-            var courierGroup = rawList[i];
-            var cCode = courierGroup.code || courierGroup.courier_code || 'COURIER';
-            var cName = courierGroup.name || courierGroup.courier_name || cCode.toUpperCase();
-            var costs = courierGroup.costs || [];
-
-            for (var c = 0; c < costs.length; c++) {
-              var sCost = costs[c];
-              var service = sCost.service || sCost.service_name || 'Standard';
-              var priceVal = 0;
-              var etdVal = '-';
-
-              if (sCost.cost && sCost.cost.length > 0) {
-                priceVal = parseFloat(sCost.cost[0].value) || 0;
-                etdVal = sCost.cost[0].etd ? (sCost.cost[0].etd + ' Hari') : '-';
-              } else if (sCost.price) {
-                priceVal = parseFloat(sCost.price) || 0;
-                etdVal = sCost.etd ? (sCost.etd + ' Hari') : '-';
-              }
-
-              rates.push({
-                id: 'ro_' + cCode + '_' + service.replace(/\s+/g, '_'),
-                courierCode: cCode,
-                courierName: cName,
-                serviceName: service,
-                etd: etdVal,
-                costIDR: priceVal,
-                effectiveCostIDR: isFreeShipping ? 0 : priceVal,
-                isFreeShipping: isFreeShipping,
-                provider: 'RAJAONGKIR'
-              });
-            }
-          }
-
-          if (rates.length > 0) {
-            return {
-              success: true,
-              source: 'RAJAONGKIR',
-              isFreeShipping: isFreeShipping,
-              weightGram: weightGram,
-              rates: rates
-            };
-          }
-        }
-      } catch (errRajaCalc) {
-        if (typeof Logger !== 'undefined') Logger.log('RajaOngkir calc error: ' + errRajaCalc.toString());
-      }
-    }
-
-    var canUseBiteship = (providerPref === 'BITESHIP' || providerPref === 'AUTO') && biteshipKey !== '' && Boolean((settings['BITESHIP_ORIGIN_POSTAL_CODE'] || '').trim()) && Boolean((settings['BITESHIP_COURIERS'] || '').trim());
-    if (canUseBiteship && typeof UrlFetchApp !== 'undefined') {
-      try {
-        var biteOriginPostal = settings['BITESHIP_ORIGIN_POSTAL_CODE'] || '';
-        var biteCouriers = settings['BITESHIP_COURIERS'] || '';
-
-        var biteItems = [];
-        if (items && items.length > 0) {
-          for (var itm = 0; itm < items.length; itm++) {
-            var it = items[itm];
-            var itemPrice = parseFloat(it.price);
-            var itemQuantity = parseInt(it.quantity, 10);
-            var itemWeight = parseInt(it.weight_gram, 10);
-            if (!Number.isFinite(itemPrice) || itemPrice <= 0 || !Number.isFinite(itemQuantity) || itemQuantity <= 0 || !Number.isFinite(itemWeight) || itemWeight <= 0) {
-              return { success: false, source: 'BITESHIP', message: 'Data harga, jumlah, dan berat produk resmi diperlukan untuk meminta quote.', rates: [] };
-            }
-            biteItems.push({
-              name: it.name_en || it.name || 'Fashion Apparel',
-              description: 'Apparel Garment',
-              value: itemPrice,
-              quantity: itemQuantity,
-              weight: itemWeight
-            });
-          }
-        } else {
-          return { success: false, source: 'BITESHIP', message: 'Item dan nilai pesanan diperlukan untuk meminta quote.', rates: [] };
-        }
-
-        var biteBody = {
-          origin_postal_code: parseInt(biteOriginPostal, 10),
-          couriers: biteCouriers,
-          items: biteItems
-        };
-
-        if (destinationPostalCode && destinationPostalCode.length >= 5) {
-          biteBody.destination_postal_code = parseInt(destinationPostalCode, 10);
-        } else if (destinationId && destinationId.length > 10) {
-          biteBody.destination_area_id = destinationId;
-        }
-
-        var respBite = UrlFetchApp.fetch('https://api.biteship.com/v1/rates/couriers', {
-          method: 'post',
-          headers: {
-            'Authorization': 'Bearer ' + biteshipKey,
-            'Content-Type': 'application/json'
-          },
-          payload: JSON.stringify(biteBody),
-          muteHttpExceptions: true
-        });
-
-        if (respBite.getResponseCode() === 200) {
-          var biteJson = JSON.parse(respBite.getContentText());
-          var pricing = biteJson.pricing || [];
-          var bRates = [];
-
-          for (var p = 0; p < pricing.length; p++) {
-            var pr = pricing[p];
-            var pPrice = parseFloat(pr.price) || 0;
-            bRates.push({
-              id: 'bs_' + pr.company + '_' + (pr.courier_service_code || pr.courier_service_name).replace(/\s+/g, '_'),
-              courierCode: pr.company,
-              courierName: pr.courier_name,
-              serviceName: pr.courier_service_name,
-              etd: pr.duration || '-',
-              costIDR: pPrice,
-              effectiveCostIDR: isFreeShipping ? 0 : pPrice,
-              isFreeShipping: isFreeShipping,
-              provider: 'BITESHIP'
-            });
-          }
-
-          if (bRates.length > 0) {
-            return {
-              success: true,
-              source: 'BITESHIP',
-              isFreeShipping: isFreeShipping,
-              weightGram: weightGram,
-              rates: bRates
-            };
-          }
-        }
-      } catch (errBiteCalc) {
-        if (typeof Logger !== 'undefined') Logger.log('Biteship calc error: ' + errBiteCalc.toString());
-      }
-    }
-
-    var configuredRates = [];
-    try {
-      var jastipCfg = JSON.parse(settings['JASTIP_CONFIG_JSON'] || '{}');
-      var jEnabled = destinationType === 'international' ? jastipCfg.intl_enabled === true : jastipCfg.domestic_enabled === true;
-      if (jEnabled) {
-        var jFee = calculateJastipFee_(subtotalIDR, weightGram, destinationType === 'international', jastipCfg);
-        if (jFee.success) {
-          configuredRates.push({
-            id: 'jastip_' + (destinationType === 'international' ? 'intl' : 'dom'),
-            courierCode: 'JASTIP',
-            courierName: 'croosfaithdevotion Jastip',
-            serviceName: destinationType === 'international' ? 'Jastip Internasional' : 'Jastip Domestik',
-            etd: destinationType === 'international' ? (jastipCfg.batch_note_en || '') : (jastipCfg.batch_note || ''),
-            costIDR: jFee.totalCost,
-            effectiveCostIDR: jFee.totalCost,
-            serviceFeeIDR: jFee.serviceFee,
-            weightFeeIDR: jFee.weightFee,
-            paymentModes: Array.isArray(jastipCfg.payment_modes) ? jastipCfg.payment_modes : [],
-            isJastip: true,
-            isFreeShipping: false,
-            provider: 'CONFIGURED'
-          });
-        }
-      }
-    } catch (eJastip) {}
-
-    return {
-      success: configuredRates.length > 0,
-      source: configuredRates.length > 0 ? 'CONFIGURED' : 'NONE',
-      message: configuredRates.length > 0
-        ? ''
-        : 'Tarif kurir belum tersedia. Konfigurasikan provider aktif; sistem tidak membuat estimasi tarif.',
-      isFreeShipping: false,
-      weightGram: weightGram,
-      rates: configuredRates
-    };
-  } catch (err) {
-    return {
-      success: false,
-      message: 'Gagal menghitung ongkir: ' + err.toString(),
-      rates: []
-    };
-  }
-}
-
-/**
- * Tests live API connection to RajaOngkir Komerce or Biteship API.
- * Strictly requires Super Admin authorization.
- */
-function testShippingProvider(provider, role, sessionToken) {
-  try {
-    if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
-      return { success: false, message: 'Otorisasi ditolak. Pengujian provider ekspedisi hanya untuk Super Admin.' };
-    }
-
-    provider = (provider || 'RAJAONGKIR').toUpperCase();
-    var settings = loadSettingsDictionary_();
-
-    if (provider === 'RAJAONGKIR') {
-      var rajaKey = (settings['RAJAONGKIR_API_KEY'] || '').trim();
-      if (!rajaKey) {
-        return {
-          success: false,
-          provider: 'RAJAONGKIR',
-          message: 'RAJAONGKIR_API_KEY belum dikonfigurasi pada menu Pengaturan Toko.'
-        };
-      }
-
-      if (typeof UrlFetchApp === 'undefined') {
-        return { success: false, provider: 'RAJAONGKIR', message: 'Layanan HTTP tidak tersedia; koneksi provider belum diuji.' };
-      }
-
-      var startRaja = new Date().getTime();
-      var respRaja = UrlFetchApp.fetch('https://rajaongkir.komerce.id/api/v1/destination/domestic-destination?search=Jakarta&limit=1', {
-        headers: { 'key': rajaKey },
-        muteHttpExceptions: true
-      });
-      var latencyRaja = new Date().getTime() - startRaja;
-      var statusRaja = respRaja.getResponseCode();
-
-      if (statusRaja === 200) {
-        return {
-          success: true,
-          provider: 'RAJAONGKIR',
-          statusCode: statusRaja,
-          latencyMs: latencyRaja,
-          message: 'Koneksi RajaOngkir Komerce v2 berhasil terhubung (' + latencyRaja + ' ms).'
-        };
-      } else {
-        return {
-          success: false,
-          provider: 'RAJAONGKIR',
-          statusCode: statusRaja,
-          latencyMs: latencyRaja,
-          message: 'HTTP ' + statusRaja + ': ' + respRaja.getContentText().substring(0, 150)
-        };
-      }
-    } else if (provider === 'BITESHIP') {
-      var biteshipKey = (settings['BITESHIP_API_KEY'] || '').trim();
-      if (!biteshipKey) {
-        return {
-          success: false,
-          provider: 'BITESHIP',
-          message: 'BITESHIP_API_KEY belum dikonfigurasi pada menu Pengaturan Toko.'
-        };
-      }
-
-      if (typeof UrlFetchApp === 'undefined') {
-        return { success: false, provider: 'BITESHIP', message: 'Layanan HTTP tidak tersedia; koneksi provider belum diuji.' };
-      }
-
-      var startBite = new Date().getTime();
-      var respBite = UrlFetchApp.fetch('https://api.biteship.com/v1/maps/areas?countries=ID&input=Jakarta&type=single', {
-        headers: { 'Authorization': 'Bearer ' + biteshipKey },
-        muteHttpExceptions: true
-      });
-      var latencyBite = new Date().getTime() - startBite;
-      var statusBite = respBite.getResponseCode();
-
-      if (statusBite === 200) {
-        return {
-          success: true,
-          provider: 'BITESHIP',
-          statusCode: statusBite,
-          latencyMs: latencyBite,
-          message: 'Koneksi Biteship API v1 berhasil terhubung (' + latencyBite + ' ms).'
-        };
-      } else {
-        return {
-          success: false,
-          provider: 'BITESHIP',
-          statusCode: statusBite,
-          latencyMs: latencyBite,
-          message: 'HTTP ' + statusBite + ': ' + respBite.getContentText().substring(0, 150)
-        };
-      }
-    }
-
-    return {
-      success: false,
-      message: 'Provider pengiriman tidak dikenal: ' + provider
-    };
-  } catch (err) {
-    return {
-      success: false,
-      message: 'Gagal menguji provider ekspedisi: ' + err.toString()
-    };
-  }
-}
-
-// ================================================================================
 // 6. RBAC & ADMIN DASHBOARD ENDPOINTS
 // ================================================================================
 
@@ -5383,24 +4908,17 @@ function getSettings(role, sessionToken) {
       return { success: false, message: 'Otorisasi ditolak. Pengaturan sistem hanya untuk Super Admin.', settings: {} };
     }
     var dict = loadSettingsDictionary_();
-
-    var parsedShipping = [];
-    if (dict['SHIPPING_METHODS']) {
-      try {
-        parsedShipping = JSON.parse(dict['SHIPPING_METHODS']);
-      } catch (e) {
-        parsedShipping = [
-          { id: 'REG', name: 'Reguler (JNE/J&T)', note: 'Ongkir dihitung otomatis berdasarkan zona/kurir' },
-          { id: 'EXP', name: 'Express (SiCepat/Paxel)', note: 'Ongkir dihitung otomatis berdasarkan zona/kurir' },
-          { id: 'STORE', name: 'Ambil di Toko', note: 'Bebas biaya ongkos kirim' }
-        ];
-      }
-    }
+    var settingsForAdmin = Object.assign({}, dict);
+    [
+      'GA4_MEASUREMENT_ID', 'GOOGLE_ADS_ID', 'GOOGLE_ADS_CONVERSION_LABEL', 'GTM_ID',
+      'META_PIXEL_ID', 'TIKTOK_PIXEL_ID', 'SHIPPING_PROVIDER', 'RAJAONGKIR_API_KEY',
+      'RAJAONGKIR_ORIGIN_ID', 'RAJAONGKIR_COURIERS_DOMESTIC', 'RAJAONGKIR_COURIERS_INTL',
+      'BITESHIP_API_KEY', 'BITESHIP_ORIGIN_POSTAL_CODE', 'BITESHIP_COURIERS'
+    ].forEach(function(key) { delete settingsForAdmin[key]; });
 
     return {
       success: true,
-      settings: dict,
-      shippingMethods: parsedShipping
+      settings: settingsForAdmin
     };
   } catch (err) {
     return {
@@ -5545,6 +5063,18 @@ function updateSettings(newSettings, role, sessionToken) {
     var rows = sheet.getRange(2, 1, lastRow - 1, sheet.getLastColumn()).getDisplayValues();
     var keysToUpdate = Object.keys(newSettings);
     var updatedCount = 0;
+    var retiredKeys = [
+      'GA4_MEASUREMENT_ID', 'GOOGLE_ADS_ID', 'GOOGLE_ADS_CONVERSION_LABEL', 'GTM_ID',
+      'META_PIXEL_ID', 'TIKTOK_PIXEL_ID', 'SHIPPING_PROVIDER', 'RAJAONGKIR_API_KEY',
+      'RAJAONGKIR_ORIGIN_ID', 'RAJAONGKIR_COURIERS_DOMESTIC', 'RAJAONGKIR_COURIERS_INTL',
+      'BITESHIP_API_KEY', 'BITESHIP_ORIGIN_POSTAL_CODE', 'BITESHIP_COURIERS'
+    ];
+    for (var retiredIdx = 0; retiredIdx < rows.length; retiredIdx++) {
+      if (retiredKeys.indexOf(rows[retiredIdx][COL_SETTINGS.KEY]) > -1) {
+        sheet.getRange(retiredIdx + 2, COL_SETTINGS.VALUE + 1).clearContent();
+        updatedCount++;
+      }
+    }
 
     for (var k = 0; k < keysToUpdate.length; k++) {
       var key = keysToUpdate[k];
@@ -5925,8 +5455,6 @@ function storefrontRpc(method, args) {
     getActiveCampaigns: getActiveCampaigns,
     getPublicCoupons: getPublicCoupons,
     validateCoupon: validateCoupon,
-    searchShippingDestination: searchShippingDestination,
-    calculateLiveShippingRates: calculateLiveShippingRates,
     createOrder: createOrder,
     lookupOrder: lookupOrder,
     uploadPaymentProof: uploadPaymentProof,
@@ -5936,7 +5464,6 @@ function storefrontRpc(method, args) {
     adminLogout: adminLogout,
     resumeAdminSession: resumeAdminSession,
     uploadProductImage: uploadProductImage,
-    testShippingProvider: testShippingProvider,
     getAdminDashboard: getAdminDashboard,
     getOrders: getOrders,
     updateOrderStatus: updateOrderStatus,

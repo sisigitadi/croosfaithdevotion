@@ -1,5 +1,18 @@
 # Panduan Rekayasa Agen Pengembang: croosfaithdevotion E-Commerce Engine
 
+## Override Proyek Aktif: croosfaithdevotion (2026-12-10)
+
+Ketentuan di bawah ini mengesampingkan rincian fitur lama yang masih tersisa dalam dokumen v3.2. Ini adalah acuan aktif untuk kode dan admin:
+
+- Inventaris memakai input stok langsung per SKU warna/ukuran, terbuka saat daftar produk admin dimuat. Hangtag massal tidak tersedia; barcode per produk tetap tersedia.
+- Link bio menampilkan produk dengan badge Best Seller dan stok tersedia. Ikon sosial dan marketplace tetap dalam satu baris horizontal yang dapat digeser di layar sempit.
+- Feed katalog Google, TikTok, dan Meta serta seluruh ID/tag pelacak iklan dan status pixel tidak digunakan.
+- Ongkir diatur manual di Settings per area dengan tarif 1 kg pertama dan tarif tiap kg berikutnya. Backend menghitung ulang tarif dari Settings saat pesanan dibuat; data area/provinsi dan kategori domestik/internasional divalidasi server-side. Integrasi tarif RajaOngkir/Biteship dan koneksinya dihapus.
+- Tombol Tanya CS langsung membuka WhatsApp dengan template pesan, tanpa layar pratinjau atau daftar nomor CS. Aksi detail produk membuka PDP; pilihan warna dan ukuran tersedia sebelum pembelian.
+- Riwayat telemetri event tidak ditampilkan di admin. Jangan menghidupkan kembali ID GA4, Google Ads, GTM, Meta Pixel, TikTok Pixel, feed katalog, tarif kurir API, atau cetak hangtag massal.
+
+Bagian v3.2 berikut yang masih menyebut perilaku tersebut adalah spesifikasi historis dan tidak boleh dipakai sebagai kontrak implementasi aktif.
+
 > **Standar Mutlak Rekayasa Sistem, Tata Kelola Repositori & Kontrak Agen AI Coding**  
 > Mengikat seluruh agen pengembang (*docs-worker*, *setup-worker*, *backend-worker*, *ui-worker*, *verifier*, *catalog-auditor*)  
 > Versi Kontrak: **v3.2.0 (Linktree Dual-View Routing, Floating & Product WA CS, Jastip 3-Payment & 38-Province Checkout, Collab Events, Future Promos, Multi-Account RBAC, Province KPI & 6-Format Export, Admin PWA, SEO/GEO/llms.txt & Dynamic OG)**  

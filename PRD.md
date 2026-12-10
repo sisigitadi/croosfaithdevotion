@@ -1,5 +1,17 @@
 # Product Requirements Document (PRD): croosfaithdevotion E-Commerce Engine
 
+## Ketentuan Produk Aktif (2026-12-10)
+
+Daftar ini menggantikan spesifikasi lama yang bertentangan di bawahnya:
+
+- Input stok SKU warna/ukuran tersedia langsung di daftar produk admin saat dibuka; tidak ada cetak hangtag massal.
+- Tautan bio menampilkan produk bertanda Best Seller yang stoknya tersedia. Deretan ikon sosial dan marketplace satu baris, dengan geser horizontal pada layar kecil.
+- Tidak ada feed katalog Google, TikTok, atau Meta, ID pelacak iklan, status pixel, atau riwayat telemetri event di UI admin.
+- Ongkir manual dikonfigurasi berdasarkan area, grup domestik/internasional, tarif 1 kg pertama, tarif tambahan per kg, dan cakupan provinsi opsional. Checkout menggunakan area terkonfigurasi dan server menghitung ulang biaya; integrasi RajaOngkir/Biteship tidak digunakan.
+- Tombol Tanya CS membuka WhatsApp langsung dengan template; tidak menampilkan nomor CS atau pratinjau. Tombol detail membawa pembeli ke PDP dan pembeli memilih warna serta ukuran.
+
+Rincian v3.2 selanjutnya yang bertentangan dengan daftar aktif di atas merupakan catatan historis.
+
 > **Spesifikasi Resmi Platform Global Fashion & Apparel E-Commerce Terpadu (Linktree, Storefront & RBAC Admin Console PWA)**  
 > Versi Dokumen: **v3.2.0 (Linktree Dual-View Routing, Floating & Product WA CS, Jastip 3-Payment & 38-Province Checkout, Collab Events, Future Promos, Multi-Account RBAC, Province KPI & 6-Format Export, Admin PWA, SEO/GEO/llms.txt & Dynamic OG)**  
 > Arsitektur Target: **Serverless Google Apps Script + Google Sheets Database**  
