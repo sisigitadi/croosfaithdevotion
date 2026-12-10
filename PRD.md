@@ -7,42 +7,45 @@
 
 ---
 
+## Status Saat Ini: Pre-production
+
+Implementasi pre-production terbaru sudah direvisi di workspace lokal, tetapi belum dipublikasikan ke GitHub Pages atau deployment Web App Apps Script.
+
+| Elemen | Target | Status saat revisi |
+|---|---|---|
+| Brand | `croosfaithdevotion` | Identitas proyek lokal diselaraskan. |
+| Domain | [croosfaithdevotion.com](https://croosfaithdevotion.com/) | Domain GitHub Pages sudah aktif sebelumnya. Perubahan halaman status lokal menunggu publikasi. |
+| Repository | [sisigitadi/croosfaithdevotion](https://github.com/sisigitadi/croosfaithdevotion) | Target repository; perubahan revisi ini belum didorong. |
+| Google Sheets | [croosfaithdevotion DB](https://docs.google.com/spreadsheets/d/1OQLXPtI__Sd4RpePd6ME_wPt8Q0R6uqCsDVQWpVOTdo/edit) | Tetap memakai salinan yang diberikan pemilik. Tidak ada penulisan atau penghapusan data pada revisi ini. Baris lama belum diaudit ulang untuk menentukan mana yang data bisnis resmi. |
+| Apps Script | [Editor project](https://script.google.com/u/0/home/projects/1kGWKRVrlIHxsuWOAm84rkrS2CloMLD-Lg-rLVUGET-s8bN9lkm3QkIC8/edit) | File lokal sudah direvisi; belum disinkronkan atau di-deploy ulang. |
+| Web App | [Runtime pre-production](https://script.google.com/macros/s/AKfycbxXmX6kufouOelu5TMIRqCwFKA3Bfrq0YccngKBoCixLVUDZSNkXBU7PQiWEE0PQ94C/exec) | Deployment online masih perlu diperbarui sebelum perubahan lokal aktif. |
+
+### Keputusan teknis pre-production
+
+- Root GitHub Pages menampilkan status pre-production dan tautan ke runtime GAS; halaman domain tidak menjalankan aplikasi tiruan.
+- `storefront.html` menjadi antarmuka khusus Apps Script HTML Service. Jika dibuka sebagai file statis tanpa `google.script.run`, halaman berhenti dengan penjelasan backend diperlukan.
+- Tidak ada fallback `MockDB`, invoice lokal, atau keberhasilan transaksi tiruan. Backend menolak `createOrder` selama `PREPRODUCTION_MODE` aktif atau belum dikonfigurasi eksplisit menjadi `FALSE`.
+- `setup.gs` dan initializer tertanam di `code.gs` hanya menambahkan pengaturan netral untuk kunci yang belum ada. Tidak ada seed contoh katalog, promo, pelanggan, order, retur, atau event.
+- Database eksternal tidak diubah. Baris seed lama dari salinan AryaStore mungkin masih ada dan tidak boleh dianggap data bisnis Croosfaithdevotion sampai diverifikasi pemilik.
+- Perubahan ini bersifat lokal. Pembaruan GitHub Pages dan deployment GAS merupakan langkah tersendiri.
+
+### Temuan deploy yang masih perlu ditangani
+
+1. Halaman statis domain dan runtime GAS berbeda origin. Tidak ada bridge API yang diverifikasi; karena itu domain tetap halaman status.
+2. Apps Script masih menggunakan `XFrameOptionsMode.ALLOWALL`. Jangan membungkus runtime GAS di iframe custom domain sebelum desain keamanan dan kebutuhan autentikasi ditinjau.
+3. Spreadsheet dan Apps Script adalah salinan project lama. Setup mempertahankan semua row yang ada; pemilik perlu mengaudit data katalog, tarif, promo, customer, order, event, dan kontak sebelum transaksi publik.
+4. `PREPRODUCTION_MODE` harus tetap aktif selama UAT. Jangan menonaktifkannya sebelum nilai konfigurasi nyata, penyimpanan bukti pembayaran, shipping, otorisasi staff, dan alur order diverifikasi.
+5. Revisi lokal belum diterbitkan. Pastikan halaman domain yang live sudah memuat status pre-production dan service worker lama tidak menyajikan cache storefront lama setelah publikasi.
+
+---
+
 ## ZONA ATAS: SPESIFIKASI KEBUTUHAN PRODUK (BLUEPRINT v3.2)
+
+Spesifikasi di bawah adalah blueprint fitur target. Isi katalog, tarif, kontak, kebijakan, dan transaksi di database belum dianggap terverifikasi untuk penggunaan publik hanya karena blueprint mendokumentasikan nilainya.
 
 ### 0. Identitas & Integrasi yang Diterapkan
 
-Rebrand source dan pengaturan Google Sheets telah diterapkan. Pemilik mengonfirmasi spreadsheet dan project Apps Script yang diberikan adalah salinan AryaStore yang ditujukan untuk croosfaithdevotion; keduanya menjadi target proyek ini, tanpa membuat instance produksi baru. Audit kesiapan deploy dilakukan secara read-only pada 10 Desember 2026. Repository publikasi dan deployment Apps Script adalah dua langkah terpisah; source belum disinkronkan ke salinan Apps Script dan versi URL Web App belum dapat dikaitkan dengan source.
-
-| Elemen | Target | Status |
-|---|---|---|
-| Brand | `croosfaithdevotion` | Diterapkan pada source, dokumentasi teks, logo, ikon, OG image, dan materi grafis klien. |
-| Domain | `https://croosfaithdevotion.com/` | File `CNAME` ditambahkan. Lookup A/AAAA belum mengembalikan alamat sehingga domain belum dapat diverifikasi live. |
-| Repository | [GitHub](https://github.com/sisigitadi/croosfaithdevotion) | Remote `origin` lokal sudah diarahkan ke target. Repo terdeteksi kosong pada audit awal; publikasi source dilakukan atas permintaan pemilik dan dicatat pada log rilis. |
-| Google Sheets | [croosfaithdevotion DB](https://docs.google.com/spreadsheets/d/1OQLXPtI__Sd4RpePd6ME_wPt8Q0R6uqCsDVQWpVOTdo/edit?usp=sharing) | Salinan AryaStore yang ditetapkan pemilik sebagai database croosfaithdevotion. Metadata, 10 tab wajib, header `Products`/`Orders`/`Coupons`, dan nilai brand/URL/SEO/OG diperiksa. Ada tab tambahan `Sheet1` kosong. PIN dikonfirmasi tersedia tanpa membaca atau mencatat nilainya. |
-| Apps Script | [Editor project](https://script.google.com/u/0/home/projects/1kGWKRVrlIHxsuWOAm84rkrS2CloMLD-Lg-rLVUGET-s8bN9lkm3QkIC8/edit), Script ID `1kGWKRVrlIHxsuWOAm84rkrS2CloMLD-Lg-rLVUGET-s8bN9lkm3QkIC8` | Salinan Apps Script AryaStore yang ditetapkan pemilik sebagai backend croosfaithdevotion. `.clasp.json` lokal menunjuk Script ID ini. Source belum disinkronkan atau diterbitkan. |
-| Web App | [URL target](https://script.google.com/macros/s/AKfycbxXmX6kufouOelu5TMIRqCwFKA3Bfrq0YccngKBoCixLVUDZSNkXBU7PQiWEE0PQ94C/exec) | GET read-only merespons HTTP 200 dan judul brand tampil. Nomor versi, source aktif, izin Drive, dan koneksi ke spreadsheet target belum terverifikasi. |
-
-#### Batas ruang lingkup
-
-- Katalog, alur e-commerce, aturan bisnis, peran RBAC, dan skema database tetap dipertahankan.
-- Tautan akun sosial/marketplace dan email CS yang belum dikonfirmasi dikosongkan atau dinonaktifkan. WhatsApp dan alamat studio yang sudah tersimpan dipertahankan. Promo Social Follow seed dinonaktifkan sampai handle resmi tersedia.
-- Portal klien memakai Apps Script API terpisah; URL portal tidak diganti dengan Web App toko.
-- Nama folder Drive di Settings sudah diperbarui. Backend lokal mencari nama lama dan mengganti nama folder di tempat sebelum membuat folder baru.
-- Pada awal audit, repository publik target kosong. Push source ke GitHub dilakukan terpisah dari sinkronisasi/publikasi Apps Script dan aktivasi DNS/domain. DNS lookup belum menemukan alamat A/AAAA dan domain belum merespons.
-
-### 0.1 Audit Kesiapan Deploy (10 Desember 2026)
-
-**Status: SOURCE LOKAL DIPERBAIKI; PRODUKSI MASIH TERTAHAN.** Helper sensitif dan fungsi setup/seed sudah dijadikan private di source lokal. Salinan Apps Script yang live belum disinkronkan, versi aktif tidak terverifikasi, dan frontend GitHub Pages/domain belum siap menjadi aplikasi transaksi.
-
-1. **P0 - Kebocoran data pada source sebelum hardening.** Saat audit, `loadSettingsDictionary()` dan `getSheetDisplayRows(sheetName)` dapat membuka seluruh Settings/tab melalui RPC anonim; fungsi setup/seed juga dapat dipicu tanpa session. Temuan tersebut sudah diperbaiki di source lokal dengan suffix private `_` pada helper pembaca data, setup, seed, dan menu mutasi. Salinan Apps Script live belum disinkronkan; perbaikan belum berlaku pada URL produksi.
-2. **P0 - Hosting frontend dan backend tidak selaras.** Frontend menggunakan `google.script.run` saat berada pada HTML Service GAS, tetapi sengaja masuk ke MockDB saat dibuka sebagai halaman statis. Jika `index.html` dipublikasikan langsung oleh GitHub Pages, checkout dan data admin hanya berjalan di memori browser dan tidak tersimpan ke Sheets. Jangan membuka storefront produksi dalam mode tersebut.
-3. **P1 - Keputusan domain/runtime belum dibuat.** Target domain memakai `CNAME` GitHub Pages, sementara backend/runtime aktif adalah Web App GAS. URL Web App saat ini merespons HTTP 200, tetapi DNS domain tidak menyelesaikan alamat dan repository GitHub kosong. Pilih URL GAS sebagai runtime langsung dengan domain sebagai landing/redirect, atau rancang dan audit jembatan frontend-domain ke GAS sebelum memakai domain sebagai URL aplikasi utama.
-4. **P1 - Framing lintas situs terlalu luas.** `doGet()` mengatur `XFrameOptionsMode.ALLOWALL`. Google mendokumentasikan mode ini sebagai izin framing dari situs mana pun dan meminta pemilik menerapkan perlindungan clickjacking sendiri. Jangan membungkus aplikasi di iframe custom domain sebelum ancaman dan perlindungannya dirancang.
-5. **P1 - Target spreadsheet belum terkunci di source.** `getSpreadsheet()` memanggil `SpreadsheetApp.getActiveSpreadsheet()`; source tidak memuat ID spreadsheet target maupun lookup berdasarkan ID. Karena project GAS terpisah dari spreadsheet pada konfigurasi lokal dan metadata project GAS tidak dapat dibaca lewat konektor Drive, hubungan script ke spreadsheet harus diverifikasi sebelum release. Gunakan binding yang tervalidasi atau ID tersimpan di Script Properties.
-6. **P1 - Aset statis tidak ikut sinkronisasi GAS.** `.claspignore` hanya memasukkan `appsscript.json`, `code.gs`, `setup.gs`, dan `index.html`; favicon, ikon, manifest, OG image, dan `logo.webp` berada di luar project GAS. URL aset pada HTML harus dipastikan menunjuk ke host statis yang aktif sebelum dipakai melalui GAS.
-7. **P2 - Konfigurasi operasional belum lengkap.** API RajaOngkir/Biteship dan email layanan pelanggan kosong; enam ID analytics/ads masih placeholder. Ada nol akun staff tambahan (Super Admin sudah dikonfigurasi). Verifikasi nomor WhatsApp resmi, metode ongkir fallback, metode pembayaran, dan kontak layanan pelanggan sebelum transaksi publik.
-
-Audit menemukan pola autentikasi sesi server-side dan binding role ke session token pada endpoint admin yang ditinjau. Temuan itu tidak meniadakan kebocoran melalui helper publik di butir P0. Tab `Sheet1` kosong tidak dihapus.
+Brand dan tautan integrasi mengacu pada croosfaithdevotion. Penyediaan halaman status GitHub Pages dan storefront HTML Service Apps Script merupakan runtime yang berbeda. Perubahan pre-production yang belum dipublikasikan dicatat pada status saat ini di atas.
 
 ### 1. Identitas & Ruang Lingkup Produk
 
@@ -209,30 +212,30 @@ Google Spreadsheet (croosfaithdevotion Database Engine)
 
 ## ZONA BAWAH: MASTER CONTEXT & LOGIKA SISTEM TERKINI (LIVING CONTEXT v3.2)
 
-### 1. Status Arsitektur Aktif
+### 1. Arsitektur Tahap Pre-production
 
-- **Runtime Target**: Google Apps Script Web App (Serverless V8 Engine) + GitHub Pages Static Hosting + Admin PWA Service Worker (`sw.js`).
-- **Database Engine**: Google Sheets Database (10 Tab Mandiri tanpa underscore).
-- **Frontend Architecture**: Dual-View Single Page Application di dalam `index.html` (Linktree `/` + Monochrome Storefront `?view=home` + RBAC Admin Console 12 Tab; Tailwind CSS CDN, Vanilla JS modular, SheetJS `xlsx.full.min.js` + fallback SpreadsheetML `.xls`, Lucide SVG, Code128 SVG, QRCode.js, SVG Charts).
-- **Status Integrasi**:
-  - Sinkronisasi skema aman (safe rightmost-append) aktif untuk 16 kolom `Products`, 24 kolom `Orders`, dan 7 kolom `Coupons` tanpa pernah menghapus data lama.
-  - `getPublicConfig()` menyertakan whitelist v3.2 (`HERO_SLIDES_JSON`, `ORDER_NOTICE_TEXT`, `LINKS_PAGE_CONFIG_JSON`, `WA_CS_*`, `COLLAB_EVENTS_JSON`, `JASTIP_CONFIG_JSON`, `OG_*`, `PRODUCT_OG_OVERRIDES_JSON`, serta array tersanitasi `CS_WHATSAPP_CONTACTS`) dan tetap menyaring `PIN_*`, `STAFF_ACCOUNTS_JSON`, API key kurir, dan nama folder Drive.
+- **Domain publik**: GitHub Pages menyajikan halaman status dari `index.html`. Halaman itu tidak merender katalog atau menerima transaksi.
+- **Runtime aplikasi**: `code.gs` mengirim gerbang status saat `PREPRODUCTION_MODE` aktif. `?admin=1` membuka aplikasi HTML Service `storefront.html` untuk akses internal.
+- **API dan database**: `code.gs` menjalankan operasi GAS terhadap spreadsheet yang ditetapkan pemilik. Tidak ada mock API atau fallback data lokal.
+- **Database**: `setup.gs` membuat atau menambahkan header dengan aman dan mengisi pengaturan netral yang belum ada. Baris lama dari salinan project tetap ada sampai pemilik mengauditnya.
+- **Transaksi**: `PREPRODUCTION_MODE` bernilai `TRUE` secara default. Backend menolak `createOrder` sampai konfigurasi dan UAT selesai.
+- **PWA**: registrasi aplikasi PWA tidak aktif pada halaman status. `sw.js` hanya membersihkan worker dan cache storefront versi lama.
 
 ### 1.1 Peta Sistem Hasil Reverse Engineering
 
-Basis kode saat ini adalah **croosfaithdevotion**, yaitu sistem toko fashion daring beserta alat operasional dan paket serah-terima klien. Rebrand ke `croosfaithdevotion` telah diterapkan pada source lokal dan pengaturan publik Sheets. Versi repository dan Apps Script belum diperbarui.
+Basis kode adalah **croosfaithdevotion**. Revisi pre-production ini berada di workspace lokal dan belum diterbitkan ke GitHub Pages atau deployment Apps Script. Database tidak ditulis atau dibersihkan pada revisi ini.
 
 #### Bagian sistem
 
 | Bagian | Berkas utama | Tanggung jawab |
 |---|---|---|
-| Etalase dan belanja | `index.html` | Halaman bio-link, storefront dwibahasa, katalog, detail produk, cart, checkout, pelacakan order, dan interaksi WhatsApp. |
-| Konsol operasional | `index.html` | Admin PWA dengan 12 menu, login PIN, peran Super Admin/Store Manager/Customer Service, pengelolaan katalog sampai fulfillment, dan laporan KPI. |
+| Halaman publik | `index.html` | Halaman status pre-production GitHub Pages tanpa katalog atau checkout. |
+| Aplikasi internal | `storefront.html` | Antarmuka HTML Service Apps Script untuk admin dan UAT; hanya tersedia lewat runtime GAS. |
 | API toko | `code.gs` | Menyediakan konfigurasi dan katalog publik, menerima order, mengunci stok, memvalidasi promo/ongkir, mengelola media, autentikasi admin, otorisasi, audit, dan analitik. |
 | Database toko | Google Sheets yang disiapkan oleh `setup.gs` | Menyimpan 10 entitas: produk, varian, kampanye, pesanan, pelanggan, kupon, retur, audit, event, dan pengaturan. Migrasi skema menambahkan kolom di sisi kanan. |
 | Portal klien | `docs/portal-klien.html`, `docs/portal-backend.gs` | Mengelola onboarding proyek, proposal, revisi, data klien, invoice, UAT, go-live, BAST, unggahan aset, dan peninjauan dokumen oleh pengembang. |
 | Materi operasional | `docs/`, dua infografis alur, `README.md` | Menjelaskan onboarding, SOP, UAT, cutover, serah-terima, serta panduan pembeli dan staf. |
-| Publikasi dan temu balik | GitHub Pages, GAS Web App, `robots.txt`, `sitemap.xml`, `llms.txt`, OG/PWA assets | Menyediakan URL publik, endpoint backend, metadata mesin pencari, pratinjau sosial, dan instalasi admin sebagai PWA. |
+| Publikasi dan temu balik | GitHub Pages, GAS Web App, `robots.txt`, halaman status `sitemap.xml`, `llms.txt`, OG assets | Menyediakan URL publik, endpoint backend, metadata mesin pencari, pratinjau sosial, dan instalasi admin sebagai PWA. |
 
 ```mermaid
 flowchart TD
@@ -411,5 +414,5 @@ Fungsi endpoint publik `getPublicConfig()` yang melayani antarmuka browser `inde
 - **v3.1.0 (2026-12-06)**: Pemurnian kamus dwibahasa penuh ID & EN (233 kunci terjemahan termasuk `placeholder`, `<option>`, lencana, modal retur/tracker, dan footer); penambahan skema kolom `material_specs_json` (indeks 14) & `hover_image_url` (indeks 15) di `Products` serta `ORDER_NOTICE_TEXT`/`ORDER_NOTICE_TEXT_EN` di `Settings`; bagian **"PERHATIKAN SEBELUM ORDER :"** & tabel **Spesifikasi Material** pada setiap item dengan editor CMS penuh di Admin Tab 2 & Tab 8; perbaikan efek hover gambar kartu produk agar selalu menampilkan sudut kedua atau zoom detail item yang sama (serta sinkron swatch warna); ekspansi ukuran menjadi `XS`-`5XL` (`2XL` menggantikan `XXL`), sepatu `EU 39`-`44` (+ tab Alas Kaki di Size Guide), aksesoris `S-M`/`L-XL`/`One Size`, serta pill ukuran dapat diklik langsung di kartu; **auto-zoom mengikuti kursor (`2.25x`)** + galeri multi-sudut (`ArrowLeft`/`ArrowRight`) di PDP; serta peningkatan konversi baru (**Fit Finder** rekomendasi ukuran interaktif, **Active Filter Pills**, **Sticky Mobile PDP Buy Bar**, dan **1-Click Promo Coupon Chips** terhubung ke `getPublicCoupons()`).
 - **v3.1.1 (2026-12-06)**: Penambahan **Tab 12 (`12. Panduan & Infografis`)** khusus **Super Admin** pada Admin Console (`index.html`), 2 infografis interaktif standalone (`infografis-alur-transaksi.html`, `infografis-alur-admin.html`), daftar dokumen SDLC lengkap (`PROJECT_DOCS_CHECKLIST.md`), serta paket dokumen klien di folder `docs/` (Proposal/SOW, Form Onboarding & Form Isian Data Klien interaktif, Form Tambah/Kurang/Revisi Fitur, QA/UAT, BAST/SLA, SOP Staff, serta infografis editorial lookbook klien).
 - **v3.2.0 (2026-12-07)**: Peluncuran **Dual-View Routing** dengan **Linktree Landing Page (`#linktree-view` pada `/`)** berlatar `#333333` dan bottom dock 3 paket (`BND-001`..`BND-003`) + Beranda Toko (`?view=home`); **Floating & Per-Product WhatsApp CS** dengan pemilih agen aktif (`CS_WHATSAPP_CONTACTS`) dan penyesuaian posisi terhadap `#cookie-consent-banner`; **Pengiriman Jastip (3 mode bayar: `FULL_PREPAID`, `DP_50`, `SPLIT_RUNNER`)**, **Formulir Alamat 38 Provinsi Indonesia**, dan modal konfirmasi checkout anti-popup-blocker; **Showoff Kolaborasi Event (`#collab-events-section`, `#collab-event-modal`, `COLLAB_EVENTS_JSON`)**; **Mesin Promo Masa Depan (`Coupons` 7 kolom dengan `rules_json`: `BOGO`, `CHANNEL_EXCLUSIVE`, `SOCIAL_FOLLOW`, `FREE_SHIPPING`)** serta **Orders 24 kolom (`customer_province`, `customer_address_json`)**; **Multi-Account RBAC (`STAFF_ACCOUNTS_JSON`, 1 Super Admin terkunci + multi CS & Store Manager)** serta penguatan otorisasi server & validasi harga/kupon/ongkir di `createOrder` + verifikasi `whatsappNo` di `uploadPaymentProof`; **Analitik Peringkat 38 Provinsi** dan **Ekspor Laporan KPI 6 Format (`#admin-kpi-export-modal`, `exportDashboardToGoogleSheet`) khusus Super Admin**; **Admin PWA (`admin-manifest.webmanifest`, `sw.js`, ikon `192/512`, `logo.svg`/`favicon.svg` monokrom)**; **SEO/GEO/`llms.txt` (`robots.txt` AI search crawlers, 25-URL `sitemap.xml`, `og-image.jpg`, `doGet(e)` Server-Side OG Injection, Live OG Preview Card Simulator)**; kelas cetak terpisah (`printing-hangtag`, `printing-kpi-report`, `printing-infographic`); serta Tab 12 & infografis **100% bahasa awam** dengan cakupan peran `?scope=cs|manager|all`.
-- **Audit deploy (2026-12-10)**: Read-only memverifikasi HTTP 200 pada URL GAS, header skema Sheets, dan beberapa konfigurasi brand. Hardening helper RPC P0 diterapkan pada source lokal, tetapi belum pada deployment GAS. Pages/domain tetap tertahan karena frontend static masuk MockDB, framing `ALLOWALL`, binding spreadsheet belum terbukti, DNS belum aktif, dan repository remote sebelumnya kosong. Rencana deploy di `revisi.md`.
-- **Publikasi repository (2026-12-10)**: 48 berkas proyek dipublikasikan ke branch `main` pada commit `e916f091a649c9ae0b9cd7d285947d9babca866c`. `.clasp.json`, shortcut `.gsheet`, dan artefak lokal dikecualikan. GitHub Pages masih nonaktif; source belum disinkronkan atau diterbitkan ke Apps Script dan DNS belum berubah.
+- **Publikasi repository dan domain (2026-12-10, kondisi saat itu)**: GitHub Pages aktif dari root dan domain berhasil melayani HTTPS. Sebelum revisi pre-production lokal, file root dan runtime statis masih menampilkan aplikasi/MockDB. Revisi lokal kini mengganti root menjadi halaman status; publikasi ulang masih diperlukan.
+- **Sinkronisasi Apps Script (2026-12-10)**: Source repository sebelumnya mendorong empat file (`appsscript.json`, `code.gs`, `setup.gs`, `index.html`) ke Script ID yang ditetapkan pemilik. Deployment Web App yang sama diperbarui ke Version 2; URL dan izin `Execute as Me` / `Anyone` dipertahankan. HTML live memakai brand `croosfaithdevotion` dan katalog 19 produk tampil. Sheets tidak di-seed atau diubah.

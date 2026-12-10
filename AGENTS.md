@@ -7,6 +7,17 @@
 
 ---
 
+## Override Status Proyek: Pre-production
+
+Instruksi ini mengesampingkan bagian blueprint v3.2 di bawah apabila bertentangan dengan status proyek saat ini.
+
+- Stage resmi adalah **Pre-production**, bukan demo. `index.html` hanya halaman status GitHub Pages; `storefront.html` hanya dijalankan melalui Apps Script HTML Service.
+- Dilarang membawa `MockDB`, mock API, transaksi contoh, fallback simulasi, maupun angka analitik rekaan ke build mana pun.
+- `setup.gs` dan salinan initializer di `code.gs` tidak boleh menambah produk, varian, kampanye, kupon, pelanggan, order, retur, atau event contoh. Setup hanya membuat skema dan konfigurasi netral serta mempertahankan row lama.
+- `PREPRODUCTION_MODE` harus `TRUE` sampai UAT dan persetujuan pemilik selesai. Backend menolak pembuatan order pada mode ini.
+- Data lama pada spreadsheet hasil copy belum tentu data Croosfaithdevotion. Jangan menghapus/mengubahnya tanpa audit dan persetujuan pemilik.
+- Revisi source lokal tidak otomatis mengubah GitHub Pages maupun deployment Web App. Catat keduanya sebagai belum diterbitkan sampai deploy terverifikasi.
+
 ## 1. STRUKTUR & PERAN BERKAS REPOSITORI
 
 Aplikasi dibangun menggunakan arsitektur serverless **Google Apps Script (GAS) + Google Sheets Database** yang dikemas ke dalam struktur file modular:
@@ -22,13 +33,14 @@ d:\Projects\Website E-commerce\
  ├── icon-192.png / icon-512.png    # Ikon raster Admin PWA dari emblem (192x192 & 512x512)
  ├── og-image.jpg                   # Banner pratinjau media sosial default (1200x630)
  ├── admin-manifest.webmanifest     # Manifest Admin PWA (start_url ./?admin=1, standalone)
- ├── sw.js                          # Service Worker Admin PWA (network-first HTML, cache-first aset statis)
+ ├── sw.js                          # Worker penghenti dan pembersih cache PWA lama
  ├── robots.txt                     # Kebijakan perayapan bot mesin pencari & AI search crawlers + deklarasi sitemap
  ├── llms.txt                       # Ringkasan terstruktur Markdown standar llmstxt.org untuk AI Search / GEO
- ├── sitemap.xml                    # Indeks XML sitemap seluruh URL (/, ?view=home, llms.txt, BND-001..003, PRD-001..019)
- ├── setup.gs                       # Migrasi skema database 10 sheet & injeksi data awal (idempotent seed v3.2)
+ ├── sitemap.xml                    # Sitemap halaman status pre-production
+ ├── setup.gs                       # Migrasi skema database 10 sheet dan pengaturan netral idempoten
  ├── code.gs                        # Server-side API endpoints, pemetaan indeks kolom, server OG injection & LockService mutex
- ├── index.html                     # Single Page Application (Linktree /, Monochrome Storefront ?view=home + Admin Console 12 Tab)
+ ├── index.html                     # Halaman status pre-production GitHub Pages
+ ├── storefront.html                # Antarmuka runtime HTML Service Google Apps Script
  ├── PROJECT_DOCS_CHECKLIST.md      # Peta dokumen pengembangan proyek end-to-end (Fase 0 sampai Fase 7)
  ├── infografis-alur-transaksi.html # Infografis interaktif alur pembelian & penjualan (bahasa awam)
  ├── infografis-alur-admin.html     # Infografis interaktif alur kerja staff (?scope=cs|manager|all, bahasa awam)
@@ -198,8 +210,9 @@ const COL_SETTINGS = {
    - Pada v3.2, `Orders` diperluas menjadi **24 kolom (`0..23`)** dengan `customer_province` (`COL_ORDERS.PROVINCE: 22`) dan `customer_address_json` (`COL_ORDERS.ADDRESS_JSON: 23`).
    - Pada v3.2, `Coupons` diperluas menjadi **7 kolom (`0..6`)** dengan `rules_json` (`COL_COUPONS.RULES_JSON: 6`) untuk mendukung aturan promo masa depan (`PERCENT`, `FIXED`, `BOGO`, `CHANNEL_EXCLUSIVE`, `SOCIAL_FOLLOW`, `FREE_SHIPPING`).
    - Pastikan fungsi `setupDatabase()`/`seedDatabase()` di `setup.gs` dan blok tertanam di `code.gs` tetap **100% identik** baik pada definisi skema maupun data awal.
-4. **Data Awal (Seed Data Baseline 19 Produk, 3 Bundle, 38-Province Orders, Future Promos & Settings v3.2)**:
-   - Injeksi 19 artikel busana (5 Kategori: `Outerwear`, `Tops`, `Bottoms`, `Footwear`, `Accessories`), dengan 8 produk memiliki nilai `compare_at_price` diskon awal: `PRD-001` (`1590000`), `PRD-003` (`740000`), `PRD-005` (`320000`), `PRD-006` (`1250000`), `PRD-008` (`450000`), `PRD-010` (`920000`), `PRD-014` (`620000`), `PRD-017` (`750000`), dan 11 produk lainnya `0`.
+4. **Blueprint seed lama v3.2 (historis, tidak dijalankan)**:
+   - Seluruh butir seed produk, order, kupon, dan event di bawah adalah catatan historis. Implementasi `seedDatabase_()` hanya menambah kunci Settings netral yang belum ada.
+   - Seed katalog contoh AryaStore dinonaktifkan untuk stage pre-production. Data katalog hanya dimasukkan setelah diverifikasi pemilik. Blueprint historis: 19 artikel busana (5 Kategori: `Outerwear`, `Tops`, `Bottoms`, `Footwear`, `Accessories`), dengan 8 produk memiliki nilai `compare_at_price` diskon awal: `PRD-001` (`1590000`), `PRD-003` (`740000`), `PRD-005` (`320000`), `PRD-006` (`1250000`), `PRD-008` (`450000`), `PRD-010` (`920000`), `PRD-014` (`620000`), `PRD-017` (`750000`), dan 11 produk lainnya `0`.
    - Setiap produk dilengkapi `material_specs` terstruktur dwibahasa, `hover_image_url` opsional, dan `color_images` yang konsisten dengan foto item yang sama.
    - Matriks varian lengkap (116 SKU awal): apparel `XS` s.d. `5XL` (mengganti `XXL` menjadi `2XL`), footwear `39` s.d. `44`, serta aksesoris `S-M` / `L-XL` / `One Size`.
    - **3 paket bundling busana** (`BND-001`, `BND-002`, `BND-003` `'Monochrome Streetwear Capsule'`) dan kupon promo termasuk aturan `rules_json` (`PERCENT`, `FIXED`, `BOGO`, `CHANNEL_EXCLUSIVE`, `SOCIAL_FOLLOW`, `FREE_SHIPPING`).
@@ -360,7 +373,7 @@ Fungsi endpoint publik `getPublicConfig()` yang dipanggil oleh antarmuka browser
 - Satu pendengar global fase penangkapan: `window.addEventListener('keydown', handleGlobalEscapeKey, true);` dengan `document.activeElement.blur()` saat menutup lapisan teratas.
 - **`MODAL_ESC_REGISTRY` (LIFO)**: Wajib mencakup seluruh overlay/modal/drawer secara terurut termasuk modal baru v3.2 (`#collab-event-modal`, `#admin-collab-modal`, `#admin-kpi-export-modal`, konfirmasi admin/hapus, hangtag, modal admin shipping/bundle/variant/product, policy modal, added-to-cart, quick-buy, product-detail, size-guide, locale, return, order-tracker, wishlist, admin-login, search-overlay, cart-drawer, mobile-filter-drawer, mobile-nav-drawer, collections dropdown).
 
-### 3.3 Penyelarasan Storefront, Dual-View Routing, Admin PWA & Parity `MockDB` (v3.2)
+### 3.3 Runtime Pre-production Tanpa Mock
 1. **Dual-View Routing (`#linktree-view` vs Home `?view=home`) & SEO/GEO**:
    - Root (`/`) merender `#linktree-view` (kecuali terdapat parameter `?view=home`, `#home`, `?product=`, `?bundle=`, `?event=`, `?admin=1`). `?admin=1` membuka modal Login Admin secara langsung (pintu masuk Admin PWA).
    - `<head>` memuat `<link rel="manifest" href="admin-manifest.webmanifest">`, registrasi `sw.js` yang aman (dilewati pada domain `script.google.com` / `googleusercontent.com`), `updateDynamicOgAndSeoTags()`, Rich Schema.org JSON-LD `@graph` (`Organization`, `OnlineStore`, `WebSite`, `ItemList`, `Event`, `Product`), serta SheetJS CDN + fallback pure-JS SpreadsheetML `.xls`.
@@ -368,10 +381,10 @@ Fungsi endpoint publik `getPublicConfig()` yang dipanggil oleh antarmuka browser
    - `#floating-wa-cs-btn` & `#quick-account-fab` otomatis bergeser ke atas `#cookie-consent-banner` saat banner cookie tampil dan melayani konsultasi umum via `#wa-cs-dispatch-modal`; tombol Tanya CS per produk di Product Card, PDP, dan Quick-Buy membuka panel inline langsung di dalam modal produk (`#pdp-wa-cs-inline-panel` & `#qb-wa-cs-inline-panel`) dengan live variant sync dan pilihan agen CS aktif.
    - Checkout mendukung dropdown **38 provinsi Indonesia**, pengiriman **Jastip** (3 mode pembayaran `FULL_PREPAID`, `DP_50`, `SPLIT_RUNNER`), dan modal/banner konfirmasi WhatsApp anti-popup-blocker.
    - Seksi `#collab-events-section` + `#collab-event-modal` serta mesin promo masa depan (`BOGO`, `CHANNEL_EXCLUSIVE`, `SOCIAL_FOLLOW`, `FREE_SHIPPING`).
-3. **Konsol Admin 12-Tab, Print Classes & Parity Mode Pratinjau Lokal (`MockDB`)**:
+3. **Konsol Admin GAS dan perilaku fail-closed**:
    - Tombol "Install Aplikasi Admin" hanya muncul di header `#admin-view` dan `#admin-login-modal` (tanpa daftar bocoran PIN di `#admin-login-modal`).
    - Kelas cetak terpisah (`body.printing-hangtag`, `body.printing-kpi-report`, `body.printing-infographic`) mencegah halaman kosong saat mencetak.
-   - `MockDB` di `index.html` wajib menjaga 100% paritas dengan `setup.gs` dan `code.gs` (24 kolom `Orders`, 7 kolom `Coupons`, 3 bundle, `STAFF_ACCOUNTS_JSON`, `LINKS_PAGE_CONFIG_JSON`, `COLLAB_EVENTS_JSON`, `JASTIP_CONFIG_JSON`, `OG_*`, `province_analytics`, validasi kupon, restock batal, dan login multi-staff).
+   - Tidak ada `MockDB` di `index.html` atau `storefront.html`. Kegagalan `google.script.run` harus menghentikan alur dan menyampaikan error; `createOrder` ditolak selama `PREPRODUCTION_MODE` aktif.
 4. **Ekspor Handler & Validasi**:
    - Seluruh fungsi handler UI baru wajib diekspor pada `window.*` di bagian bawah `index.html`.
    - Sebelum menandai tugas selesai, verifikasi skrip dengan `node --check` dan pastikan tidak ada duplikasi `id="..."` di DOM.
@@ -386,7 +399,7 @@ Fungsi endpoint publik `getPublicConfig()` yang dipanggil oleh antarmuka browser
 ## 4. LARANGAN & DISIPLIN KODE
 
 1. **Dilarang Menulis Kode Separuh / Placeholder**: Seluruh file implementasi (`setup.gs`, `code.gs`, `index.html`) wajib 100% lengkap dan siap dijalankan tanpa `// TODO` atau komentar pemotong logika.
-2. **Dilarang Data Tiruan Statis di Tampilan Akhir**: Seluruh kartu produk, slide hero, tabel pesanan, dan grafik KPI wajib terikat ke konfigurasi `Settings` dan endpoint `google.script.run` (dengan `MockDB` hanya sebagai fallback lokal saat `google.script.run` tidak ada).
+2. **Dilarang Data Tiruan Statis di Tampilan Akhir**: Katalog, slide, pesanan, dan KPI hanya berasal dari Google Sheets melalui endpoint `google.script.run`. Tidak ada `MockDB` atau fallback lokal. Data lama hasil salin harus diverifikasi sebelum dianggap data resmi.
 3. **Kepatuhan Tanda Pisah (antislop R-02)**: Seluruh teks Bahasa Indonesia maupun Bahasa Inggris dalam UI, copywriting, kebijakan, seed data, dan dokumentasi dilarang menggunakan karakter *em dash* (U+2014). Gunakan titik dua (`:`), koma (`,`), atau tanda kurung (`()`).
 
 ---

@@ -253,6 +253,15 @@ function resolveDynamicOgMetadata_(params) {
 
   var brandName = settings['BRAND_NAME'] || 'croosfaithdevotion';
   var baseUrl = (settings['STORE_BASE_URL'] || 'https://croosfaithdevotion.com').replace(/\/+$/, '');
+  if (String(settings['PREPRODUCTION_MODE'] || 'TRUE').toUpperCase() !== 'FALSE') {
+    return {
+      title: brandName + ' | Pre-production',
+      description: 'Aplikasi croosfaithdevotion sedang dalam tahap pre-production dan belum menerima pesanan.',
+      image: baseUrl + '/logo.webp',
+      url: baseUrl + '/',
+      type: 'website'
+    };
+  }
   var ogTitle = settings['OG_TITLE'] || settings['SEO_TITLE'] || (brandName + ' | Modern Minimalist Fashion & Curated Apparel');
   var ogDesc = settings['OG_DESCRIPTION'] || settings['SEO_DESCRIPTION'] || 'Koleksi busana minimalis kontemporer bergaya galeri monokrom dengan material serat alami pilihan.';
   var ogImage = settings['OG_IMAGE_URL'] || (baseUrl + '/og-image.jpg');
@@ -408,9 +417,28 @@ function injectOgMetaTagsIntoHtml_(htmlStr, ogMeta) {
 function doGet(e) {
   var params = (e && e.parameter) ? e.parameter : {};
   var ogMeta = resolveDynamicOgMetadata_(params);
+  var runtimeSettings = {};
+  try { runtimeSettings = loadSettingsDictionary_(); } catch (settingsError) {}
+  var preproductionMode = String(runtimeSettings['PREPRODUCTION_MODE'] || 'TRUE').toUpperCase() !== 'FALSE';
+  if (preproductionMode && String(params.admin || '') !== '1') {
+    var statusHtml = '<!doctype html><html lang="id"><head><meta charset="utf-8">' +
+      '<meta name="viewport" content="width=device-width, initial-scale=1">' +
+      '<meta name="robots" content="noindex,nofollow"><title>' + escapeHtmlAttr_(ogMeta.title) + '</title>' +
+      '<meta name="description" content="' + escapeHtmlAttr_(ogMeta.description) + '">' +
+      '<meta property="og:image" content="' + escapeHtmlAttr_(ogMeta.image) + '">' +
+      '<style>body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:#111214;color:#f5f5f5;font:16px/1.6 Arial,sans-serif}.card{width:min(100%,520px);padding:40px 28px;text-align:center;border:1px solid #393a3e;border-radius:16px;background:#1b1c20}.logo{width:96px;height:96px;border-radius:50%;object-fit:cover}.status{margin:24px 0 8px;color:#e9d89b;font-size:12px;font-weight:bold;letter-spacing:.12em;text-transform:uppercase}p{color:#c2c3c8}a{display:inline-block;margin-top:14px;padding:12px 20px;border-radius:8px;background:#f5f5f5;color:#171719;font-weight:bold;text-decoration:none}:focus-visible{outline:2px solid #fff;outline-offset:3px}</style>' +
+      '</head><body><main class="card"><img class="logo" src="' + escapeHtmlAttr_(ogMeta.image) + '" alt="Logo croosfaithdevotion">' +
+      '<div class="status">Pre-production</div><h1>croosfaithdevotion</h1>' +
+      '<p>Aplikasi publik sedang disiapkan dan belum menerima pesanan. Akses operasional memerlukan akun admin.</p>' +
+      '<a href="?admin=1">Masuk konsol admin</a></main></body></html>';
+    return HtmlService.createHtmlOutput(statusHtml)
+      .setTitle(ogMeta.title)
+      .addMetaTag('viewport', 'width=device-width, initial-scale=1.0')
+      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  }
   var htmlOutput;
   try {
-    var template = HtmlService.createTemplateFromFile('index');
+    var template = HtmlService.createTemplateFromFile('storefront');
     template.serverOg = ogMeta;
     var rawHtml = template.evaluate().getContent();
     var injectedHtml = injectOgMetaTagsIntoHtml_(rawHtml, ogMeta);
@@ -423,7 +451,7 @@ function doGet(e) {
       '<meta property="og:image" content="' + escapeHtmlAttr_(ogMeta.image) + '">' +
       '</head><body>' +
       '<h2>croosfaithdevotion E-Commerce Engine</h2>' +
-      '<p>Gagal memuat file index.html: ' + escapeHtmlAttr_(err.toString()) + '</p>' +
+      '<p>Gagal memuat file storefront.html: ' + escapeHtmlAttr_(err.toString()) + '</p>' +
       '</body></html>'
     );
   }
@@ -551,7 +579,7 @@ function inferProvinceFromZone_(zone) {
  */
 function mapProvinceToZone_(province) {
   var p = String(province || '').trim().toLowerCase();
-  if (!p) return 'JABODETABEK';
+  if (!p) return '';
   if (p.indexOf('jakarta') > -1 || p === 'dki jakarta') return 'JABODETABEK';
   if (p.indexOf('jawa barat') > -1 || p.indexOf('banten') > -1) return 'JAWA_BARAT';
   if (p.indexOf('jawa tengah') > -1 || p.indexOf('yogyakarta') > -1 || p.indexOf('diy') > -1) return 'JAWA_TENGAH_DIY';
@@ -560,7 +588,7 @@ function mapProvinceToZone_(province) {
   if (p.indexOf('aceh') > -1 || p.indexOf('sumatera') > -1 || p.indexOf('riau') > -1 || p.indexOf('jambi') > -1 || p.indexOf('bengkulu') > -1 || p.indexOf('lampung') > -1 || p.indexOf('bangka') > -1) return 'SUMATERA';
   if (p.indexOf('kalimantan') > -1) return 'KALIMANTAN';
   if (p.indexOf('sulawesi') > -1 || p.indexOf('gorontalo') > -1 || p.indexOf('maluku') > -1 || p.indexOf('papua') > -1) return 'SULAWESI_MALUKU_PAPUA';
-  return 'JABODETABEK';
+  return '';
 }
 
 /**
@@ -568,23 +596,25 @@ function mapProvinceToZone_(province) {
  */
 function calculateJastipFee_(subtotalIDR, weightGram, isInternational, jastipCfg) {
   jastipCfg = jastipCfg || {};
-  var weightKg = Math.max(1, Math.ceil((parseFloat(weightGram) || 500) / 1000));
-  var baseFee = isInternational
-    ? (parseFloat(jastipCfg.intl_base_fee) || parseFloat(jastipCfg.base_fee) || 75000)
-    : (parseFloat(jastipCfg.base_fee) || 25000);
-  var feePct = parseFloat(jastipCfg.fee_pct) || 5;
-  var minFee = parseFloat(jastipCfg.min_fee) || 25000;
-  var maxFee = parseFloat(jastipCfg.max_fee) || 250000;
-  var perKg = isInternational
-    ? (parseFloat(jastipCfg.intl_per_kg) || parseFloat(jastipCfg.per_kg) || 95000)
-    : (parseFloat(jastipCfg.per_kg) || 15000);
-
+  var baseFee = parseFloat(isInternational ? jastipCfg.intl_base_fee : jastipCfg.base_fee);
+  var feePct = parseFloat(jastipCfg.fee_pct);
+  var minFee = parseFloat(jastipCfg.min_fee);
+  var maxFee = parseFloat(jastipCfg.max_fee);
+  var perKg = parseFloat(isInternational ? jastipCfg.intl_per_kg : jastipCfg.per_kg);
+  var parsedWeight = parseFloat(weightGram);
+  if (!Number.isFinite(parsedWeight) || parsedWeight <= 0 || ![baseFee, feePct, minFee, maxFee, perKg].every(function(value) {
+    return Number.isFinite(value) && value >= 0;
+  })) {
+    return { success: false, message: 'Tarif Jastip belum lengkap atau belum terverifikasi.' };
+  }
+  var weightKg = Math.max(1, Math.ceil(parsedWeight / 1000));
   var pctFee = Math.round((parseFloat(subtotalIDR) || 0) * (feePct / 100));
   var serviceFee = baseFee + pctFee;
   if (minFee > 0 && serviceFee < minFee) serviceFee = minFee;
   if (maxFee > 0 && serviceFee > maxFee) serviceFee = maxFee;
   var weightFee = weightKg * perKg;
   return {
+    success: true,
     totalCost: serviceFee + weightFee,
     serviceFee: serviceFee,
     weightFee: weightFee,
@@ -640,8 +670,8 @@ function buildPublicCsContacts_(dict) {
     }
   } catch (e) {}
 
-  if (contacts.length === 0) {
-    var fallbackWa = normalizePhoneNumber(dict['WA_NUMBER'] || '6281234567890');
+  if (contacts.length === 0 && normalizePhoneNumber(dict['WA_NUMBER'] || '')) {
+    var fallbackWa = normalizePhoneNumber(dict['WA_NUMBER'] || '');
     contacts.push({
       id: 'CS-DEFAULT',
       name: 'Concierge ' + (dict['BRAND_NAME'] || 'croosfaithdevotion'),
@@ -665,6 +695,7 @@ function getPublicConfig() {
 
     var publicKeys = [
       'BRAND_NAME',
+      'PREPRODUCTION_MODE',
       'WA_NUMBER',
       'CURRENCY_PREFIX',
       'DEFAULT_LANGUAGE',
@@ -825,7 +856,7 @@ function getProducts(filters) {
       var prodCreatedAt = row[COL_PRODUCTS.CREATED_AT];
       var prodNameEn = row[COL_PRODUCTS.NAME_EN] || prodName;
       var prodDescEn = row[COL_PRODUCTS.DESCRIPTION_EN] || prodDesc;
-      var weightGram = parseInt(row[COL_PRODUCTS.WEIGHT_GRAM], 10) || 300;
+      var weightGram = parseInt(row[COL_PRODUCTS.WEIGHT_GRAM], 10) || 0;
 
       var marketplaceLinks = {};
       try {
@@ -1081,7 +1112,7 @@ function getProductDetail(productId) {
           badge: row[COL_PRODUCTS.BADGE],
           description: row[COL_PRODUCTS.DESCRIPTION],
           description_en: row[COL_PRODUCTS.DESCRIPTION_EN] || row[COL_PRODUCTS.DESCRIPTION],
-          weight_gram: parseInt(row[COL_PRODUCTS.WEIGHT_GRAM], 10) || 300,
+          weight_gram: parseInt(row[COL_PRODUCTS.WEIGHT_GRAM], 10) || 0,
           marketplace_links: mp,
           marketplace_links_json: row[COL_PRODUCTS.MARKETPLACE_LINKS_JSON] || '{}',
           color_images: ci,
@@ -1486,6 +1517,11 @@ function createOrder(payload) {
       return { success: false, message: 'Struktur sheet transaksi belum lengkap' };
     }
 
+    var settings = loadSettingsDictionary_();
+    if (String(settings['PREPRODUCTION_MODE'] || 'TRUE').toUpperCase() !== 'FALSE') {
+      return { success: false, message: 'Checkout dinonaktifkan selama tahap pre-production.' };
+    }
+
     // Load authoritative product prices, categories, and weights
     var productRows = getSheetDisplayRows_(SHEET_NAMES.PRODUCTS);
     var productMap = {};
@@ -1497,7 +1533,7 @@ function createOrder(payload) {
         name_en: pRow[COL_PRODUCTS.NAME_EN] || pRow[COL_PRODUCTS.NAME],
         category: pRow[COL_PRODUCTS.CATEGORY] || '',
         base_price: parseFloat(pRow[COL_PRODUCTS.BASE_PRICE]) || 0,
-        weight_gram: parseInt(pRow[COL_PRODUCTS.WEIGHT_GRAM], 10) || 300
+        weight_gram: parseInt(pRow[COL_PRODUCTS.WEIGHT_GRAM], 10) || 0
       };
     }
 
@@ -1508,7 +1544,7 @@ function createOrder(payload) {
     var verifiedItems = [];
     var totalWeightGram = 0;
 
-    // Track simulated remaining stock per row in case the same SKU appears twice in payload.items
+    // Track reserved stock per row in case the same SKU appears twice in payload.items
     var rowStockTracker = {};
 
     for (var it = 0; it < items.length; it++) {
@@ -1557,13 +1593,17 @@ function createOrder(payload) {
         };
       }
 
+      if (!Number.isFinite(prodInfo.weight_gram) || prodInfo.weight_gram <= 0) {
+        return { success: false, message: 'Berat resmi produk ' + matchedPid + ' belum dikonfigurasi.' };
+      }
+
       rowStockTracker[foundRowIndex] = currentStock - requestedQty;
       stockDeductions.push({
         rowIndex: foundRowIndex,
         newStock: currentStock - requestedQty
       });
 
-      var itemWeight = prodInfo.weight_gram || 300;
+      var itemWeight = prodInfo.weight_gram;
       totalWeightGram += itemWeight * requestedQty;
 
       verifiedItems.push({
@@ -1639,7 +1679,6 @@ function createOrder(payload) {
     }
 
     // 2. Parse structured address & province, and validate shipping_cost server-side
-    var settings = loadSettingsDictionary_();
     var addressObj = {};
     if (payload.customer_address && typeof payload.customer_address === 'object') {
       addressObj = payload.customer_address;
@@ -1669,41 +1708,68 @@ function createOrder(payload) {
     }
 
     var shippingCost = 0;
-    var isPickup = shippingMethod.toLowerCase().indexOf('ambil di') > -1 || shippingMethod.toUpperCase() === 'STORE';
     var isJastip = payload.is_jastip === true || shippingMethod.toLowerCase().indexOf('jastip') > -1;
 
-    if (isPickup) {
-      shippingCost = 0;
-    } else if (isJastip) {
+    if (isJastip) {
       var jastipCfg = {};
       try {
         jastipCfg = JSON.parse(settings['JASTIP_CONFIG_JSON'] || '{}');
       } catch (e) {
         jastipCfg = {};
       }
+      var jastipEnabled = isIntl ? jastipCfg.intl_enabled === true : jastipCfg.domestic_enabled === true;
+      if (!jastipEnabled) return { success: false, message: 'Layanan Jastip belum dikonfigurasi untuk tujuan ini.' };
       var jastipCalc = calculateJastipFee_(verifiedSubtotal, totalWeightGram, isIntl, jastipCfg);
+      if (!jastipCalc.success) return { success: false, message: jastipCalc.message };
       shippingCost = jastipCalc.totalCost;
     } else {
-      var freeThreshold = parseFloat(settings['FREE_SHIPPING_THRESHOLD_IDR']) || 1500000;
-      var clientShipCost = Math.max(0, parseFloat(payload.shipping_cost) || 0);
-      var hasLiveCarrier = Boolean((settings['RAJAONGKIR_API_KEY'] || '').trim() || (settings['BITESHIP_API_KEY'] || '').trim());
-
-      var zoneMatrix = { zones: {} };
+      var zoneMatrix = {};
       try {
-        if (settings['SHIPPING_RATES_JSON']) zoneMatrix = JSON.parse(settings['SHIPPING_RATES_JSON']);
-      } catch (e) {}
-      var zoneKey = isIntl ? (zoneMatrix.zones[shippingZone] ? shippingZone : 'INTERNATIONAL_GLOBAL') : (zoneMatrix.zones[shippingZone] ? shippingZone : mapProvinceToZone_(customerProvince));
-      var zoneCfg = (zoneMatrix.zones && zoneMatrix.zones[zoneKey]) || (isIntl ? { flat: 350000, perKg: 200000 } : { flat: 15000, perKg: 10000 });
+        zoneMatrix = JSON.parse(settings['SHIPPING_RATES_JSON'] || '{}');
+      } catch (e) { zoneMatrix = {}; }
+      var zoneKey = String(payload.shipping_zone_key || (isIntl ? shippingZone : mapProvinceToZone_(customerProvince)) || '').trim();
+      var zoneCfg = zoneMatrix.zones && zoneMatrix.zones[zoneKey];
+      if (!payload.shipping_rate_id) {
+        var courierSettingKey = isIntl ? 'RAJAONGKIR_COURIERS_INTL' : 'RAJAONGKIR_COURIERS_DOMESTIC';
+        var courierRaw = String(settings[courierSettingKey] || settings['BITESHIP_COURIERS'] || '').toLowerCase();
+        var submittedCourier = String(payload.shipping_courier_id || '').toUpperCase();
+        var courierCode = submittedCourier.replace(/_(REG|EXP)$/, '').toLowerCase();
+        var configuredCourierCodes = courierRaw.split(/[:,]/).map(function(code) { return code.trim(); }).filter(Boolean);
+        if (!submittedCourier || configuredCourierCodes.indexOf(courierCode) === -1) {
+          return { success: false, message: 'Kurir yang dipilih belum terdaftar pada konfigurasi.' };
+        }
+      }
+      var flatRate = zoneCfg ? parseFloat(zoneCfg.flat) : NaN;
+      var perKgRate = zoneCfg ? parseFloat(zoneCfg.perKg) : NaN;
+      if (!zoneKey || !Number.isFinite(flatRate) || flatRate < 0 || !Number.isFinite(perKgRate) || perKgRate < 0) {
+        return { success: false, message: 'Tarif untuk zona tujuan belum dikonfigurasi.' };
+      }
       var weightKg = Math.max(1, Math.ceil(Math.max(200, totalWeightGram) / 1000));
-      var matrixCost = (parseFloat(zoneCfg.flat) || 15000) + Math.max(0, weightKg - 1) * (parseFloat(zoneCfg.perKg) || 10000);
+      var matrixCost = flatRate + Math.max(0, weightKg - 1) * perKgRate;
+      var freeThreshold = parseFloat(settings['FREE_SHIPPING_THRESHOLD_IDR']);
+      var isConfiguredFreeShipping = !isIntl && Number.isFinite(freeThreshold) && freeThreshold > 0 && verifiedSubtotal >= freeThreshold;
+      shippingCost = isConfiguredFreeShipping ? 0 : matrixCost;
 
-      if (!isIntl && verifiedSubtotal >= freeThreshold) {
-        var isNextDay = shippingMethod.toLowerCase().indexOf('yes') > -1 || shippingMethod.toLowerCase().indexOf('next day') > -1;
-        shippingCost = isNextDay ? Math.max(15000, clientShipCost) : 0;
-      } else if (hasLiveCarrier && clientShipCost > 0) {
-        shippingCost = clientShipCost;
-      } else {
-        shippingCost = clientShipCost >= matrixCost ? clientShipCost : matrixCost;
+      if (payload.shipping_rate_id) {
+        var liveQuote = calculateLiveShippingRates({
+          destinationType: isIntl ? 'international' : 'domestic',
+          destinationId: payload.shipping_destination_id || '',
+          destinationPostalCode: payload.shipping_postal_code || '',
+          countryCode: payload.country_code || (isIntl ? '' : 'ID'),
+          province: customerProvince,
+          weightGram: totalWeightGram,
+          subtotalIDR: verifiedSubtotal,
+          items: verifiedItems,
+          providerPref: 'AUTO'
+        });
+        var selectedRate = liveQuote && liveQuote.success && Array.isArray(liveQuote.rates)
+          ? liveQuote.rates.find(function(rate) { return String(rate.id) === String(payload.shipping_rate_id); })
+          : null;
+        if (!selectedRate) return { success: false, message: 'Tarif live sudah tidak tersedia. Hitung ulang sebelum membuat pesanan.' };
+        shippingCost = Number(selectedRate.effectiveCostIDR !== undefined ? selectedRate.effectiveCostIDR : selectedRate.costIDR);
+        if (!Number.isFinite(shippingCost) || shippingCost < 0) {
+          return { success: false, message: 'Tarif live dari provider tidak valid.' };
+        }
       }
     }
 
@@ -2098,19 +2164,7 @@ function uploadPaymentProof(invoiceNo, base64Data, mimeType, fileName, whatsappN
         message: 'Bukti pembayaran berhasil diunggah. Tim admin akan segera memverifikasi pembayaran Anda.'
       };
     } else {
-      var simulatedUrl = 'https://drive.google.com/file/d/simulated_' + cleanInv + '/view';
-      ordersSheet.getRange(targetRowIndex, COL_ORDERS.PAYMENT_PROOF_URL + 1).setValue(simulatedUrl);
-      ordersSheet.getRange(targetRowIndex, COL_ORDERS.STATUS + 1).setValue('Bukti Diupload');
-      SpreadsheetApp.flush();
-
-      return {
-        success: true,
-        fileId: 'simulated_' + cleanInv,
-        url: simulatedUrl,
-        proof_url: simulatedUrl,
-        status: 'Bukti Diupload',
-        message: 'Bukti pembayaran tercatat (Mode Simulasi).'
-      };
+      return { success: false, message: 'Google Drive tidak tersedia; bukti pembayaran belum disimpan.' };
     }
   } catch (err) {
     return {
@@ -2186,16 +2240,7 @@ function uploadProductImage(base64Data, mimeType, fileName, productId, colorLabe
         message: 'Foto berhasil diunggah ke Google Drive (' + folderName + ').'
       };
     } else {
-      var simId = 'sim_prod_' + (productId || 'PRD') + '_' + new Date().getTime();
-      var simUrl = 'https://lh3.googleusercontent.com/d/' + simId + '=w1000';
-      return {
-        success: true,
-        fileId: simId,
-        imageUrl: simUrl,
-        thumbnailUrl: simUrl,
-        driveViewUrl: 'https://drive.google.com/file/d/' + simId + '/view',
-        message: 'Foto tercatat (Mode Simulasi).'
-      };
+      return { success: false, message: 'Google Drive tidak tersedia; foto produk belum disimpan.' };
     }
   } catch (err) {
     return {
@@ -2304,7 +2349,7 @@ function logEvent(eventName, eventData) {
 // ================================================================================
 
 /**
- * Searches shipping destinations across RajaOngkir Komerce or Biteship API with safe matrix fallback.
+ * Searches shipping destinations across RajaOngkir Komerce or Biteship using live provider data only.
  */
 function searchShippingDestination(query, destinationType, providerPref) {
   try {
@@ -2368,7 +2413,7 @@ function searchShippingDestination(query, destinationType, providerPref) {
       }
     }
 
-    var canUseBiteship = (providerPref === 'BITESHIP' || providerPref === 'AUTO') && biteshipKey !== '';
+    var canUseBiteship = (providerPref === 'BITESHIP' || providerPref === 'AUTO') && biteshipKey !== '' && Boolean((settings['BITESHIP_ORIGIN_POSTAL_CODE'] || '').trim()) && Boolean((settings['BITESHIP_COURIERS'] || '').trim());
     if (canUseBiteship && typeof UrlFetchApp !== 'undefined') {
       try {
         var countryFilter = destinationType === 'international' ? 'ALL' : 'ID';
@@ -2409,68 +2454,7 @@ function searchShippingDestination(query, destinationType, providerPref) {
       }
     }
 
-    var matrixDestinations = [];
-    if (destinationType === 'international') {
-      var intlCatalog = [
-        { id: 'SG', label: 'Singapura (Singapore)', postalCode: '048581', countryCode: 'SG' },
-        { id: 'MY', label: 'Malaysia (Kuala Lumpur)', postalCode: '50088', countryCode: 'MY' },
-        { id: 'AU', label: 'Australia (Sydney, NSW)', postalCode: '2000', countryCode: 'AU' },
-        { id: 'JP', label: 'Jepang (Tokyo)', postalCode: '100-0001', countryCode: 'JP' },
-        { id: 'US', label: 'Amerika Serikat (California / New York)', postalCode: '90001', countryCode: 'US' },
-        { id: 'GB', label: 'Inggris Raya (London)', postalCode: 'EC1A 1BB', countryCode: 'GB' },
-        { id: 'AE', label: 'Uni Emirat Arab (Dubai)', postalCode: '00000', countryCode: 'AE' },
-        { id: 'DE', label: 'Jerman (Berlin)', postalCode: '10115', countryCode: 'DE' }
-      ];
-
-      for (var k = 0; k < intlCatalog.length; k++) {
-        var itl = intlCatalog[k];
-        if (itl.label.toLowerCase().indexOf(query.toLowerCase()) > -1 || itl.countryCode.toLowerCase().indexOf(query.toLowerCase()) > -1) {
-          matrixDestinations.push({
-            id: itl.id,
-            label: itl.label,
-            postalCode: itl.postalCode,
-            countryCode: itl.countryCode,
-            provider: 'MATRIX'
-          });
-        }
-      }
-    } else {
-      var domCatalog = [
-        { id: '17470', label: 'Jakarta Selatan, DKI Jakarta', postalCode: '12190', countryCode: 'ID' },
-        { id: '17460', label: 'Jakarta Pusat, DKI Jakarta', postalCode: '10110', countryCode: 'ID' },
-        { id: '17450', label: 'Jakarta Barat, DKI Jakarta', postalCode: '11470', countryCode: 'ID' },
-        { id: '17480', label: 'Jakarta Timur, DKI Jakarta', postalCode: '13330', countryCode: 'ID' },
-        { id: '17490', label: 'Jakarta Utara, DKI Jakarta', postalCode: '14240', countryCode: 'ID' },
-        { id: '17500', label: 'Kota Bandung, Jawa Barat', postalCode: '40111', countryCode: 'ID' },
-        { id: '17600', label: 'Kota Surabaya, Jawa Timur', postalCode: '60111', countryCode: 'ID' },
-        { id: '17700', label: 'Kota Semarang, Jawa Tengah', postalCode: '50111', countryCode: 'ID' },
-        { id: '17800', label: 'Kota Yogyakarta, DI Yogyakarta', postalCode: '55111', countryCode: 'ID' },
-        { id: '17900', label: 'Kota Medan, Sumatera Utara', postalCode: '20111', countryCode: 'ID' },
-        { id: '18000', label: 'Kota Denpasar, Bali', postalCode: '80111', countryCode: 'ID' },
-        { id: '18100', label: 'Kota Makassar, Sulawesi Selatan', postalCode: '90111', countryCode: 'ID' },
-        { id: '18200', label: 'Kota Palembang, Sumatera Selatan', postalCode: '30111', countryCode: 'ID' },
-        { id: '18300', label: 'Kota Balikpapan, Kalimantan Timur', postalCode: '76111', countryCode: 'ID' }
-      ];
-
-      for (var d = 0; d < domCatalog.length; d++) {
-        var ctd = domCatalog[d];
-        if (ctd.label.toLowerCase().indexOf(query.toLowerCase()) > -1 || ctd.postalCode.indexOf(query) > -1) {
-          matrixDestinations.push({
-            id: ctd.id,
-            label: ctd.label,
-            postalCode: ctd.postalCode,
-            countryCode: ctd.countryCode,
-            provider: 'MATRIX'
-          });
-        }
-      }
-    }
-
-    return {
-      success: true,
-      provider: 'MATRIX',
-      destinations: matrixDestinations
-    };
+    return { success: false, provider: 'NONE', message: 'Layanan pencarian tujuan belum tersedia; tidak ada destinasi contoh.', destinations: [] };
   } catch (err) {
     return {
       success: false,
@@ -2481,7 +2465,7 @@ function searchShippingDestination(query, destinationType, providerPref) {
 }
 
 /**
- * Calculates live shipping rates using RajaOngkir, Biteship, or Matrix fallback.
+ * Calculates live shipping rates using configured RajaOngkir or Biteship providers.
  * Applies domestic Free Shipping threshold rules cleanly.
  */
 function calculateLiveShippingRates(payload) {
@@ -2491,7 +2475,10 @@ function calculateLiveShippingRates(payload) {
     var destinationId = payload.destinationId || '';
     var destinationPostalCode = payload.destinationPostalCode || '';
     var countryCode = payload.countryCode || (destinationType === 'international' ? 'SG' : 'ID');
-    var weightGram = Math.max(200, parseInt(payload.weightGram, 10) || 500);
+    var weightGram = parseInt(payload.weightGram, 10);
+    if (!Number.isFinite(weightGram) || weightGram <= 0) {
+      return { success: false, source: 'NONE', message: 'Berat produk resmi diperlukan untuk menghitung ongkir.', rates: [] };
+    }
     var subtotalIDR = parseFloat(payload.subtotalIDR) || 0;
     var providerPref = payload.providerPref || 'AUTO';
     var items = payload.items || [];
@@ -2500,22 +2487,24 @@ function calculateLiveShippingRates(payload) {
     var rajaKey = (settings['RAJAONGKIR_API_KEY'] || '').trim();
     var biteshipKey = (settings['BITESHIP_API_KEY'] || '').trim();
     var globalPref = settings['SHIPPING_PROVIDER'] || 'AUTO';
-    var freeThreshold = parseFloat(settings['FREE_SHIPPING_THRESHOLD_IDR']) || 500000;
+    var freeThreshold = parseFloat(settings['FREE_SHIPPING_THRESHOLD_IDR']);
 
     if (providerPref === 'AUTO') {
       providerPref = globalPref;
     }
 
     var isDomestic = destinationType !== 'international' && (countryCode === 'ID' || !countryCode);
-    var isFreeShipping = isDomestic && (subtotalIDR >= freeThreshold);
+    var isFreeShipping = isDomestic && Number.isFinite(freeThreshold) && freeThreshold > 0 && subtotalIDR >= freeThreshold;
 
-    var canUseRaja = (providerPref === 'RAJAONGKIR' || providerPref === 'AUTO') && rajaKey !== '' && destinationId !== '';
+    var rajaOriginConfigured = Boolean((settings['RAJAONGKIR_ORIGIN_ID'] || '').trim());
+    var rajaCouriersConfigured = Boolean((settings[destinationType === 'international' ? 'RAJAONGKIR_COURIERS_INTL' : 'RAJAONGKIR_COURIERS_DOMESTIC'] || '').trim());
+    var canUseRaja = (providerPref === 'RAJAONGKIR' || providerPref === 'AUTO') && rajaKey !== '' && destinationId !== '' && rajaOriginConfigured && rajaCouriersConfigured;
     if (canUseRaja && typeof UrlFetchApp !== 'undefined') {
       try {
-        var originId = settings['RAJAONGKIR_ORIGIN_ID'] || '17470';
+        var originId = settings['RAJAONGKIR_ORIGIN_ID'] || '';
         var couriers = isDomestic
-          ? (settings['RAJAONGKIR_COURIERS_DOMESTIC'] || 'jne:sicepat:jnt:pos:tiki:anteraja')
-          : (settings['RAJAONGKIR_COURIERS_INTL'] || 'pos:jne:tiki');
+          ? (settings['RAJAONGKIR_COURIERS_DOMESTIC'] || '')
+          : (settings['RAJAONGKIR_COURIERS_INTL'] || '');
 
         var calcUrl = isDomestic
           ? 'https://rajaongkir.komerce.id/api/v1/calculate/domestic-cost'
@@ -2590,36 +2579,36 @@ function calculateLiveShippingRates(payload) {
       }
     }
 
-    var canUseBiteship = (providerPref === 'BITESHIP' || providerPref === 'AUTO') && biteshipKey !== '';
+    var canUseBiteship = (providerPref === 'BITESHIP' || providerPref === 'AUTO') && biteshipKey !== '' && Boolean((settings['BITESHIP_ORIGIN_POSTAL_CODE'] || '').trim()) && Boolean((settings['BITESHIP_COURIERS'] || '').trim());
     if (canUseBiteship && typeof UrlFetchApp !== 'undefined') {
       try {
-        var biteOriginPostal = settings['BITESHIP_ORIGIN_POSTAL_CODE'] || '12190';
-        var biteCouriers = settings['BITESHIP_COURIERS'] || 'jne,jnt,sicepat,paxel,anteraja,pos,dhl,tlx,rayspeed';
+        var biteOriginPostal = settings['BITESHIP_ORIGIN_POSTAL_CODE'] || '';
+        var biteCouriers = settings['BITESHIP_COURIERS'] || '';
 
         var biteItems = [];
         if (items && items.length > 0) {
           for (var itm = 0; itm < items.length; itm++) {
             var it = items[itm];
+            var itemPrice = parseFloat(it.price);
+            var itemQuantity = parseInt(it.quantity, 10);
+            var itemWeight = parseInt(it.weight_gram, 10);
+            if (!Number.isFinite(itemPrice) || itemPrice <= 0 || !Number.isFinite(itemQuantity) || itemQuantity <= 0 || !Number.isFinite(itemWeight) || itemWeight <= 0) {
+              return { success: false, source: 'BITESHIP', message: 'Data harga, jumlah, dan berat produk resmi diperlukan untuk meminta quote.', rates: [] };
+            }
             biteItems.push({
               name: it.name_en || it.name || 'Fashion Apparel',
               description: 'Apparel Garment',
-              value: parseFloat(it.price) || 100000,
-              quantity: parseInt(it.quantity, 10) || 1,
-              weight: parseInt(it.weight_gram, 10) || 300
+              value: itemPrice,
+              quantity: itemQuantity,
+              weight: itemWeight
             });
           }
         } else {
-          biteItems.push({
-            name: 'Fashion Garment',
-            description: 'Apparel Garment',
-            value: subtotalIDR || 100000,
-            quantity: 1,
-            weight: weightGram
-          });
+          return { success: false, source: 'BITESHIP', message: 'Item dan nilai pesanan diperlukan untuk meminta quote.', rates: [] };
         }
 
         var biteBody = {
-          origin_postal_code: parseInt(biteOriginPostal, 10) || 12190,
+          origin_postal_code: parseInt(biteOriginPostal, 10),
           couriers: biteCouriers,
           items: biteItems
         };
@@ -2676,170 +2665,41 @@ function calculateLiveShippingRates(payload) {
       }
     }
 
-    var matrixRatesJson = settings['SHIPPING_RATES_JSON'] || '';
-    var zoneMatrix = null;
-    try {
-      if (matrixRatesJson) zoneMatrix = JSON.parse(matrixRatesJson);
-    } catch (e) {
-      zoneMatrix = null;
-    }
-
-    if (!zoneMatrix || !zoneMatrix.zones) {
-      zoneMatrix = {
-        zones: {
-          JABODETABEK: { flat: 15000, perKg: 10000 },
-          JAWA_BALI: { flat: 25000, perKg: 15000 },
-          LUAR_JAWA: { flat: 45000, perKg: 25000 },
-          INTERNATIONAL_SEA: { flat: 150000, perKg: 80000 },
-          INTERNATIONAL_GLOBAL: { flat: 350000, perKg: 200000 }
-        }
-      };
-    }
-
-    var weightKg = Math.max(1, Math.ceil(weightGram / 1000));
-    var matrixRates = [];
-
-    if (destinationType === 'international') {
-      var isSea = ['SG', 'MY', 'TH', 'VN', 'PH'].indexOf(countryCode.toUpperCase()) > -1;
-      var intlCfg = isSea ? zoneMatrix.zones.INTERNATIONAL_SEA : zoneMatrix.zones.INTERNATIONAL_GLOBAL;
-      var baseIntlCost = (intlCfg.flat || 200000) + Math.max(0, weightKg - 1) * (intlCfg.perKg || 100000);
-
-      matrixRates = [
-        {
-          id: 'mat_intl_ems',
-          courierCode: 'POS_EMS',
-          courierName: 'Pos Indonesia Express Mail Service (EMS)',
-          serviceName: 'Express Air Mail',
-          etd: isSea ? '3-5 Hari Kerja' : '5-8 Hari Kerja',
-          costIDR: baseIntlCost,
-          effectiveCostIDR: baseIntlCost,
-          isFreeShipping: false,
-          provider: 'MATRIX'
-        },
-        {
-          id: 'mat_intl_aramex',
-          courierCode: 'ARAMEX',
-          courierName: 'Aramex International Priority',
-          serviceName: 'Priority Express',
-          etd: isSea ? '2-4 Hari Kerja' : '4-7 Hari Kerja',
-          costIDR: baseIntlCost + 50000,
-          effectiveCostIDR: baseIntlCost + 50000,
-          isFreeShipping: false,
-          provider: 'MATRIX'
-        },
-        {
-          id: 'mat_intl_dhl',
-          courierCode: 'DHL',
-          courierName: 'DHL Express Worldwide',
-          serviceName: 'Worldwide Express Air',
-          etd: isSea ? '2-3 Hari Kerja' : '3-5 Hari Kerja',
-          costIDR: baseIntlCost + 150000,
-          effectiveCostIDR: baseIntlCost + 150000,
-          isFreeShipping: false,
-          provider: 'MATRIX'
-        }
-      ];
-    } else {
-      var domZoneKey = payload.province ? mapProvinceToZone_(payload.province) : 'JABODETABEK';
-      if (destinationId === '18000' || destinationId === '17500' || destinationId === '17600' || destinationId === '17700' || destinationId === '17800') {
-        domZoneKey = 'JAWA_BALI';
-      } else if (destinationId === '17900' || destinationId === '18100' || destinationId === '18200' || destinationId === '18300') {
-        domZoneKey = 'LUAR_JAWA';
-      }
-      var domCfg = (zoneMatrix.zones && zoneMatrix.zones[domZoneKey]) || zoneMatrix.zones.JABODETABEK || { flat: 15000, perKg: 10000 };
-
-      var baseDomCost = (domCfg.flat || 15000) + Math.max(0, weightKg - 1) * (domCfg.perKg || 10000);
-
-      matrixRates = [
-        {
-          id: 'mat_dom_jne_reg',
-          courierCode: 'JNE',
-          courierName: 'JNE Express',
-          serviceName: 'Reguler (REG)',
-          etd: '2-3 Hari Kerja',
-          costIDR: baseDomCost,
-          effectiveCostIDR: isFreeShipping ? 0 : baseDomCost,
-          isFreeShipping: isFreeShipping,
-          provider: 'MATRIX'
-        },
-        {
-          id: 'mat_dom_sicepat_reg',
-          courierCode: 'SICEPAT',
-          courierName: 'SiCepat Ekspres',
-          serviceName: 'SiUntung Reguler',
-          etd: '2-3 Hari Kerja',
-          costIDR: baseDomCost,
-          effectiveCostIDR: isFreeShipping ? 0 : baseDomCost,
-          isFreeShipping: isFreeShipping,
-          provider: 'MATRIX'
-        },
-        {
-          id: 'mat_dom_jnt_ez',
-          courierCode: 'JNT',
-          courierName: 'J&T Express',
-          serviceName: 'EZ Reguler',
-          etd: '2-3 Hari Kerja',
-          costIDR: baseDomCost,
-          effectiveCostIDR: isFreeShipping ? 0 : baseDomCost,
-          isFreeShipping: isFreeShipping,
-          provider: 'MATRIX'
-        },
-        {
-          id: 'mat_dom_jne_yes',
-          courierCode: 'JNE',
-          courierName: 'JNE Express',
-          serviceName: 'Yakin Esok Sampai (YES)',
-          etd: '1 Hari Kerja (Next Day)',
-          costIDR: baseDomCost + 15000,
-          effectiveCostIDR: isFreeShipping ? 15000 : (baseDomCost + 15000),
-          isFreeShipping: isFreeShipping,
-          provider: 'MATRIX'
-        },
-        {
-          id: 'mat_dom_store_pickup',
-          courierCode: 'STORE',
-          courierName: 'croosfaithdevotion Studio Pickup',
-          serviceName: 'Ambil di Studio Langsung',
-          etd: 'Jam Kerja Studio (10.00-20.00)',
-          costIDR: 0,
-          effectiveCostIDR: 0,
-          isFreeShipping: true,
-          provider: 'MATRIX'
-        }
-      ];
-    }
-
-    // Append Jastip (Personal Shopper) rate option when enabled in JASTIP_CONFIG_JSON
+    var configuredRates = [];
     try {
       var jastipCfg = JSON.parse(settings['JASTIP_CONFIG_JSON'] || '{}');
-      var jEnabled = destinationType === 'international' ? (jastipCfg.intl_enabled !== false) : (jastipCfg.domestic_enabled !== false);
+      var jEnabled = destinationType === 'international' ? jastipCfg.intl_enabled === true : jastipCfg.domestic_enabled === true;
       if (jEnabled) {
         var jFee = calculateJastipFee_(subtotalIDR, weightGram, destinationType === 'international', jastipCfg);
-        matrixRates.push({
-          id: 'jastip_' + (destinationType === 'international' ? 'intl' : 'dom'),
-          courierCode: 'JASTIP',
-          courierName: 'croosfaithdevotion Jastip Runner',
-          serviceName: destinationType === 'international' ? 'Jastip Handcarry Internasional' : 'Jastip Runner Domestik',
-          etd: jastipCfg.batch_note || 'Batch Rabu & Sabtu',
-          costIDR: jFee.totalCost,
-          effectiveCostIDR: jFee.totalCost,
-          serviceFeeIDR: jFee.serviceFee,
-          weightFeeIDR: jFee.weightFee,
-          paymentModes: jastipCfg.payment_modes || ['FULL_PREPAID', 'DP_50', 'SPLIT_RUNNER'],
-          isJastip: true,
-          isFreeShipping: false,
-          provider: 'JASTIP'
-        });
+        if (jFee.success) {
+          configuredRates.push({
+            id: 'jastip_' + (destinationType === 'international' ? 'intl' : 'dom'),
+            courierCode: 'JASTIP',
+            courierName: 'croosfaithdevotion Jastip',
+            serviceName: destinationType === 'international' ? 'Jastip Internasional' : 'Jastip Domestik',
+            etd: destinationType === 'international' ? (jastipCfg.batch_note_en || '') : (jastipCfg.batch_note || ''),
+            costIDR: jFee.totalCost,
+            effectiveCostIDR: jFee.totalCost,
+            serviceFeeIDR: jFee.serviceFee,
+            weightFeeIDR: jFee.weightFee,
+            paymentModes: Array.isArray(jastipCfg.payment_modes) ? jastipCfg.payment_modes : [],
+            isJastip: true,
+            isFreeShipping: false,
+            provider: 'CONFIGURED'
+          });
+        }
       }
     } catch (eJastip) {}
 
     return {
-      success: true,
-      source: 'MATRIX',
-      fallbackReason: 'Menggunakan perhitungan matriks zona internal toko.',
-      isFreeShipping: isFreeShipping,
+      success: configuredRates.length > 0,
+      source: configuredRates.length > 0 ? 'CONFIGURED' : 'NONE',
+      message: configuredRates.length > 0
+        ? ''
+        : 'Tarif kurir belum tersedia. Konfigurasikan provider aktif; sistem tidak membuat estimasi tarif.',
+      isFreeShipping: false,
       weightGram: weightGram,
-      rates: matrixRates
+      rates: configuredRates
     };
   } catch (err) {
     return {
@@ -2874,13 +2734,7 @@ function testShippingProvider(provider, role, sessionToken) {
       }
 
       if (typeof UrlFetchApp === 'undefined') {
-        return {
-          success: true,
-          provider: 'RAJAONGKIR',
-          statusCode: 200,
-          latencyMs: 120,
-          message: 'Koneksi RajaOngkir Komerce tervalidasi (Mode Simulasi).'
-        };
+        return { success: false, provider: 'RAJAONGKIR', message: 'Layanan HTTP tidak tersedia; koneksi provider belum diuji.' };
       }
 
       var startRaja = new Date().getTime();
@@ -2919,13 +2773,7 @@ function testShippingProvider(provider, role, sessionToken) {
       }
 
       if (typeof UrlFetchApp === 'undefined') {
-        return {
-          success: true,
-          provider: 'BITESHIP',
-          statusCode: 200,
-          latencyMs: 140,
-          message: 'Koneksi Biteship API tervalidasi (Mode Simulasi).'
-        };
+        return { success: false, provider: 'BITESHIP', message: 'Layanan HTTP tidak tersedia; koneksi provider belum diuji.' };
       }
 
       var startBite = new Date().getTime();
@@ -3913,7 +3761,7 @@ function addProduct(productData, role, sessionToken) {
       timestamp,
       productData.name_en || productData.name,
       productData.description_en || productData.description || '',
-      parseInt(productData.weight_gram, 10) || 300,
+      parseInt(productData.weight_gram, 10) || 0,
       mpJson,
       colorImagesJson,
       parseFloat(productData.compare_at_price) || 0,
@@ -3980,7 +3828,7 @@ function updateProduct(productData, role, sessionToken) {
     if (productData.image_url !== undefined) sheet.getRange(targetRowIdx, COL_PRODUCTS.IMAGE_URL + 1).setValue(productData.image_url);
     if (productData.name_en !== undefined) sheet.getRange(targetRowIdx, COL_PRODUCTS.NAME_EN + 1).setValue(productData.name_en);
     if (productData.description_en !== undefined) sheet.getRange(targetRowIdx, COL_PRODUCTS.DESCRIPTION_EN + 1).setValue(productData.description_en);
-    if (productData.weight_gram !== undefined) sheet.getRange(targetRowIdx, COL_PRODUCTS.WEIGHT_GRAM + 1).setValue(parseInt(productData.weight_gram, 10) || 300);
+    if (productData.weight_gram !== undefined) sheet.getRange(targetRowIdx, COL_PRODUCTS.WEIGHT_GRAM + 1).setValue(parseInt(productData.weight_gram, 10) || 0);
     if (productData.marketplace_links !== undefined || productData.marketplace_links_json !== undefined) {
       var mpJson = typeof productData.marketplace_links === 'object'
         ? JSON.stringify(productData.marketplace_links)
@@ -4785,18 +4633,7 @@ function uploadBundleImage(base64Data, mimeType, fileName, campaignId, role, ses
         message: 'Foto sampul paket bundle berhasil diunggah ke Google Drive.'
       };
     } else {
-      fileId = 'sim_bundle_' + new Date().getTime();
-      directImageUrl = 'https://lh3.googleusercontent.com/d/' + fileId + '=w1000';
-      directThumbUrl = directImageUrl;
-
-      return {
-        success: true,
-        fileId: fileId,
-        imageUrl: directImageUrl,
-        thumbnailUrl: directThumbUrl,
-        driveViewUrl: directImageUrl,
-        message: 'Simulasi unggah foto sampul bundle berhasil.'
-      };
+      return { success: false, message: 'Google Drive tidak tersedia; foto bundle belum disimpan.' };
     }
   } catch (err) {
     return { success: false, message: 'Gagal mengunggah foto bundle: ' + err.toString() };
@@ -5792,7 +5629,7 @@ function uploadHeroImage(base64Data, mimeType, fileName, role, skipOverwriteMain
 /**
  * Initializes all 10 required database sheets, verifies/appends headers,
  * synchronizes missing columns at the rightmost position without data loss,
- * and executes idempotent seeding.
+ * and adds neutral, missing pre-production settings without altering existing rows.
  */
 function setupDatabase_() {
   var ss = getSpreadsheet_();
@@ -5862,1932 +5699,61 @@ function setupDatabase_() {
 }
 
 /**
- * Seeds all 19 products, 73 variants, 2 bundles, coupons, and v2.0 Settings idempotently.
+ * Adds only neutral missing pre-production settings; never creates sample business records.
  */
 function seedDatabase_() {
   var ss = getSpreadsheet_();
   if (!ss) return { success: false, message: 'Spreadsheet tidak dapat diakses' };
-
-  var results = {
-    settingsAdded: 0,
-    productsAdded: 0,
-    variantsAdded: 0,
-    campaignsAdded: 0,
-    couponsAdded: 0,
-    customersAdded: 0,
-    ordersAdded: 0,
-    returnsAdded: 0,
-    auditLogsAdded: 0,
-    eventLogsAdded: 0
-  };
-
-  var now = getTimestamp_();
-
-  // A. Settings v2.0 including RajaOngkir, Biteship, and Drive Product images
   var settingsSheet = ss.getSheetByName(SHEET_NAMES.SETTINGS);
-  if (settingsSheet) {
-    var existingKeys = getExistingColumnValues_(settingsSheet, 0);
-
-    var defaultSettings = [
-      { key: 'BRAND_NAME', value: 'croosfaithdevotion', description: 'Nama resmi toko dan brand' },
-      { key: 'WA_NUMBER', value: '6281234567890', description: 'Nomor WhatsApp resmi pemesanan' },
-      { key: 'CURRENCY_PREFIX', value: 'Rp ', description: 'Format prefiks mata uang dasar' },
-      { key: 'DEFAULT_LANGUAGE', value: 'id', description: 'Bahasa default antarmuka (id / en)' },
-      { key: 'DEFAULT_CURRENCY', value: 'IDR', description: 'Mata uang default dasar' },
-      { key: 'CURRENCY_AUTO_SYNC', value: 'TRUE', description: 'Sakelar sinkronisasi nilai tukar valas' },
-      { key: 'CURRENCY_RATES_JSON', value: '{"IDR":1,"USD":0.000063,"EUR":0.000058,"SGD":0.000085,"MYR":0.00028,"JPY":0.0098,"GBP":0.000050,"AUD":0.000096}', description: 'Nilai tukar 8 valuta dunia' },
-      { key: 'FREE_SHIPPING_THRESHOLD_IDR', value: '1500000', description: 'Ambang gratis ongkir domestik (Rp 1.500.000)' },
-      { key: 'SHIPPING_RATES_JSON', value: JSON.stringify({
-        zones: {
-          JABODETABEK: { flat: 15000, perKg: 10000, label_id: 'Jabodetabek', label_en: 'Greater Jakarta', group: 'DOMESTIC' },
-          JAWA_BARAT: { flat: 20000, perKg: 12000, label_id: 'Jawa Barat & Banten', label_en: 'West Java & Banten', group: 'DOMESTIC' },
-          JAWA_TENGAH_DIY: { flat: 22000, perKg: 13000, label_id: 'Jawa Tengah & DIY', label_en: 'Central Java & Yogyakarta', group: 'DOMESTIC' },
-          JAWA_TIMUR: { flat: 25000, perKg: 15000, label_id: 'Jawa Timur', label_en: 'East Java', group: 'DOMESTIC' },
-          BALI_NTB_NTT: { flat: 35000, perKg: 20000, label_id: 'Bali, NTB & NTT', label_en: 'Bali & Nusa Tenggara', group: 'DOMESTIC' },
-          SUMATERA: { flat: 40000, perKg: 22000, label_id: 'Sumatera', label_en: 'Sumatra', group: 'DOMESTIC' },
-          KALIMANTAN: { flat: 45000, perKg: 25000, label_id: 'Kalimantan', label_en: 'Kalimantan / Borneo', group: 'DOMESTIC' },
-          SULAWESI_MALUKU_PAPUA: { flat: 55000, perKg: 30000, label_id: 'Sulawesi, Maluku & Papua', label_en: 'Eastern Indonesia', group: 'DOMESTIC' },
-          JAWA_BALI: { flat: 25000, perKg: 15000, label_id: 'Jawa & Bali (Reguler)', label_en: 'Java & Bali (Standard)', group: 'DOMESTIC' },
-          LUAR_JAWA: { flat: 45000, perKg: 25000, label_id: 'Luar Jawa (Reguler)', label_en: 'Outer Islands (Standard)', group: 'DOMESTIC' },
-          SINGAPORE: { flat: 120000, perKg: 70000, label_id: 'Singapura', label_en: 'Singapore', group: 'INTERNATIONAL' },
-          MALAYSIA: { flat: 130000, perKg: 75000, label_id: 'Malaysia', label_en: 'Malaysia', group: 'INTERNATIONAL' },
-          SOUTHEAST_ASIA: { flat: 180000, perKg: 95000, label_id: 'Asia Tenggara (TH/PH/VN)', label_en: 'Southeast Asia (TH/PH/VN)', group: 'INTERNATIONAL' },
-          EAST_ASIA: { flat: 250000, perKg: 130000, label_id: 'Asia Timur (JP/KR/TW/HK)', label_en: 'East Asia (JP/KR/TW/HK)', group: 'INTERNATIONAL' },
-          AUSTRALIA_NZ: { flat: 280000, perKg: 150000, label_id: 'Australia & Selandia Baru', label_en: 'Australia & New Zealand', group: 'INTERNATIONAL' },
-          EUROPE: { flat: 320000, perKg: 180000, label_id: 'Eropa (UK/DE/FR/NL)', label_en: 'Europe (UK/DE/FR/NL)', group: 'INTERNATIONAL' },
-          NORTH_AMERICA: { flat: 350000, perKg: 200000, label_id: 'Amerika Utara (US/CA)', label_en: 'North America (US/CA)', group: 'INTERNATIONAL' },
-          REST_OF_WORLD: { flat: 400000, perKg: 250000, label_id: 'Seluruh Dunia Lainnya', label_en: 'Rest of the World', group: 'INTERNATIONAL' },
-          INTERNATIONAL_SEA: { flat: 150000, perKg: 80000, label_id: 'Asia Tenggara (Ekspres)', label_en: 'Southeast Asia Express', group: 'INTERNATIONAL' },
-          INTERNATIONAL_GLOBAL: { flat: 350000, perKg: 200000, label_id: 'Internasional Global', label_en: 'Global International', group: 'INTERNATIONAL' }
-        }
-      }), description: 'Matriks tarif ongkos kirim lengkap 8 zona domestik dan 8 zona internasional' },
-      { key: 'MARKETPLACE_LINKS_JSON', value: '{"shopee":"","tokopedia":"","tiktokshop":""}', description: 'Tautan resmi e-commerce eksternal' },
-      { key: 'SOCIAL_LINKS_JSON', value: '{"instagram":"","tiktok":"","facebook":"","youtube":"","pinterest":"","whatsapp":"https://wa.me/6281234567890"}', description: 'Tautan saluran media sosial' },
-      { key: 'STORE_BASE_URL', value: 'https://croosfaithdevotion.com', description: 'URL basis publikasi toko' },
-      { key: 'SEO_TITLE', value: 'croosfaithdevotion - Modern Minimalist Fashion & Curated Apparel', description: 'Judul global SEO' },
-      { key: 'SEO_DESCRIPTION', value: 'croosfaithdevotion menghadirkan koleksi busana minimalis kontemporer berkualitas tinggi dengan kurasi bahan premium, potongan presisi, dan pengiriman ke seluruh dunia.', description: 'Deskripsi global SEO' },
-      { key: 'SEO_KEYWORDS', value: 'fashion minimalis, apparel indonesia, croosfaithdevotion, baju pria wanita, jaket premium, outerwear, belanja baju online', description: 'Kata kunci global SEO' },
-      { key: 'GA4_MEASUREMENT_ID', value: 'G-XXXXXXXXXX', description: 'ID Google Analytics 4' },
-      { key: 'GOOGLE_ADS_ID', value: 'AW-XXXXXXXXXX', description: 'ID Google Ads Remarketing' },
-      { key: 'GOOGLE_ADS_CONVERSION_LABEL', value: 'XXXXXXXXXXXXX', description: 'Label konversi Google Ads' },
-      { key: 'GTM_ID', value: 'GTM-XXXXXXX', description: 'ID Wadah Google Tag Manager' },
-      { key: 'META_PIXEL_ID', value: '123456789012345', description: 'ID Meta / Facebook Pixel' },
-      { key: 'TIKTOK_PIXEL_ID', value: 'CXXXXXXXXXXXXXXXXX', description: 'ID TikTok Pixel' },
-      { key: 'PIN_SUPER_ADMIN', value: '', description: 'PIN Super Admin wajib diatur sebelum login pertama (RAHASIA)' },
-      { key: 'PIN_STORE_MANAGER', value: '', description: 'PIN cadangan Store Manager opsional (RAHASIA)' },
-      { key: 'PIN_CUSTOMER_SERVICE', value: '', description: 'PIN cadangan Customer Service opsional (RAHASIA)' },
-      { key: 'DRIVE_FOLDER_NAME', value: 'CROOSFAITHDEVOTION_PAYMENTS', description: 'Nama folder Google Drive bukti bayar' },
-      { key: 'DRIVE_PRODUCTS_FOLDER_NAME', value: 'CROOSFAITHDEVOTION_PRODUCTS', description: 'Nama folder Google Drive penampung foto produk & varian warna' },
-      {
-        key: 'SHIPPING_METHODS',
-        value: JSON.stringify([
-          { id: 'REG', name: 'Reguler (JNE/J&T)', note: 'Ongkir dihitung otomatis berdasarkan zona/kurir' },
-          { id: 'EXP', name: 'Express (SiCepat/Paxel)', note: 'Ongkir dihitung otomatis berdasarkan zona/kurir' },
-          { id: 'STORE', name: 'Ambil di Toko', note: 'Bebas biaya ongkos kirim' }
-        ]),
-        description: 'Daftar metode ekspedisi pengiriman bawaan'
-      },
-      { key: 'SHIPPING_PROVIDER', value: 'AUTO', description: 'Mode integrasi ongkir: AUTO, MATRIX, RAJAONGKIR, BITESHIP' },
-      { key: 'RAJAONGKIR_API_KEY', value: '', description: 'Kunci API RajaOngkir Komerce v2 (RAHASIA)' },
-      { key: 'RAJAONGKIR_ORIGIN_ID', value: '17470', description: 'ID Lokasi Asal Toko di RajaOngkir Komerce (default Jakarta Selatan)' },
-      { key: 'RAJAONGKIR_COURIERS_DOMESTIC', value: 'jne:sicepat:jnt:pos:tiki:anteraja', description: 'Daftar kode kurir domestik RajaOngkir Komerce' },
-      { key: 'RAJAONGKIR_COURIERS_INTL', value: 'pos:jne:tiki', description: 'Daftar kode kurir internasional RajaOngkir Komerce' },
-      { key: 'BITESHIP_API_KEY', value: '', description: 'Kunci API Biteship v1 (RAHASIA)' },
-      { key: 'BITESHIP_ORIGIN_POSTAL_CODE', value: '12190', description: 'Kode Pos Asal Toko untuk Biteship (default Jakarta Selatan 12190)' },
-      { key: 'BITESHIP_COURIERS', value: 'jne,jnt,sicepat,paxel,anteraja,pos,dhl,tlx,rayspeed', description: 'Daftar kode kurir Biteship' },
-      {
-        key: 'HERO_SLIDES_JSON',
-        value: JSON.stringify([
-          {
-            id: 'SLIDE-001',
-            title: 'SILUET MONOKROM ATELIER 2026',
-            title_en: 'ATELIER MONOCHROME ARCHIVE 2026',
-            subtitle: 'Koleksi busana kontemporer berpotongan presisi dengan material serat alami pilihan.',
-            subtitle_en: 'Precision-tailored contemporary apparel crafted from curated natural fibres.',
-            cta_label: 'Jelajahi Katalog',
-            cta_label_en: 'Explore Catalog',
-            cta_action: 'tab:all',
-            image_url: 'https://images.unsplash.com/photo-1613915617430-8ab0fd7c6baf?auto=format&fit=crop&w=1400&q=80',
-            is_active: true
-          },
-          {
-            id: 'SLIDE-002',
-            title: 'KURASI PENAWARAN MUSIMAN',
-            title_en: 'SEASONAL ARCHIVE REDUCTIONS',
-            subtitle: 'Potongan harga khusus untuk artikel pilihan Outerwear, Tops, Bottoms, dan Footwear.',
-            subtitle_en: 'Selected price reductions across signature Outerwear, Tops, Bottoms, and Footwear.',
-            cta_label: 'Lihat Penawaran',
-            cta_label_en: 'Shop Discount',
-            cta_action: 'tab:discount',
-            image_url: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1400&q=80',
-            is_active: true
-          },
-          {
-            id: 'SLIDE-003',
-            title: 'SET PADANAN BUNDLE TERKURASI',
-            title_en: 'CURATED OUTFIT BUNDLES',
-            subtitle: 'Kombinasi setelan siap pakai dengan harga paket lebih hemat dan pengiriman ke seluruh dunia.',
-            subtitle_en: 'Ready-to-wear monochrome pairings with bundled savings and worldwide dispatch.',
-            cta_label: 'Lihat Set Bundle',
-            cta_label_en: 'View Bundles',
-            cta_action: 'tab:bundles',
-            image_url: 'https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=1400&q=80',
-            is_active: true
-          }
-        ]),
-        description: 'Daftar slide carousel editorial hero beranda dalam format JSON array'
-      },
-      {
-        key: 'ORDER_NOTICE_TEXT',
-        value: 'Pesanan terkonfirmasi sebelum 15.00 WIB diproses dan dikirim di hari yang sama (Senin - Sabtu).\nToleransi ukuran jahitan 1 - 2 cm dari tabel panduan ukuran akibat proses potong & cuci bahan alami.\nKemiripan warna foto dan produk asli 95% tergantung kalibrasi layar perangkat Anda.\nGaransi tukar ukuran berlaku 3 hari setelah barang diterima selama hangtag masih utuh & belum dicuci.\nWajib menyertakan video unboxing utuh tanpa jeda untuk klaim cacat produksi atau ketidaksesuaian pesanan.',
-        description: 'Poin PERHATIKAN SEBELUM ORDER pada halaman detail produk (Bahasa Indonesia)'
-      },
-      {
-        key: 'ORDER_NOTICE_TEXT_EN',
-        value: 'Orders confirmed before 15:00 WIB (UTC+7) are dispatched on the same working day (Monday - Saturday).\nAllow a 1 - 2 cm garment measurement tolerance due to natural fibre cutting and pre-wash finishing.\nActual color accuracy is 95% depending on individual screen brightness and calibration.\n3-day size exchange applies upon delivery provided hangtags remain attached and the garment is unworn.\nPlease record a continuous unboxing video to process any quality or fulfillment claim.',
-        description: 'Points for PLEASE READ BEFORE ORDERING on product detail modal (English)'
-      },
-      { key: 'HERO_BADGE', value: 'Koleksi Esensial 2026 : Volume I', description: 'Teks badge editorial seksi Hero Lookbook (Bahasa Indonesia)' },
-      { key: 'HERO_BADGE_EN', value: 'Essential Collection 2026 : Volume I', description: 'Teks badge editorial seksi Hero Lookbook (English)' },
-      { key: 'HERO_TITLE', value: 'Siluet Minimalis,<br>Presisi Material Abadi.', description: 'Judul utama headline Hero Lookbook (Bahasa Indonesia)' },
-      { key: 'HERO_TITLE_EN', value: 'Minimalist Silhouette,<br>Timeless Precision Materials.', description: 'Judul utama headline Hero Lookbook (English)' },
-      { key: 'HERO_DESC', value: 'Koleksi busana kontemporer berpotongan terstruktur untuk kenyamanan mobilitas harian dan keanggunan formal. Dirancang dengan serat pilihan berkualitas tinggi dan jahitan halus presisi.', description: 'Paragraf deskripsi Hero Lookbook (Bahasa Indonesia)' },
-      { key: 'HERO_DESC_EN', value: 'Contemporary structured apparel curated for everyday mobility and formal poise. Crafted with premium natural fibres and refined tailoring.', description: 'Paragraf deskripsi Hero Lookbook (English)' },
-      { key: 'HERO_IMAGE_URL', value: 'https://images.unsplash.com/photo-1613915617430-8ab0fd7c6baf?auto=format&fit=crop&w=1000&q=80', description: 'URL foto utama Hero Lookbook (dapat diunggah langsung ke Google Drive via admin)' },
-      { key: 'HERO_CAPTION_TITLE', value: 'Atelier Lookbook 2026', description: 'Judul kartu caption foto Hero Lookbook (Bahasa Indonesia)' },
-      { key: 'HERO_CAPTION_TITLE_EN', value: 'Atelier Lookbook 2026', description: 'Judul kartu caption foto Hero Lookbook (English)' },
-      { key: 'HERO_CAPTION_DESC', value: 'Dirancang di Jakarta, dikirimkan dengan cermat ke seluruh dunia.', description: 'Deskripsi kartu caption foto Hero Lookbook (Bahasa Indonesia)' },
-      { key: 'HERO_CAPTION_DESC_EN', value: 'Crafted in Jakarta, meticulously dispatched worldwide.', description: 'Deskripsi kartu caption foto Hero Lookbook (English)' },
-      { key: 'HERO_CTA_EXPLORE', value: 'Jelajahi Katalog', description: 'Label tombol CTA jelajah katalog Hero (Bahasa Indonesia)' },
-      { key: 'HERO_CTA_EXPLORE_EN', value: 'Explore Catalog', description: 'Label tombol CTA jelajah katalog Hero (English)' },
-      { key: 'HERO_CTA_GUIDE', value: 'Panduan Ukuran (XS - 5XL)', description: 'Label tombol CTA panduan ukuran Hero (Bahasa Indonesia)' },
-      { key: 'HERO_CTA_GUIDE_EN', value: 'Size Guide (XS - 5XL)', description: 'Label tombol CTA panduan ukuran Hero (English)' },
-      { key: 'ANNOUNCEMENT_TAG', value: 'Koleksi Musim Terbatas', description: 'Tag headline pada bilah pengumuman atas (Bahasa Indonesia)' },
-      { key: 'ANNOUNCEMENT_TAG_EN', value: 'Limited Season Drop', description: 'Tag headline pada bilah pengumuman atas (English)' },
-      { key: 'ANNOUNCEMENT_TITLE', value: 'Potongan Spesial Flash Sale Berlangsung', description: 'Judul promo banner bilah pengumuman atas (Bahasa Indonesia)' },
-      { key: 'ANNOUNCEMENT_TITLE_EN', value: 'Special Flash Sale Curation Now Live', description: 'Judul promo banner bilah pengumuman atas (English)' },
-      { key: 'ATELIER_ADDRESS', value: 'Atelier Studio: Jl. Senopati No. 42, Kebayoran Baru, Jakarta Selatan 12190', description: 'Alamat fisik studio atelier pada footer dan faktur' },
-      { key: 'CUSTOMER_CARE_HOURS', value: 'Senin - Sabtu: 09.00 - 18.00 WIB', description: 'Jam operasional layanan pelanggan (Bahasa Indonesia)' },
-      { key: 'CUSTOMER_CARE_HOURS_EN', value: 'Monday - Saturday: 09.00 - 18.00 WIB (UTC+7)', description: 'Jam operasional layanan pelanggan (English)' },
-      { key: 'CUSTOMER_CARE_EMAIL', value: '', description: 'Email resmi concierge atelier' },
-      { key: 'FOOTER_ABOUT_TEXT', value: 'Studio busana kontemporer independen yang berdedikasi pada siluet minimalis, presisi material abadi, dan keanggunan berkarakter.', description: 'Narasi ringkas tentang brand croosfaithdevotion pada footer (Bahasa Indonesia)' },
-      { key: 'FOOTER_ABOUT_TEXT_EN', value: 'Independent contemporary apparel studio dedicated to structured silhouettes, timeless textile precision, and quiet poise.', description: 'Narasi ringkas tentang brand croosfaithdevotion pada footer (English)' },
-      {
-        key: 'VALUE_PROPOSITIONS_JSON',
-        value: JSON.stringify([
-          { key: 'shipping', title: 'Pengiriman Seluruh Dunia', title_en: 'Worldwide Dispatch', desc: 'Layanan kurir domestik tercepat dan ekspres internasional tepercaya ke 50+ negara.', desc_en: 'Fast domestic logistics and trusted express worldwide delivery to 50+ destinations.' },
-          { key: 'material', title: 'Bahan Serat Alami Pilihan', title_en: 'Curated Natural Fibres', desc: 'Wol terstruktur, linen murni bernapas, katun combed premium, dan kulit sintetis ramah lingkungan.', desc_en: 'Structured wool, breathable pure linen, premium combed cotton, and sustainable trims.' },
-          { key: 'exchange', title: 'Garansi Tukar Ukuran 3 Hari', title_en: '3-Day Size Exchange Guarantee', desc: 'Ketidaksesuaian ukuran pakaian dapat ditukarkan dengan cepat melalui studio atelier kami.', desc_en: 'Effortless and prompt size exchanges handled directly through our atelier studio.' },
-          { key: 'service', title: 'Layanan Personal Atelier', title_en: 'Dedicated Atelier Concierge', desc: 'Konsultasi gaya, rekomendasi ukuran, dan pelacakan langsung via WhatsApp resmi.', desc_en: 'Styling advice, size recommendations, and real-time tracking via official WhatsApp.' }
-        ]),
-        description: 'Konfigurasi 4 kartu keunggulan atelier (Trust Bar) dwibahasa'
-      },
-      {
-        key: 'LINKS_PAGE_CONFIG_JSON',
-        value: JSON.stringify({
-          title: 'croosfaithdevotion Studio Atelier',
-          bio: 'Siluet Minimalis Kontemporer & Kurasi Busana Jakarta. Kirim Seluruh Dunia.',
-          bio_en: 'Contemporary Minimalist Silhouettes & Jakarta Apparel Curation. Worldwide Dispatch.',
-          avatar_url: 'logo.svg',
-          youtube_embed_url: '',
-          dock_title: 'Kurasi Bundle Pilihan',
-          dock_title_en: 'Curated Outfit Bundles',
-          buttons: [
-            { id: 'BTN-01', label: 'Katalog Resmi & Belanja Langsung', label_en: 'Official Storefront & Shop Direct', subtitle: 'Harga Website Lebih Hemat + Promo Eksklusif', subtitle_en: 'Direct Web Pricing + Exclusive Offers', url: '?view=home', icon: 'store', is_active: true },
-            { id: 'BTN-02', label: 'Konsultasi Ukuran & Order via WhatsApp CS', label_en: 'Sizing Advice & Order via WhatsApp CS', subtitle: 'Respon cepat Senin - Sabtu 09.00 - 18.00 WIB', subtitle_en: 'Fast response Mon - Sat 09.00 - 18.00 WIB', url: 'wa_cs', icon: 'whatsapp', is_active: true },
-            { id: 'BTN-03', label: 'Penawaran Eksklusif & Bundle Capsule', label_en: 'Exclusive Offers & Capsule Bundles', subtitle: 'Gunakan kode WEBONLY15 khusus Linktree & Website', subtitle_en: 'Use code WEBONLY15 for Linktree & Website', url: '?view=home#bundles', icon: 'sparkles', is_active: true },
-            { id: 'BTN-04', label: 'croosfaithdevotion Official Shopee', label_en: 'croosfaithdevotion Official Shopee', subtitle: 'Official Store Indonesia', subtitle_en: 'Official Indonesia Marketplace', url: '', icon: 'bag', is_active: false },
-            { id: 'BTN-05', label: 'croosfaithdevotion Official Tokopedia', label_en: 'croosfaithdevotion Official Tokopedia', subtitle: 'Official Store Indonesia', subtitle_en: 'Official Indonesia Marketplace', url: '', icon: 'bag', is_active: false },
-            { id: 'BTN-06', label: 'Lacak Pesanan & Upload Bukti Bayar', label_en: 'Track Order & Upload Payment Proof', subtitle: 'Cek status pengiriman JNE / SiCepat / J&T / Jastip', subtitle_en: 'Track JNE / SiCepat / J&T / Jastip shipments', url: '?view=home#tracker', icon: 'truck', is_active: true }
-          ]
-        }),
-        description: 'Konfigurasi halaman bio link Linktree croosfaithdevotion (dikelola Super Admin)'
-      },
-      { key: 'WA_CS_HOME_TEMPLATE', value: 'Halo CS croosfaithdevotion ({cs_name}), saya ingin berkonsultasi mengenai koleksi busana, panduan ukuran, atau pemesanan di {store_url}.', description: 'Template pesan WhatsApp CS dari halaman utama / Linktree (Bahasa Indonesia)' },
-      { key: 'WA_CS_HOME_TEMPLATE_EN', value: 'Hello croosfaithdevotion CS ({cs_name}), I would like to inquire about your apparel collection, sizing guide, or placing an order from {store_url}.', description: 'Template pesan WhatsApp CS dari halaman utama / Linktree (English)' },
-      { key: 'WA_CS_PRODUCT_TEMPLATE', value: 'Halo CS croosfaithdevotion ({cs_name}), saya tertarik dengan produk:\n- Nama: {product_name} ({product_id})\n- Varian: {color} / Ukuran {size} (SKU: {sku})\n- Harga: {price}\n- Tautan: {product_url}\nApakah stoknya tersedia dan cocok untuk ukuran saya?', description: 'Template pesan WhatsApp CS per produk (Bahasa Indonesia)' },
-      { key: 'WA_CS_PRODUCT_TEMPLATE_EN', value: 'Hello croosfaithdevotion CS ({cs_name}), I am interested in this item:\n- Item: {product_name} ({product_id})\n- Variant: {color} / Size {size} (SKU: {sku})\n- Price: {price}\n- Link: {product_url}\nCould you confirm availability and sizing advice?', description: 'Template pesan WhatsApp CS per produk (English)' },
-      {
-        key: 'COLLAB_EVENTS_JSON',
-        value: JSON.stringify([
-          {
-            id: 'EVT-001',
-            title: 'croosfaithdevotion x Senopati Architectural Guild: Vol. I',
-            title_en: 'croosfaithdevotion x Senopati Architectural Guild: Vol. I',
-            subtitle: 'Instalasi Ruang Monokrom & Kapsul Outerwear Musim Ini',
-            subtitle_en: 'Monochrome Spatial Installation & Seasonal Outerwear Capsule',
-            date_label: '01 Des - 31 Des 2026',
-            date_label_en: 'Dec 01 - Dec 31, 2026',
-            location: 'Senopati Gallery Space, Jakarta Selatan',
-            description: 'Kolaborasi lintas disiplin bersama arsitek ruang Jakarta yang memadukan potongan mantel wol terstruktur dengan estetika beton brutalist dan kain alami.',
-            description_en: 'Cross-disciplinary collaboration with Jakarta spatial architects pairing structured wool tailoring with brutalist concrete geometry and natural textiles.',
-            cover_image_url: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=80',
-            gallery_urls: [
-              'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1000&q=80',
-              'https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=1000&q=80',
-              'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=1000&q=80'
-            ],
-            linked_product_ids: ['PRD-001', 'PRD-003', 'PRD-006'],
-            status: 'ongoing'
-          },
-          {
-            id: 'EVT-002',
-            title: 'Atelier Textile Lab x Kemang Craft Collective',
-            title_en: 'Atelier Textile Lab x Kemang Craft Collective',
-            subtitle: 'Pameran Tenun Linen Tropis & Pewarnaan Mineral',
-            subtitle_en: 'Tropical Linen Loom Showcase & Mineral Dye Study',
-            date_label: '15 Jan - 28 Feb 2027',
-            date_label_en: 'Jan 15 - Feb 28, 2027',
-            location: 'Kemang Pop-Up Atelier, Jakarta Selatan',
-            description: 'Eksplorasi serat linen Eropa berpadu pewarnaan mineral abu arang serta sesi fitting khusus pelanggan untuk ukuran XS hingga 5XL.',
-            description_en: 'Exploring European flax linen blended with mineral charcoal dyeing plus private fitting sessions across sizes XS to 5XL.',
-            cover_image_url: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1200&q=80',
-            gallery_urls: [
-              'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1000&q=80',
-              'https://images.unsplash.com/photo-1603252109303-2751441dd157?auto=format&fit=crop&w=1000&q=80'
-            ],
-            linked_product_ids: ['PRD-002', 'PRD-005', 'PRD-012'],
-            status: 'upcoming'
-          },
-          {
-            id: 'EVT-003',
-            title: 'Jakarta Streetwear Nocturne 2026',
-            title_en: 'Jakarta Streetwear Nocturne 2026',
-            subtitle: 'Arsip Showcase Malam & Kapsul Denim Selvedge',
-            subtitle_en: 'Nocturnal Showcase Archive & Selvedge Denim Capsule',
-            date_label: '10 Okt - 25 Okt 2026',
-            date_label_en: 'Oct 10 - Oct 25, 2026',
-            location: 'M Bloc Creative Hall, Jakarta Selatan',
-            description: 'Dokumentasi peragaan malam perdana croosfaithdevotion yang menampilkan jaket bomber, denim selvedge 14 oz, dan alas kaki kulit full-grain.',
-            description_en: 'Archive of croosfaithdevotion inaugural nocturnal presentation spotlighting matte bomber outerwear, 14 oz selvedge denim, and full-grain leather footwear.',
-            cover_image_url: 'https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=1200&q=80',
-            gallery_urls: [
-              'https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=1000&q=80',
-              'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=1000&q=80',
-              'https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=1000&q=80'
-            ],
-            linked_product_ids: ['PRD-010', 'PRD-007', 'PRD-004'],
-            status: 'archive'
-          }
-        ]),
-        description: 'Daftar event kolaborasi editorial Monochrome Gallery (ongoing, upcoming, archive)'
-      },
-      {
-        key: 'STAFF_ACCOUNTS_JSON',
-        value: '[]',
-        description: 'Akun staf harus dibuat dan diberi PIN unik oleh Super Admin setelah inisialisasi (RAHASIA)'
-      },
-      {
-        key: 'JASTIP_CONFIG_JSON',
-        value: JSON.stringify({
-          domestic_enabled: true,
-          intl_enabled: true,
-          base_fee: 25000,
-          fee_pct: 5,
-          min_fee: 25000,
-          max_fee: 250000,
-          per_kg: 15000,
-          intl_base_fee: 75000,
-          intl_per_kg: 95000,
-          payment_modes: ['FULL_PREPAID', 'DP_50', 'SPLIT_RUNNER'],
-          batch_note: 'Batch Jastip berangkat setiap Rabu & Sabtu dari Jakarta Atelier.',
-          batch_note_en: 'Personal shopper (Jastip) dispatch runs every Wednesday & Saturday from Jakarta Atelier.'
-        }),
-        description: 'Konfigurasi tarif dan mode pembayaran layanan Titip Belanja (Jastip) Domestik & Internasional'
-      },
-      { key: 'OG_TITLE', value: 'croosfaithdevotion | Modern Minimalist Fashion & Curated Apparel', description: 'Judul OpenGraph default untuk pratinjau tautan WhatsApp & media sosial' },
-      { key: 'OG_DESCRIPTION', value: 'Koleksi busana minimalis kontemporer bergaya galeri monokrom dengan material serat alami pilihan dan pengiriman ke seluruh dunia.', description: 'Deskripsi OpenGraph default untuk pratinjau tautan media sosial' },
-      { key: 'OG_IMAGE_URL', value: 'https://croosfaithdevotion.com/og-image.jpg', description: 'URL gambar banner OpenGraph default (1200x630 px)' },
-      { key: 'PRODUCT_OG_OVERRIDES_JSON', value: '{}', description: 'Override metadata OpenGraph per ID produk dalam format JSON object' }
-    ];
-
-    for (var s = 0; s < defaultSettings.length; s++) {
-      var item = defaultSettings[s];
-      if (existingKeys.indexOf(item.key) === -1) {
-        settingsSheet.appendRow([item.key, item.value, item.description]);
-        results.settingsAdded++;
-      }
+  if (!settingsSheet) return { success: false, message: 'Sheet Settings tidak tersedia' };
+  var existingKeys = getExistingColumnValues_(settingsSheet, 0);
+  var neutralSettings = [
+    ['BRAND_NAME', 'croosfaithdevotion', 'Nama brand'],
+    ['PREPRODUCTION_MODE', 'TRUE', 'Transaksi dinonaktifkan sampai konfigurasi dan UAT disetujui'],
+    ['WA_NUMBER', '', 'Nomor WhatsApp resmi; isi sebelum checkout diaktifkan'],
+    ['CURRENCY_PREFIX', 'Rp ', 'Prefiks mata uang'],
+    ['DEFAULT_LANGUAGE', 'id', 'Bahasa antarmuka default'],
+    ['DEFAULT_CURRENCY', 'IDR', 'Mata uang default'],
+    ['CURRENCY_AUTO_SYNC', 'FALSE', 'Aktifkan setelah sumber kurs diverifikasi'],
+    ['CURRENCY_RATES_JSON', '{"IDR":1}', 'Kurs dikonfigurasi setelah sumber data diverifikasi'],
+    ['FREE_SHIPPING_THRESHOLD_IDR', '', 'Ambang gratis ongkir ditetapkan setelah kebijakan disahkan'],
+    ['SHIPPING_RATES_JSON', '{"zones":{}}', 'Tarif kirim belum dikonfigurasi'],
+    ['MARKETPLACE_LINKS_JSON', '{"shopee":"","tokopedia":"","tiktokshop":""}', 'Tautan marketplace resmi'],
+    ['SOCIAL_LINKS_JSON', '{"instagram":"","tiktok":"","facebook":"","youtube":"","pinterest":"","whatsapp":""}', 'Tautan sosial resmi'],
+    ['STORE_BASE_URL', 'https://croosfaithdevotion.com', 'URL domain resmi'],
+    ['SEO_TITLE', 'croosfaithdevotion | Pre-production', 'Judul sampai storefront siap'],
+    ['SEO_DESCRIPTION', 'Storefront croosfaithdevotion sedang disiapkan.', 'Deskripsi pre-production'],
+    ['SEO_KEYWORDS', 'croosfaithdevotion', 'Kata kunci brand'],
+    ['PIN_SUPER_ADMIN', '', 'Wajib diatur oleh pemilik sebelum login pertama'],
+    ['PIN_STORE_MANAGER', '', 'Opsional; atur setelah akun resmi disetujui'],
+    ['PIN_CUSTOMER_SERVICE', '', 'Opsional; atur setelah akun resmi disetujui'],
+    ['STAFF_ACCOUNTS_JSON', '[]', 'Akun staff resmi; jangan gunakan data contoh'],
+    ['DRIVE_FOLDER_NAME', 'CROOSFAITHDEVOTION_PAYMENTS', 'Folder Drive bukti pembayaran'],
+    ['DRIVE_PRODUCTS_FOLDER_NAME', 'CROOSFAITHDEVOTION_PRODUCTS', 'Folder Drive aset produk'],
+    ['HERO_SLIDES_JSON', '[]', 'Konten hero resmi'],
+    ['COLLAB_EVENTS_JSON', '[]', 'Event resmi'],
+    ['JASTIP_CONFIG_JSON', '{"enabled":false,"domestic_enabled":false,"intl_enabled":false,"payment_modes":[]}', 'Nonaktif sampai kebijakan dan tarif disahkan'],
+    ['OG_TITLE', 'croosfaithdevotion | Pre-production', 'Judul pratinjau sosial'],
+    ['OG_DESCRIPTION', 'Storefront croosfaithdevotion sedang disiapkan.', 'Deskripsi pratinjau sosial'],
+    ['OG_IMAGE_URL', 'https://croosfaithdevotion.com/logo.webp', 'Gambar pratinjau sosial brand'],
+    ['PRODUCT_OG_OVERRIDES_JSON', '{}', 'Override sosial per produk resmi']
+  ];
+  var added = 0;
+  for (var i = 0; i < neutralSettings.length; i++) {
+    var item = neutralSettings[i];
+    if (existingKeys.indexOf(item[0]) === -1) {
+      settingsSheet.appendRow(item);
+      existingKeys.push(item[0]);
+      added++;
     }
   }
-
-  // B. Products & Variants (19 Products, 73 Variants from catalog-v2.json)
-  var productsSheet = ss.getSheetByName(SHEET_NAMES.PRODUCTS);
-  var variantsSheet = ss.getSheetByName(SHEET_NAMES.VARIANTS);
-
-  if (productsSheet && variantsSheet) {
-    var existingProductIds = getExistingColumnValues_(productsSheet, 0);
-    var existingVariantIds = getExistingColumnValues_(variantsSheet, 0);
-
-    var canonicalProducts = [
-  {
-    "id": "PRD-001",
-    "name": "Mantel Wol Terstruktur Atelier",
-    "name_en": "Atelier Structured Wool Coat",
-    "category": "Outerwear",
-    "base_price": 1250000,
-    "compare_at_price": 1590000,
-    "badge": "Best Seller",
-    "description": "Mantel wol potongan terstruktur dengan kerah takik lebar, ikat pinggang senada, dan lapisan furing satin halus untuk kenyamanan maksimal.",
-    "description_en": "Structured wool-blend coat tailored with wide notch lapels, a matching waist tie belt, and smooth satin lining for elevated layering.",
-    "weight_gram": 920,
-    "image_url": "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=800&q=80",
-    "created_at": "2026-11-01 10:00:00",
-    "marketplace_links": {},
-    "variants": [
-      {
-        "variant_id": "VAR-0001",
-        "product_id": "PRD-001",
-        "sku": "COAT-CML-S",
-        "color": "Camel Hangat",
-        "color_en": "Warm Camel",
-        "size": "S",
-        "stock": 8
-      },
-      {
-        "variant_id": "VAR-0002",
-        "product_id": "PRD-001",
-        "sku": "COAT-CML-M",
-        "color": "Camel Hangat",
-        "color_en": "Warm Camel",
-        "size": "M",
-        "stock": 14
-      },
-      {
-        "variant_id": "VAR-0003",
-        "product_id": "PRD-001",
-        "sku": "COAT-CML-L",
-        "color": "Camel Hangat",
-        "color_en": "Warm Camel",
-        "size": "L",
-        "stock": 4
-      },
-      {
-        "variant_id": "VAR-0004",
-        "product_id": "PRD-001",
-        "sku": "COAT-BLK-M",
-        "color": "Hitam Arang",
-        "color_en": "Charcoal Black",
-        "size": "M",
-        "stock": 9
-      },
-      {
-        "variant_id": "VAR-0005",
-        "product_id": "PRD-001",
-        "sku": "COAT-BLK-XL",
-        "color": "Hitam Arang",
-        "color_en": "Charcoal Black",
-        "size": "XL",
-        "stock": 6
-      },
-      { "variant_id": "VAR-0074", "product_id": "PRD-001", "sku": "COAT-CML-XS", "color": "Camel Hangat", "color_en": "Warm Camel", "size": "XS", "stock": 5 },
-      { "variant_id": "VAR-0075", "product_id": "PRD-001", "sku": "COAT-CML-2XL", "color": "Camel Hangat", "color_en": "Warm Camel", "size": "2XL", "stock": 6 },
-      { "variant_id": "VAR-0076", "product_id": "PRD-001", "sku": "COAT-BLK-3XL", "color": "Hitam Arang", "color_en": "Charcoal Black", "size": "3XL", "stock": 4 },
-      { "variant_id": "VAR-0077", "product_id": "PRD-001", "sku": "COAT-BLK-4XL", "color": "Hitam Arang", "color_en": "Charcoal Black", "size": "4XL", "stock": 3 }
-    ],
-    "color_images": {
-      "Camel Hangat": "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=800&q=80",
-      "Hitam Arang": "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=800&q=80"
-    },
-    "material_specs": { "fabric": "75% Wol Merino, 25% Poliester Daur Ulang; Furing Satin Viscose", "fabric_en": "75% Merino Wool, 25% Recycled Polyester; Satin Viscose Lining", "weight_gsm": "420 GSM", "fit": "Terstruktur Reguler", "fit_en": "Structured Regular", "care": "Dry clean disarankan, jangan diperas", "care_en": "Dry clean recommended, do not wring", "sizing_range": "XS - 5XL" },
-    "hover_image_url": ""
-  },
-  {
-    "id": "PRD-002",
-    "name": "Kemeja Linen Santai Minimalis",
-    "name_en": "Minimalist Relaxed Linen Shirt",
-    "category": "Tops",
-    "base_price": 420000,
-    "compare_at_price": 0,
-    "badge": "New Arrival",
-    "description": "Kemeja lengan panjang dari serat linen alami yang sejuk dan bernapas. Dirancang berpotongan santai dengan kancing mutiara minimalis untuk iklim tropis.",
-    "description_en": "Long-sleeve button-down crafted from breathable pure flax linen. Cut in a relaxed silhouette with understated pearl buttons suited for warm climates.",
-    "weight_gram": 300,
-    "image_url": "https://images.unsplash.com/photo-1603252109303-2751441dd157?auto=format&fit=crop&w=800&q=80",
-    "created_at": "2026-11-02 11:30:00",
-    "marketplace_links": {},
-    "variants": [
-      {
-        "variant_id": "VAR-0006",
-        "product_id": "PRD-002",
-        "sku": "LNSH-WHT-S",
-        "color": "Putih Tulang",
-        "color_en": "Bone White",
-        "size": "S",
-        "stock": 15
-      },
-      {
-        "variant_id": "VAR-0007",
-        "product_id": "PRD-002",
-        "sku": "LNSH-WHT-M",
-        "color": "Putih Tulang",
-        "color_en": "Bone White",
-        "size": "M",
-        "stock": 22
-      },
-      {
-        "variant_id": "VAR-0008",
-        "product_id": "PRD-002",
-        "sku": "LNSH-SKY-L",
-        "color": "Biru Pucat",
-        "color_en": "Pale Sky",
-        "size": "L",
-        "stock": 3
-      },
-      {
-        "variant_id": "VAR-0009",
-        "product_id": "PRD-002",
-        "sku": "LNSH-SKY-XL",
-        "color": "Biru Pucat",
-        "color_en": "Pale Sky",
-        "size": "XL",
-        "stock": 11
-      },
-      { "variant_id": "VAR-0078", "product_id": "PRD-002", "sku": "LNSH-WHT-XS", "color": "Putih Tulang", "color_en": "Bone White", "size": "XS", "stock": 9 },
-      { "variant_id": "VAR-0079", "product_id": "PRD-002", "sku": "LNSH-WHT-2XL", "color": "Putih Tulang", "color_en": "Bone White", "size": "2XL", "stock": 10 },
-      { "variant_id": "VAR-0080", "product_id": "PRD-002", "sku": "LNSH-SKY-3XL", "color": "Biru Pucat", "color_en": "Pale Sky", "size": "3XL", "stock": 6 }
-    ],
-    "color_images": {
-      "Putih Tulang": "https://images.unsplash.com/photo-1603252109303-2751441dd157?auto=format&fit=crop&w=800&q=80",
-      "Biru Pucat": "https://images.unsplash.com/photo-1603252109303-2751441dd157?auto=format&fit=crop&w=800&q=80"
-    },
-    "material_specs": { "fabric": "100% Linen Flax Alami Eropa", "fabric_en": "100% European Pure Flax Linen", "weight_gsm": "165 GSM", "fit": "Santai (Relaxed Fit)", "fit_en": "Relaxed Fit", "care": "Cuci air dingin lembut, setrika suhu sedang", "care_en": "Gentle cold wash, medium steam iron", "sizing_range": "XS - 5XL" },
-    "hover_image_url": ""
-  },
-  {
-    "id": "PRD-003",
-    "name": "Celana Lipit Wide-Leg Atelier",
-    "name_en": "Pleated Wide-Leg Trousers",
-    "category": "Bottoms",
-    "base_price": 580000,
-    "compare_at_price": 740000,
-    "badge": "Best Seller",
-    "description": "Celana panjang berlipit ganda dengan pinggang tinggi dan potongan wide-leg yang jatuh rapi. Menggunakan bahan katun-viscose bertekstur lembut.",
-    "description_en": "High-waisted trousers with tailored front pleats and a fluid wide-leg drape. Woven from a soft cotton-viscose blend for clean daily movement.",
-    "weight_gram": 460,
-    "image_url": "https://images.unsplash.com/photo-1517445312882-bc9910d016b7?auto=format&fit=crop&w=800&q=80",
-    "created_at": "2026-11-03 14:00:00",
-    "marketplace_links": {},
-    "variants": [
-      {
-        "variant_id": "VAR-0010",
-        "product_id": "PRD-003",
-        "sku": "PLTD-SND-S",
-        "color": "Pasir Krem",
-        "color_en": "Sand Cream",
-        "size": "S",
-        "stock": 10
-      },
-      {
-        "variant_id": "VAR-0011",
-        "product_id": "PRD-003",
-        "sku": "PLTD-SND-M",
-        "color": "Pasir Krem",
-        "color_en": "Sand Cream",
-        "size": "M",
-        "stock": 16
-      },
-      {
-        "variant_id": "VAR-0012",
-        "product_id": "PRD-003",
-        "sku": "PLTD-BLK-L",
-        "color": "Hitam Arang",
-        "color_en": "Charcoal Black",
-        "size": "L",
-        "stock": 12
-      },
-      {
-        "variant_id": "VAR-0013",
-        "product_id": "PRD-003",
-        "sku": "PLTD-BLK-2XL",
-        "color": "Hitam Arang",
-        "color_en": "Charcoal Black",
-        "size": "2XL",
-        "stock": 6
-      },
-      { "variant_id": "VAR-0081", "product_id": "PRD-003", "sku": "PLTD-SND-XS", "color": "Pasir Krem", "color_en": "Sand Cream", "size": "XS", "stock": 7 },
-      { "variant_id": "VAR-0082", "product_id": "PRD-003", "sku": "PLTD-SND-XL", "color": "Pasir Krem", "color_en": "Sand Cream", "size": "XL", "stock": 9 },
-      { "variant_id": "VAR-0083", "product_id": "PRD-003", "sku": "PLTD-BLK-3XL", "color": "Hitam Arang", "color_en": "Charcoal Black", "size": "3XL", "stock": 5 }
-    ],
-    "color_images": {},
-    "material_specs": { "fabric": "65% Katun Twill Halus, 35% Viscose Drape", "fabric_en": "65% Fine Cotton Twill, 35% Viscose Drape", "weight_gsm": "240 GSM", "fit": "Wide-Leg High Waist", "fit_en": "Wide-Leg High Waist", "care": "Cuci mesin dingin, gantung agar lipit terjaga", "care_en": "Cold gentle wash, hang dry to preserve pleats", "sizing_range": "XS - 5XL" },
-    "hover_image_url": ""
-  },
-  {
-    "id": "PRD-004",
-    "name": "Sepatu Bot Kulit Heritage Minimalis",
-    "name_en": "Minimalist Leather Heritage Boots",
-    "category": "Footwear",
-    "base_price": 1150000,
-    "compare_at_price": 0,
-    "badge": "Limited Edition",
-    "description": "Sepatu bot semata kaki dari kulit sapi asli full-grain dengan detail cap-toe klasik, lubang tali logam tahan karat, dan sol karet anti-selip.",
-    "description_en": "Ankle-high service boots handcrafted from full-grain leather featuring classic cap-toe stitching, brushed metal eyelets, and a durable rubber outsole.",
-    "weight_gram": 1120,
-    "image_url": "https://images.unsplash.com/photo-1608256246200-53e635b5b65f?auto=format&fit=crop&w=800&q=80",
-    "created_at": "2026-11-04 09:15:00",
-    "marketplace_links": {},
-    "variants": [
-      {
-        "variant_id": "VAR-0014",
-        "product_id": "PRD-004",
-        "sku": "BOOT-ESP-40",
-        "color": "Cokelat Espresso",
-        "color_en": "Espresso Brown",
-        "size": "40",
-        "stock": 4
-      },
-      {
-        "variant_id": "VAR-0015",
-        "product_id": "PRD-004",
-        "sku": "BOOT-ESP-41",
-        "color": "Cokelat Espresso",
-        "color_en": "Espresso Brown",
-        "size": "41",
-        "stock": 8
-      },
-      {
-        "variant_id": "VAR-0016",
-        "product_id": "PRD-004",
-        "sku": "BOOT-ESP-42",
-        "color": "Cokelat Espresso",
-        "color_en": "Espresso Brown",
-        "size": "42",
-        "stock": 7
-      },
-      {
-        "variant_id": "VAR-0017",
-        "product_id": "PRD-004",
-        "sku": "BOOT-BLK-43",
-        "color": "Hitam Pekat",
-        "color_en": "Matte Black",
-        "size": "43",
-        "stock": 5
-      },
-      { "variant_id": "VAR-0084", "product_id": "PRD-004", "sku": "BOOT-ESP-39", "color": "Cokelat Espresso", "color_en": "Espresso Brown", "size": "39", "stock": 4 },
-      { "variant_id": "VAR-0085", "product_id": "PRD-004", "sku": "BOOT-BLK-44", "color": "Hitam Pekat", "color_en": "Matte Black", "size": "44", "stock": 3 }
-    ],
-    "color_images": {},
-    "material_specs": { "fabric": "100% Kulit Sapi Full-Grain, Sol Karet Vulkanisir", "fabric_en": "100% Full-Grain Cowhide Leather, Lugged Rubber Sole", "weight_gsm": "1.8mm Upper", "fit": "Standard D-Width (True to EU Size)", "fit_en": "Standard D-Width (True to EU Size)", "care": "Lap kering, gunakan balm kulit berkala", "care_en": "Wipe dry, condition leather periodically", "sizing_range": "EU 39 - 44" },
-    "hover_image_url": ""
-  },
-  {
-    "id": "PRD-005",
-    "name": "Kaos Katun Tebal Oversized",
-    "name_en": "Heavyweight Cotton Oversized Tee",
-    "category": "Tops",
-    "base_price": 240000,
-    "compare_at_price": 320000,
-    "badge": "Best Seller",
-    "description": "Kaos potongan oversized berbahan 100% katun combed 240 GSM dengan kerah rib tebal anti-melar. Jatuh rapi di tubuh dan nyaman dikenakan sepanjang hari.",
-    "description_en": "Oversized crewneck tee knit from 240 GSM combed cotton with a dense ribbed neckline. Holds a clean architectural drape wash after wash.",
-    "weight_gram": 250,
-    "image_url": "https://images.unsplash.com/photo-1581655353564-df123a1eb820?auto=format&fit=crop&w=800&q=80",
-    "created_at": "2026-11-05 16:40:00",
-    "marketplace_links": {},
-    "variants": [
-      {
-        "variant_id": "VAR-0018",
-        "product_id": "PRD-005",
-        "sku": "HTEE-WHT-XS",
-        "color": "Putih Tulang",
-        "color_en": "Bone White",
-        "size": "XS",
-        "stock": 14
-      },
-      {
-        "variant_id": "VAR-0019",
-        "product_id": "PRD-005",
-        "sku": "HTEE-WHT-M",
-        "color": "Putih Tulang",
-        "color_en": "Bone White",
-        "size": "M",
-        "stock": 28
-      },
-      {
-        "variant_id": "VAR-0020",
-        "product_id": "PRD-005",
-        "sku": "HTEE-BLK-L",
-        "color": "Hitam Arang",
-        "color_en": "Charcoal Black",
-        "size": "L",
-        "stock": 22
-      },
-      {
-        "variant_id": "VAR-0021",
-        "product_id": "PRD-005",
-        "sku": "HTEE-BLK-3XL",
-        "color": "Hitam Arang",
-        "color_en": "Charcoal Black",
-        "size": "3XL",
-        "stock": 9
-      },
-      {
-        "variant_id": "VAR-0022",
-        "product_id": "PRD-005",
-        "sku": "HTEE-WHT-5XL",
-        "color": "Putih Tulang",
-        "color_en": "Bone White",
-        "size": "5XL",
-        "stock": 3
-      },
-      { "variant_id": "VAR-0086", "product_id": "PRD-005", "sku": "HTEE-WHT-S", "color": "Putih Tulang", "color_en": "Bone White", "size": "S", "stock": 18 },
-      { "variant_id": "VAR-0087", "product_id": "PRD-005", "sku": "HTEE-BLK-XL", "color": "Hitam Arang", "color_en": "Charcoal Black", "size": "XL", "stock": 14 },
-      { "variant_id": "VAR-0088", "product_id": "PRD-005", "sku": "HTEE-BLK-2XL", "color": "Hitam Arang", "color_en": "Charcoal Black", "size": "2XL", "stock": 11 },
-      { "variant_id": "VAR-0089", "product_id": "PRD-005", "sku": "HTEE-WHT-4XL", "color": "Putih Tulang", "color_en": "Bone White", "size": "4XL", "stock": 5 }
-    ],
-    "color_images": {
-      "Putih Tulang": "https://images.unsplash.com/photo-1581655353564-df123a1eb820?auto=format&fit=crop&w=800&q=80",
-      "Hitam Arang": "https://images.unsplash.com/photo-1581655353564-df123a1eb820?auto=format&fit=crop&w=800&q=80"
-    },
-    "material_specs": { "fabric": "100% Katun Combed 16s Heavyweight", "fabric_en": "100% Combed Heavyweight 16s Cotton", "weight_gsm": "240 GSM", "fit": "Boxy Oversized Drop-Shoulder", "fit_en": "Boxy Oversized Drop-Shoulder", "care": "Cuci terbalik air dingin, jemur teduh", "care_en": "Cold wash inside out, shade dry", "sizing_range": "XS - 5XL" },
-    "hover_image_url": ""
-  },
-  {
-    "id": "PRD-006",
-    "name": "Blazer Single-Breasted Terstruktur",
-    "name_en": "Tailored Single-Breasted Blazer",
-    "category": "Outerwear",
-    "base_price": 980000,
-    "compare_at_price": 1250000,
-    "badge": "New Arrival",
-    "description": "Blazer formal dan smart-casual berpotongan presisi dengan bahu berstruktur, kerah takik bersih, serta furing bernapas untuk kenyamanan kerja maupun acara malam.",
-    "description_en": "Precision-cut single-breasted blazer with structured shoulders, crisp notch lapels, and breathable lining built for modern office and evening wear.",
-    "weight_gram": 780,
-    "image_url": "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=800&q=80",
-    "created_at": "2026-11-06 13:20:00",
-    "marketplace_links": {},
-    "variants": [
-      {
-        "variant_id": "VAR-0023",
-        "product_id": "PRD-006",
-        "sku": "BLZR-NVY-S",
-        "color": "Biru Dongker",
-        "color_en": "Midnight Navy",
-        "size": "S",
-        "stock": 7
-      },
-      {
-        "variant_id": "VAR-0024",
-        "product_id": "PRD-006",
-        "sku": "BLZR-NVY-M",
-        "color": "Biru Dongker",
-        "color_en": "Midnight Navy",
-        "size": "M",
-        "stock": 13
-      },
-      {
-        "variant_id": "VAR-0025",
-        "product_id": "PRD-006",
-        "sku": "BLZR-BLK-L",
-        "color": "Hitam Arang",
-        "color_en": "Charcoal Black",
-        "size": "L",
-        "stock": 10
-      },
-      {
-        "variant_id": "VAR-0026",
-        "product_id": "PRD-006",
-        "sku": "BLZR-BLK-XL",
-        "color": "Hitam Arang",
-        "color_en": "Charcoal Black",
-        "size": "XL",
-        "stock": 6
-      },
-      { "variant_id": "VAR-0090", "product_id": "PRD-006", "sku": "BLZR-NVY-XS", "color": "Biru Dongker", "color_en": "Midnight Navy", "size": "XS", "stock": 5 },
-      { "variant_id": "VAR-0091", "product_id": "PRD-006", "sku": "BLZR-BLK-2XL", "color": "Hitam Arang", "color_en": "Charcoal Black", "size": "2XL", "stock": 7 },
-      { "variant_id": "VAR-0092", "product_id": "PRD-006", "sku": "BLZR-BLK-3XL", "color": "Hitam Arang", "color_en": "Charcoal Black", "size": "3XL", "stock": 4 }
-    ],
-    "color_images": {},
-    "material_specs": { "fabric": "70% Wol Tropical, 30% Poliester; Furing Cupro", "fabric_en": "70% Tropical Wool, 30% Polyester; Cupro Lining", "weight_gsm": "260 GSM", "fit": "Tailored Slim-Regular", "fit_en": "Tailored Slim-Regular", "care": "Dry clean atau uap ringan", "care_en": "Dry clean or light garment steam", "sizing_range": "XS - 5XL" },
-    "hover_image_url": ""
-  },
-  {
-    "id": "PRD-007",
-    "name": "Celana Jeans Selvedge Potongan Lurus",
-    "name_en": "Raw Selvedge Straight Cut Jeans",
-    "category": "Bottoms",
-    "base_price": 650000,
-    "compare_at_price": 0,
-    "badge": "Limited Edition",
-    "description": "Celana denim tenun selvedge 14 oz dengan jahitan kontras kokoh dan potongan lurus klasik yang membentuk karakter warna alami seiring pemakaian.",
-    "description_en": "14 oz selvedge denim crafted in a timeless straight-leg cut with durable contrast stitching designed to develop personal patina over time.",
-    "weight_gram": 540,
-    "image_url": "https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=800&q=80",
-    "created_at": "2026-11-07 11:00:00",
-    "marketplace_links": {},
-    "variants": [
-      {
-        "variant_id": "VAR-0027",
-        "product_id": "PRD-007",
-        "sku": "SLVG-IND-S",
-        "color": "Indigo Klasik",
-        "color_en": "Classic Indigo",
-        "size": "S",
-        "stock": 10
-      },
-      {
-        "variant_id": "VAR-0028",
-        "product_id": "PRD-007",
-        "sku": "SLVG-IND-M",
-        "color": "Indigo Klasik",
-        "color_en": "Classic Indigo",
-        "size": "M",
-        "stock": 18
-      },
-      {
-        "variant_id": "VAR-0029",
-        "product_id": "PRD-007",
-        "sku": "SLVG-BLK-4XL",
-        "color": "Hitam Pekat",
-        "color_en": "Jet Black",
-        "size": "4XL",
-        "stock": 4
-      },
-      { "variant_id": "VAR-0093", "product_id": "PRD-007", "sku": "SLVG-IND-XS", "color": "Indigo Klasik", "color_en": "Classic Indigo", "size": "XS", "stock": 6 },
-      { "variant_id": "VAR-0094", "product_id": "PRD-007", "sku": "SLVG-IND-L", "color": "Indigo Klasik", "color_en": "Classic Indigo", "size": "L", "stock": 14 },
-      { "variant_id": "VAR-0095", "product_id": "PRD-007", "sku": "SLVG-BLK-XL", "color": "Hitam Pekat", "color_en": "Jet Black", "size": "XL", "stock": 9 },
-      { "variant_id": "VAR-0096", "product_id": "PRD-007", "sku": "SLVG-BLK-2XL", "color": "Hitam Pekat", "color_en": "Jet Black", "size": "2XL", "stock": 7 }
-    ],
-    "color_images": {},
-    "material_specs": { "fabric": "100% Raw Selvedge Denim Ring-Spun", "fabric_en": "100% Ring-Spun Raw Selvedge Denim", "weight_gsm": "14 oz", "fit": "Potongan Lurus (Straight Cut)", "fit_en": "Classic Straight Cut", "care": "Rendam air dingin, hindari pengering mesin", "care_en": "Cold soak wash, avoid tumble dry", "sizing_range": "XS - 5XL" },
-    "hover_image_url": ""
-  },
-  {
-    "id": "PRD-008",
-    "name": "Tas Tote Kanvas Atelier",
-    "name_en": "Canvas Atelier Weekender Tote",
-    "category": "Accessories",
-    "base_price": 350000,
-    "compare_at_price": 450000,
-    "badge": "Best Seller",
-    "description": "Tas tote berstruktur kokoh dari kanvas katun tebal 16 oz dengan tali bahu anyaman lebar dan ruang luas untuk laptop 14 inci serta perlengkapan harian.",
-    "description_en": "Structured everyday tote sewn from heavyweight 16 oz cotton canvas with wide webbing handles and ample room for a 14-inch laptop and essentials.",
-    "weight_gram": 450,
-    "image_url": "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=800&q=80",
-    "created_at": "2026-11-08 15:30:00",
-    "marketplace_links": {},
-    "variants": [
-      {
-        "variant_id": "VAR-0030",
-        "product_id": "PRD-008",
-        "sku": "TOTE-TAN-SM",
-        "color": "Cokelat Pasir",
-        "color_en": "Sand Tan",
-        "size": "S-M",
-        "stock": 22
-      },
-      {
-        "variant_id": "VAR-0031",
-        "product_id": "PRD-008",
-        "sku": "TOTE-ECR-SM",
-        "color": "Ecru Natural",
-        "color_en": "Natural Ecru",
-        "size": "S-M",
-        "stock": 18
-      },
-      {
-        "variant_id": "VAR-0032",
-        "product_id": "PRD-008",
-        "sku": "TOTE-BLK-LXL",
-        "color": "Hitam Arang",
-        "color_en": "Charcoal Black",
-        "size": "L-XL",
-        "stock": 14
-      }
-    ],
-    "color_images": {},
-    "material_specs": { "fabric": "100% Kanvas Katun Duck Tebal, Tali Webbing", "fabric_en": "100% Heavy Cotton Duck Canvas, Woven Webbing", "weight_gsm": "16 oz", "fit": "Kapasitas Laptop 14-15 Inci", "fit_en": "Fits 14-15 Inch Laptop", "care": "Bersihkan titik noda dengan sikat halus", "care_en": "Spot clean with soft brush & mild soap", "sizing_range": "S-M / L-XL" },
-    "hover_image_url": ""
-  },
-  {
-    "id": "PRD-009",
-    "name": "Kupluk Rajut Wol Merino",
-    "name_en": "Merino Wool Ribbed Beanie",
-    "category": "Accessories",
-    "base_price": 180000,
-    "compare_at_price": 0,
-    "badge": "None",
-    "description": "Topi kupluk rajut rib dari campuran wol merino halus yang hangat tanpa rasa gatal. Lipatan ganda elastis menyesuaikan bentuk kepala secara nyaman.",
-    "description_en": "Rib-knit cuffed beanie spun from soft merino wool blend for itch-free warmth. Flexible double-fold construction adapts comfortably to any fit.",
-    "weight_gram": 180,
-    "image_url": "https://images.unsplash.com/photo-1576871337632-b9aef4c17ab9?auto=format&fit=crop&w=800&q=80",
-    "created_at": "2026-11-09 08:45:00",
-    "marketplace_links": {},
-    "variants": [
-      {
-        "variant_id": "VAR-0033",
-        "product_id": "PRD-009",
-        "sku": "BEAN-ESP-OS",
-        "color": "Cokelat Tua",
-        "color_en": "Dark Espresso",
-        "size": "One Size",
-        "stock": 20
-      },
-      {
-        "variant_id": "VAR-0034",
-        "product_id": "PRD-009",
-        "sku": "BEAN-OLV-OS",
-        "color": "Hijau Hutan",
-        "color_en": "Forest Green",
-        "size": "One Size",
-        "stock": 16
-      },
-      {
-        "variant_id": "VAR-0035",
-        "product_id": "PRD-009",
-        "sku": "BEAN-ROS-OS",
-        "color": "Mawar Redup",
-        "color_en": "Dusty Rose",
-        "size": "One Size",
-        "stock": 12
-      }
-    ],
-    "color_images": {},
-    "material_specs": { "fabric": "80% Wol Merino Halus, 20% Nilon Elastis", "fabric_en": "80% Fine Merino Wool, 20% Stretch Nylon", "weight_gsm": "Rib Knit 7G", "fit": "Adaptif Melingkar Nyaman", "fit_en": "Adaptive Rib-Knit Fit", "care": "Cuci tangan air dingin, keringkan mendatar", "care_en": "Hand wash cold, dry flat", "sizing_range": "One Size" },
-    "hover_image_url": ""
-  },
-  {
-    "id": "PRD-010",
-    "name": "Jaket Bomber Terracotta Atelier",
-    "name_en": "Atelier Terracotta Bomber Jacket",
-    "category": "Outerwear",
-    "base_price": 720000,
-    "compare_at_price": 920000,
-    "badge": "New Arrival",
-    "description": "Jaket bomber minimalis berwarna terracotta hangat berbahan twill nilon matte tahan angin, dilengkapi saku ritsleting lengan dan rib elastis rapi.",
-    "description_en": "Minimalist zip-up bomber jacket in signature warm terracotta matte nylon twill, finished with a utility sleeve pocket and structured ribbed trims.",
-    "weight_gram": 760,
-    "image_url": "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=800&q=80",
-    "created_at": "2026-11-10 10:15:00",
-    "marketplace_links": {},
-    "variants": [
-      {
-        "variant_id": "VAR-0036",
-        "product_id": "PRD-010",
-        "sku": "BMBR-TER-S",
-        "color": "Terracotta",
-        "color_en": "Terracotta",
-        "size": "S",
-        "stock": 9
-      },
-      {
-        "variant_id": "VAR-0037",
-        "product_id": "PRD-010",
-        "sku": "BMBR-TER-M",
-        "color": "Terracotta",
-        "color_en": "Terracotta",
-        "size": "M",
-        "stock": 15
-      },
-      {
-        "variant_id": "VAR-0038",
-        "product_id": "PRD-010",
-        "sku": "BMBR-TER-L",
-        "color": "Terracotta",
-        "color_en": "Terracotta",
-        "size": "L",
-        "stock": 11
-      },
-      {
-        "variant_id": "VAR-0039",
-        "product_id": "PRD-010",
-        "sku": "BMBR-BLK-2XL",
-        "color": "Hitam Arang",
-        "color_en": "Charcoal Black",
-        "size": "2XL",
-        "stock": 5
-      },
-      { "variant_id": "VAR-0097", "product_id": "PRD-010", "sku": "BMBR-TER-XS", "color": "Terracotta", "color_en": "Terracotta", "size": "XS", "stock": 6 },
-      { "variant_id": "VAR-0098", "product_id": "PRD-010", "sku": "BMBR-BLK-XL", "color": "Hitam Arang", "color_en": "Charcoal Black", "size": "XL", "stock": 8 },
-      { "variant_id": "VAR-0099", "product_id": "PRD-010", "sku": "BMBR-BLK-3XL", "color": "Hitam Arang", "color_en": "Charcoal Black", "size": "3XL", "stock": 4 }
-    ],
-    "color_images": {
-      "Terracotta": "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=800&q=80",
-      "Hitam Arang": "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=800&q=80"
-    },
-    "material_specs": { "fabric": "100% Nilon Twill Matte Water-Repellent", "fabric_en": "100% Water-Repellent Matte Nylon Twill", "weight_gsm": "220 GSM", "fit": "Cropped Bomber Terstruktur", "fit_en": "Structured Cropped Bomber", "care": "Lap basah atau cuci tangan lembut", "care_en": "Wipe clean or gentle hand wash", "sizing_range": "XS - 5XL" },
-    "hover_image_url": ""
-  },
-  {
-    "id": "PRD-011",
-    "name": "Jaket Denim Kerah Sherpa Studio",
-    "name_en": "Studio Sherpa Collar Denim Jacket",
-    "category": "Outerwear",
-    "base_price": 790000,
-    "compare_at_price": 0,
-    "badge": "Limited Edition",
-    "description": "Jaket trucker denim katun tebal dengan aksen kerah sherpa krem lembut, saku dada berkancing logam, dan pencucian indigo muda bergaya kasual terkurasi.",
-    "description_en": "Heavyweight cotton trucker denim jacket accented with a soft cream sherpa collar, chest flap pockets, and a clean light-indigo studio wash.",
-    "weight_gram": 860,
-    "image_url": "https://images.unsplash.com/photo-1543076447-215ad9ba6923?auto=format&fit=crop&w=800&q=80",
-    "created_at": "2026-11-11 11:20:00",
-    "marketplace_links": {},
-    "variants": [
-      {
-        "variant_id": "VAR-0040",
-        "product_id": "PRD-011",
-        "sku": "DNJK-LTI-S",
-        "color": "Indigo Muda",
-        "color_en": "Light Indigo",
-        "size": "S",
-        "stock": 6
-      },
-      {
-        "variant_id": "VAR-0041",
-        "product_id": "PRD-011",
-        "sku": "DNJK-LTI-M",
-        "color": "Indigo Muda",
-        "color_en": "Light Indigo",
-        "size": "M",
-        "stock": 12
-      },
-      {
-        "variant_id": "VAR-0042",
-        "product_id": "PRD-011",
-        "sku": "DNJK-LTI-L",
-        "color": "Indigo Muda",
-        "color_en": "Light Indigo",
-        "size": "L",
-        "stock": 10
-      },
-      {
-        "variant_id": "VAR-0043",
-        "product_id": "PRD-011",
-        "sku": "DNJK-IND-XL",
-        "color": "Indigo Gelap",
-        "color_en": "Dark Indigo",
-        "size": "XL",
-        "stock": 4
-      },
-      { "variant_id": "VAR-0100", "product_id": "PRD-011", "sku": "DNJK-LTI-XS", "color": "Indigo Muda", "color_en": "Light Indigo", "size": "XS", "stock": 5 },
-      { "variant_id": "VAR-0101", "product_id": "PRD-011", "sku": "DNJK-IND-2XL", "color": "Indigo Gelap", "color_en": "Dark Indigo", "size": "2XL", "stock": 6 }
-    ],
-    "color_images": {},
-    "material_specs": { "fabric": "100% Katun Denim 13.5 oz, Kerah Sherpa Fleece", "fabric_en": "100% 13.5 oz Cotton Denim, Sherpa Fleece Collar", "weight_gsm": "13.5 oz", "fit": "Boxy Trucker Reguler", "fit_en": "Regular Boxy Trucker", "care": "Cuci dingin terpisah, jangan disetrika bagian sherpa", "care_en": "Cold wash separately, do not iron sherpa", "sizing_range": "XS - 5XL" },
-    "hover_image_url": ""
-  },
-  {
-    "id": "PRD-012",
-    "name": "Sweater Turtleneck Rajut Merino",
-    "name_en": "Merino Ribbed Turtleneck Sweater",
-    "category": "Tops",
-    "base_price": 640000,
-    "compare_at_price": 0,
-    "badge": "Best Seller",
-    "description": "Sweater kerah tinggi (turtleneck) rajut rib rapat berbahan wol merino lembut. Memberikan kehangatan seimbang dan profil ramping untuk layering di bawah blazer atau mantel.",
-    "description_en": "Fine-ribbed turtleneck sweater knitted from soft merino wool. Delivers balanced warmth and a clean silhouette made for layering under coats or blazers.",
-    "weight_gram": 420,
-    "image_url": "https://images.unsplash.com/photo-1623183949963-0557c9532763?auto=format&fit=crop&w=800&q=80",
-    "created_at": "2026-11-12 09:50:00",
-    "marketplace_links": {},
-    "variants": [
-      {
-        "variant_id": "VAR-0044",
-        "product_id": "PRD-012",
-        "sku": "TRTL-BLK-XS",
-        "color": "Hitam Pekat",
-        "color_en": "Jet Black",
-        "size": "XS",
-        "stock": 7
-      },
-      {
-        "variant_id": "VAR-0045",
-        "product_id": "PRD-012",
-        "sku": "TRTL-BLK-S",
-        "color": "Hitam Pekat",
-        "color_en": "Jet Black",
-        "size": "S",
-        "stock": 13
-      },
-      {
-        "variant_id": "VAR-0046",
-        "product_id": "PRD-012",
-        "sku": "TRTL-BLK-M",
-        "color": "Hitam Pekat",
-        "color_en": "Jet Black",
-        "size": "M",
-        "stock": 17
-      },
-      {
-        "variant_id": "VAR-0047",
-        "product_id": "PRD-012",
-        "sku": "TRTL-OAT-L",
-        "color": "Oatmeal",
-        "color_en": "Warm Oatmeal",
-        "size": "L",
-        "stock": 9
-      },
-      { "variant_id": "VAR-0102", "product_id": "PRD-012", "sku": "TRTL-OAT-XL", "color": "Oatmeal", "color_en": "Warm Oatmeal", "size": "XL", "stock": 8 },
-      { "variant_id": "VAR-0103", "product_id": "PRD-012", "sku": "TRTL-OAT-2XL", "color": "Oatmeal", "color_en": "Warm Oatmeal", "size": "2XL", "stock": 6 },
-      { "variant_id": "VAR-0104", "product_id": "PRD-012", "sku": "TRTL-BLK-3XL", "color": "Hitam Pekat", "color_en": "Jet Black", "size": "3XL", "stock": 4 }
-    ],
-    "color_images": {},
-    "material_specs": { "fabric": "100% Wol Merino Extra-Fine Combed", "fabric_en": "100% Extra-Fine Combed Merino Wool", "weight_gsm": "Rib Knit 12G", "fit": "Slim Layering Fit", "fit_en": "Clean Slim Layering Fit", "care": "Cuci tangan dingin, keringkan mendatar", "care_en": "Cold hand wash, lay flat to dry", "sizing_range": "XS - 5XL" },
-    "hover_image_url": ""
-  },
-  {
-    "id": "PRD-013",
-    "name": "Pullover Crewneck Katun Atelier",
-    "name_en": "Atelier Cotton Crewneck Pullover",
-    "category": "Tops",
-    "base_price": 480000,
-    "compare_at_price": 0,
-    "badge": "None",
-    "description": "Sweatshirt crewneck polos berbahan katun French terry 340 GSM dengan jahitan bahu santai serta rib elastis pada kerah, manset, dan pinggang.",
-    "description_en": "Clean unbranded crewneck pullover cut from 340 GSM cotton French terry, featuring relaxed shoulders and structured ribbed cuffs and hem.",
-    "weight_gram": 410,
-    "image_url": "https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?auto=format&fit=crop&w=800&q=80",
-    "created_at": "2026-11-13 13:10:00",
-    "marketplace_links": {},
-    "variants": [
-      {
-        "variant_id": "VAR-0048",
-        "product_id": "PRD-013",
-        "sku": "CRWN-WHT-S",
-        "color": "Putih Bersih",
-        "color_en": "Pure White",
-        "size": "S",
-        "stock": 14
-      },
-      {
-        "variant_id": "VAR-0049",
-        "product_id": "PRD-013",
-        "sku": "CRWN-WHT-M",
-        "color": "Putih Bersih",
-        "color_en": "Pure White",
-        "size": "M",
-        "stock": 20
-      },
-      {
-        "variant_id": "VAR-0050",
-        "product_id": "PRD-013",
-        "sku": "CRWN-GRY-L",
-        "color": "Abu Batu",
-        "color_en": "Stone Grey",
-        "size": "L",
-        "stock": 15
-      },
-      {
-        "variant_id": "VAR-0051",
-        "product_id": "PRD-013",
-        "sku": "CRWN-GRY-3XL",
-        "color": "Abu Batu",
-        "color_en": "Stone Grey",
-        "size": "3XL",
-        "stock": 6
-      },
-      { "variant_id": "VAR-0105", "product_id": "PRD-013", "sku": "CRWN-WHT-XS", "color": "Putih Bersih", "color_en": "Pure White", "size": "XS", "stock": 9 },
-      { "variant_id": "VAR-0106", "product_id": "PRD-013", "sku": "CRWN-GRY-XL", "color": "Abu Batu", "color_en": "Stone Grey", "size": "XL", "stock": 12 },
-      { "variant_id": "VAR-0107", "product_id": "PRD-013", "sku": "CRWN-GRY-2XL", "color": "Abu Batu", "color_en": "Stone Grey", "size": "2XL", "stock": 8 }
-    ],
-    "color_images": {},
-    "material_specs": { "fabric": "100% Katun French Terry Loopback", "fabric_en": "100% Loopback Cotton French Terry", "weight_gsm": "340 GSM", "fit": "Relaxed Drop-Shoulder", "fit_en": "Relaxed Drop-Shoulder", "care": "Cuci mesin dingin, jangan pakai pemutih", "care_en": "Machine wash cold, do not bleach", "sizing_range": "XS - 5XL" },
-    "hover_image_url": ""
-  },
-  {
-    "id": "PRD-014",
-    "name": "Celana Twill 5-Pocket Minimalis",
-    "name_en": "Minimalist 5-Pocket Twill Pants",
-    "category": "Bottoms",
-    "base_price": 490000,
-    "compare_at_price": 620000,
-    "badge": "New Arrival",
-    "description": "Celana panjang 5-pocket berbahan katun twill tenun padat dengan paku keling tembaga halus dan potongan lurus ramping untuk gaya smart-casual.",
-    "description_en": "Five-pocket straight pants tailored from dense cotton twill with understated copper rivets for a versatile smart-casual staple.",
-    "weight_gram": 450,
-    "image_url": "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=800&q=80",
-    "created_at": "2026-11-14 10:00:00",
-    "marketplace_links": {},
-    "variants": [
-      {
-        "variant_id": "VAR-0052",
-        "product_id": "PRD-014",
-        "sku": "TWLL-SLT-S",
-        "color": "Biru Slate",
-        "color_en": "Slate Navy",
-        "size": "S",
-        "stock": 11
-      },
-      {
-        "variant_id": "VAR-0053",
-        "product_id": "PRD-014",
-        "sku": "TWLL-SLT-M",
-        "color": "Biru Slate",
-        "color_en": "Slate Navy",
-        "size": "M",
-        "stock": 19
-      },
-      {
-        "variant_id": "VAR-0054",
-        "product_id": "PRD-014",
-        "sku": "TWLL-SLT-L",
-        "color": "Biru Slate",
-        "color_en": "Slate Navy",
-        "size": "L",
-        "stock": 14
-      },
-      {
-        "variant_id": "VAR-0055",
-        "product_id": "PRD-014",
-        "sku": "TWLL-KHK-XL",
-        "color": "Khaki Batu",
-        "color_en": "Stone Khaki",
-        "size": "XL",
-        "stock": 8
-      },
-      { "variant_id": "VAR-0108", "product_id": "PRD-014", "sku": "TWLL-SLT-XS", "color": "Biru Slate", "color_en": "Slate Navy", "size": "XS", "stock": 8 },
-      { "variant_id": "VAR-0109", "product_id": "PRD-014", "sku": "TWLL-KHK-2XL", "color": "Khaki Batu", "color_en": "Stone Khaki", "size": "2XL", "stock": 6 },
-      { "variant_id": "VAR-0110", "product_id": "PRD-014", "sku": "TWLL-KHK-3XL", "color": "Khaki Batu", "color_en": "Stone Khaki", "size": "3XL", "stock": 4 }
-    ],
-    "color_images": {},
-    "material_specs": { "fabric": "98% Katun Twill Tenun Padat, 2% Elastane", "fabric_en": "98% High-Density Cotton Twill, 2% Elastane", "weight_gsm": "280 GSM", "fit": "Straight Tapered Fit", "fit_en": "Straight Tapered Fit", "care": "Cuci mesin dingin terbalik", "care_en": "Cold machine wash inside out", "sizing_range": "XS - 5XL" },
-    "hover_image_url": ""
-  },
-  {
-    "id": "PRD-015",
-    "name": "Celana Utility Tapered Santai",
-    "name_en": "Relaxed Utility Tapered Trousers",
-    "category": "Bottoms",
-    "base_price": 440000,
-    "compare_at_price": 0,
-    "badge": "None",
-    "description": "Celana potongan tapered dengan pinggang dan pergelangan elastis, dilengkapi saku tempel depan bergaya utility dari kain katun-linen ringan yang nyaman.",
-    "description_en": "Tapered relaxed trousers with an elasticized waistband, ankle cuffs, and front flap utility pockets sewn in lightweight cotton-linen.",
-    "weight_gram": 420,
-    "image_url": "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=800&q=80",
-    "created_at": "2026-11-15 14:25:00",
-    "marketplace_links": {},
-    "variants": [
-      {
-        "variant_id": "VAR-0056",
-        "product_id": "PRD-015",
-        "sku": "UTLP-CLY-XS",
-        "color": "Tanah Liat",
-        "color_en": "Soft Clay",
-        "size": "XS",
-        "stock": 8
-      },
-      {
-        "variant_id": "VAR-0057",
-        "product_id": "PRD-015",
-        "sku": "UTLP-CLY-S",
-        "color": "Tanah Liat",
-        "color_en": "Soft Clay",
-        "size": "S",
-        "stock": 14
-      },
-      {
-        "variant_id": "VAR-0058",
-        "product_id": "PRD-015",
-        "sku": "UTLP-CLY-M",
-        "color": "Tanah Liat",
-        "color_en": "Soft Clay",
-        "size": "M",
-        "stock": 16
-      },
-      {
-        "variant_id": "VAR-0059",
-        "product_id": "PRD-015",
-        "sku": "UTLP-OLV-L",
-        "color": "Zaitun",
-        "color_en": "Muted Olive",
-        "size": "L",
-        "stock": 10
-      },
-      { "variant_id": "VAR-0111", "product_id": "PRD-015", "sku": "UTLP-OLV-XL", "color": "Zaitun", "color_en": "Muted Olive", "size": "XL", "stock": 9 },
-      { "variant_id": "VAR-0112", "product_id": "PRD-015", "sku": "UTLP-OLV-2XL", "color": "Zaitun", "color_en": "Muted Olive", "size": "2XL", "stock": 7 }
-    ],
-    "color_images": {},
-    "material_specs": { "fabric": "70% Katun Ripstop Ringan, 30% Linen", "fabric_en": "70% Lightweight Cotton Ripstop, 30% Linen", "weight_gsm": "210 GSM", "fit": "Relaxed Tapered Elastic", "fit_en": "Relaxed Tapered Elastic", "care": "Cuci air dingin, jemur gantung", "care_en": "Cold wash, line dry", "sizing_range": "XS - 5XL" },
-    "hover_image_url": ""
-  },
-  {
-    "id": "PRD-016",
-    "name": "Sepatu Derby Kulit Full-Grain",
-    "name_en": "Full-Grain Leather Derby Shoes",
-    "category": "Footwear",
-    "base_price": 950000,
-    "compare_at_price": 0,
-    "badge": "Best Seller",
-    "description": "Sepatu derby kulit sapi full-grain berwarna cokelat cognac dengan panel tekstur mikro yang halus, jahitan rapi, dan bantalan insole empuk untuk kenyamanan formal.",
-    "description_en": "Cognac full-grain leather derby shoes detailed with fine micro-textured vamp panels, clean tonal stitching, and a cushioned insole for all-day formal wear.",
-    "weight_gram": 1050,
-    "image_url": "https://images.unsplash.com/photo-1614252235316-8c857d38b5f4?auto=format&fit=crop&w=800&q=80",
-    "created_at": "2026-11-16 09:30:00",
-    "marketplace_links": {},
-    "variants": [
-      {
-        "variant_id": "VAR-0060",
-        "product_id": "PRD-016",
-        "sku": "DRBY-COG-40",
-        "color": "Cokelat Cognac",
-        "color_en": "Cognac Brown",
-        "size": "40",
-        "stock": 7
-      },
-      {
-        "variant_id": "VAR-0061",
-        "product_id": "PRD-016",
-        "sku": "DRBY-COG-41",
-        "color": "Cokelat Cognac",
-        "color_en": "Cognac Brown",
-        "size": "41",
-        "stock": 12
-      },
-      {
-        "variant_id": "VAR-0062",
-        "product_id": "PRD-016",
-        "sku": "DRBY-COG-42",
-        "color": "Cokelat Cognac",
-        "color_en": "Cognac Brown",
-        "size": "42",
-        "stock": 10
-      },
-      {
-        "variant_id": "VAR-0063",
-        "product_id": "PRD-016",
-        "sku": "DRBY-BLK-43",
-        "color": "Hitam Pekat",
-        "color_en": "Matte Black",
-        "size": "43",
-        "stock": 6
-      },
-      { "variant_id": "VAR-0113", "product_id": "PRD-016", "sku": "DRBY-COG-39", "color": "Cokelat Cognac", "color_en": "Cognac Brown", "size": "39", "stock": 5 },
-      { "variant_id": "VAR-0114", "product_id": "PRD-016", "sku": "DRBY-BLK-44", "color": "Hitam Pekat", "color_en": "Matte Black", "size": "44", "stock": 4 }
-    ],
-    "color_images": {},
-    "material_specs": { "fabric": "100% Kulit Sapi Full-Grain, Lapisan Dalam Kulit", "fabric_en": "100% Full-Grain Calfskin, Leather Lining", "weight_gsm": "1.6mm Upper", "fit": "Classic Dress Last (True to EU Size)", "fit_en": "Classic Dress Last (True to EU Size)", "care": "Semir netral dan simpan dengan shoe tree", "care_en": "Neutral polish & store with shoe trees", "sizing_range": "EU 39 - 44" },
-    "hover_image_url": ""
-  },
-  {
-    "id": "PRD-017",
-    "name": "Sneakers Kanvas Low-Top Minimalis",
-    "name_en": "Minimalist Low-Top Canvas Sneakers",
-    "category": "Footwear",
-    "base_price": 590000,
-    "compare_at_price": 750000,
-    "badge": "New Arrival",
-    "description": "Sepatu sneakers low-top putih bersih tanpa logo berlebihan, terbuat dari kanvas katun tenun rapat dengan sol karet vulkanisir fleksibel untuk padanan kasual.",
-    "description_en": "Clean unbranded white low-top sneakers constructed from tightly woven cotton canvas on a flexible vulcanized rubber sole for daily casual pairing.",
-    "weight_gram": 950,
-    "image_url": "https://images.unsplash.com/photo-1499321889027-736489e2f5a5?auto=format&fit=crop&w=800&q=80",
-    "created_at": "2026-11-17 11:45:00",
-    "marketplace_links": {},
-    "variants": [
-      {
-        "variant_id": "VAR-0064",
-        "product_id": "PRD-017",
-        "sku": "SNKR-WHT-40",
-        "color": "Putih Bersih",
-        "color_en": "Pure White",
-        "size": "40",
-        "stock": 11
-      },
-      {
-        "variant_id": "VAR-0065",
-        "product_id": "PRD-017",
-        "sku": "SNKR-WHT-41",
-        "color": "Putih Bersih",
-        "color_en": "Pure White",
-        "size": "41",
-        "stock": 18
-      },
-      {
-        "variant_id": "VAR-0066",
-        "product_id": "PRD-017",
-        "sku": "SNKR-WHT-42",
-        "color": "Putih Bersih",
-        "color_en": "Pure White",
-        "size": "42",
-        "stock": 14
-      },
-      {
-        "variant_id": "VAR-0067",
-        "product_id": "PRD-017",
-        "sku": "SNKR-ECR-43",
-        "color": "Putih Tulang",
-        "color_en": "Off White",
-        "size": "43",
-        "stock": 9
-      },
-      { "variant_id": "VAR-0115", "product_id": "PRD-017", "sku": "SNKR-WHT-39", "color": "Putih Bersih", "color_en": "Pure White", "size": "39", "stock": 8 },
-      { "variant_id": "VAR-0116", "product_id": "PRD-017", "sku": "SNKR-ECR-44", "color": "Putih Tulang", "color_en": "Off White", "size": "44", "stock": 6 }
-    ],
-    "color_images": {},
-    "material_specs": { "fabric": "100% Kanvas Katun Tenun Rapat, Sol Karet Vulkanisir", "fabric_en": "100% Tightly Woven Cotton Canvas, Vulcanized Rubber", "weight_gsm": "14 oz Canvas", "fit": "Low-Top Reguler (True to EU Size)", "fit_en": "Regular Low-Top (True to EU Size)", "care": "Sikat lembut dengan sabun cair ringan", "care_en": "Soft brush with mild liquid soap", "sizing_range": "EU 39 - 44" },
-    "hover_image_url": ""
-  },
-  {
-    "id": "PRD-018",
-    "name": "Kacamata Hitam Bingkai Tipis Atelier",
-    "name_en": "Atelier Minimalist Round Sunglasses",
-    "category": "Accessories",
-    "base_price": 320000,
-    "compare_at_price": 0,
-    "badge": "New Arrival",
-    "description": "Kacamata hitam berbingkai logam bulat tipis warna emas lembut dengan lensa UV400 hijau arang anti-silau. Ringan dan dilengkapi sarung pelindung kanvas.",
-    "description_en": "Slim gold-wire round sunglasses fitted with anti-glare dark slate-green UV400 lenses. Featherweight balance complete with a protective canvas sleeve.",
-    "weight_gram": 190,
-    "image_url": "https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=800&q=80",
-    "created_at": "2026-11-18 15:00:00",
-    "marketplace_links": {},
-    "variants": [
-      {
-        "variant_id": "VAR-0068",
-        "product_id": "PRD-018",
-        "sku": "SUNG-GLD-OS",
-        "color": "Emas Matte",
-        "color_en": "Matte Gold",
-        "size": "One Size",
-        "stock": 16
-      },
-      {
-        "variant_id": "VAR-0069",
-        "product_id": "PRD-018",
-        "sku": "SUNG-SLV-OS",
-        "color": "Perak Sikat",
-        "color_en": "Brushed Silver",
-        "size": "One Size",
-        "stock": 12
-      },
-      {
-        "variant_id": "VAR-0070",
-        "product_id": "PRD-018",
-        "sku": "SUNG-BLK-OS",
-        "color": "Hitam Matte",
-        "color_en": "Matte Black",
-        "size": "One Size",
-        "stock": 14
-      }
-    ],
-    "color_images": {},
-    "material_specs": { "fabric": "Bingkai Stainless Steel Tipis, Lensa UV400 Polikarbonat", "fabric_en": "Slim Stainless Steel Frame, UV400 Polycarbonate Lens", "weight_gsm": "24g Frame", "fit": "Lebar Lensa 49mm / Bridge 21mm", "fit_en": "49mm Lens / 21mm Bridge", "care": "Lap dengan kain microfiber yang tersedia", "care_en": "Wipe with included microfiber cloth", "sizing_range": "One Size" },
-    "hover_image_url": ""
-  },
-  {
-    "id": "PRD-019",
-    "name": "Topi Twill Katun Minimalis",
-    "name_en": "Structured Cotton Twill Cap",
-    "category": "Accessories",
-    "base_price": 210000,
-    "compare_at_price": 0,
-    "badge": "None",
-    "description": "Topi 6-panel berbahan katun twill washed berwarna abu arang dengan visor melengkung klasik dan pengait gesper belakang yang mudah disesuaikan.",
-    "description_en": "Six-panel baseball cap crafted from garment-washed charcoal cotton twill with a pre-curved brim and adjustable back strap clasp.",
-    "weight_gram": 185,
-    "image_url": "https://images.unsplash.com/photo-1521369909029-2afed882baee?auto=format&fit=crop&w=800&q=80",
-    "created_at": "2026-11-19 16:20:00",
-    "marketplace_links": {},
-    "variants": [
-      {
-        "variant_id": "VAR-0071",
-        "product_id": "PRD-019",
-        "sku": "CAP-CHR-SM",
-        "color": "Abu Arang",
-        "color_en": "Washed Charcoal",
-        "size": "S-M",
-        "stock": 21
-      },
-      {
-        "variant_id": "VAR-0072",
-        "product_id": "PRD-019",
-        "sku": "CAP-SND-SM",
-        "color": "Pasir Krem",
-        "color_en": "Sand Cream",
-        "size": "S-M",
-        "stock": 17
-      },
-      {
-        "variant_id": "VAR-0073",
-        "product_id": "PRD-019",
-        "sku": "CAP-BLK-LXL",
-        "color": "Hitam Pekat",
-        "color_en": "Jet Black",
-        "size": "L-XL",
-        "stock": 15
-      }
-    ],
-    "color_images": {},
-    "material_specs": { "fabric": "100% Katun Twill Garment-Washed", "fabric_en": "100% Garment-Washed Cotton Twill", "weight_gsm": "260 GSM", "fit": "6-Panel Crown dengan Gesper Adjustable", "fit_en": "6-Panel Crown with Adjustable Clasp", "care": "Cuci tangan dingin, bentuk ulang saat lembap", "care_en": "Cold hand wash, reshape while damp", "sizing_range": "S-M / L-XL" },
-    "hover_image_url": ""
-  }
-];
-
-    for (var p = 0; p < canonicalProducts.length; p++) {
-      var prod = canonicalProducts[p];
-      var pIndex = existingProductIds.indexOf(prod.id);
-      if (pIndex === -1) {
-        productsSheet.appendRow([
-          prod.id,
-          prod.name,
-          prod.category,
-          prod.base_price,
-          prod.badge,
-          prod.description,
-          prod.image_url,
-          prod.created_at || now,
-          prod.name_en || prod.name,
-          prod.description_en || prod.description,
-          prod.weight_gram || 300,
-          JSON.stringify(prod.marketplace_links || {}),
-          JSON.stringify(prod.color_images || {}),
-          prod.compare_at_price || 0,
-          JSON.stringify(prod.material_specs || {}),
-          prod.hover_image_url || ''
-        ]);
-        results.productsAdded++;
-      } else {
-        var rowNum = pIndex + 2;
-        var rowVals = productsSheet.getRange(rowNum, 1, 1, 16).getValues()[0];
-        if (rowVals[COL_PRODUCTS.COMPARE_AT_PRICE] === '' || rowVals[COL_PRODUCTS.COMPARE_AT_PRICE] === null || rowVals[COL_PRODUCTS.COMPARE_AT_PRICE] === undefined) {
-          productsSheet.getRange(rowNum, COL_PRODUCTS.COMPARE_AT_PRICE + 1).setValue(prod.compare_at_price || 0);
-        }
-        if (!rowVals[COL_PRODUCTS.MATERIAL_SPECS_JSON]) {
-          productsSheet.getRange(rowNum, COL_PRODUCTS.MATERIAL_SPECS_JSON + 1).setValue(JSON.stringify(prod.material_specs || {}));
-        }
-        if (rowVals[COL_PRODUCTS.HOVER_IMAGE_URL] === undefined || rowVals[COL_PRODUCTS.HOVER_IMAGE_URL] === null) {
-          productsSheet.getRange(rowNum, COL_PRODUCTS.HOVER_IMAGE_URL + 1).setValue(prod.hover_image_url || '');
-        }
-      }
-
-      for (var v = 0; v < prod.variants.length; v++) {
-        var vData = prod.variants[v];
-        if (existingVariantIds.indexOf(vData.variant_id) === -1) {
-          variantsSheet.appendRow([
-            vData.variant_id,
-            vData.product_id,
-            vData.sku,
-            vData.color,
-            vData.size,
-            vData.stock,
-            vData.image_url || ''
-          ]);
-          results.variantsAdded++;
-        }
-      }
-    }
-  }
-
-  // C. Bundles (3 Verified Bundles: BND-001, BND-002, BND-003)
-  var campaignSheet = ss.getSheetByName(SHEET_NAMES.CAMPAIGNS);
-  if (campaignSheet) {
-    var existingCampaignIds = getExistingColumnValues_(campaignSheet, 0);
-    var canonicalBundles = [
-  {
-    "campaign_id": "BND-001",
-    "banner_title": "Atelier Monochrome Set (Mantel Wol + Celana Lipit)",
-    "title_en": "Atelier Monochrome Set (Wool Coat + Pleated Trousers)",
-    "banner_desc": "Perpaduan mantel wol terstruktur dan celana lipit wide-leg untuk estetika formal paripurna.",
-    "desc_en": "A refined pairing of our structured wool coat and wide-leg pleated trousers for effortless formal tailoring.",
-    "ends_at": "2026-12-31 23:59:59",
-    "is_active": true,
-    "normal_price": 1830000,
-    "bundle_price": 1550000,
-    "image_url": "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=800&q=80",
-    "items": [
-      {
-        "product_id": "PRD-001",
-        "variant_id": "VAR-0002",
-        "sku": "COAT-CML-M",
-        "name": "Mantel Wol Terstruktur Atelier (Camel Hangat, M)",
-        "name_en": "Atelier Structured Wool Coat (Warm Camel, M)",
-        "quantity": 1,
-        "base_price": 1250000,
-        "bundle_image_url": "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=800&q=80"
-      },
-      {
-        "product_id": "PRD-003",
-        "variant_id": "VAR-0011",
-        "sku": "PLTD-SND-M",
-        "name": "Celana Lipit Wide-Leg Atelier (Pasir Krem, M)",
-        "name_en": "Pleated Wide-Leg Trousers (Sand Cream, M)",
-        "quantity": 1,
-        "base_price": 580000,
-        "bundle_image_url": "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=800&q=80"
-      }
-    ]
-  },
-  {
-    "campaign_id": "BND-002",
-    "banner_title": "Urban Terracotta Duo (Kemeja Linen + Tas Tote Kanvas)",
-    "title_en": "Urban Terracotta Duo (Linen Shirt + Canvas Weekender Tote)",
-    "banner_desc": "Kombinasi kemeja linen bernapas dengan tas tote kanvas atelier serbaguna untuk mobilitas harian.",
-    "desc_en": "An everyday duo combining our breathable relaxed linen shirt with the structured canvas atelier tote.",
-    "ends_at": "2026-12-31 23:59:59",
-    "is_active": true,
-    "normal_price": 770000,
-    "bundle_price": 650000,
-    "image_url": "https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=800&q=80",
-    "items": [
-      {
-        "product_id": "PRD-002",
-        "variant_id": "VAR-0007",
-        "sku": "LNSH-WHT-M",
-        "name": "Kemeja Linen Santai Minimalis (Putih Tulang, M)",
-        "name_en": "Minimalist Relaxed Linen Shirt (Bone White, M)",
-        "quantity": 1,
-        "base_price": 420000,
-        "bundle_image_url": "https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=800&q=80"
-      },
-      {
-        "product_id": "PRD-008",
-        "variant_id": "VAR-0030",
-        "sku": "TOTE-TAN-M",
-        "name": "Tas Tote Kanvas Atelier (Cokelat Pasir, M)",
-        "name_en": "Canvas Atelier Weekender Tote (Sand Tan, M)",
-        "quantity": 1,
-        "base_price": 350000,
-        "bundle_image_url": "https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=800&q=80"
-      }
-    ]
-  },
-  {
-    "campaign_id": "BND-003",
-    "banner_title": "Monochrome Streetwear Capsule (Jaket Bomber + Kaos Oversized + Topi Twill)",
-    "title_en": "Monochrome Streetwear Capsule (Bomber Jacket + Oversized Tee + Twill Cap)",
-    "banner_desc": "Paket kapsul streetwear monokrom lengkap berisi jaket bomber matte, kaos katun 240 GSM, dan topi twill terstruktur.",
-    "desc_en": "Complete monochrome streetwear capsule pairing a matte bomber jacket, 240 GSM oversized tee, and structured twill cap.",
-    "ends_at": "2026-12-31 23:59:59",
-    "is_active": true,
-    "normal_price": 1170000,
-    "bundle_price": 990000,
-    "image_url": "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=800&q=80",
-    "items": [
-      {
-        "product_id": "PRD-010",
-        "variant_id": "VAR-0098",
-        "sku": "BMBR-BLK-XL",
-        "name": "Jaket Bomber Terracotta Atelier (Hitam Arang, XL)",
-        "name_en": "Atelier Bomber Jacket (Charcoal Black, XL)",
-        "quantity": 1,
-        "base_price": 720000,
-        "bundle_image_url": "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=800&q=80"
-      },
-      {
-        "product_id": "PRD-005",
-        "variant_id": "VAR-0020",
-        "sku": "HTEE-BLK-L",
-        "name": "Kaos Katun Tebal Oversized (Hitam Arang, L)",
-        "name_en": "Heavyweight Cotton Oversized Tee (Charcoal Black, L)",
-        "quantity": 1,
-        "base_price": 240000,
-        "bundle_image_url": "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=800&q=80"
-      },
-      {
-        "product_id": "PRD-019",
-        "variant_id": "VAR-0073",
-        "sku": "CAP-BLK-LXL",
-        "name": "Topi Twill Katun Minimalis (Hitam Pekat, L-XL)",
-        "name_en": "Structured Cotton Twill Cap (Jet Black, L-XL)",
-        "quantity": 1,
-        "base_price": 210000,
-        "bundle_image_url": "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=800&q=80"
-      }
-    ]
-  }
-];
-
-    for (var b = 0; b < canonicalBundles.length; b++) {
-      var bnd = canonicalBundles[b];
-      if (existingCampaignIds.indexOf(bnd.campaign_id) === -1) {
-        campaignSheet.appendRow([
-          bnd.campaign_id,
-          bnd.banner_title,
-          bnd.banner_desc,
-          bnd.ends_at,
-          bnd.is_active ? 'TRUE' : 'FALSE',
-          JSON.stringify(bnd.items),
-          bnd.normal_price,
-          bnd.bundle_price
-        ]);
-        results.campaignsAdded++;
-      }
-    }
-  }
-
-  // D. Coupons (7 Columns with Future Promo Rules Engine)
-  var couponsSheet = ss.getSheetByName(SHEET_NAMES.COUPONS);
-  if (couponsSheet) {
-    var existingCoupons = getExistingColumnValues_(couponsSheet, 0);
-    var sampleCoupons = [
-      {
-        code: 'WELCOME10',
-        discount_type: 'PERCENT',
-        discount_value: 10,
-        min_spend: 200000,
-        description: 'Diskon 10% untuk pelanggan baru dengan minimal pembelanjaan Rp 200.000',
-        is_active: 'TRUE',
-        rules_json: '{}'
-      },
-      {
-        code: 'HEMAT50K',
-        discount_type: 'FIXED',
-        discount_value: 50000,
-        min_spend: 350000,
-        description: 'Potongan harga langsung Rp 50.000 untuk transaksi minimal Rp 350.000',
-        is_active: 'TRUE',
-        rules_json: '{}'
-      },
-      {
-        code: 'GLOBALSHIP',
-        discount_type: 'FIXED',
-        discount_value: 100000,
-        min_spend: 1000000,
-        description: 'Subsidi ongkos kirim Rp 100.000 untuk pesanan minimal Rp 1.000.000',
-        is_active: 'TRUE',
-        rules_json: '{}'
-      },
-      {
-        code: 'BOGO2TOP',
-        discount_type: 'BOGO',
-        discount_value: 100,
-        min_spend: 300000,
-        description: 'Beli 2 Atasan Gratis 1 Atasan (diskon 100% item termurah)',
-        is_active: 'TRUE',
-        rules_json: JSON.stringify({
-          buy_qty: 2,
-          get_qty: 1,
-          reward_discount_pct: 100,
-          eligible_categories: ['Tops'],
-          eligible_products: []
-        })
-      },
-      {
-        code: 'WEBONLY15',
-        discount_type: 'CHANNEL_EXCLUSIVE',
-        discount_value: 15,
-        min_spend: 300000,
-        description: 'Diskon eksklusif 15% khusus pemesanan langsung melalui Website & Linktree',
-        is_active: 'TRUE',
-        rules_json: JSON.stringify({
-          allowed_channels: ['linktree', 'website'],
-          discount_type: 'PERCENT',
-          discount_value: 15
-        })
-      },
-      {
-        code: 'FOLLOWIG35K',
-        discount_type: 'SOCIAL_FOLLOW',
-        discount_value: 35000,
-        min_spend: 250000,
-        description: 'Promo mengikuti akun resmi Instagram, dinonaktifkan sampai handle resmi ditetapkan.',
-        is_active: 'FALSE',
-        rules_json: JSON.stringify({
-          platform: 'Instagram',
-          account_handle: '',
-          discount_type: 'FIXED',
-          discount_value: 35000
-        })
-      },
-      {
-        code: 'FREESHIPMAX',
-        discount_type: 'FREE_SHIPPING',
-        discount_value: 50000,
-        min_spend: 500000,
-        description: 'Gratis ongkos kirim hingga Rp 50.000 untuk belanja minimal Rp 500.000',
-        is_active: 'TRUE',
-        rules_json: JSON.stringify({
-          max_shipping_discount: 50000
-        })
-      }
-    ];
-
-    for (var cp = 0; cp < sampleCoupons.length; cp++) {
-      var coupon = sampleCoupons[cp];
-      var cpIdx = existingCoupons.indexOf(coupon.code);
-      if (cpIdx === -1) {
-        couponsSheet.appendRow([
-          coupon.code,
-          coupon.discount_type,
-          coupon.discount_value,
-          coupon.min_spend,
-          coupon.description,
-          coupon.is_active,
-          coupon.rules_json || '{}'
-        ]);
-        results.couponsAdded++;
-      } else {
-        var cpRowNum = cpIdx + 2;
-        var cpExistingRules = couponsSheet.getRange(cpRowNum, COL_COUPONS.RULES_JSON + 1).getValue();
-        if (!cpExistingRules) {
-          couponsSheet.getRange(cpRowNum, COL_COUPONS.RULES_JSON + 1).setValue(coupon.rules_json || '{}');
-        }
-      }
-    }
-  }
-
-  // E. Seed Sample Customers
-  var customersSheet = ss.getSheetByName(SHEET_NAMES.CUSTOMERS);
-  if (customersSheet) {
-    var existingCustomers = getExistingColumnValues_(customersSheet, 0);
-    var sampleCustomers = [
-      { customer_id: 'CST-001', name: 'Dimas Pratama', whatsapp_no: '6281234567891', total_orders: 2, total_spent: 1045000, created_at: now, notes: 'Pelanggan reguler Jakarta menyukai warna monokrom gelap' },
-      { customer_id: 'CST-002', name: 'Siti Rahma', whatsapp_no: '6281898765432', total_orders: 1, total_spent: 1225000, created_at: now, notes: 'Pelanggan Bandung, membeli mantel wol untuk perjalanan luar negeri' },
-      { customer_id: 'CST-003', name: 'Aisyah Noor', whatsapp_no: '6581234567', total_orders: 1, total_spent: 540000, created_at: now, notes: 'Pelanggan internasional dari Singapura' },
-      { customer_id: 'CST-004', name: 'Raka Mahendra', whatsapp_no: '6281330112233', total_orders: 1, total_spent: 1005000, created_at: now, notes: 'Pelanggan Surabaya, kolektor blazer terstruktur' },
-      { customer_id: 'CST-005', name: 'Ni Luh Putu Sari', whatsapp_no: '6281999887766', total_orders: 1, total_spent: 625000, created_at: now, notes: 'Pelanggan Denpasar, menyukai linen bernapas' },
-      { customer_id: 'CST-006', name: 'M. Fadli Harahap', whatsapp_no: '6281166554433', total_orders: 1, total_spent: 760000, created_at: now, notes: 'Pelanggan Medan, peminat jaket bomber & streetwear' },
-      { customer_id: 'CST-007', name: 'Andi Tenri', whatsapp_no: '6281244556677', total_orders: 1, total_spent: 705000, created_at: now, notes: 'Pelanggan Makassar, peminat celana selvedge' }
-    ];
-
-    for (var cust = 0; cust < sampleCustomers.length; cust++) {
-      var customer = sampleCustomers[cust];
-      if (existingCustomers.indexOf(customer.customer_id) === -1) {
-        customersSheet.appendRow([
-          customer.customer_id,
-          customer.name,
-          customer.whatsapp_no,
-          customer.total_orders,
-          customer.total_spent,
-          customer.created_at,
-          customer.notes
-        ]);
-        results.customersAdded++;
-      }
-    }
-  }
-
-  // F. Seed Sample Orders (24 Columns with Diverse Indonesian Provinces & Address JSON)
-  var ordersSheet = ss.getSheetByName(SHEET_NAMES.ORDERS);
-  if (ordersSheet) {
-    var existingOrders = getExistingColumnValues_(ordersSheet, 0);
-    var sampleOrders = [
-      {
-        invoice_no: 'INV-202611-001',
-        created_at: '2026-11-20 10:15:00',
-        customer_id: 'CST-001',
-        customer_name: 'Dimas Pratama',
-        whatsapp_no: '6281234567891',
-        items_json: JSON.stringify([{ product_id: 'PRD-005', name: 'Kaos Katun Tebal Oversized', name_en: 'Heavyweight Cotton Oversized Tee', variant_id: 'VAR-0019', sku: 'HTEE-WHT-M', color: 'Putih Tulang', size: 'M', quantity: 2, price: 240000, weight_gram: 250, subtotal: 480000 }]),
-        subtotal: 480000, coupon_code: 'WELCOME10', coupon_discount: 48000, shipping_method: 'Reguler (JNE/J&T)', shipping_cost: 15000, grand_total: 447000,
-        payment_proof_url: '', status: 'Selesai', shipping_zone: 'JABODETABEK', currency_code: 'IDR', exchange_rate: 1, utm_source: 'instagram',
-        tracking_number: 'JNE8821049210', shipping_status: 'Terkirim', shipped_at: '20:11:2026', shipping_notes: 'Paket diterima langsung oleh penerima di Jakarta Selatan',
-        customer_province: 'DKI Jakarta',
-        customer_address_json: JSON.stringify({ country: 'Indonesia', province: 'DKI Jakarta', city: 'Jakarta Selatan', district: 'Kebayoran Baru', postal_code: '12190', street_address: 'Jl. Senopati No. 18', notes: 'Titip satpam jika tidak ada orang' })
-      },
-      {
-        invoice_no: 'INV-202611-002',
-        created_at: '2026-11-21 14:20:00',
-        customer_id: 'CST-002',
-        customer_name: 'Siti Rahma',
-        whatsapp_no: '6281898765432',
-        items_json: JSON.stringify([{ product_id: 'PRD-001', name: 'Mantel Wol Terstruktur Atelier', name_en: 'Atelier Structured Wool Coat', variant_id: 'VAR-0002', sku: 'COAT-CML-M', color: 'Camel Hangat', size: 'M', quantity: 1, price: 1250000, weight_gram: 920, subtotal: 1250000 }]),
-        subtotal: 1250000, coupon_code: 'HEMAT50K', coupon_discount: 50000, shipping_method: 'Express (SiCepat/Paxel)', shipping_cost: 25000, grand_total: 1225000,
-        payment_proof_url: 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=400&q=80', status: 'Bukti Diupload', shipping_zone: 'JAWA_BARAT', currency_code: 'IDR', exchange_rate: 1, utm_source: 'google_ads',
-        tracking_number: '', shipping_status: 'Belum Dikirim', shipped_at: '', shipping_notes: '',
-        customer_province: 'Jawa Barat',
-        customer_address_json: JSON.stringify({ country: 'Indonesia', province: 'Jawa Barat', city: 'Kota Bandung', district: 'Coblong', postal_code: '40132', street_address: 'Jl. Ir. H. Juanda No. 84', notes: 'Mohon kemas rapi untuk hadiah' })
-      },
-      {
-        invoice_no: 'INV-202611-003',
-        created_at: '2026-11-22 09:40:00',
-        customer_id: 'CST-003',
-        customer_name: 'Aisyah Noor',
-        whatsapp_no: '6581234567',
-        items_json: JSON.stringify([{ product_id: 'PRD-002', name: 'Kemeja Linen Santai Minimalis', name_en: 'Minimalist Relaxed Linen Shirt', variant_id: 'VAR-0007', sku: 'LNSH-WHT-M', color: 'Putih Tulang', size: 'M', quantity: 1, price: 420000, weight_gram: 300, subtotal: 420000 }]),
-        subtotal: 420000, coupon_code: '', coupon_discount: 0, shipping_method: 'International Shipping (DHL/FedEx)', shipping_cost: 120000, grand_total: 540000,
-        payment_proof_url: '', status: 'Diproses', shipping_zone: 'SINGAPORE', currency_code: 'SGD', exchange_rate: 0.000085, utm_source: 'tiktok',
-        tracking_number: '', shipping_status: 'Menunggu Pick-up', shipped_at: '', shipping_notes: 'Pesanan sedang dikemas di studio atelier',
-        customer_province: 'Internasional (Singapura)',
-        customer_address_json: JSON.stringify({ country: 'Singapore', province: 'Internasional (Singapura)', city: 'Singapore', district: 'Orchard', postal_code: '238801', street_address: '390 Orchard Road #04-12', notes: 'Leave with lobby concierge' })
-      },
-      {
-        invoice_no: 'INV-202611-004',
-        created_at: '2026-11-23 11:05:00',
-        customer_id: 'CST-001',
-        customer_name: 'Dimas Pratama',
-        whatsapp_no: '6281234567891',
-        items_json: JSON.stringify([{ product_id: 'PRD-003', name: 'Celana Lipit Wide-Leg Atelier', name_en: 'Atelier Wide-Leg Pleated Trousers', variant_id: 'VAR-0011', sku: 'PLTD-SND-M', color: 'Pasir Krem', size: 'M', quantity: 1, price: 580000, weight_gram: 420, subtotal: 580000 }]),
-        subtotal: 580000, coupon_code: '', coupon_discount: 0, shipping_method: 'SiCepat REG', shipping_cost: 18000, grand_total: 598000,
-        payment_proof_url: 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=400&q=80', status: 'Dikirim', shipping_zone: 'JABODETABEK', currency_code: 'IDR', exchange_rate: 1, utm_source: 'instagram',
-        tracking_number: 'SICEPAT004192883', shipping_status: 'Dalam Pengiriman', shipped_at: '23:11:2026', shipping_notes: 'Paket sedang dalam perjalanan menuju hub Jakarta Selatan',
-        customer_province: 'DKI Jakarta',
-        customer_address_json: JSON.stringify({ country: 'Indonesia', province: 'DKI Jakarta', city: 'Jakarta Pusat', district: 'Menteng', postal_code: '10310', street_address: 'Jl. Teuku Umar No. 12', notes: '' })
-      },
-      {
-        invoice_no: 'INV-202611-005',
-        created_at: '2026-11-24 15:30:00',
-        customer_id: 'CST-004',
-        customer_name: 'Raka Mahendra',
-        whatsapp_no: '6281330112233',
-        items_json: JSON.stringify([{ product_id: 'PRD-006', name: 'Blazer Single-Breasted Terstruktur', name_en: 'Tailored Single-Breasted Blazer', variant_id: 'VAR-0024', sku: 'BLZR-NVY-M', color: 'Biru Dongker', size: 'M', quantity: 1, price: 980000, weight_gram: 780, subtotal: 980000 }]),
-        subtotal: 980000, coupon_code: '', coupon_discount: 0, shipping_method: 'JNE Express REG', shipping_cost: 25000, grand_total: 1005000,
-        payment_proof_url: 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=400&q=80', status: 'Selesai', shipping_zone: 'JAWA_TIMUR', currency_code: 'IDR', exchange_rate: 1, utm_source: 'linktree',
-        tracking_number: 'JNE9912300412', shipping_status: 'Terkirim', shipped_at: '25:11:2026', shipping_notes: 'Diterima di Surabaya Pusat',
-        customer_province: 'Jawa Timur',
-        customer_address_json: JSON.stringify({ country: 'Indonesia', province: 'Jawa Timur', city: 'Kota Surabaya', district: 'Gubeng', postal_code: '60281', street_address: 'Jl. Dharmawangsa No. 45', notes: '' })
-      },
-      {
-        invoice_no: 'INV-202611-006',
-        created_at: '2026-11-25 10:45:00',
-        customer_id: 'CST-005',
-        customer_name: 'Ni Luh Putu Sari',
-        whatsapp_no: '6281999887766',
-        items_json: JSON.stringify([{ product_id: 'PRD-017', name: 'Sneakers Kanvas Low-Top Minimalis', name_en: 'Minimalist Low-Top Canvas Sneakers', variant_id: 'VAR-0065', sku: 'SNKR-WHT-41', color: 'Putih Bersih', size: '41', quantity: 1, price: 590000, weight_gram: 950, subtotal: 590000 }]),
-        subtotal: 590000, coupon_code: '', coupon_discount: 0, shipping_method: 'SiCepat REG', shipping_cost: 35000, grand_total: 625000,
-        payment_proof_url: 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=400&q=80', status: 'Selesai', shipping_zone: 'BALI_NTB_NTT', currency_code: 'IDR', exchange_rate: 1, utm_source: 'instagram',
-        tracking_number: 'SICEPAT771200912', shipping_status: 'Terkirim', shipped_at: '26:11:2026', shipping_notes: 'Diterima oleh Ni Luh di Denpasar',
-        customer_province: 'Bali',
-        customer_address_json: JSON.stringify({ country: 'Indonesia', province: 'Bali', city: 'Kota Denpasar', district: 'Denpasar Selatan', postal_code: '80227', street_address: 'Jl. Danau Tamblingan No. 102', notes: '' })
-      },
-      {
-        invoice_no: 'INV-202611-007',
-        created_at: '2026-11-26 13:10:00',
-        customer_id: 'CST-006',
-        customer_name: 'M. Fadli Harahap',
-        whatsapp_no: '6281166554433',
-        items_json: JSON.stringify([{ product_id: 'PRD-010', name: 'Jaket Bomber Terracotta Atelier', name_en: 'Atelier Terracotta Bomber Jacket', variant_id: 'VAR-0037', sku: 'BMBR-TER-M', color: 'Terracotta', size: 'M', quantity: 1, price: 720000, weight_gram: 760, subtotal: 720000 }]),
-        subtotal: 720000, coupon_code: '', coupon_discount: 0, shipping_method: 'J&T Express EZ', shipping_cost: 40000, grand_total: 760000,
-        payment_proof_url: 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=400&q=80', status: 'Diproses', shipping_zone: 'SUMATERA', currency_code: 'IDR', exchange_rate: 1, utm_source: 'tiktok',
-        tracking_number: '', shipping_status: 'Menunggu Pick-up', shipped_at: '', shipping_notes: 'Sedang dipacking di studio',
-        customer_province: 'Sumatera Utara',
-        customer_address_json: JSON.stringify({ country: 'Indonesia', province: 'Sumatera Utara', city: 'Kota Medan', district: 'Medan Baru', postal_code: '20153', street_address: 'Jl. Iskandar Muda No. 21', notes: '' })
-      },
-      {
-        invoice_no: 'INV-202611-008',
-        created_at: '2026-11-27 16:00:00',
-        customer_id: 'CST-007',
-        customer_name: 'Andi Tenri',
-        whatsapp_no: '6281244556677',
-        items_json: JSON.stringify([{ product_id: 'PRD-007', name: 'Celana Jeans Selvedge Potongan Lurus', name_en: 'Raw Selvedge Straight Cut Jeans', variant_id: 'VAR-0028', sku: 'SLVG-IND-M', color: 'Indigo Klasik', size: 'M', quantity: 1, price: 650000, weight_gram: 540, subtotal: 650000 }]),
-        subtotal: 650000, coupon_code: '', coupon_discount: 0, shipping_method: 'JNE Express REG', shipping_cost: 55000, grand_total: 705000,
-        payment_proof_url: 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=400&q=80', status: 'Dikirim', shipping_zone: 'SULAWESI_MALUKU_PAPUA', currency_code: 'IDR', exchange_rate: 1, utm_source: 'direct',
-        tracking_number: 'JNE7733110099', shipping_status: 'Dalam Pengiriman', shipped_at: '28:11:2026', shipping_notes: 'Transit menuju hub Makassar',
-        customer_province: 'Sulawesi Selatan',
-        customer_address_json: JSON.stringify({ country: 'Indonesia', province: 'Sulawesi Selatan', city: 'Kota Makassar', district: 'Panakkukang', postal_code: '90231', street_address: 'Jl. Boulevard Raya No. 7', notes: '' })
-      }
-    ];
-
-    for (var o = 0; o < sampleOrders.length; o++) {
-      var ord = sampleOrders[o];
-      var ordIdx = existingOrders.indexOf(ord.invoice_no);
-      if (ordIdx === -1) {
-        ordersSheet.appendRow([
-          ord.invoice_no, ord.created_at, ord.customer_id, ord.customer_name, ord.whatsapp_no,
-          ord.items_json, ord.subtotal, ord.coupon_code, ord.coupon_discount, ord.shipping_method,
-          ord.shipping_cost, ord.grand_total, ord.payment_proof_url, ord.status, ord.shipping_zone,
-          ord.currency_code, ord.exchange_rate, ord.utm_source, ord.tracking_number || '',
-          ord.shipping_status || 'Belum Dikirim', ord.shipped_at || '', ord.shipping_notes || '',
-          ord.customer_province || '', ord.customer_address_json || '{}'
-        ]);
-        results.ordersAdded++;
-      } else {
-        var oRowNum = ordIdx + 2;
-        var existingProv = ordersSheet.getRange(oRowNum, COL_ORDERS.PROVINCE + 1).getValue();
-        var existingAddr = ordersSheet.getRange(oRowNum, COL_ORDERS.ADDRESS_JSON + 1).getValue();
-        if (!existingProv && ord.customer_province) {
-          ordersSheet.getRange(oRowNum, COL_ORDERS.PROVINCE + 1).setValue(ord.customer_province);
-        }
-        if (!existingAddr && ord.customer_address_json) {
-          ordersSheet.getRange(oRowNum, COL_ORDERS.ADDRESS_JSON + 1).setValue(ord.customer_address_json);
-        }
-      }
-    }
-  }
-
-  // G. Seed Sample Returns
-  var returnsSheet = ss.getSheetByName(SHEET_NAMES.RETURNS);
-  if (returnsSheet) {
-    var existingReturns = getExistingColumnValues_(returnsSheet, 0);
-    if (existingReturns.indexOf('RTR-202611-001') === -1) {
-      returnsSheet.appendRow([
-        'RTR-202611-001', 'INV-202611-001', 'Dimas Pratama',
-        'Ukuran M terlalu pas di dada, ingin mengajukan tukar ukuran ke L',
-        'L', 'Diajukan', 'Menunggu konfirmasi barang retur tiba di gudang'
-      ]);
-      results.returnsAdded++;
-    }
-  }
-
-  // H. Seed Audit Logs
-  var auditSheet = ss.getSheetByName(SHEET_NAMES.AUDIT_LOGS);
-  if (auditSheet && auditSheet.getLastRow() <= 1) {
-    auditSheet.appendRow([
-      now, 'Super Admin', 'SYSTEM',
-      'Inisialisasi skema database 10 sheet dan pemuatan seed data berhasil'
-    ]);
-    results.auditLogsAdded++;
-  }
-
-  // I. Seed Conversion Funnel Events
-  var eventSheet = ss.getSheetByName(SHEET_NAMES.EVENT_LOGS);
-  if (eventSheet && eventSheet.getLastRow() <= 1) {
-    var funnelEvents = [
-      { name: 'product_view', payload: JSON.stringify({ product_id: 'PRD-001', session_id: 'SES-01', referrer: 'hero' }) },
-      { name: 'product_view', payload: JSON.stringify({ product_id: 'PRD-005', session_id: 'SES-02', referrer: 'catalog' }) },
-      { name: 'product_view', payload: JSON.stringify({ product_id: 'PRD-002', session_id: 'SES-03', referrer: 'bundle' }) },
-      { name: 'add_to_cart', payload: JSON.stringify({ product_id: 'PRD-005', sku: 'HTEE-WHT-M', qty: 2, session_id: 'SES-02' }) },
-      { name: 'wa_checkout', payload: JSON.stringify({ invoice_no: 'INV-202611-001', grand_total: 447000, session_id: 'SES-02' }) },
-      { name: 'order_completed', payload: JSON.stringify({ invoice_no: 'INV-202611-001', status: 'Selesai', session_id: 'SES-02' }) }
-    ];
-    for (var ev = 0; ev < funnelEvents.length; ev++) {
-      eventSheet.appendRow([now, funnelEvents[ev].name, funnelEvents[ev].payload]);
-      results.eventLogsAdded++;
-    }
-  }
-
   SpreadsheetApp.flush();
-  return results;
+  return {
+    success: true, settingsAdded: added, productsAdded: 0, productsUpdated: 0,
+    variantsAdded: 0, campaignsAdded: 0, couponsAdded: 0, customersAdded: 0,
+    ordersAdded: 0, returnsAdded: 0, auditLogsAdded: 0, eventLogsAdded: 0,
+    message: 'Inisialisasi konfigurasi netral selesai; tidak ada data transaksi contoh dibuat.'
+  };
 }
 
 function getExistingColumnValues_(sheet, colIndex) {
