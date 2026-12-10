@@ -12,6 +12,10 @@ Tanggal: 10 Desember 2026. Disetujui langsung melalui instruksi go live producti
 
 ### Perbaikan koneksi staf
 
+### Perbaikan foto produk setelah unggah
+
+Endpoint `uploadProductImage` mengembalikan `imageUrl`, sedangkan empat formulir foto (utama, warna, varian, hover) membaca `url`. Ditambahkan alias `url` dengan nilai identik tanpa mengubah hak akses atau lokasi file. File yang diunggah kini dapat diteruskan ke preview dan field produk sebelum disimpan. Uji endpoint dengan stub Drive memverifikasi kontrak kedua URL, setSharing, dan penolakan peran yang tidak diizinkan. Deployment produksi diperbarui ke versi 9 pada 10 Desember 2026. Foto yang gagal terpasang sebelumnya perlu dipilih ulang dan produk disimpan; pengujian ini tidak membuat produk atau order baru.
+
 Jalur `/staff/` menempatkan storefront di iframe. Bridge Apps Script sebelumnya hanya mengirim handshake ke `window.top`, sehingga storefront di dalam iframe tidak menerima koneksi. Bridge sekarang mengirim handshake ke rantai jendela induk dan mengikat permintaan pada satu sumber domain resmi dengan channel yang cocok. Uji protokol mencakup storefront langsung, iframe staf, respons RPC, dan penolakan origin/sumber/channel tidak sah.
 
 Deployment produksi diperbarui ke versi 8 pada 10 Desember 2026. Verifikasi browser pada `/staff/` berhasil masuk sebagai Super Admin menggunakan form yang sudah diisi pemilik, kemudian dashboard memuat data Sheets. Tidak ada order uji atau reset data pada perbaikan koneksi ini.

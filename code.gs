@@ -2332,6 +2332,7 @@ function uploadProductImage(base64Data, mimeType, fileName, productId, colorLabe
         success: true,
         fileId: fileId,
         imageUrl: directImageUrl,
+        url: directImageUrl,
         thumbnailUrl: directThumbUrl,
         driveViewUrl: driveFile.getUrl(),
         message: 'Foto berhasil diunggah ke Google Drive (' + folderName + ').'
