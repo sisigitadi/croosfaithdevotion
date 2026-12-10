@@ -10,10 +10,10 @@
 ## BAGIAN A: STRATEGI & ANATOMI KONVERSI MONOCHROME GALLERY
 
 ### 1. Karakter Visual & Filosofi Produk
-Platform **croosfaithdevotion v3.2** mengusung estetika **Monochrome Gallery** bergaya streetwear editorial kontemporer yang dipadukan dengan gerbang awal **Linktree Landing Page (`#linktree-view` pada `/`)** berlatar matte `#333333`. Antarmuka etalase menempatkan fotografi busana beresolusi tinggi sebagai pusat perhatian di atas kanvas putih bersih (`#FFFFFF`), dibingkai oleh permukaan abu netral lembut (`#F5F5F5`), teks hitam pekat (`#000000`), aksen arang gelap (`#1C1C1C`), dan tombol aksi utama abu solid (`#5E5D5D`). Seluruh etalase toko (`?view=home`), gerbang tautan (`/`), dan Konsol Admin RBAC 12-tab menggunakan satu sistem token visual terpadu agar pengalaman operasional internal dan pengalaman belanja pelanggan konsisten tanpa celah visual.
+Platform **croosfaithdevotion v3.2** mengusung estetika **Monochrome Gallery** bergaya streetwear editorial kontemporer yang dipadukan dengan gerbang awal **Linktree Landing Page (`#linktree-view` pada `/`)** berlatar matte `#333333`. Antarmuka etalase menempatkan fotografi busana beresolusi tinggi sebagai pusat perhatian di atas kanvas putih bersih (`#FFFFFF`), dibingkai oleh permukaan abu netral lembut (`#F5F5F5`), teks hitam pekat (`#000000`), aksen arang gelap (`#1C1C1C`), dan tombol aksi utama abu solid (`#5E5D5D`). Seluruh etalase toko (`?view=home`), gerbang tautan (`/`), dan Konsol Admin RBAC dengan 7 menu berkelompok menggunakan satu sistem token visual terpadu agar pengalaman operasional internal dan pengalaman belanja pelanggan konsisten tanpa celah visual.
 
 Prinsip panduan visual:
-- **Gerbang Tautan Bio Matte (`#333333`)**: Halaman root `/` menampilkan kolom terpusat `max-w-screen-sm` dengan foto profil lingkaran (`48px` desktop / `64px` `<=1263px`), tombol pil garis putih (`min-h-[56px]`, `rounded-full`, `hover:brightness-90`), video profil 16:9 opsional, deretan ikon sosial, dan dock bawah putih mengambang (`max-w-[480px]`, `rounded-t-2xl`, `shadow-card`) berisi 3 thumbnail bundle (`BND-001`..`BND-003`) + tombol masuk Beranda (`?view=home`).
+- **Gerbang Tautan Bio Matte (`#333333`)**: Halaman root `/` menampilkan kolom terpusat `max-w-screen-sm` dengan foto profil lingkaran (`48px` desktop / `64px` `<=1263px`), tombol pil garis putih (`min-h-[56px]`, `rounded-full`, `hover:brightness-90`), video profil 16:9 opsional, deretan ikon sosial, navigasi Beranda dan Produk yang selalu tersedia, ikon sosial dan marketplace asli untuk tautan aktif, serta dock bawah putih mengambang (`max-w-[480px]`, `rounded-t-2xl`, `shadow-card`) dengan maksimal 2 bundle + pintasan Beranda dan Produk.
 - **Kanvas Galeri Monokrom**: Latar utama `#FFFFFF` dengan permukaan sekunder `#F5F5F5` untuk sidebar filter, bingkai foto produk rasio 4:5, bilah ringkasan keranjang, serta header tabel konsol admin. Identitas `logo.svg` & `favicon.svg` menggunakan gaya tipografi Archivo bold italic monokrom (`#000000`, `#1C1C1C`, `#FFFFFF`).
 - **Tipografi Streetwear Kontras Tinggi**: Perpaduan `Archivo` (ALL-CAPS, tegas, bold/italic untuk wordmark, judul produk, navigasi, dan tajuk seksi) dengan `Plus Jakarta Sans` (`tabular-nums` untuk harga, kode SKU, formulir, dan teks bacaan).
 - **Tujuan Tunggal Setiap Warna**: Palet monokrom menahan distraksi agar foto pakaian menonjol. Warna merah `#B91C1C` hanya muncul untuk status `SOLD OUT` atau bahaya, sedangkan hijau `#166534` dan kuning `#854D0E` hanya digunakan pada lencana semantik status pesanan/stok.
@@ -99,7 +99,7 @@ Teks Isi, Label UI, Formulir & Angka Tabel: 'Plus Jakarta Sans', system-ui, -app
 ## BAGIAN C: ARSITEKTUR KOMPONEN STOREFRONT, LINKTREE & ADMIN v3.2
 
 ### 0. Dual-View Routing & Linktree Landing Page (`#linktree-view`)
-- **Rute Root (`/`)**: Secara bawaan menampilkan `#linktree-view` berlatar matte `#333333` (`max-w-screen-sm`, `pb-52` jarak aman untuk dock bawah), foto profil `.profile-picture` (`48px` desktop / `64px` `<=1263px`), judul & bio 1 baris, iframe YouTube 16:9 opsional, tombol pil garis putih (`min-h-[56px]`, `rounded-full`, `hover:brightness-90`, subjudul opsional + ikon kanan `32px`), deretan ikon sosial, dan **Bottom Dock Putih Mengambang** (`max-w-[480px]`, `rounded-t-2xl`, `shadow-card`) berisi 3 thumbnail kotak bundle (`BND-001`..`BND-003`) + 1 ubin ikon Home menuju `?view=home`.
+- **Rute Root (`/`)**: Secara bawaan menampilkan `#linktree-view` berlatar matte `#333333` (`max-w-screen-sm`, `pb-52` jarak aman untuk dock bawah), foto profil `.profile-picture` (`48px` desktop / `64px` `<=1263px`), judul & bio 1 baris, iframe YouTube 16:9 opsional, tombol pil garis putih (`min-h-[56px]`, `rounded-full`, `hover:brightness-90`, subjudul opsional + ikon kanan `32px`), deretan ikon sosial, navigasi Beranda dan Produk yang selalu tersedia, ikon merek untuk tautan sosial/marketplace aktif, serta **Bottom Dock Putih Mengambang** (`max-w-[480px]`, `rounded-t-2xl`, `shadow-card`) dengan maksimal 2 bundle, 1 ubin Home dan 1 ubin Produk.
 - **Bypass Route**: `?view=home`, `#home`, `?product=`, `?bundle=`, `?event=`, atau `?admin=1` langsung membuka Beranda Storefront, modal item terkait, atau modal Login Admin (pintu masuk Admin PWA).
 
 ### 1. Header Bertingkat & Overlay Global (`#main-header`)
@@ -146,17 +146,17 @@ Teks Isi, Label UI, Formulir & Angka Tabel: 'Plus Jakarta Sans', system-ui, -app
   - *Kolom 4*: Ikon media sosial bulat putih, kartu QR Website dengan unduh PNG, tombol `Cookie Settings`, serta hak cipta `&copy; 2026 sigitadi.id`.
 - **Dual QR + Code128 Hangtag (`@media print`)**: Dipertahankan utuh ukuran `50mm x 90mm` dengan kelas cetak terisolasi `body.printing-hangtag`, `body.printing-kpi-report`, dan `body.printing-infographic` agar cetak tidak pernah menghasilkan halaman kosong.
 
-### 5. Konsol Admin RBAC 12-Tab Terpadu, Multi-Akun & Admin PWA (Monochrome Gallery)
+### 5. Konsol Admin RBAC 7 Menu Berkelompok, Multi-Akun & Admin PWA (Monochrome Gallery)
 Seluruh `#admin-view` dan jendela modal admin (`#admin-product-modal`, `#admin-variant-modal`, `#admin-bundle-modal`, `#admin-collab-modal`, `#admin-shipping-modal`, `#admin-kpi-export-modal`, `#hangtag-modal`) diselaraskan dengan token `#FFFFFF`, `#F5F5F5`, `#1C1C1C`, `#E5E5E5`, `Archivo`, dan `Plus Jakarta Sans`:
 - **Admin PWA & Keamanan Login (`#admin-login-modal`)**: Tombol `Install Aplikasi Admin` (`beforeinstallprompt` + panduan iOS Safari) tampil eksklusif di header `#admin-view` dan `#admin-login-modal`. Daftar bocoran PIN publik ditiadakan dari `#admin-login-modal`.
-- **Tab 1 (`#admin-panel-overview`)**: KPI & grafik SVG Provinsi (menghapus duplikasi funnel yang dipusatkan di Tab 9), serta tombol `Unduh Laporan KPI` -> `#admin-kpi-export-modal` **khusus Super Admin ONLY** (6 format: XLSX/SheetJS dengan fallback SpreadsheetML `.xls`, CSV, Google Sheets, MD, PDF, JSON).
-- **Tab 2 (`#admin-product-modal`)**: Input `Harga Coret / Asli (IDR)`, `Harga Pembanding Marketplace`, pengunggah **Foto Hover / Sudut Kedua**, bidang **Spesifikasi Material**, serta editor **OG Title / Desc / Image + Live Share Preview Card**.
-- **Tab 5 (`#admin-panel-coupons`)**: Mendukung konfigurasi aturan promo `PERCENT`, `FIXED`, `BOGO`, `CHANNEL_EXCLUSIVE`, `SOCIAL_FOLLOW`, dan `FREE_SHIPPING`.
-- **Tab 7 (`#admin-panel-bundles`)**: Manajemen Flash Sale, 3+ Paket Bundle, serta **Collaboration Events CRUD (`#admin-collab-modal`)** beserta unggah galeri ke Google Drive.
-- **Tab 8 (`#admin-panel-content`)**: Hero Carousel Slide Manager (`HERO_SLIDES_JSON`), bidang Hero fallback lama terlipat rapi di dalam `<details>`, template `WA_CS_*`, `ORDER_NOTICE_TEXT`, dan Trust Bar.
-- **Tab 9 (`#admin-panel-analytics`)**: Tabel peringkat **Geographical Province Analytics** (38 provinsi), corong konversi 4 tahap, dan atribusi UTM.
-- **Tab 11 (`#admin-panel-settings`, Super Admin ONLY)**: Editor **Multi-Akun Store Manager & Customer Service** (Super Admin terkunci 1 akun, validasi PIN unik), **Linktree Bio-Link Manager**, **Jastip Config Editor**, **Main OG Preview Editor + Live Card Simulator**, serta form terstruktur Marketplace/Social.
-- **Tab 12 (`#admin-panel-infographics`)**: Terbuka untuk **semua 3 peran** dengan cakupan tampilan ketat sesuai peran (`?scope=cs`, `?scope=manager`, `?scope=all`).
+- **Ringkasan & Analitik**: KPI, grafik provinsi, corong konversi, dan atribusi UTM dalam satu menu dengan subbagian. Ekspor KPI tetap khusus Super Admin.
+- **Produk**: Harga pembanding, foto tambahan, spesifikasi bahan, pengelolaan varian, dan pratinjau OG. Ekspor Google/Meta/TikTok menghasilkan CSV untuk diunggah manual, bukan sinkron otomatis.
+- **Pesanan, Retur & Pelanggan**: Subbagian mengikuti hak akses peran. Customer Service dan Super Admin dapat membuka direktori pelanggan; Store Manager tidak.
+- **Kupon, Promo & Bundle**: Kupon, flash sale, bundle dan aturan promo hanya terlihat bagi peran yang berwenang.
+- **Konten**: Hero, template WhatsApp, informasi pesanan dan Trust Bar.
+- **Log Aktivitas** dan **Pengaturan**: Tetap menjadi menu terpisah dengan akses Super Admin sesuai RBAC.
+- **Admin refresh**: Konsol `/staff/` memulihkan tampilan hanya setelah token tab-session divalidasi ulang oleh server. Sesi kedaluwarsa meminta login ulang.
+- **Linktree**: Tautan Beranda dan Produk selalu tersedia. Tautan sosial dan marketplace hanya tampil jika URL aman dan telah diisi di Pengaturan.
 
 ---
 

@@ -3112,6 +3112,25 @@ function adminLogout(sessionToken) {
   return { success: true };
 }
 
+function resumeAdminSession(sessionToken) {
+  try {
+    var session = getAdminSession_(sessionToken);
+    if (!session) return { success: false, message: 'Sesi admin berakhir. Silakan masuk kembali.' };
+    var actorDisplay = session.staff_name
+      ? session.role + ' (' + session.staff_name + ')'
+      : session.role;
+    return {
+      success: true,
+      role: session.role,
+      staff_id: session.staff_id || '',
+      operator: session.staff_name || '',
+      actorDisplay: actorDisplay
+    };
+  } catch (err) {
+    return { success: false, message: 'Sesi admin tidak dapat dipulihkan. Silakan masuk kembali.' };
+  }
+}
+
 function verifyRoleAuthorization(role, allowedRoles, sessionToken) {
   if (!role || !Array.isArray(allowedRoles)) return false;
 
@@ -5915,6 +5934,7 @@ function storefrontRpc(method, args) {
     logEvent: logEvent,
     adminLogin: adminLogin,
     adminLogout: adminLogout,
+    resumeAdminSession: resumeAdminSession,
     uploadProductImage: uploadProductImage,
     testShippingProvider: testShippingProvider,
     getAdminDashboard: getAdminDashboard,

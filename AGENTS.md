@@ -332,7 +332,7 @@ Fungsi endpoint publik `getPublicConfig()` yang dipanggil oleh antarmuka browser
 - Seluruh elemen tekstual etalase terikat ke `Settings` via `getPublicConfig()` secara dwibahasa (ID/EN).
 - **`updateStorefrontContent(contentSettings, role)`**: Wajib menyertakan `'HERO_SLIDES_JSON'`, `'ORDER_NOTICE_TEXT'`, `'ORDER_NOTICE_TEXT_EN'`, `'WA_CS_HOME_TEMPLATE'`, `'WA_CS_HOME_TEMPLATE_EN'`, `'WA_CS_PRODUCT_TEMPLATE'`, `'WA_CS_PRODUCT_TEMPLATE_EN'`, dan `'COLLAB_EVENTS_JSON'` dalam `allowedCmsKeys` (dengan menolak/menyaring `LINKS_PAGE_CONFIG_JSON` dan `STAFF_ACCOUNTS_JSON` bila bukan Super Admin).
 - **`uploadHeroImage(base64Data, mimeType, fileName, role, skipOverwriteMain)`**:
-  - Ketika `skipOverwriteMain === true` (digunakan oleh Hero Carousel Slide Manager di Tab 8 dan Collab Events di Tab 7), unggah gambar ke Google Drive folder `DRIVE_PRODUCTS_FOLDER_NAME` dan kembalikan `imageUrl` / `thumbnailUrl` **TANPA** menimpa kunci `HERO_IMAGE_URL` di `Settings`, serta catat ke `AuditLogs`.
+  - Ketika `skipOverwriteMain === true` (digunakan oleh Hero Carousel Slide Manager pada menu Konten dan Collab Events pada menu Kupon, Promo & Bundle), unggah gambar ke Google Drive folder `DRIVE_PRODUCTS_FOLDER_NAME` dan kembalikan `imageUrl` / `thumbnailUrl` **TANPA** menimpa kunci `HERO_IMAGE_URL` di `Settings`, serta catat ke `AuditLogs`.
 - **`doGet(e)` Server-Side OpenGraph Injection**: Membaca parameter `e.parameter` (`product`, `bundle`, `view`), me-resolve judul/deskripsi/gambar/URL (memeriksa `PRODUCT_OG_OVERRIDES_JSON` atau kunci `OG_*` di `Settings`), dan menyuntikkan tag meta `og:*` serta `twitter:*` secara dinamis sebelum mengirimkan output template HTML.
 
 ### 2.10 Mesin Katalog, Harga Diskon Compare-At, Material Specs, Filter & Sortir (`code.gs`)
@@ -349,8 +349,8 @@ Fungsi endpoint publik `getPublicConfig()` yang dipanggil oleh antarmuka browser
 1. **Selektor Dropdown Mobile**: Gunakan `#mobile-admin-tab-select` (dilarang menggunakan tab strip `overflow-x-auto` di mobile) dan bilah navigasi vertikal di desktop (`md:`).
 2. **Anti-Overselling Guard & Validasi Server-Side (`createOrder`)**: `createOrder(payload)` wajib memverifikasi stok SKU dengan `LockService`, menghitung ulang `subtotal` dari harga resmi `Products`/`CampaignsAndBundles`, memvalidasi ulang `coupon_code` melalui `validateCoupon(code, subtotal, context)` (termasuk `BOGO`, `CHANNEL_EXCLUSIVE`, `SOCIAL_FOLLOW`, `FREE_SHIPPING`), menghitung/memvalidasi `shipping_cost` (termasuk rumus Jastip), memotong stok fisik secara atomik, dan menyimpan `customer_province` (indeks 22) + `customer_address_json` (indeks 23).
 
-### 2.12 Manajemen Siklus Hidup Flash Sale, Bundling & Collab Events CRUD (Tab 7 & `code.gs`)
-- Endpoint `addCampaign`, `updateCampaign`, `deleteCampaign`, dan `uploadBundleImage` terhubung penuh dengan Tab 7 (`#admin-panel-bundles`) dan `#admin-bundle-modal`, beserta pengelolaan `COLLAB_EVENTS_JSON` (`#admin-collab-modal`) dengan validasi peran `Super Admin` atau `Store Manager`.
+### 2.12 Manajemen Flash Sale, Bundling & Collab Events (`code.gs`)
+- Endpoint `addCampaign`, `updateCampaign`, `deleteCampaign`, dan `uploadBundleImage` terhubung penuh dengan menu Kupon, Promo & Bundle (`#admin-panel-bundles`) dan `#admin-bundle-modal`, beserta pengelolaan `COLLAB_EVENTS_JSON` (`#admin-collab-modal`) dengan validasi peran `Super Admin` atau `Store Manager`.
 
 ### 2.13 Standar Format Waktu Terstruktur, Resi Pengiriman, Analitik Provinsi & Ekspor KPI
 1. **Format Waktu `dd:mm:yyyy`**: Gunakan 5 selektor dropdown terstruktur (`DD`, `MM`, `YYYY`, `HH`, `mm`) dengan *Dynamic Day Clamping* (`syncDatePickerDays`) dan tombol kalender (`openNativeCalendarPicker`). Dilarang memakai `<input type="text">` manual.
