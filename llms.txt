@@ -1,6 +1,6 @@
-# croosfaithdevotion
+# Croosfaith Devotion
 
-> Storefront produksi croosfaithdevotion untuk katalog, keranjang, pemesanan, dan layanan pelanggan.
+> Storefront produksi Croosfaith Devotion untuk katalog, keranjang, pemesanan, dan layanan pelanggan.
 
 - [Storefront](https://croosfaithdevotion.com/): Bio links dan navigasi katalog.
 - [Katalog](https://croosfaithdevotion.com/?view=home): Produk dan paket yang dikonfigurasi dalam database toko.

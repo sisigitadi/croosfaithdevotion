@@ -1,8 +1,8 @@
 {
   "id": "/staff/",
-  "name": "croosfaithdevotion Admin Console",
-  "short_name": "croosfaithdevotion Admin",
-  "description": "RBAC Admin Dashboard for croosfaithdevotion catalog, inventory, orders, shipping, and CMS management.",
+  "name": "Croosfaith Devotion Admin Console",
+  "short_name": "Croosfaith Devotion Admin",
+  "description": "Admin dashboard for the Croosfaith Devotion catalog, inventory, orders, shipping, and content.",
   "start_url": "/staff/",
   "scope": "/staff/",
   "display": "standalone",

@@ -1,6 +1,6 @@
-# Panduan Rekayasa Agen Pengembang: croosfaithdevotion E-Commerce Engine
+# Panduan Rekayasa Agen Pengembang: Croosfaith Devotion E-Commerce Engine
 
-## Override Proyek Aktif: croosfaithdevotion (2026-12-10)
+## Override Proyek Aktif: Croosfaith Devotion (2026-12-10)
 
 Ketentuan di bawah ini mengesampingkan rincian fitur lama yang masih tersisa dalam dokumen v3.2. Ini adalah acuan aktif untuk kode dan admin:
 
@@ -224,20 +224,20 @@ const COL_SETTINGS = {
    - Pastikan fungsi `setupDatabase()`/`seedDatabase()` di `setup.gs` dan blok tertanam di `code.gs` tetap **100% identik** baik pada definisi skema maupun data awal.
 4. **Blueprint seed lama v3.2 (historis, tidak dijalankan)**:
    - Seluruh butir seed produk, order, kupon, dan event di bawah adalah catatan historis. Implementasi `seedDatabase_()` hanya menambah kunci Settings netral yang belum ada.
-   - Seed katalog contoh AryaStore dinonaktifkan untuk stage pre-production. Data katalog hanya dimasukkan setelah diverifikasi pemilik. Blueprint historis: 19 artikel busana (5 Kategori: `Outerwear`, `Tops`, `Bottoms`, `Footwear`, `Accessories`), dengan 8 produk memiliki nilai `compare_at_price` diskon awal: `PRD-001` (`1590000`), `PRD-003` (`740000`), `PRD-005` (`320000`), `PRD-006` (`1250000`), `PRD-008` (`450000`), `PRD-010` (`920000`), `PRD-014` (`620000`), `PRD-017` (`750000`), dan 11 produk lainnya `0`.
+   - Seed katalog contoh lama dinonaktifkan untuk stage pre-production. Data katalog hanya dimasukkan setelah diverifikasi pemilik. Blueprint historis: 19 artikel busana (5 Kategori: `Outerwear`, `Tops`, `Bottoms`, `Footwear`, `Accessories`), dengan 8 produk memiliki nilai `compare_at_price` diskon awal: `PRD-001` (`1590000`), `PRD-003` (`740000`), `PRD-005` (`320000`), `PRD-006` (`1250000`), `PRD-008` (`450000`), `PRD-010` (`920000`), `PRD-014` (`620000`), `PRD-017` (`750000`), dan 11 produk lainnya `0`.
    - Setiap produk dilengkapi `material_specs` terstruktur dwibahasa, `hover_image_url` opsional, dan `color_images` yang konsisten dengan foto item yang sama.
    - Matriks varian lengkap (116 SKU awal): apparel `XS` s.d. `5XL` (mengganti `XXL` menjadi `2XL`), footwear `39` s.d. `44`, serta aksesoris `S-M` / `L-XL` / `One Size`.
    - **3 paket bundling busana** (`BND-001`, `BND-002`, `BND-003` `'Monochrome Streetwear Capsule'`) dan kupon promo termasuk aturan `rules_json` (`PERCENT`, `FIXED`, `BOGO`, `CHANNEL_EXCLUSIVE`, `SOCIAL_FOLLOW`, `FREE_SHIPPING`).
    - Data awal `Orders` (24 kolom) wajib menyertakan sebaran provinsi Indonesia (`DKI Jakarta`, `Jawa Barat`, `Jawa Timur`, `Bali`, `Sumatera Utara`, `Sulawesi Selatan`, dll.) serta `customer_address_json` terstruktur.
    - Entri `HERO_SLIDES_JSON`, `LINKS_PAGE_CONFIG_JSON`, `WA_CS_HOME_TEMPLATE`/`_EN`, `WA_CS_PRODUCT_TEMPLATE`/`_EN`, `COLLAB_EVENTS_JSON` (3 event kolaborasi), `STAFF_ACCOUNTS_JSON` (array kosong; akun dibuat setelah PIN Super Admin diatur), `JASTIP_CONFIG_JSON`, serta `OG_TITLE`, `OG_DESCRIPTION`, `OG_IMAGE_URL`, `PRODUCT_OG_OVERRIDES_JSON` pada `Settings` tanpa em dash.
-5. **Menu Akses Cepat**: Sediakan fungsi `onOpen()` yang menambahkan menu kustom di Google Sheets: `🛍️ croosfaithdevotion > Inisialisasi Database`.
+5. **Menu Akses Cepat**: Sediakan fungsi `onOpen()` yang menambahkan menu kustom di Google Sheets: `🛍️ Croosfaith Devotion > Inisialisasi Database`.
 
 ### 2.5 Standar Konfigurasi Sistem & Keamanan `getPublicConfig()` (v3.2)
 Lembar kerja `Settings` pada v3.2 memuat kunci konfigurasi komprehensif (termasuk ekstensi v3.2 di bawah tabel v3.0):
 
 | Kunci Konfigurasi | Nilai Default | Penjelasan |
 |---|---|---|
-| `BRAND_NAME` | `croosfaithdevotion` | Nama resmi toko & brand |
+| `BRAND_NAME` | `Croosfaith Devotion` | Nama resmi toko & brand; slug domain tetap `croosfaithdevotion` |
 | `WA_NUMBER` | `6281234567890` | Nomor WhatsApp resmi pemesanan |
 | `CURRENCY_PREFIX` | `Rp ` | Format prefiks mata uang dasar |
 | `DEFAULT_LANGUAGE` | `id` | Bahasa default antarmuka (`id` / `en`) |
@@ -249,9 +249,9 @@ Lembar kerja `Settings` pada v3.2 memuat kunci konfigurasi komprehensif (termasu
 | `MARKETPLACE_LINKS_JSON` | `{"shopee":"","tokopedia":"","tiktokshop":""}` | Tautan resmi e-commerce eksternal |
 | `SOCIAL_LINKS_JSON` | `{"instagram":"","tiktok":"","facebook":"","youtube":"","pinterest":"","whatsapp":"https://wa.me/6281234567890"}` | Tautan saluran media sosial |
 | `STORE_BASE_URL` | `https://croosfaithdevotion.com` | URL basis publikasi toko |
-| `SEO_TITLE` | `croosfaithdevotion - Modern Minimalist Fashion & Curated Apparel` | Judul global SEO |
-| `SEO_DESCRIPTION` | `croosfaithdevotion menghadirkan koleksi busana minimalis kontemporer berkualitas tinggi dengan kurasi bahan premium, potongan presisi, dan pengiriman ke seluruh dunia.` | Deskripsi global SEO |
-| `SEO_KEYWORDS` | `fashion minimalis, apparel indonesia, croosfaithdevotion, baju pria wanita, jaket premium, outerwear, belanja baju online` | Kata kunci global SEO |
+| `SEO_TITLE` | `Croosfaith Devotion - Modern Minimalist Fashion & Curated Apparel` | Judul global SEO |
+| `SEO_DESCRIPTION` | `Croosfaith Devotion menghadirkan koleksi busana minimalis kontemporer berkualitas tinggi dengan kurasi bahan premium, potongan presisi, dan pengiriman ke seluruh dunia.` | Deskripsi global SEO |
+| `SEO_KEYWORDS` | `fashion minimalis, apparel indonesia, Croosfaith Devotion, baju pria wanita, jaket premium, outerwear, belanja baju online` | Kata kunci global SEO |
 | `GA4_MEASUREMENT_ID` | `G-XXXXXXXXXX` | ID Google Analytics 4 |
 | `GOOGLE_ADS_ID` | `AW-XXXXXXXXXX` | ID Google Ads Remarketing |
 | `GOOGLE_ADS_CONVERSION_LABEL` | `XXXXXXXXXXXXX` | Label konversi Google Ads |
@@ -267,8 +267,6 @@ Lembar kerja `Settings` pada v3.2 memuat kunci konfigurasi komprehensif (termasu
 | `BITESHIP_ORIGIN_POSTAL_CODE` | `12190` | Kode pos gudang asal Biteship |
 | `BITESHIP_COURIERS` | `jne,jnt,sicepat,paxel,anteraja,pos,dhl,tlx,rayspeed` | Kurir Biteship |
 | `PIN_SUPER_ADMIN` | kosong, wajib diatur sebelum login pertama | PIN otorisasi Super Admin (RAHASIA) |
-| `PIN_STORE_MANAGER` | kosong, opsional | PIN cadangan Store Manager (RAHASIA) |
-| `PIN_CUSTOMER_SERVICE` | kosong, opsional | PIN cadangan Customer Service (RAHASIA) |
 | `DRIVE_FOLDER_NAME` | `CROOSFAITHDEVOTION_PAYMENTS` | Nama folder Google Drive bukti bayar (RAHASIA) |
 | `DRIVE_PRODUCTS_FOLDER_NAME` | `CROOSFAITHDEVOTION_PRODUCTS` | Nama folder Google Drive foto produk & varian warna (RAHASIA) |
 | `HERO_SLIDES_JSON` | `[{"id":"SLIDE-01",...},...]` | Array JSON multi-slide Hero Campaign Carousel (PUBLIK) |
@@ -288,9 +286,9 @@ Lembar kerja `Settings` pada v3.2 memuat kunci konfigurasi komprehensif (termasu
 | `FOOTER_ABOUT_TEXT` / `_EN` | `Studio busana kontemporer independen yang berdedikasi...` | Teks profil atelier di footer |
 | `VALUE_PROPOSITIONS_JSON` | `[{"title":"Pengiriman Seluruh Dunia",...}]` | Konfigurasi 4 kartu nilai kepercayaan (Trust Bar) |
 | `ORDER_NOTICE_TEXT` / `_EN` | `Pesanan terkonfirmasi sebelum 15.00 WIB...` | Daftar poin "PERHATIKAN SEBELUM ORDER :" dwibahasa pada PDP (PUBLIK) |
-| `LINKS_PAGE_CONFIG_JSON` | `{"title":"CROOSFAITHDEVOTION",...,"buttons":[...]}` | Konfigurasi halaman Linktree (`/`) & bottom dock (PUBLIK, hanya diedit Super Admin) |
-| `WA_CS_HOME_TEMPLATE` / `_EN` | `Halo CS croosfaithdevotion, saya ingin berkonsultasi...` | Template pesan tombol mengambang WhatsApp CS (PUBLIK) |
-| `WA_CS_PRODUCT_TEMPLATE` / `_EN` | `Halo CS croosfaithdevotion, saya ingin menanyakan {product_name}...` | Template pesan WhatsApp per produk dengan interpolasi SKU/warna/ukuran/harga/URL (PUBLIK) |
+| `LINKS_PAGE_CONFIG_JSON` | `{"title":"Croosfaith Devotion",...,"buttons":[...]}` | Konfigurasi halaman Bio Links (`/`) (PUBLIK, hanya diedit Super Admin) |
+| `WA_CS_HOME_TEMPLATE` / `_EN` | `Halo CS Croosfaith Devotion, saya ingin berkonsultasi...` | Template pesan tombol mengambang WhatsApp CS (PUBLIK) |
+| `WA_CS_PRODUCT_TEMPLATE` / `_EN` | `Halo CS Croosfaith Devotion, saya ingin menanyakan {product_name}...` | Template pesan WhatsApp per produk dengan interpolasi SKU/warna/ukuran/harga/URL (PUBLIK) |
 | `COLLAB_EVENTS_JSON` | `[{"id":"EVT-001",...}]` | 3+ acara kolaborasi editorial (`ongoing`/`upcoming`/`archive`, galeri & produk terkait) (PUBLIK) |
 | `STAFF_ACCOUNTS_JSON` | `[{"id":"SM-01","role":"Store Manager",...}]` | Multi-akun Store Manager & Customer Service beserta PIN unik & `whatsapp_no` CS (RAHASIA) |
 | `JASTIP_CONFIG_JSON` | `{"domestic_enabled":true,"intl_enabled":true,...}` | Konfigurasi pengiriman Jastip (`base_fee`, `fee_pct`, `min_fee`, `max_fee`, `per_kg`, `payment_modes`, `batch_note`) (PUBLIK) |
@@ -335,7 +333,7 @@ Fungsi endpoint publik `getPublicConfig()` yang dipanggil oleh antarmuka browser
 
 - **Aturan Multi-Akun & Login (`verifyAdminPin` / `adminLogin`)**:
   - Periksa `PIN_SUPER_ADMIN` terlebih dahulu (Super Admin wajib terkunci tepat 1 akun; tolak entri bertipe `Super Admin` di dalam `STAFF_ACCOUNTS_JSON`). PIN awal harus ditetapkan manual sebelum login pertama.
-  - Periksa akun aktif di `STAFF_ACCOUNTS_JSON` (kosong saat instalasi baru); fallback `PIN_STORE_MANAGER` / `PIN_CUSTOMER_SERVICE` hanya berfungsi bila nilainya diatur eksplisit.
+  - Periksa akun aktif di `STAFF_ACCOUNTS_JSON`; login Store Manager dan Customer Service hanya menggunakan akun staf terdaftar. Kunci legacy `PIN_STORE_MANAGER` / `PIN_CUSTOMER_SERVICE` diabaikan dan dikosongkan saat pengaturan disimpan.
   - Validasi keunikan PIN di `updateSettings()` agar tidak ada PIN ganda antara Super Admin dan seluruh akun staff.
   - Gunakan nama staff terdaftar secara bersih di `actorDisplay` dan `AuditLogs`, serta aktifkan auto-lock inaktivitas 30 menit.
   - Penegakan `verifyRoleAuthorization` wajib diterapkan pada `getOrders`, `getCustomers` (Super Admin & CS saja), `getReturns`, `getAuditLogs` (Super Admin saja), `exportOrdersCSV` (Super Admin saja, menyertakan kolom Provinsi & Alamat), `updateSettings` (Super Admin saja), `exportDashboardToGoogleSheet` (Super Admin saja), dan `updateStorefrontContent` (strip/tolak `LINKS_PAGE_CONFIG_JSON` & `STAFF_ACCOUNTS_JSON` bila `baseRole !== 'Super Admin'`).

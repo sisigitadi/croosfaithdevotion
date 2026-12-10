@@ -1,15 +1,15 @@
-# croosfaithdevotion
+# Croosfaith Devotion
 
 ## Status proyek
 
-Mode pengembang aktif. Linktree tersedia di https://croosfaithdevotion.com/ dan etalase di https://croosfaithdevotion.com/?view=home. Katalog dan konsol staf membaca data dari Google Sheets melalui Apps Script.
+Mode produksi aktif. Linktree tersedia di https://croosfaithdevotion.com/ dan etalase di https://croosfaithdevotion.com/?view=home. Katalog dan konsol staf membaca data dari Google Sheets melalui Apps Script.
 
 ## Runtime
 
 - `index.html` dan `storefront.html` memakai source yang sama. GitHub Pages menyajikan `index.html`; Apps Script menyajikan `storefront.html`.
 - Domain mengirim permintaan melalui iframe koneksi `bridge.html`, tanpa navigasi halaman utama. Koneksi hanya menerima pesan dari domain resmi, mencocokkan channel acak, dan memanggil daftar operasi server yang diizinkan.
 - Operasi admin membawa session token dan tetap memerlukan otorisasi server. PIN, kunci API, dan folder Drive tidak masuk respons konfigurasi publik.
-- `CROOSFAITH_CLIENT_TEST_MODE=true` menjeda checkout publik dan pencatatan analitik selama mode pengembang.
+- `CROOSFAITH_CLIENT_TEST_MODE=false` mengaktifkan checkout dan pencatatan analitik produksi.
 - Validasi harga, stok, promo, ongkir, kontak, dan berat resmi tetap berlaku. Konfigurasi yang belum lengkap menghasilkan pesan kesalahan, tanpa transaksi tiruan.
 - Setup mempertahankan data yang ada dan tidak menambahkan katalog, transaksi, atau analitik contoh.
 

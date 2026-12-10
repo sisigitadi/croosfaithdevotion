@@ -1,7 +1,7 @@
 # Checklist Go-Live Cutover, Keamanan Produksi & Panduan Admin PWA (v3.2.0)
 
 > **Verifikasi Akhir Sebelum Peluncuran Publik & Instalasi Aplikasi Admin**  
-> Proyek: **croosfaithdevotion E-Commerce Engine v3.2.0**  
+> Proyek: **Croosfaith Devotion E-Commerce Engine v3.2.0**
 > Tampilan Interaktif Portal: [Portal Klien - Halaman Go-Live](./portal-klien.html?page=golive)  
 > Penanggung Jawab: **Tech Lead / Super Admin & Klien** | Tanggal Cutover: `[DD/MM/YYYY]`
 
@@ -14,16 +14,15 @@ Dokumen ini wajib dijalankan berurutan dari Bagian 1 sampai Bagian 7 sebelum tau
 > [!CAUTION]
 > **BLOKIR PELUNCURAN JIKA BELUM SELESAI**: Website tidak boleh dipublikasikan ke pelanggan jika `PIN_SUPER_ADMIN` masih kosong, masih memakai kombinasi lemah/mudah ditebak, atau ada akun staf dengan PIN kosong/duplikat.
 
-1. **Atur PIN Super Admin & Opsional PIN Cadangan di Sheet `Settings` (atau Admin Tab 11)**:
+1. **Atur PIN Super Admin dan akun staf di Sheet `Settings` (atau Admin Tab 11)**:
    - [ ] `PIN_SUPER_ADMIN`: mulai kosong (`""`) saat instalasi baru; isi dengan PIN unik baru (`4-32` karakter rahasia milik Owner, mendukung angka maupun alfanumerik dan tersimpan dalam format teks polos `@`) sebelum login pertama.
-   - [ ] `PIN_STORE_MANAGER`: biarkan kosong (`""`) bila memakai `STAFF_ACCOUNTS_JSON`, atau isi dengan kombinasi acak kuat jika diperlukan sebagai cadangan.
-   - [ ] `PIN_CUSTOMER_SERVICE`: biarkan kosong (`""`) bila memakai `STAFF_ACCOUNTS_JSON`, atau isi dengan kombinasi acak kuat jika diperlukan sebagai cadangan.
+   - [ ] Tambahkan akun Store Manager dan Customer Service di `STAFF_ACCOUNTS_JSON`; tidak ada PIN cadangan per peran.
 2. **Buat & Verifikasi Akun Staf di `STAFF_ACCOUNTS_JSON` (Multi-Account RBAC)**:
    - [ ] Tambahkan akun **Store Manager** melalui Admin Console > Tab 11 (`Pengaturan Toko`) dengan nama operator dan PIN unik masing-masing.
    - [ ] Tambahkan akun **Customer Service** dengan nama operator, PIN unik, dan nomor `whatsapp_no` berformat `628...` sesuai nomor WA aktif masing-masing petugas CS.
    - [ ] Pastikan **tepat 1 akun Super Admin terkunci** (sistem backend `validateStaffAccountsAndPins_` menolak setiap entri bertipe `Super Admin` di dalam `STAFF_ACCOUNTS_JSON`) dan **tidak ada PIN kembar** antar seluruh staff maupun dengan `PIN_SUPER_ADMIN`.
 3. **Audit Respon Publik `getPublicConfig()`**:
-   - [ ] Buka DevTools Browser (`Network` / `Console`) pada storefront publik dan pastikan respons `getPublicConfig()` **TIDAK** memuat `PIN_SUPER_ADMIN`, `PIN_STORE_MANAGER`, `PIN_CUSTOMER_SERVICE`, `STAFF_ACCOUNTS_JSON`, `RAJAONGKIR_API_KEY`, `BITESHIP_API_KEY`, `DRIVE_FOLDER_NAME`, maupun `DRIVE_PRODUCTS_FOLDER_NAME`.
+   - [ ] Buka DevTools Browser (`Network` / `Console`) pada storefront publik dan pastikan respons `getPublicConfig()` **TIDAK** memuat `PIN_SUPER_ADMIN`, `STAFF_ACCOUNTS_JSON`, `RAJAONGKIR_API_KEY`, `BITESHIP_API_KEY`, `DRIVE_FOLDER_NAME`, maupun `DRIVE_PRODUCTS_FOLDER_NAME`.
    - [ ] Pastikan `CS_WHATSAPP_CONTACTS` hanya memaparkan `{id, name, whatsapp_no}` dari akun CS aktif tanpa pernah mengirim PIN.
 4. **Pengamanan Portal Dokumen Klien (Jika Aktif)**:
    - [ ] Ganti `ADMIN_PIN` di [`docs/portal-backend.gs`](./portal-backend.gs) / tab `Settings` spreadsheet portal dari nilai bawaan awal, serta tutup atau beri `access_pin` pada halaman proyek klien bila tidak lagi diperlukan.
@@ -101,19 +100,19 @@ Dokumen ini wajib dijalankan berurutan dari Bagian 1 sampai Bagian 7 sebelum tau
 
 ## 7. Panduan Instalasi Admin Console sebagai Aplikasi PWA (`/staff/`)
 
-croosfaithdevotion v3.2.0 menyediakan **Admin PWA (Progressive Web App)** yang membuka jalur staf `/staff/` dengan ikon khusus (`icon-192.png` & `icon-512.png`), manifest (`admin-manifest.webmanifest`), dan Service Worker (`sw.js`) yang mem-bypass domain Google Apps Script agar data pesanan selalu live.
+Croosfaith Devotion v3.2.0 menyediakan **Admin PWA (Progressive Web App)** yang membuka jalur staf `/staff/` dengan ikon khusus (`icon-192.png` & `icon-512.png`), manifest (`admin-manifest.webmanifest`), dan Service Worker (`sw.js`) yang mem-bypass domain Google Apps Script agar data pesanan selalu live.
 
 ### A. Android (Google Chrome / Microsoft Edge)
 1. Buka URL Admin langsung di Chrome Android: `<URL_TOKO>/?admin=1` (contoh: `https://croosfaithdevotion.com/?admin=1`).
 2. Setelah jendela `#admin-login-modal` muncul, ketuk tombol **Install Aplikasi Admin** di dalam modal login atau di header konsol admin setelah masuk (jika browser memunculkan banner *beforeinstallprompt*).
 3. Alternatif manual: ketuk ikon menu titik tiga (`⋮`) di pojok kanan atas Chrome -> pilih **Tambahkan ke layar utama (Add to Home screen)** -> **Install aplikasi**.
-4. Ikon **croosfaithdevotion Admin** akan muncul di laci aplikasi Android dalam mode *standalone* tanpa bilah URL browser.
+4. Ikon **Croosfaith Devotion Admin** akan muncul di laci aplikasi Android dalam mode *standalone* tanpa bilah URL browser.
 
 ### B. iPhone / iPad (iOS / iPadOS Safari)
 1. Buka `<URL_TOKO>/?admin=1` menggunakan browser **Safari** (wajib Safari pada iOS agar instalasi PWA didukung penuh).
 2. Ketuk tombol **Share** (ikon kotak dengan panah ke atas di bilah bawah/atas Safari).
 3. Gulir ke bawah dan pilih **Tambah ke Layar Utama (Add to Home Screen)**.
-4. Pastikan nama aplikasi terbaca **croosfaithdevotion Admin** dan ketuk **Tambah (Add)**.
+4. Pastikan nama aplikasi terbaca **Croosfaith Devotion Admin** dan ketuk **Tambah (Add)**.
 5. Jalankan dari ikon di Home Screen untuk membuka Konsol Admin layar penuh.
 
 ### C. Desktop (Windows / macOS : Chrome atau Edge)

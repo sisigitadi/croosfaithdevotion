@@ -20,7 +20,7 @@
  *    - Complete v2.0 Settings: Brand, WA, Multi-currency rates, Domestic 8-zone + International 8-zone rates,
  *      Marketplace links, Social links, SEO metadata, and Ads Pixels
  * 5. Automatic SpreadsheetApp.flush() on all write transactions
- * 6. Google Sheets custom menu (onOpen) with '🛍️ croosfaithdevotion > Inisialisasi Database'
+ * 6. Google Sheets custom menu (onOpen) with '🛍️ Croosfaith Devotion > Inisialisasi Database'
  * ================================================================================
  */
 
@@ -377,8 +377,8 @@ function seedDatabase_() {
 
   var existingKeys = getExistingColumnValues_(settingsSheet, 0);
   var neutralSettings = [
-    ['BRAND_NAME', 'croosfaithdevotion', 'Nama brand'],
-    ['PREPRODUCTION_MODE', 'TRUE', 'Checkout dan pencatatan analitik dijeda selama mode pengembang'],
+    ['BRAND_NAME', 'Croosfaith Devotion', 'Nama brand'],
+    ['PREPRODUCTION_MODE', 'FALSE', 'Mode produksi aktif; transaksi dan analitik dicatat'],
     ['WA_NUMBER', '', 'Nomor WhatsApp resmi; isi sebelum checkout diaktifkan'],
     ['CURRENCY_PREFIX', 'Rp ', 'Prefiks mata uang'],
     ['DEFAULT_LANGUAGE', 'id', 'Bahasa antarmuka default'],
@@ -390,20 +390,18 @@ function seedDatabase_() {
     ['MARKETPLACE_LINKS_JSON', '{"shopee":"","tokopedia":"","tiktokshop":""}', 'Tautan marketplace resmi'],
     ['SOCIAL_LINKS_JSON', '{"instagram":"","tiktok":"","facebook":"","youtube":"","pinterest":"","whatsapp":""}', 'Tautan sosial resmi'],
     ['STORE_BASE_URL', 'https://croosfaithdevotion.com', 'URL domain resmi'],
-    ['SEO_TITLE', 'croosfaithdevotion | Pre-production', 'Judul sampai storefront siap'],
-    ['SEO_DESCRIPTION', 'Storefront croosfaithdevotion sedang disiapkan.', 'Deskripsi pre-production'],
-    ['SEO_KEYWORDS', 'croosfaithdevotion', 'Kata kunci brand'],
+    ['SEO_TITLE', 'Croosfaith Devotion | Pre-production', 'Judul sampai storefront siap'],
+    ['SEO_DESCRIPTION', 'Storefront Croosfaith Devotion sedang disiapkan.', 'Deskripsi pre-production'],
+    ['SEO_KEYWORDS', 'Croosfaith Devotion', 'Kata kunci brand'],
     ['PIN_SUPER_ADMIN', '', 'Wajib diatur oleh pemilik sebelum login pertama'],
-    ['PIN_STORE_MANAGER', '', 'Opsional; atur setelah akun resmi disetujui'],
-    ['PIN_CUSTOMER_SERVICE', '', 'Opsional; atur setelah akun resmi disetujui'],
     ['STAFF_ACCOUNTS_JSON', '[]', 'Akun staff resmi; jangan gunakan data contoh'],
     ['DRIVE_FOLDER_NAME', 'CROOSFAITHDEVOTION_PAYMENTS', 'Folder Drive bukti pembayaran'],
     ['DRIVE_PRODUCTS_FOLDER_NAME', 'CROOSFAITHDEVOTION_PRODUCTS', 'Folder Drive aset produk'],
     ['HERO_SLIDES_JSON', '[]', 'Konten hero resmi'],
     ['COLLAB_EVENTS_JSON', '[]', 'Event resmi'],
     ['JASTIP_CONFIG_JSON', '{"enabled":false,"domestic_enabled":false,"intl_enabled":false,"payment_modes":[]}', 'Nonaktif sampai kebijakan dan tarif disahkan'],
-    ['OG_TITLE', 'croosfaithdevotion | Pre-production', 'Judul pratinjau sosial'],
-    ['OG_DESCRIPTION', 'Storefront croosfaithdevotion sedang disiapkan.', 'Deskripsi pratinjau sosial'],
+    ['OG_TITLE', 'Croosfaith Devotion | Pre-production', 'Judul pratinjau sosial'],
+    ['OG_DESCRIPTION', 'Storefront Croosfaith Devotion sedang disiapkan.', 'Deskripsi pratinjau sosial'],
     ['OG_IMAGE_URL', 'https://croosfaithdevotion.com/logo.webp', 'Gambar pratinjau sosial brand'],
     ['PRODUCT_OG_OVERRIDES_JSON', '{}', 'Override sosial per produk resmi']
   ];
@@ -520,13 +518,13 @@ function checkDatabaseStatus_() {
 
 /**
  * Triggered automatically when the Google Sheet is opened.
- * Adds the official croosfaithdevotion custom menu to execute database setup, seed migration, and health checks easily.
+ * Adds the official Croosfaith Devotion custom menu to execute database setup, seed migration, and health checks easily.
  */
 function onOpen() {
   if (typeof SpreadsheetApp === 'undefined') return;
 
   var ui = SpreadsheetApp.getUi();
-  ui.createMenu('🛍️ croosfaithdevotion')
+  ui.createMenu('🛍️ Croosfaith Devotion')
     .addItem('Inisialisasi Skema Pre-production', 'menuSetupDatabase_')
     .addItem('Tambahkan Pengaturan Netral', 'menuSeedDatabase_')
     .addSeparator()

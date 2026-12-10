@@ -1,4 +1,4 @@
-# Product Requirements Document (PRD): croosfaithdevotion E-Commerce Engine
+# Product Requirements Document (PRD): Croosfaith Devotion E-Commerce Engine
 
 ## Ketentuan Produk Aktif (2026-12-10)
 
@@ -38,13 +38,13 @@ Spesifikasi di bawah adalah blueprint fitur target. Isi katalog, tarif, kontak, 
 
 ### 0. Identitas & Integrasi yang Diterapkan
 
-Brand dan tautan integrasi mengacu pada croosfaithdevotion. Halaman status GitHub Pages dan storefront HTML Service Apps Script merupakan runtime yang berbeda. Status publikasi terakhir tercatat pada tabel di atas.
+Brand resmi adalah **Croosfaith Devotion**. Slug domain dan teknis tetap `croosfaithdevotion`. Halaman status GitHub Pages dan storefront HTML Service Apps Script merupakan runtime yang berbeda. Status publikasi terakhir tercatat pada tabel di atas.
 
 ### 1. Identitas & Ruang Lingkup Produk
 
 #### 1.1 Profil Sistem & Brand
 
-- **Nama Resmi Brand / Toko**: **croosfaithdevotion** (Modern Minimalist Fashion & Curated Apparel).
+- **Nama Resmi Brand / Toko**: **Croosfaith Devotion** (Modern Minimalist Fashion & Curated Apparel).
 - **Domain Publikasi / Basis URL**: `https://croosfaithdevotion.com/`
 - **Identitas Visual v3.2**: **Monochrome Gallery** bergaya streetwear kontemporer (`#FFFFFF` kanvas galeri, `#F5F5F5` permukaan lembut, `#1C1C1C` footer/strip gelap/lencana tajam, `#5E5D5D` CTA primer, `Archivo` + `Plus Jakarta Sans`, Dials `ENERGY 2 / RHYTHM 2 / MOTION 2`) dipadukan dengan halaman gerbang **Linktree (`#linktree-view` pada `/`)** berlatar matte `#333333`; emblem utama dari `logo.webp` dipakai pada wordmark `logo.svg`, favicon, ikon PWA, dan OG preview.
 - **Tujuan Utama**: Menyediakan platform e-commerce fashion kurasi tingkat global dengan gerbang tautan bio (`/`), etalase toko Monochrome Gallery (`?view=home`), konsultasi WhatsApp CS mengambang & per produk, pengiriman kurir & **Jastip (3 metode pembayaran)** berbasis **38 provinsi Indonesia**, etalase **Kolaborasi Event**, mesin promo masa depan (**BOGO**, **Channel Exclusive**, **Social Follow**, **Free Shipping**), generator hangtag barcode, **Admin PWA**, SEO/GEO/`llms.txt` & injeksi OpenGraph server-side (`doGet(e)`), serta konsol operasional internal **12 tab berbasis multi-akun RBAC**.
@@ -100,7 +100,7 @@ Platform mengintegrasikan arsitektur pengiriman hibrida multi-penyedia yang tang
 
 - Setiap artikel produk menyimpan tautan khusus ke Shopee, Tokopedia, dan TikTok Shop di kolom `marketplace_links_json` dengan fallback ke tautan toko utama.
 - **Footer 4-Kolom Gelap (`#1C1C1C`)**:
-  - Kolom 1: Wordmark `CROOSFAITHDEVOTION`, deskripsi atelier dinamis, dan alamat studio.
+  - Kolom 1: Wordmark `CROOSFAITH DEVOTION`, deskripsi dinamis, dan alamat studio.
   - Kolom 2: Tautan Kebijakan (`Terms & Conditions`, `Privacy Policy`, `Shipping Policy`, `Refund Policy`) yang membuka `#policy-modal` berisikan konten dwibahasa yang menginterpolasi `BRAND_NAME`, `ATELIER_ADDRESS`, `CUSTOMER_CARE_EMAIL`, `CUSTOMER_CARE_HOURS`, dan `FREE_SHIPPING_THRESHOLD_IDR`.
   - Kolom 3: Lencana Metode Pembayaran monokrom dan tautan Marketplace resmi.
   - Kolom 4: Ikon media sosial bulat putih, kartu QR Website dengan fitur unduh PNG, tombol `Cookie Settings`, serta tautan hak cipta `&copy; 2026 sigitadi.id`.
@@ -137,7 +137,7 @@ Platform mengintegrasikan arsitektur pengiriman hibrida multi-penyedia yang tang
 
 1. **Header Bertingkat Sticky & Search Overlay**:
    - Strip pengumuman Flash Sale kondisional (`#top-announcement-bar`, `#1C1C1C`) muncul hanya saat terdapat kampanye aktif dan tersembunyi bersih saat tidak ada promo.
-   - Header desktop 2 baris solid `#FFFFFF` menempel rapi (`sticky top-0`): Baris 1 memuat wordmark terpusat `CROOSFAITHDEVOTION` dan utilitas kanan (`[ID · IDR ▾]`, Search, Wishlist, Cart, Account/Admin); Baris 2 memuat `NEW ARRIVAL`, `BUNDLES & SET`, `COLLECTIONS ▾` (dropdown popover interaktif), `DISCOUNT`, `SIZE GUIDE`, dan `TRACK ORDER`.
+   - Header desktop 2 baris solid `#FFFFFF` menempel rapi (`sticky top-0`): Baris 1 memuat wordmark terpusat `CROOSFAITH DEVOTION` dan utilitas kanan (`[ID · IDR ▾]`, Search, Wishlist, Cart, Account/Admin); Baris 2 memuat `NEW ARRIVAL`, `BUNDLES & SET`, `COLLECTIONS ▾` (dropdown popover interaktif), `DISCOUNT`, `SIZE GUIDE`, dan `TRACK ORDER`.
    - Header mobile `56px` dengan tombol berlabel `Menu` membuka `#mobile-nav-drawer` (akordeon Collections & pengaturan Locale).
    - `#search-overlay`: Input pencarian langsung, **Popular Search Terms** dari kategori/badge katalog nyata, hasil pencarian instan, dan strip **Recently Viewed** persisten (`localStorage`).
 2. **Full-Bleed Hero Campaign Carousel (`HERO_SLIDES_JSON`)**:
@@ -168,7 +168,7 @@ Platform mengintegrasikan arsitektur pengiriman hibrida multi-penyedia yang tang
 Seluruh data transaksi dan katalog disimpan dalam satu Google Spreadsheet dengan **10 tab lembar kerja mandiri tanpa karakter garis bawah (*underscore*)**:
 
 ```
-Google Spreadsheet (croosfaithdevotion Database Engine)
+Google Spreadsheet (Croosfaith Devotion Database Engine)
  ├── Products               # 16 Kolom (0..15): Termasuk compare_at_price (13), material_specs_json (14), hover_image_url (15)
  ├── ProductVariants        # 7 Kolom (0..6): Matriks SKU, varian warna, ukuran XS-5XL / EU 39-44, stok & foto
  ├── CampaignsAndBundles    # 8 Kolom (0..7): Flash sale timer & 3 paket bundling pakaian (BND-001..BND-003)
@@ -307,7 +307,7 @@ Status dalam PRD ini mencerminkan inspeksi source lokal, metadata dan header spr
 
 | Kunci Konfigurasi | Nilai Default | Penjelasan |
 | --- | --- | --- |
-| `BRAND_NAME` | `croosfaithdevotion` | Nama resmi brand e-commerce |
+| `BRAND_NAME` | `Croosfaith Devotion` | Nama tampilan resmi; slug domain tetap `croosfaithdevotion` |
 | `WA_NUMBER` | `6281234567890` | Nomor WhatsApp tujuan checkout pesanan |
 | `CURRENCY_PREFIX` | `Rp` | Format prefiks mata uang dasar |
 | `DEFAULT_LANGUAGE` | `id` | Bahasa default antarmuka (`id` atau `en`) |
@@ -319,9 +319,9 @@ Status dalam PRD ini mencerminkan inspeksi source lokal, metadata dan header spr
 | `MARKETPLACE_LINKS_JSON` | `{"shopee":"","tokopedia":"","tiktokshop":""}` | Tautan akun resmi di marketplace |
 | `SOCIAL_LINKS_JSON` | `{"instagram":"","tiktok":"","facebook":"","youtube":"","pinterest":"","whatsapp":"https://wa.me/6281234567890"}` | Saluran media sosial resmi brand |
 | `STORE_BASE_URL` | `https://croosfaithdevotion.com` | URL basis publikasi toko |
-| `SEO_TITLE` | `croosfaithdevotion - Modern Minimalist Fashion & Curated Apparel` | Judul global SEO & OpenGraph |
-| `SEO_DESCRIPTION` | `croosfaithdevotion menghadirkan koleksi busana minimalis kontemporer berkualitas tinggi dengan kurasi bahan premium, potongan presisi, dan pengiriman ke seluruh dunia.` | Deskripsi global meta pencarian |
-| `SEO_KEYWORDS` | `fashion minimalis, apparel indonesia, croosfaithdevotion, baju pria wanita, jaket premium, outerwear, belanja baju online` | Kata kunci global mesin pencari |
+| `SEO_TITLE` | `Croosfaith Devotion - Modern Minimalist Fashion & Curated Apparel` | Judul global SEO & OpenGraph |
+| `SEO_DESCRIPTION` | `Croosfaith Devotion menghadirkan koleksi busana minimalis kontemporer berkualitas tinggi dengan kurasi bahan premium, potongan presisi, dan pengiriman ke seluruh dunia.` | Deskripsi global meta pencarian |
+| `SEO_KEYWORDS` | `fashion minimalis, apparel indonesia, Croosfaith Devotion, baju pria wanita, jaket premium, outerwear, belanja baju online` | Kata kunci global mesin pencari |
 | `GA4_MEASUREMENT_ID` | `G-XXXXXXXXXX` | ID Google Analytics 4 |
 | `GOOGLE_ADS_ID` | `AW-XXXXXXXXXX` | ID Google Ads Remarketing |
 | `GOOGLE_ADS_CONVERSION_LABEL` | `XXXXXXXXXXXXX` | Label konversi Google Ads |
@@ -337,8 +337,6 @@ Status dalam PRD ini mencerminkan inspeksi source lokal, metadata dan header spr
 | `BITESHIP_ORIGIN_POSTAL_CODE` | `12190` | Kode pos gudang asal Biteship |
 | `BITESHIP_COURIERS` | `jne,jnt,sicepat,paxel,anteraja,pos,dhl,tlx,rayspeed` | Kurir Biteship |
 | `PIN_SUPER_ADMIN` | `""` *(wajib diisi manual sebelum login pertama)* | PIN otorisasi Super Admin (RAHASIA) |
-| `PIN_STORE_MANAGER` | `""` *(opsional)* | PIN cadangan Store Manager (RAHASIA) |
-| `PIN_CUSTOMER_SERVICE` | `""` *(opsional)* | PIN cadangan Customer Service (RAHASIA) |
 | `DRIVE_FOLDER_NAME` | `CROOSFAITHDEVOTION_PAYMENTS` | Nama folder Google Drive bukti bayar (RAHASIA) |
 | `DRIVE_PRODUCTS_FOLDER_NAME` | `CROOSFAITHDEVOTION_PRODUCTS` | Nama folder Google Drive foto produk & varian warna (RAHASIA) |
 | `HERO_SLIDES_JSON` | `[{"id":"SLIDE-01",...},{"id":"SLIDE-02",...},{"id":"SLIDE-03",...}]` | Array JSON 3+ slide Hero Campaign Carousel dwibahasa + `cta_action` |
@@ -358,9 +356,9 @@ Status dalam PRD ini mencerminkan inspeksi source lokal, metadata dan header spr
 | `FOOTER_ABOUT_TEXT` / `_EN` | `Studio busana kontemporer independen yang berdedikasi...` | Teks profil atelier di footer |
 | `VALUE_PROPOSITIONS_JSON` | `[{"title":"Pengiriman Seluruh Dunia",...}]` | Konfigurasi 4 kartu nilai kepercayaan (Trust Bar) |
 | `ORDER_NOTICE_TEXT` / `_EN` | `Pesanan terkonfirmasi sebelum 15.00 WIB...` | Poin catatan "PERHATIKAN SEBELUM ORDER :" dwibahasa pada modal detail produk |
-| `LINKS_PAGE_CONFIG_JSON` | `{"title":"CROOSFAITHDEVOTION",...}` | Konfigurasi halaman Linktree `/` (title, bio, avatar, YouTube, dock, buttons) |
-| `WA_CS_HOME_TEMPLATE` / `_EN` | `Halo CS croosfaithdevotion...` | Template pesan tombol WhatsApp CS mengambang di Beranda |
-| `WA_CS_PRODUCT_TEMPLATE` / `_EN` | `Halo CS croosfaithdevotion, saya tanya {product_name}...` | Template pesan WhatsApp CS per produk (interpolasi SKU, warna, ukuran, harga, URL) |
+| `LINKS_PAGE_CONFIG_JSON` | `{"title":"Croosfaith Devotion",...}` | Konfigurasi halaman Bio Links `/` (title, bio, avatar, YouTube, dock, buttons) |
+| `WA_CS_HOME_TEMPLATE` / `_EN` | `Halo CS Croosfaith Devotion...` | Template pesan tombol WhatsApp CS mengambang di Beranda |
+| `WA_CS_PRODUCT_TEMPLATE` / `_EN` | `Halo CS Croosfaith Devotion, saya tanya {product_name}...` | Template pesan WhatsApp CS per produk (interpolasi SKU, warna, ukuran, harga, URL) |
 | `COLLAB_EVENTS_JSON` | `[{"id":"EVT-001",...}]` | Daftar 3+ acara kolaborasi editorial (`ongoing`, `upcoming`, `archive`) |
 | `STAFF_ACCOUNTS_JSON` | `[{"id":"SM-01",...}]` | Multi-akun Store Manager & Customer Service ber-PIN unik & WhatsApp CS (RAHASIA) |
 | `JASTIP_CONFIG_JSON` | `{"domestic_enabled":true,...}` | Pengaturan biaya Jastip (`base_fee`, `fee_pct`, `min_fee`, `max_fee`, `per_kg`, `payment_modes`, `batch_note`) |
@@ -403,4 +401,4 @@ Fungsi endpoint publik `getPublicConfig()` yang melayani antarmuka browser `inde
 - **v3.1.1 (2026-12-06)**: Penambahan **Tab 12 (`12. Panduan & Infografis`)** khusus **Super Admin** pada Admin Console (`index.html`), 2 infografis interaktif standalone (`infografis-alur-transaksi.html`, `infografis-alur-admin.html`), daftar dokumen SDLC lengkap (`PROJECT_DOCS_CHECKLIST.md`), serta paket dokumen klien di folder `docs/` (Proposal/SOW, Form Onboarding & Form Isian Data Klien interaktif, Form Tambah/Kurang/Revisi Fitur, QA/UAT, BAST/SLA, SOP Staff, serta infografis editorial lookbook klien).
 - **v3.2.0 (2026-12-07)**: Peluncuran **Dual-View Routing** dengan **Linktree Landing Page (`#linktree-view` pada `/`)** berlatar `#333333` dan bottom dock 3 paket (`BND-001`..`BND-003`) + Beranda Toko (`?view=home`); **Floating & Per-Product WhatsApp CS** dengan pemilih agen aktif (`CS_WHATSAPP_CONTACTS`) dan penyesuaian posisi terhadap `#cookie-consent-banner`; **Pengiriman Jastip (3 mode bayar: `FULL_PREPAID`, `DP_50`, `SPLIT_RUNNER`)**, **Formulir Alamat 38 Provinsi Indonesia**, dan modal konfirmasi checkout anti-popup-blocker; **Showoff Kolaborasi Event (`#collab-events-section`, `#collab-event-modal`, `COLLAB_EVENTS_JSON`)**; **Mesin Promo Masa Depan (`Coupons` 7 kolom dengan `rules_json`: `BOGO`, `CHANNEL_EXCLUSIVE`, `SOCIAL_FOLLOW`, `FREE_SHIPPING`)** serta **Orders 24 kolom (`customer_province`, `customer_address_json`)**; **Multi-Account RBAC (`STAFF_ACCOUNTS_JSON`, 1 Super Admin terkunci + multi CS & Store Manager)** serta penguatan otorisasi server & validasi harga/kupon/ongkir di `createOrder` + verifikasi `whatsappNo` di `uploadPaymentProof`; **Analitik Peringkat 38 Provinsi** dan **Ekspor Laporan KPI 6 Format (`#admin-kpi-export-modal`, `exportDashboardToGoogleSheet`) khusus Super Admin**; **Admin PWA (`admin-manifest.webmanifest`, `sw.js`, ikon `192/512`, `logo.svg`/`favicon.svg` monokrom)**; **SEO/GEO/`llms.txt` (`robots.txt` AI search crawlers, 25-URL `sitemap.xml`, `og-image.jpg`, `doGet(e)` Server-Side OG Injection, Live OG Preview Card Simulator)**; kelas cetak terpisah (`printing-hangtag`, `printing-kpi-report`, `printing-infographic`); serta Tab 12 & infografis **100% bahasa awam** dengan cakupan peran `?scope=cs|manager|all`.
 - **Publikasi repository dan domain (2026-12-10, kondisi saat itu)**: GitHub Pages aktif dari root dan domain berhasil melayani HTTPS. Revisi awal menampilkan status pre-production; revisi berikutnya meneruskan domain ke storefront untuk uji klien.
-- **Sinkronisasi Apps Script (2026-12-10)**: Source repository sebelumnya mendorong empat file (`appsscript.json`, `code.gs`, `setup.gs`, `index.html`) ke Script ID yang ditetapkan pemilik. Deployment Web App yang sama diperbarui ke Version 2; URL dan izin `Execute as Me` / `Anyone` dipertahankan. HTML live memakai brand `croosfaithdevotion` dan katalog 19 produk tampil. Sheets tidak di-seed atau diubah.
+- **Sinkronisasi Apps Script (2026-12-10)**: Source repository sebelumnya mendorong empat file (`appsscript.json`, `code.gs`, `setup.gs`, `storefront.html`) ke Script ID yang ditetapkan pemilik. Deployment Web App yang sama diperbarui; URL dan izin `Execute as Me` / `Anyone` dipertahankan. Nama tampilan live menggunakan **Croosfaith Devotion**. Katalog contoh tidak digunakan sebagai seed produksi.

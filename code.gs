@@ -254,12 +254,12 @@ function resolveDynamicOgMetadata_(params) {
     settings = {};
   }
 
-  var brandName = settings['BRAND_NAME'] || 'croosfaithdevotion';
+  var brandName = settings['BRAND_NAME'] || 'Croosfaith Devotion';
   var baseUrl = (settings['STORE_BASE_URL'] || 'https://croosfaithdevotion.com').replace(/\/+$/, '');
   if (CROOSFAITH_CLIENT_TEST_MODE) {
     return {
       title: brandName + ' | Mode pengembang',
-      description: 'Etalase croosfaithdevotion. Checkout dijeda selama mode pengembang.',
+      description: 'Etalase Croosfaith Devotion. Checkout dijeda selama mode pengembang.',
       image: baseUrl + '/logo.webp',
       url: baseUrl + '/',
       type: 'website'
@@ -443,7 +443,7 @@ function doGet(e) {
       '<meta property="og:description" content="' + escapeHtmlAttr_(ogMeta.description) + '">' +
       '<meta property="og:image" content="' + escapeHtmlAttr_(ogMeta.image) + '">' +
       '</head><body>' +
-      '<h2>croosfaithdevotion E-Commerce Engine</h2>' +
+      '<h2>Croosfaith Devotion E-Commerce Engine</h2>' +
       '<p>Gagal memuat file storefront.html: ' + escapeHtmlAttr_(err.toString()) + '</p>' +
       '</body></html>'
     );
@@ -710,7 +710,7 @@ function buildPublicCsContacts_(dict) {
     var fallbackWa = normalizePhoneNumber(dict['WA_NUMBER'] || '');
     contacts.push({
       id: 'CS-DEFAULT',
-      name: 'Layanan pelanggan ' + (dict['BRAND_NAME'] || 'croosfaithdevotion'),
+      name: 'Layanan pelanggan ' + (dict['BRAND_NAME'] || 'Croosfaith Devotion'),
       whatsapp_no: fallbackWa
     });
   }
@@ -2439,8 +2439,7 @@ function logEvent(eventName, eventData) {
 // ================================================================================
 
 /**
- * Resolves a PIN against Super Admin (strictly 1), active STAFF_ACCOUNTS_JSON (Store Manager / Customer Service),
- * and explicitly configured legacy PINs (PIN_STORE_MANAGER / PIN_CUSTOMER_SERVICE).
+ * Resolves a PIN against the single Super Admin and active STAFF_ACCOUNTS_JSON accounts.
  */
 function verifyAdminPin_(pin) {
   if (!pin) return null;
@@ -2478,28 +2477,6 @@ function verifyAdminPin_(pin) {
         source: 'STAFF_ACCOUNTS_JSON'
       };
     }
-  }
-
-  var pinStoreManager = String(settings['PIN_STORE_MANAGER'] || '').trim();
-  var pinCustomerService = String(settings['PIN_CUSTOMER_SERVICE'] || '').trim();
-
-  if (pinStoreManager && cleanPin === pinStoreManager) {
-    return {
-      role: 'Store Manager',
-      staff_id: 'LEGACY-SM',
-      staff_name: '',
-      permissions: ['PRODUCTS', 'VARIANTS', 'ORDERS', 'CAMPAIGNS', 'CMS'],
-      source: 'PIN_STORE_MANAGER'
-    };
-  }
-  if (pinCustomerService && cleanPin === pinCustomerService) {
-    return {
-      role: 'Customer Service',
-      staff_id: 'LEGACY-CS',
-      staff_name: '',
-      permissions: ['ORDERS', 'RETURNS', 'CUSTOMERS'],
-      source: 'PIN_CUSTOMER_SERVICE'
-    };
   }
 
   return null;
@@ -4694,7 +4671,7 @@ function exportDashboardToGoogleSheet(exportPayload, role, sessionToken) {
     }
 
     var stamp = Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyy-MM-dd HH:mm');
-    var reportTitle = exportPayload.title || ('croosfaithdevotion Laporan KPI Eksekutif (' + stamp + ' WIB)');
+    var reportTitle = exportPayload.title || ('Croosfaith Devotion Laporan KPI Eksekutif (' + stamp + ' WIB)');
     var newSs = SpreadsheetApp.create(reportTitle);
     var defaultSheet = newSs.getSheets()[0];
     var createdTabNames = [];
@@ -4931,9 +4908,9 @@ function getSettings(role, sessionToken) {
 }
 
 /**
- * Validates STAFF_ACCOUNTS_JSON, Super Admin PIN, and optional legacy PIN uniqueness.
+ * Validates STAFF_ACCOUNTS_JSON against the single Super Admin PIN.
  */
-function validateStaffAccountsAndPins_(staffRaw, superAdminPin, storeManagerPin, customerServicePin) {
+function validateStaffAccountsAndPins_(staffRaw, superAdminPin) {
   var parsed;
   try {
     parsed = typeof staffRaw === 'string' ? JSON.parse(staffRaw || '[]') : staffRaw;
@@ -4951,28 +4928,6 @@ function validateStaffAccountsAndPins_(staffRaw, superAdminPin, storeManagerPin,
     return { valid: false, message: 'PIN_SUPER_ADMIN tidak boleh kosong.' };
   }
   pinRegistry[cleanSuperPin] = 'Super Admin';
-
-  var cleanSmPin = String(storeManagerPin || '').trim();
-  if (cleanSmPin) {
-    if (pinRegistry[cleanSmPin]) {
-      return {
-        valid: false,
-        message: 'PIN duplikat terdeteksi (' + cleanSmPin + ') antara ' + pinRegistry[cleanSmPin] + ' dan PIN_STORE_MANAGER. Setiap PIN harus unik.'
-      };
-    }
-    pinRegistry[cleanSmPin] = 'PIN_STORE_MANAGER';
-  }
-
-  var cleanCsPin = String(customerServicePin || '').trim();
-  if (cleanCsPin) {
-    if (pinRegistry[cleanCsPin]) {
-      return {
-        valid: false,
-        message: 'PIN duplikat terdeteksi (' + cleanCsPin + ') antara ' + pinRegistry[cleanCsPin] + ' dan PIN_CUSTOMER_SERVICE. Setiap PIN harus unik.'
-      };
-    }
-    pinRegistry[cleanCsPin] = 'PIN_CUSTOMER_SERVICE';
-  }
 
   for (var i = 0; i < parsed.length; i++) {
     var acc = parsed[i];
@@ -5030,24 +4985,15 @@ function updateSettings(newSettings, role, sessionToken) {
     var effectiveSuperPin = newSettings['PIN_SUPER_ADMIN'] !== undefined
       ? String(newSettings['PIN_SUPER_ADMIN']).trim()
       : String(currentDict['PIN_SUPER_ADMIN'] || '').trim();
-    var effectiveSmPin = newSettings['PIN_STORE_MANAGER'] !== undefined
-      ? String(newSettings['PIN_STORE_MANAGER']).trim()
-      : String(currentDict['PIN_STORE_MANAGER'] || '').trim();
-    var effectiveCsPin = newSettings['PIN_CUSTOMER_SERVICE'] !== undefined
-      ? String(newSettings['PIN_CUSTOMER_SERVICE']).trim()
-      : String(currentDict['PIN_CUSTOMER_SERVICE'] || '').trim();
-
     var effectiveStaffRaw = newSettings['STAFF_ACCOUNTS_JSON'] !== undefined
       ? newSettings['STAFF_ACCOUNTS_JSON']
       : (currentDict['STAFF_ACCOUNTS_JSON'] || '[]');
 
     if (
       newSettings['STAFF_ACCOUNTS_JSON'] !== undefined ||
-      newSettings['PIN_SUPER_ADMIN'] !== undefined ||
-      newSettings['PIN_STORE_MANAGER'] !== undefined ||
-      newSettings['PIN_CUSTOMER_SERVICE'] !== undefined
+      newSettings['PIN_SUPER_ADMIN'] !== undefined
     ) {
-      var staffCheck = validateStaffAccountsAndPins_(effectiveStaffRaw, effectiveSuperPin, effectiveSmPin, effectiveCsPin);
+      var staffCheck = validateStaffAccountsAndPins_(effectiveStaffRaw, effectiveSuperPin);
       if (!staffCheck.valid) {
         return { success: false, message: staffCheck.message };
       }
@@ -5062,13 +5008,15 @@ function updateSettings(newSettings, role, sessionToken) {
     if (lastRow <= 1) return { success: false, message: 'Sheet Settings kosong' };
 
     var rows = sheet.getRange(2, 1, lastRow - 1, sheet.getLastColumn()).getDisplayValues();
-    var keysToUpdate = Object.keys(newSettings);
+    var retiredPinKeys = ['PIN_STORE_MANAGER', 'PIN_CUSTOMER_SERVICE'];
+    var keysToUpdate = Object.keys(newSettings).filter(function (key) { return retiredPinKeys.indexOf(key) === -1; });
     var updatedCount = 0;
     var retiredKeys = [
       'GA4_MEASUREMENT_ID', 'GOOGLE_ADS_ID', 'GOOGLE_ADS_CONVERSION_LABEL', 'GTM_ID',
       'META_PIXEL_ID', 'TIKTOK_PIXEL_ID', 'SHIPPING_PROVIDER', 'RAJAONGKIR_API_KEY',
       'RAJAONGKIR_ORIGIN_ID', 'RAJAONGKIR_COURIERS_DOMESTIC', 'RAJAONGKIR_COURIERS_INTL',
-      'BITESHIP_API_KEY', 'BITESHIP_ORIGIN_POSTAL_CODE', 'BITESHIP_COURIERS'
+      'BITESHIP_API_KEY', 'BITESHIP_ORIGIN_POSTAL_CODE', 'BITESHIP_COURIERS',
+      'PIN_STORE_MANAGER', 'PIN_CUSTOMER_SERVICE'
     ];
     for (var retiredIdx = 0; retiredIdx < rows.length; retiredIdx++) {
       if (retiredKeys.indexOf(rows[retiredIdx][COL_SETTINGS.KEY]) > -1) {
@@ -5093,8 +5041,6 @@ function updateSettings(newSettings, role, sessionToken) {
 
       var isPlainTextSetting = (
         key === 'PIN_SUPER_ADMIN' ||
-        key === 'PIN_STORE_MANAGER' ||
-        key === 'PIN_CUSTOMER_SERVICE' ||
         key === 'WA_NUMBER'
       );
 
@@ -5388,8 +5334,8 @@ function seedDatabase_() {
   if (!settingsSheet) return { success: false, message: 'Sheet Settings tidak tersedia' };
   var existingKeys = getExistingColumnValues_(settingsSheet, 0);
   var neutralSettings = [
-    ['BRAND_NAME', 'croosfaithdevotion', 'Nama brand'],
-    ['PREPRODUCTION_MODE', 'TRUE', 'Checkout dan pencatatan analitik dijeda selama mode pengembang'],
+    ['BRAND_NAME', 'Croosfaith Devotion', 'Nama brand'],
+    ['PREPRODUCTION_MODE', 'FALSE', 'Mode produksi aktif; transaksi dan analitik dicatat'],
     ['WA_NUMBER', '', 'Nomor WhatsApp resmi; isi sebelum checkout diaktifkan'],
     ['CURRENCY_PREFIX', 'Rp ', 'Prefiks mata uang'],
     ['DEFAULT_LANGUAGE', 'id', 'Bahasa antarmuka default'],
@@ -5401,20 +5347,18 @@ function seedDatabase_() {
     ['MARKETPLACE_LINKS_JSON', '{"shopee":"","tokopedia":"","tiktokshop":""}', 'Tautan marketplace resmi'],
     ['SOCIAL_LINKS_JSON', '{"instagram":"","tiktok":"","facebook":"","youtube":"","pinterest":"","whatsapp":""}', 'Tautan sosial resmi'],
     ['STORE_BASE_URL', 'https://croosfaithdevotion.com', 'URL domain resmi'],
-    ['SEO_TITLE', 'croosfaithdevotion | Pre-production', 'Judul sampai storefront siap'],
-    ['SEO_DESCRIPTION', 'Storefront croosfaithdevotion sedang disiapkan.', 'Deskripsi pre-production'],
-    ['SEO_KEYWORDS', 'croosfaithdevotion', 'Kata kunci brand'],
+    ['SEO_TITLE', 'Croosfaith Devotion | Pre-production', 'Judul sampai storefront siap'],
+    ['SEO_DESCRIPTION', 'Storefront Croosfaith Devotion sedang disiapkan.', 'Deskripsi pre-production'],
+    ['SEO_KEYWORDS', 'Croosfaith Devotion', 'Kata kunci brand'],
     ['PIN_SUPER_ADMIN', '', 'Wajib diatur oleh pemilik sebelum login pertama'],
-    ['PIN_STORE_MANAGER', '', 'Opsional; atur setelah akun resmi disetujui'],
-    ['PIN_CUSTOMER_SERVICE', '', 'Opsional; atur setelah akun resmi disetujui'],
     ['STAFF_ACCOUNTS_JSON', '[]', 'Akun staff resmi; jangan gunakan data contoh'],
     ['DRIVE_FOLDER_NAME', 'CROOSFAITHDEVOTION_PAYMENTS', 'Folder Drive bukti pembayaran'],
     ['DRIVE_PRODUCTS_FOLDER_NAME', 'CROOSFAITHDEVOTION_PRODUCTS', 'Folder Drive aset produk'],
     ['HERO_SLIDES_JSON', '[]', 'Konten hero resmi'],
     ['COLLAB_EVENTS_JSON', '[]', 'Event resmi'],
     ['JASTIP_CONFIG_JSON', '{"enabled":false,"domestic_enabled":false,"intl_enabled":false,"payment_modes":[]}', 'Nonaktif sampai kebijakan dan tarif disahkan'],
-    ['OG_TITLE', 'croosfaithdevotion | Pre-production', 'Judul pratinjau sosial'],
-    ['OG_DESCRIPTION', 'Storefront croosfaithdevotion sedang disiapkan.', 'Deskripsi pratinjau sosial'],
+    ['OG_TITLE', 'Croosfaith Devotion | Pre-production', 'Judul pratinjau sosial'],
+    ['OG_DESCRIPTION', 'Storefront Croosfaith Devotion sedang disiapkan.', 'Deskripsi pratinjau sosial'],
     ['OG_IMAGE_URL', 'https://croosfaithdevotion.com/logo.webp', 'Gambar pratinjau sosial brand'],
     ['PRODUCT_OG_OVERRIDES_JSON', '{}', 'Override sosial per produk resmi']
   ];
