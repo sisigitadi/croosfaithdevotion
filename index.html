@@ -6524,8 +6524,8 @@
         } catch (e) { marketplaces = {}; }
         const platformLabels = { shopee: 'Shopee', tokopedia: 'Tokopedia', tiktokshop: 'TikTok Shop', lazada: 'Lazada', zalora: 'ZALORA' };
         const platformIcons = { shopee: 'shopee', tokopedia: 'tokopedia', tiktokshop: 'tiktok', lazada: 'lazada' };
-        const entries = Object.keys(platformLabels).map(key => ({ key, label: platformLabels[key], icon: platformIcons[key], url: normalizeExternalLink(marketplaces[key]) })).filter(x => x.url);
-        const marketplaceLinks = entries.map(x => `
+        const marketplaceEntries = Object.keys(platformLabels).map(key => ({ key, label: platformLabels[key], icon: platformIcons[key], url: normalizeExternalLink(marketplaces[key]) })).filter(x => x.url);
+        const marketplaceLinks = marketplaceEntries.map(x => `
           <a href="${escapeHtml(x.url)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(x.label)}" title="${escapeHtml(x.label)}"
             class="group w-12 h-12 rounded-full border border-white/40 text-white hover:bg-white hover:text-[#1C1C1C] flex items-center justify-center transition-colors">
             ${getBrandIconMarkup(x.icon || x.key)}
