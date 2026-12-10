@@ -8942,6 +8942,81 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       renderProductsGrid();
     }
 
+    const productVariantHydrationRequests = new Map();
+
+    function hydrateProductVariants(productId) {
+      const current = AppState.products.find(product => product.id === productId);
+      if (current && Array.isArray(current.variants) && current.variants.length) return Promise.resolve(current);
+      if (productVariantHydrationRequests.has(productId)) return productVariantHydrationRequests.get(productId);
+
+      const request = callApi('getProductDetail', productId).then(res => {
+        if (!res || !res.success || !res.product) throw new Error((res && res.message) || 'Detail produk tidak tersedia.');
+        const fullProduct = Object.assign({}, current || {}, res.product, {
+          variants: Array.isArray(res.variants) ? res.variants : []
+        });
+        const productIndex = AppState.products.findIndex(product => product.id === productId);
+        if (productIndex >= 0) AppState.products[productIndex] = fullProduct;
+
+        if (AppState.activeDetailProduct && AppState.activeDetailProduct.id === productId) {
+          AppState.activeDetailProduct = fullProduct;
+          AppState.selectedDetailVariant = null;
+          renderProductDetailModalContent(fullProduct);
+        }
+        if (AppState.quickBuyProduct && AppState.quickBuyProduct.id === productId) {
+          AppState.quickBuyProduct = fullProduct;
+          renderQuickBuyModalContent(fullProduct);
+        }
+
+        if (!fullProduct.variants.length) {
+          const colorChoices = document.getElementById('detail-color-swatches');
+          const sizeChoices = document.getElementById('detail-size-chips');
+          if (AppState.activeDetailProduct && AppState.activeDetailProduct.id === productId) {
+            if (colorChoices) colorChoices.textContent = 'Belum ada pilihan warna.';
+            if (sizeChoices) sizeChoices.textContent = 'Belum ada pilihan ukuran.';
+            const stockNotice = document.getElementById('detail-stock-notice');
+            if (stockNotice) stockNotice.textContent = 'Varian produk belum diatur.';
+            ['detail-add-to-cart-btn', 'detail-buy-now-btn'].forEach(id => {
+              const button = document.getElementById(id);
+              if (button) button.disabled = true;
+            });
+          }
+          if (AppState.quickBuyProduct && AppState.quickBuyProduct.id === productId) {
+            const quickColors = document.getElementById('quick-buy-color-swatches');
+            const quickSizes = document.getElementById('quick-buy-size-chips');
+            if (quickColors) quickColors.textContent = 'Belum ada pilihan warna.';
+            if (quickSizes) quickSizes.textContent = 'Belum ada pilihan ukuran.';
+            const quickButton = document.getElementById('quick-buy-add-btn');
+            if (quickButton) quickButton.disabled = true;
+          }
+        }
+        return fullProduct;
+      }).catch(err => {
+        console.error('Varian produk gagal dimuat:', err);
+        if (AppState.activeDetailProduct && AppState.activeDetailProduct.id === productId) {
+          const colorChoices = document.getElementById('detail-color-swatches');
+          const sizeChoices = document.getElementById('detail-size-chips');
+          if (colorChoices) colorChoices.textContent = 'Pilihan warna gagal dimuat. Coba buka detail lagi.';
+          if (sizeChoices) sizeChoices.textContent = 'Pilihan ukuran gagal dimuat.';
+          ['detail-add-to-cart-btn', 'detail-buy-now-btn'].forEach(id => {
+            const button = document.getElementById(id);
+            if (button) button.disabled = true;
+          });
+        }
+        if (AppState.quickBuyProduct && AppState.quickBuyProduct.id === productId) {
+          const colorChoices = document.getElementById('quick-buy-color-swatches');
+          const sizeChoices = document.getElementById('quick-buy-size-chips');
+          if (colorChoices) colorChoices.textContent = 'Pilihan warna gagal dimuat.';
+          if (sizeChoices) sizeChoices.textContent = 'Pilihan ukuran gagal dimuat.';
+          const button = document.getElementById('quick-buy-add-btn');
+          if (button) button.disabled = true;
+        }
+        return null;
+      }).finally(() => productVariantHydrationRequests.delete(productId));
+
+      productVariantHydrationRequests.set(productId, request);
+      return request;
+    }
+
     // 19. Product Detail Modal Controller
     function openProductDetailModal(productId, options) {
       const prod = AppState.products.find(p => p.id === productId);
@@ -8956,6 +9031,17 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
 
       recordRecentlyViewed(prod.id);
       renderProductDetailModalContent(prod);
+      if (!Array.isArray(prod.variants) || !prod.variants.length) {
+        const colors = document.getElementById('detail-color-swatches');
+        const sizes = document.getElementById('detail-size-chips');
+        if (colors) colors.textContent = 'Memuat pilihan warna…';
+        if (sizes) sizes.textContent = 'Memuat pilihan ukuran…';
+        ['detail-add-to-cart-btn', 'detail-buy-now-btn'].forEach(id => {
+          const button = document.getElementById(id);
+          if (button) button.disabled = true;
+        });
+        hydrateProductVariants(productId);
+      }
 
       if (options && options.expandProductQr) {
         const qrDetails = document.getElementById('product-qr-canvas-container')?.closest('details');
@@ -9742,6 +9828,15 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       renderQuickBuyModalContent(prod);
       const modal = document.getElementById('quick-buy-modal');
       if (modal) modal.classList.remove('hidden');
+      if (!Array.isArray(prod.variants) || !prod.variants.length) {
+        const colors = document.getElementById('quick-buy-color-swatches');
+        const sizes = document.getElementById('quick-buy-size-chips');
+        if (colors) colors.textContent = 'Memuat pilihan warna…';
+        if (sizes) sizes.textContent = 'Memuat pilihan ukuran…';
+        const addButton = document.getElementById('quick-buy-add-btn');
+        if (addButton) addButton.disabled = true;
+        hydrateProductVariants(productId);
+      }
     }
 
     function closeQuickBuyModal() {
