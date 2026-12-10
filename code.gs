@@ -325,7 +325,7 @@ function resolveDynamicOgMetadata_(params) {
     try {
       var evList = JSON.parse(settings['COLLAB_EVENTS_JSON'] || '[]');
       for (var ev = 0; ev < evList.length; ev++) {
-        if (String(evList[ev].id) === eventParam) {
+        if (String(evList[ev].event_id || evList[ev].id) === eventParam && String(evList[ev].is_active).toUpperCase() !== 'FALSE') {
           ogTitle = (evList[ev].title || 'Collab Event') + ' | ' + brandName;
           ogDesc = String(evList[ev].description || evList[ev].subtitle || ogDesc).substring(0, 160);
           if (evList[ev].cover_image_url) ogImage = evList[ev].cover_image_url;
@@ -4358,6 +4358,7 @@ function getPublicCoupons() {
  * Creates a new promotional coupon code with optional rules_json (7-column schema).
  */
 function addCoupon(couponData, role, sessionToken) {
+  var lock = LockService.getScriptLock();
   try {
     if (!verifyRoleAuthorization(role, ['Super Admin', 'Store Manager'], sessionToken)) {
       return { success: false, message: 'Otorisasi ditolak. Peran tidak berwenang menambah kupon.' };
@@ -4369,6 +4370,10 @@ function addCoupon(couponData, role, sessionToken) {
 
     var cleanCode = String(couponData.code).trim().toUpperCase();
 
+    if (!/^[A-Z0-9_-]{1,32}$/.test(cleanCode)) {
+      return { success: false, message: 'Gunakan 1 sampai 32 huruf, angka, tanda hubung, atau garis bawah untuk kode kupon.' };
+    }
+    lock.waitLock(10000);
     var ss = getSpreadsheet_();
     if (!ss) return { success: false, message: 'Spreadsheet tidak dapat diakses' };
     var sheet = ss.getSheetByName(SHEET_NAMES.COUPONS);
@@ -4404,6 +4409,8 @@ function addCoupon(couponData, role, sessionToken) {
     return { success: true, message: 'Kupon ' + cleanCode + ' berhasil ditambahkan' };
   } catch (err) {
     return { success: false, message: 'Gagal menambah kupon: ' + err.toString() };
+  } finally {
+    if (lock.hasLock()) lock.releaseLock();
   }
 }
 
@@ -4411,6 +4418,7 @@ function addCoupon(couponData, role, sessionToken) {
  * Modifies an existing promotional coupon code including rules_json.
  */
 function updateCoupon(couponData, role, sessionToken) {
+  var lock = LockService.getScriptLock();
   try {
     if (!verifyRoleAuthorization(role, ['Super Admin', 'Store Manager'], sessionToken)) {
       return { success: false, message: 'Otorisasi ditolak. Peran tidak berwenang mengedit kupon.' };
@@ -4422,6 +4430,7 @@ function updateCoupon(couponData, role, sessionToken) {
 
     var cleanCode = String(couponData.code).trim().toUpperCase();
 
+    lock.waitLock(10000);
     var ss = getSpreadsheet_();
     if (!ss) return { success: false, message: 'Spreadsheet tidak dapat diakses' };
     var sheet = ss.getSheetByName(SHEET_NAMES.COUPONS);
@@ -4462,6 +4471,37 @@ function updateCoupon(couponData, role, sessionToken) {
     return { success: true, message: 'Kupon ' + cleanCode + ' berhasil diperbarui' };
   } catch (err) {
     return { success: false, message: 'Gagal memperbarui kupon: ' + err.toString() };
+  } finally {
+    if (lock.hasLock()) lock.releaseLock();
+  }
+}
+
+function deleteCoupon(code, role, sessionToken) {
+  if (!verifyRoleAuthorization(role, ['Super Admin', 'Store Manager'], sessionToken)) {
+    return { success: false, message: 'Peran ini tidak dapat menghapus kupon.' };
+  }
+  var cleanCode = String(code || '').trim().toUpperCase();
+  if (!cleanCode) return { success: false, message: 'Kode kupon wajib disertakan.' };
+
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+    var ss = getSpreadsheet_();
+    var sheet = ss && ss.getSheetByName(SHEET_NAMES.COUPONS);
+    if (!sheet) return { success: false, message: 'Daftar kupon tidak tersedia.' };
+
+    var codes = getExistingColumnValues_(sheet, COL_COUPONS.CODE);
+    var index = codes.findIndex(function(current) { return current.trim().toUpperCase() === cleanCode; });
+    if (index === -1) return { success: false, message: 'Kupon tidak ditemukan.' };
+
+    sheet.deleteRow(index + 2);
+    SpreadsheetApp.flush();
+    logAudit_(role, 'Coupons', 'Kupon dihapus: ' + cleanCode);
+    return { success: true };
+  } catch (err) {
+    return { success: false, message: 'Kupon gagal dihapus: ' + err.message };
+  } finally {
+    if (lock.hasLock()) lock.releaseLock();
   }
 }
 
@@ -5891,6 +5931,7 @@ function storefrontRpc(method, args) {
     getCoupons: getCoupons,
     addCoupon: addCoupon,
     updateCoupon: updateCoupon,
+    deleteCoupon: deleteCoupon,
     getCustomers: getCustomers,
     getCampaigns: getCampaigns,
     addCampaign: addCampaign,

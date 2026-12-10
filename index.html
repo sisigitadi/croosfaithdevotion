@@ -1549,35 +1549,8 @@
       </div>
     </div>
 
-    <!-- Value Propositions / Studio Trust Bar -->
-    <section class="border-t border-[#E5E5E5] bg-[#F5F5F5] py-10 px-4 sm:px-8">
-      <div id="trust-bar-container" class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div class="bg-[#FFFFFF] border border-[#E5E5E5] rounded-lg p-5 space-y-1.5">
-          <p data-i18n="prop_shipping_title"
-            class="font-display font-bold uppercase tracking-wider text-[#000000] text-xs">Pengiriman Seluruh Dunia</p>
-          <p data-i18n="prop_shipping_desc" class="text-xs text-[#525252] leading-relaxed">Layanan kurir domestik
-            tercepat dan ekspres internasional tepercaya ke 50+ negara.</p>
-        </div>
-        <div class="bg-[#FFFFFF] border border-[#E5E5E5] rounded-lg p-5 space-y-1.5">
-          <p data-i18n="prop_material_title"
-            class="font-display font-bold uppercase tracking-wider text-[#000000] text-xs">Bahan Serat Alami Pilihan</p>
-          <p data-i18n="prop_material_desc" class="text-xs text-[#525252] leading-relaxed">Wol terstruktur, linen murni
-            bernapas, katun combed premium, dan kulit sintetis ramah lingkungan.</p>
-        </div>
-        <div class="bg-[#FFFFFF] border border-[#E5E5E5] rounded-lg p-5 space-y-1.5">
-          <p data-i18n="prop_exchange_title"
-            class="font-display font-bold uppercase tracking-wider text-[#000000] text-xs">Garansi Tukar Ukuran 3 Hari
-          </p>
-          <p data-i18n="prop_exchange_desc" class="text-xs text-[#525252] leading-relaxed">Ketidaksesuaian ukuran
-            pakaian dapat ditukarkan dengan cepat melalui toko kami.</p>
-        </div>
-        <div class="bg-[#FFFFFF] border border-[#E5E5E5] rounded-lg p-5 space-y-1.5">
-          <p data-i18n="prop_service_title"
-            class="font-display font-bold uppercase tracking-wider text-[#000000] text-xs">Layanan Pelanggan</p>
-          <p data-i18n="prop_service_desc" class="text-xs text-[#525252] leading-relaxed">Konsultasi gaya, rekomendasi
-            ukuran, dan pelacakan langsung via WhatsApp resmi.</p>
-        </div>
-      </div>
+    <section id="store-info-section" class="hidden border-t border-[#E5E5E5] bg-[#F5F5F5] py-10 px-4 sm:px-8">
+      <div id="trust-bar-container" class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
     </section>
 
     <!-- 4-Column Dark Monochrome Footer (#1C1C1C) -->
@@ -3797,12 +3770,12 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label class="block font-semibold text-[#1C1C1C] mb-1">Tag Pengumuman (ID)</label>
-                  <input type="text" id="cms-announcement-tag" required
+                  <input type="text" id="cms-announcement-tag"
                     class="w-full p-2 bg-white border border-[#E5E5E5] text-xs min-h-[38px]">
                 </div>
                 <div>
                   <label class="block font-semibold text-[#1C1C1C] mb-1">Announcement Tag (EN)</label>
-                  <input type="text" id="cms-announcement-tag-en" required
+                  <input type="text" id="cms-announcement-tag-en"
                     class="w-full p-2 bg-white border border-[#E5E5E5] text-xs min-h-[38px]">
                 </div>
               </div>
@@ -3810,12 +3783,12 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label class="block font-semibold text-[#1C1C1C] mb-1">Judul Pengumuman Berjalan (ID)</label>
-                  <input type="text" id="cms-announcement-title" required
+                  <input type="text" id="cms-announcement-title"
                     class="w-full p-2 bg-white border border-[#E5E5E5] text-xs min-h-[38px]">
                 </div>
                 <div>
                   <label class="block font-semibold text-[#1C1C1C] mb-1">Announcement Title (EN)</label>
-                  <input type="text" id="cms-announcement-title-en" required
+                  <input type="text" id="cms-announcement-title-en"
                     class="w-full p-2 bg-white border border-[#E5E5E5] text-xs min-h-[38px]">
                 </div>
               </div>
@@ -3828,97 +3801,50 @@
 
               <div>
                 <label class="block font-semibold text-[#1C1C1C] mb-1">Alamat Toko</label>
-                <input type="text" id="cms-atelier-address" required
+                <input type="text" id="cms-atelier-address"
                   class="w-full p-2 bg-white border border-[#E5E5E5] text-xs min-h-[38px]">
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label class="block font-semibold text-[#1C1C1C] mb-1">Jam Operasional Layanan (ID)</label>
-                  <input type="text" id="cms-care-hours" required
+                  <input type="text" id="cms-care-hours"
                     class="w-full p-2 bg-white border border-[#E5E5E5] text-xs min-h-[38px]">
                 </div>
                 <div>
                   <label class="block font-semibold text-[#1C1C1C] mb-1">Operating Hours (EN)</label>
-                  <input type="text" id="cms-care-hours-en" required
+                  <input type="text" id="cms-care-hours-en"
                     class="w-full p-2 bg-white border border-[#E5E5E5] text-xs min-h-[38px]">
                 </div>
               </div>
 
               <div>
                 <label class="block font-semibold text-[#1C1C1C] mb-1">Email Layanan Pelanggan</label>
-                <input type="email" id="cms-care-email" required
+                <input type="email" id="cms-care-email"
                   class="w-full p-2 bg-white border border-[#E5E5E5] text-xs min-h-[38px]">
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label class="block font-semibold text-[#1C1C1C] mb-1">Teks Tentang Brand di Footer (ID)</label>
-                  <textarea id="cms-footer-about" rows="3" required
+                  <textarea id="cms-footer-about" rows="3"
                     class="w-full p-2 bg-white border border-[#E5E5E5] text-xs"></textarea>
                 </div>
                 <div>
                   <label class="block font-semibold text-[#1C1C1C] mb-1">About Brand Text in Footer (EN)</label>
-                  <textarea id="cms-footer-about-en" rows="3" required
+                  <textarea id="cms-footer-about-en" rows="3"
                     class="w-full p-2 bg-white border border-[#E5E5E5] text-xs"></textarea>
                 </div>
               </div>
             </div>
 
-            <!-- 4 Value Propositions -->
-            <div class="p-4 bg-[#F5F5F5] border border-[#E5E5E5] space-y-4">
-              <h3 class="font-bold uppercase tracking-wider text-[#1C1C1C] text-xs">5. Empat Kartu Nilai Kepercayaan
-                (Trust Bar)</h3>
-
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="p-3 bg-white border border-[#E5E5E5] space-y-2">
-                  <span class="font-bold text-[11px] text-[#1C1C1C]">Kartu 1: Logistik / Pengiriman</span>
-                  <input type="text" id="cms-prop-title-1" placeholder="Judul (ID)"
-                    class="w-full p-1.5 border border-[#E5E5E5] text-xs">
-                  <input type="text" id="cms-prop-title-1-en" placeholder="Title (EN)"
-                    class="w-full p-1.5 border border-[#E5E5E5] text-xs">
-                  <textarea id="cms-prop-desc-1" placeholder="Deskripsi (ID)" rows="2"
-                    class="w-full p-1.5 border border-[#E5E5E5] text-xs"></textarea>
-                  <textarea id="cms-prop-desc-1-en" placeholder="Description (EN)" rows="2"
-                    class="w-full p-1.5 border border-[#E5E5E5] text-xs"></textarea>
-                </div>
-
-                <div class="p-3 bg-white border border-[#E5E5E5] space-y-2">
-                  <span class="font-bold text-[11px] text-[#1C1C1C]">Kartu 2: Material / Kualitas</span>
-                  <input type="text" id="cms-prop-title-2" placeholder="Judul (ID)"
-                    class="w-full p-1.5 border border-[#E5E5E5] text-xs">
-                  <input type="text" id="cms-prop-title-2-en" placeholder="Title (EN)"
-                    class="w-full p-1.5 border border-[#E5E5E5] text-xs">
-                  <textarea id="cms-prop-desc-2" placeholder="Deskripsi (ID)" rows="2"
-                    class="w-full p-1.5 border border-[#E5E5E5] text-xs"></textarea>
-                  <textarea id="cms-prop-desc-2-en" placeholder="Description (EN)" rows="2"
-                    class="w-full p-1.5 border border-[#E5E5E5] text-xs"></textarea>
-                </div>
-
-                <div class="p-3 bg-white border border-[#E5E5E5] space-y-2">
-                  <span class="font-bold text-[11px] text-[#1C1C1C]">Kartu 3: Garansi / Tukar Ukuran</span>
-                  <input type="text" id="cms-prop-title-3" placeholder="Judul (ID)"
-                    class="w-full p-1.5 border border-[#E5E5E5] text-xs">
-                  <input type="text" id="cms-prop-title-3-en" placeholder="Title (EN)"
-                    class="w-full p-1.5 border border-[#E5E5E5] text-xs">
-                  <textarea id="cms-prop-desc-3" placeholder="Deskripsi (ID)" rows="2"
-                    class="w-full p-1.5 border border-[#E5E5E5] text-xs"></textarea>
-                  <textarea id="cms-prop-desc-3-en" placeholder="Description (EN)" rows="2"
-                    class="w-full p-1.5 border border-[#E5E5E5] text-xs"></textarea>
-                </div>
-
-                <div class="p-3 bg-white border border-[#E5E5E5] space-y-2">
-                  <span class="font-bold text-[11px] text-[#1C1C1C]">Kartu 4: Layanan Pelanggan</span>
-                  <input type="text" id="cms-prop-title-4" placeholder="Judul (ID)"
-                    class="w-full p-1.5 border border-[#E5E5E5] text-xs">
-                  <input type="text" id="cms-prop-title-4-en" placeholder="Title (EN)"
-                    class="w-full p-1.5 border border-[#E5E5E5] text-xs">
-                  <textarea id="cms-prop-desc-4" placeholder="Deskripsi (ID)" rows="2"
-                    class="w-full p-1.5 border border-[#E5E5E5] text-xs"></textarea>
-                  <textarea id="cms-prop-desc-4-en" placeholder="Description (EN)" rows="2"
-                    class="w-full p-1.5 border border-[#E5E5E5] text-xs"></textarea>
-                </div>
+            <div class="p-4 bg-[#F5F5F5] border border-[#E5E5E5] space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="font-bold uppercase tracking-wider text-[#1C1C1C] text-xs">Kartu Informasi Toko</h3>
+                <button id="add-store-info-card" type="button" class="min-h-[44px] px-3 text-xs font-semibold bg-[#1C1C1C] text-white">Tambah Kartu</button>
               </div>
+              <p class="text-[11px] text-[#525252]">Perubahan tampil di etalase setelah konten disimpan.</p>
+              <div id="store-info-card-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
             </div>
 
             <!-- 6. PERHATIKAN SEBELUM ORDER (Order Notice CMS) -->
@@ -5249,7 +5175,7 @@
   </div>
 
   <!-- ADMIN ADD/EDIT COUPON MODAL -->
-  <div id="admin-coupon-modal" class="fixed inset-0 z-50 overflow-y-auto hidden" aria-labelledby="modal-title"
+  <div id="admin-coupon-modal" class="fixed inset-0 z-50 overflow-y-auto hidden" aria-labelledby="admin-coupon-modal-title"
     role="dialog" aria-modal="true">
     <div class="fixed inset-0 modal-backdrop transition-opacity" onclick="closeAdminCouponModal()"></div>
     <div class="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
@@ -5268,8 +5194,8 @@
 
         <form id="admin-coupon-form" onsubmit="saveCouponAction(event, this)" class="space-y-3 text-xs">
           <div>
-            <label class="block font-semibold text-[#525252] mb-1">Kode Kupon (Contoh: PROMO20)</label>
-            <input type="text" id="coupon-form-code" required
+            <label for="coupon-form-code" class="block font-semibold text-[#525252] mb-1">Kode Kupon</label>
+            <input type="text" id="coupon-form-code" required pattern="[A-Za-z0-9_-]+" maxlength="32"
               class="w-full p-2 bg-[#F5F5F5] border border-[#E5E5E5] font-mono uppercase">
           </div>
           <div class="grid grid-cols-2 gap-3">
@@ -5309,13 +5235,24 @@
               </div>
             </div>
             <div>
-              <label class="block text-[10px] text-[#525252] mb-0.5">Kategori / ID Produk Berlaku (Pisahkan koma, kosong = semua)</label>
-              <input type="text" id="coupon-rule-eligible" placeholder="Kategori atau ID produk" class="w-full p-1.5 bg-white border border-[#E5E5E5]">
+              <label class="block text-[10px] text-[#525252] mb-0.5">Kategori yang Berlaku</label>
+              <input type="text" id="coupon-rule-eligible" placeholder="Kategori, dipisahkan koma" class="w-full p-1.5 bg-white border border-[#E5E5E5]">
             </div>
           </div>
 
+          <label id="coupon-rule-products-row" class="hidden block">
+            ID produk yang berlaku
+            <input type="text" id="coupon-rule-products" placeholder="Pisahkan ID dengan koma" class="block w-full p-2 bg-[#F5F5F5] border border-[#E5E5E5]">
+          </label>
+
           <div id="coupon-rules-channel" class="hidden p-3 bg-[#F5F5F5] border border-[#E5E5E5] space-y-2">
             <p class="font-bold uppercase tracking-wider text-[10px] text-[#1C1C1C]">Aturan Eksklusif Kanal (Lebih Hemat dari Marketplace)</p>
+            <label class="block">Tipe potongan
+              <select id="coupon-rule-channel-type" onchange="onAdminCouponTypeChange('CHANNEL_EXCLUSIVE')" class="block w-full p-2 border border-[#E5E5E5]">
+                <option value="FIXED">Nominal (Rp)</option>
+                <option value="PERCENTAGE">Persentase (%)</option>
+              </select>
+            </label>
             <div class="flex flex-wrap gap-3">
               <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold">
                 <input type="checkbox" id="coupon-rule-ch-linktree" checked class="accent-[#1C1C1C]"> Pengunjung Linktree
@@ -5343,7 +5280,7 @@
               </div>
               <div>
                 <label class="block text-[10px] text-[#525252] mb-0.5">Tipe Potongan</label>
-                <select id="coupon-rule-social-dtype" class="w-full p-1.5 bg-white border border-[#E5E5E5]">
+                <select id="coupon-rule-social-dtype" onchange="onAdminCouponTypeChange('SOCIAL_FOLLOW')" class="w-full p-1.5 bg-white border border-[#E5E5E5]">
                   <option value="PERCENTAGE">Persentase (%)</option>
                   <option value="FIXED">Nominal Tetap (Rp)</option>
                 </select>
@@ -5364,6 +5301,9 @@
             <input type="text" id="coupon-form-desc" placeholder="Potongan belanja spesial"
               class="w-full p-2 bg-[#F5F5F5] border border-[#E5E5E5]">
           </div>
+          <label class="inline-flex items-center gap-2 min-h-[44px]">
+            <input id="coupon-form-active" type="checkbox" checked> Kupon aktif
+          </label>
           <div class="pt-2 flex justify-end space-x-2">
             <button type="button" onclick="closeAdminCouponModal()"
               class="px-4 py-2 border border-[#E5E5E5] text-xs uppercase">Batal</button>
@@ -5423,6 +5363,9 @@
               <input type="text" id="collab-form-location" placeholder="Nama tempat dan kota" class="w-full p-2 bg-[#F5F5F5] border border-[#E5E5E5]">
             </div>
           </div>
+          <label class="inline-flex items-center gap-2 min-h-[44px]">
+            <input id="collab-form-active" type="checkbox" checked> Tampilkan acara di etalase
+          </label>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block font-semibold text-[#525252] mb-1">Deskripsi (ID)</label>
@@ -6629,6 +6572,7 @@
             getCoupons: 1,
             addCoupon: 2,
             updateCoupon: 2,
+            deleteCoupon: 2,
             getCustomers: 1,
             addCampaign: 2,
             updateCampaign: 2,
@@ -6996,8 +6940,8 @@
       }
 
       const buttonsWrap = document.getElementById('linktree-buttons-list');
-      const configuredButtons = Array.isArray(lt.buttons) ? lt.buttons.filter(b => b && b.is_active !== false) : [];
-      const buttons = (configuredButtons.length ? configuredButtons : defaultButtons).filter(button =>
+      const configuredButtons = Array.isArray(lt.buttons) ? lt.buttons.filter(b => b && entryIsActive(b)) : defaultButtons;
+      const buttons = configuredButtons.filter(button =>
         !String(button.url || '').includes('#bundles') || (AppState.campaigns.bundles || []).some(bundle => bundle.is_active !== false)
       );
       if (buttonsWrap) {
@@ -7450,7 +7394,7 @@
           ? (typeof cfg.COLLAB_EVENTS_JSON === 'string' ? JSON.parse(cfg.COLLAB_EVENTS_JSON) : cfg.COLLAB_EVENTS_JSON)
           : [];
       } catch (e) { events = []; }
-      return Array.isArray(events) ? events.filter(ev => ev && ev.is_active !== false) : [];
+      return Array.isArray(events) ? events.filter(ev => ev && entryIsActive(ev)).map(ev => ({ ...ev, event_id: ev.event_id || ev.id })) : [];
     }
 
     function renderCollabEventsSection() {
@@ -7532,7 +7476,7 @@
 
     function openCollabEventModal(eventId) {
       const events = getCollabEvents();
-      const ev = events.find(e => e.event_id === eventId) || events[0];
+      const ev = eventId ? events.find(e => e.event_id === eventId) : events[0];
       if (!ev) return;
       AppState.activeCollabEvent = ev;
       const isEn = AppState.language === 'en';
@@ -7678,9 +7622,8 @@
       const flashSale = AppState.campaigns && AppState.campaigns.flashSale;
       const activeBundles = (AppState.campaigns && AppState.campaigns.bundles ? AppState.campaigns.bundles : []).filter(b => b.is_active === true || String(b.is_active).toUpperCase() === 'TRUE');
       const hasActiveCampaign = (flashSale && (flashSale.is_active === true || String(flashSale.is_active).toUpperCase() === 'TRUE')) || activeBundles.length > 0;
-      if (annBar) {
-        annBar.classList.toggle('hidden', !hasActiveCampaign);
-      }
+      const hasAnnouncement = Boolean(isEn ? (cfg.ANNOUNCEMENT_TITLE_EN || cfg.ANNOUNCEMENT_TITLE) : cfg.ANNOUNCEMENT_TITLE);
+      if (annBar) annBar.classList.toggle('hidden', !hasActiveCampaign || !hasAnnouncement);
 
       // Top Announcement Banner text
       const annTag = document.querySelector('[data-i18n="announcement_tag"]');
@@ -7698,27 +7641,20 @@
       renderLinktreeView();
       updateDynamicOgAndSeoTags();
 
-      // Value Propositions (Trust Bar)
       const trustContainer = document.getElementById('trust-bar-container');
-      if (trustContainer && cfg.VALUE_PROPOSITIONS_JSON) {
-        try {
-          const props = typeof cfg.VALUE_PROPOSITIONS_JSON === 'string'
-            ? JSON.parse(cfg.VALUE_PROPOSITIONS_JSON)
-            : cfg.VALUE_PROPOSITIONS_JSON;
-          if (Array.isArray(props) && props.length > 0) {
-            trustContainer.innerHTML = props.map(function (p) {
-              const pTitle = isEn && p.title_en ? p.title_en : p.title;
-              const pDesc = isEn && p.desc_en ? p.desc_en : p.desc;
-              return '<div class="bg-[#FFFFFF] border border-[#E5E5E5] rounded-lg p-5 space-y-1.5">' +
-                '<p class="font-display font-bold uppercase tracking-wider text-[#000000] text-xs">' + escapeHtml(pTitle) + '</p>' +
-                '<p class="text-xs text-[#525252] leading-relaxed">' + escapeHtml(pDesc) + '</p>' +
-                '</div>';
-            }).join('');
-          }
-        } catch (e) {
-          console.warn('Gagal mem-parsing VALUE_PROPOSITIONS_JSON:', e);
-        }
-      }
+      const cards = readStoreInfoCards(cfg.VALUE_PROPOSITIONS_JSON).filter(card =>
+        entryIsActive(card) && (card.title || card.title_en || card.desc || card.desc_en)
+      );
+      trustContainer.innerHTML = cards.map(card => {
+        const title = isEn ? (card.title_en || card.title) : (card.title || card.title_en);
+        const desc = isEn ? (card.desc_en || card.desc) : (card.desc || card.desc_en);
+        return `
+          <div class="bg-white border border-[#E5E5E5] rounded-lg p-5 space-y-1.5">
+            ${title ? `<p class="font-display font-bold text-xs">${escapeHtml(title)}</p>` : ''}
+            ${desc ? `<p class="text-xs text-[#525252] leading-relaxed">${escapeHtml(desc)}</p>` : ''}
+          </div>`;
+      }).join('');
+      document.getElementById('store-info-section').classList.toggle('hidden', cards.length === 0);
 
       // Alamat toko & Footer Customer Care
       const footerAbout = document.getElementById('footer-about-text');
@@ -14821,12 +14757,49 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       }
     }
 
-    function openAddCouponModal() {
+    let adminCoupons = [];
+    let editingCoupon = null;
+
+    function openAddCouponModal(code) {
+      editingCoupon = adminCoupons.find(coupon => coupon.code === code) || null;
       const form = document.getElementById('admin-coupon-form');
-      if (form) form.reset();
-      onAdminCouponTypeChange('PERCENTAGE');
-      const modal = document.getElementById('admin-coupon-modal');
-      if (modal) modal.classList.remove('hidden');
+      form.reset();
+      const field = id => document.getElementById(id);
+      const codeInput = field('coupon-form-code');
+      codeInput.readOnly = Boolean(editingCoupon);
+      field('admin-coupon-modal-title').textContent = editingCoupon ? 'Ubah Kupon' : 'Tambah Kupon';
+
+      if (editingCoupon) {
+        const coupon = editingCoupon;
+        const rules = coupon.rules || {};
+        const type = coupon.discount_type === 'PERCENT' ? 'PERCENTAGE' : coupon.discount_type;
+        const isPercent = mode => ['PERCENT', 'PERCENTAGE'].includes(String(mode).toUpperCase());
+        codeInput.value = coupon.code;
+        field('coupon-form-type').value = type;
+        field('coupon-form-value').value = rules.discount_value ?? rules.max_shipping_discount ?? coupon.discount_value;
+        field('coupon-form-min-spend').value = coupon.min_spend;
+        field('coupon-form-desc').value = coupon.description || '';
+        field('coupon-form-active').checked = coupon.is_active;
+        field('coupon-rule-buy-qty').value = rules.buy_qty ?? 1;
+        field('coupon-rule-get-qty').value = rules.get_qty ?? 1;
+        field('coupon-rule-reward-pct').value = rules.reward_discount_pct ?? rules.get_discount_pct ?? (type === 'BOGO' ? coupon.discount_value : 100);
+        field('coupon-rule-eligible').value = Array.isArray(rules.eligible_categories) ? rules.eligible_categories.join(', ') : (rules.target_category || '');
+        field('coupon-rule-products').value = Array.isArray(rules.eligible_products) ? rules.eligible_products.join(', ') : '';
+        const channels = Array.isArray(rules.allowed_channels) && rules.allowed_channels.length ? rules.allowed_channels : ['linktree', 'website'];
+        field('coupon-rule-ch-linktree').checked = channels.includes('linktree');
+        field('coupon-rule-ch-website').checked = channels.includes('web') || channels.includes('website');
+        field('coupon-rule-channel-type').value = isPercent(rules.discount_type || 'PERCENT') ? 'PERCENTAGE' : 'FIXED';
+        const platform = String(rules.platform || 'Instagram').toLowerCase();
+        const platformField = field('coupon-rule-social-platform');
+        platformField.value = Array.from(platformField.options).find(option => option.value.toLowerCase() === platform)?.value || 'Instagram';
+        field('coupon-rule-social-handle').value = rules.account_handle || rules.required_handle || '';
+        field('coupon-rule-social-dtype').value = isPercent(rules.discount_type) ? 'PERCENTAGE' : 'FIXED';
+        field('coupon-rule-social-dval').value = type === 'SOCIAL_FOLLOW' ? (rules.discount_value ?? coupon.discount_value) : 10;
+      }
+
+      onAdminCouponTypeChange(field('coupon-form-type').value);
+      field('admin-coupon-modal').classList.remove('hidden');
+      (editingCoupon ? field('coupon-form-desc') : codeInput).focus();
     }
 
     function closeAdminCouponModal() {
@@ -14836,68 +14809,90 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
 
     function onAdminCouponTypeChange(typeVal) {
       const t = String(typeVal || 'PERCENTAGE').toUpperCase();
-      const bogoBox = document.getElementById('coupon-rules-bogo');
-      const chBox = document.getElementById('coupon-rules-channel');
-      const socBox = document.getElementById('coupon-rules-social');
-      const valLbl = document.getElementById('coupon-form-value-label');
-      if (bogoBox) bogoBox.classList.toggle('hidden', t !== 'BOGO');
-      if (chBox) chBox.classList.toggle('hidden', t !== 'CHANNEL_EXCLUSIVE');
-      if (socBox) socBox.classList.toggle('hidden', t !== 'SOCIAL_FOLLOW');
-      if (valLbl) {
-        if (t === 'PERCENTAGE') valLbl.textContent = 'Persentase Diskon (%)';
-        else if (t === 'BOGO') valLbl.textContent = 'Diskon Item Bonus (%)';
-        else if (t === 'FREE_SHIPPING') valLbl.textContent = 'Maks. Subsidi Ongkir (Rp)';
-        else valLbl.textContent = 'Nominal Diskon (Rp)';
-      }
+      const sections = {
+        'coupon-rules-bogo': 'BOGO',
+        'coupon-rule-products-row': 'BOGO',
+        'coupon-rules-channel': 'CHANNEL_EXCLUSIVE',
+        'coupon-rules-social': 'SOCIAL_FOLLOW'
+      };
+      Object.entries(sections).forEach(([id, type]) => {
+        const section = document.getElementById(id);
+        section.classList.toggle('hidden', type !== t);
+        section.querySelectorAll('input, select').forEach(control => { control.disabled = type !== t; });
+      });
+
+      const value = document.getElementById('coupon-form-value');
+      const valueLabel = document.getElementById('coupon-form-value-label');
+      const useMainValue = t !== 'BOGO' && t !== 'SOCIAL_FOLLOW';
+      const percent = t === 'PERCENTAGE' || (t === 'CHANNEL_EXCLUSIVE' &&
+        document.getElementById('coupon-rule-channel-type').value === 'PERCENTAGE');
+      value.disabled = !useMainValue;
+      value.parentElement.classList.toggle('hidden', !useMainValue);
+      if (percent) value.max = '100';
+      else value.removeAttribute('max');
+      valueLabel.textContent = percent ? 'Potongan (%)' : (t === 'FREE_SHIPPING' ? 'Batas Potongan Ongkir (Rp)' : 'Potongan (Rp)');
+      const socialValue = document.getElementById('coupon-rule-social-dval');
+      if (document.getElementById('coupon-rule-social-dtype').value === 'PERCENTAGE') socialValue.max = '100';
+      else socialValue.removeAttribute('max');
     }
 
     function saveCouponAction(evt, form) {
       evt.preventDefault();
       const dType = document.getElementById('coupon-form-type').value;
       let dVal = parseInt(document.getElementById('coupon-form-value').value, 10) || 0;
-      const rulesObj = {};
+      const sameType = editingCoupon && (editingCoupon.discount_type === dType ||
+        (editingCoupon.discount_type === 'PERCENT' && dType === 'PERCENTAGE'));
+      const rulesObj = sameType ? { ...editingCoupon.rules } : {};
+      const values = id => document.getElementById(id).value.split(',').map(value => value.trim()).filter(Boolean);
       if (dType === 'BOGO') {
         rulesObj.buy_qty = Math.max(1, parseInt(document.getElementById('coupon-rule-buy-qty')?.value, 10) || 2);
         rulesObj.get_qty = Math.max(1, parseInt(document.getElementById('coupon-rule-get-qty')?.value, 10) || 1);
-        rulesObj.get_discount_pct = Math.min(100, Math.max(1, parseInt(document.getElementById('coupon-rule-reward-pct')?.value, 10) || 100));
-        rulesObj.target_category = (document.getElementById('coupon-rule-eligible')?.value || '').trim();
-        dVal = rulesObj.get_discount_pct;
+        rulesObj.reward_discount_pct = Math.min(100, Math.max(1, parseInt(document.getElementById('coupon-rule-reward-pct')?.value, 10) || 100));
+        rulesObj.eligible_categories = values('coupon-rule-eligible');
+        rulesObj.eligible_products = values('coupon-rule-products').map(id => id.toUpperCase());
+        delete rulesObj.target_category;
+        dVal = rulesObj.reward_discount_pct;
       } else if (dType === 'CHANNEL_EXCLUSIVE') {
         const ch = [];
         if (document.getElementById('coupon-rule-ch-linktree')?.checked) ch.push('linktree');
-        if (document.getElementById('coupon-rule-ch-website')?.checked) ch.push('web');
-        rulesObj.allowed_channels = ch.length ? ch : ['linktree', 'web'];
-        rulesObj.discount_mode = 'FIXED';
+        if (document.getElementById('coupon-rule-ch-website')?.checked) ch.push('website');
+        if (!ch.length) {
+          showToast('Pilih minimal satu kanal.', 'error');
+          return;
+        }
+        rulesObj.allowed_channels = ch;
+        rulesObj.discount_type = document.getElementById('coupon-rule-channel-type').value;
+        rulesObj.discount_value = dVal;
       } else if (dType === 'SOCIAL_FOLLOW') {
         rulesObj.platform = (document.getElementById('coupon-rule-social-platform')?.value || 'Instagram').toLowerCase();
-        rulesObj.required_handle = (document.getElementById('coupon-rule-social-handle')?.value || '@akun-resmi-brand').trim();
-        rulesObj.discount_mode = document.getElementById('coupon-rule-social-dtype')?.value || 'FIXED';
-        dVal = parseInt(document.getElementById('coupon-rule-social-dval')?.value, 10) || dVal;
-      } else if (dType === 'FREE_SHIPPING') {
-        rulesObj.max_discount = dVal;
+        rulesObj.account_handle = document.getElementById('coupon-rule-social-handle').value.trim();
+        rulesObj.discount_type = document.getElementById('coupon-rule-social-dtype').value;
+        dVal = parseInt(document.getElementById('coupon-rule-social-dval').value, 10) || dVal;
+        rulesObj.discount_value = dVal;
       }
+      if (dType === 'FREE_SHIPPING') rulesObj.max_shipping_discount = dVal;
 
       const payload = {
-        code: document.getElementById('coupon-form-code').value.trim().toUpperCase(),
+        code: editingCoupon?.code || document.getElementById('coupon-form-code').value.trim().toUpperCase(),
         discount_type: dType,
         discount_value: dVal,
         min_spend: parseInt(document.getElementById('coupon-form-min-spend').value, 10) || 0,
         description: document.getElementById('coupon-form-desc').value.trim(),
         rules_json: JSON.stringify(rulesObj),
-        is_active: true
+        is_active: document.getElementById('coupon-form-active').checked
       };
 
       const btn = form.querySelector('button[type="submit"]');
       const role = AppState.adminUser ? AppState.adminUser.role : 'Super Admin';
       withButtonLoading(btn, () => {
-        return callApi('addCoupon', payload, role).then(res => {
+        return callApi(editingCoupon ? 'updateCoupon' : 'addCoupon', payload, role).then(res => {
           if (res && res.success) {
-            showToast('Kupon diskon baru berhasil ditambahkan.', 'success');
+            showToast('Kupon disimpan.', 'success');
             closeAdminCouponModal();
             loadAdminCoupons();
             loadCartAvailableCoupons();
           } else {
-            showToast((res && res.message) || 'Gagal menambahkan kupon', 'error');
+            showToast((res && res.message) || 'Gagal menyimpan kupon', 'error');
           }
         });
       });
@@ -14916,10 +14911,35 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       });
     }
 
+    async function deleteCouponAction(code) {
+      const confirmed = await openAdminConfirmDialog({
+        title: 'Hapus Kupon',
+        message: 'Hapus kupon ' + code + '?',
+        confirmLabel: 'Hapus Kupon',
+        danger: true
+      });
+      if (!confirmed) return;
+
+      try {
+        const res = await callApi('deleteCoupon', code, AppState.adminUser.role);
+        if (!res?.success) throw new Error(res?.message || 'Kupon gagal dihapus.');
+        showToast('Kupon dihapus.', 'success');
+        loadAdminCoupons();
+        loadCartAvailableCoupons();
+      } catch (err) {
+        showToast(err.message || 'Kupon gagal dihapus.', 'error');
+      }
+    }
+
     function loadAdminCoupons() {
       return callApi('getCoupons', AppState.adminUser ? AppState.adminUser.role : '').then(res => {
         if (res && res.success) {
           const container = document.getElementById('admin-coupons-table-container');
+          adminCoupons = res.coupons || [];
+          if (!adminCoupons.length) {
+            container.textContent = 'Belum ada kupon.';
+            return;
+          }
           container.innerHTML = `
             <table class="w-full text-left text-xs border border-[#E5E5E5]">
               <thead class="bg-[#F5F5F5] border-b border-[#E5E5E5] font-mono text-[#525252]">
@@ -14934,18 +14954,22 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
                 </tr>
               </thead>
               <tbody class="divide-y divide-[#E5E5E5]">
-                ${res.coupons.map(c => `
+                ${adminCoupons.map(c => `
                   <tr class="hover:bg-[#F5F5F5]">
                     <td class="p-2.5 font-mono font-bold text-[#1C1C1C]">${escapeHtml(c.code)}</td>
                     <td class="p-2.5 font-mono text-[11px]">${escapeHtml(c.discount_type)}</td>
-                    <td class="p-2.5 font-mono font-bold text-[#1C1C1C]">${(c.discount_type === 'PERCENTAGE' || c.discount_type === 'BOGO') ? c.discount_value + '%' : formatMoney(c.discount_value, 'IDR')}</td>
+                    <td class="p-2.5 font-mono font-bold text-[#1C1C1C]">${(['PERCENT', 'PERCENTAGE', 'BOGO'].includes(c.discount_type) || ['PERCENT', 'PERCENTAGE'].includes(c.rules?.discount_type)) ? c.discount_value + '%' : formatMoney(c.discount_value, 'IDR')}</td>
                     <td class="p-2.5 font-mono">${formatMoney(c.min_spend, 'IDR')}</td>
                     <td class="p-2.5 text-[#525252]">${escapeHtml(c.description)}</td>
                     <td class="p-2.5"><span class="px-2 py-0.5 text-[10px] font-mono ${c.is_active ? 'bg-emerald-100 text-emerald-800' : 'bg-[#E5E5E5] text-[#525252]'}">${c.is_active ? 'AKTIF' : 'NONAKTIF'}</span></td>
                     <td class="p-2.5">
-                      <button type="button" onclick="toggleCouponActiveAction('${escapeHtml(c.code)}', ${!!c.is_active})" class="px-2 py-1 border border-[#E5E5E5] hover:border-[#1C1C1C] bg-white text-[11px] font-semibold">
-                        ${c.is_active ? 'Nonaktifkan' : 'Aktifkan'}
-                      </button>
+                      <div class="flex flex-wrap gap-1">
+                        <button type="button" onclick="toggleCouponActiveAction('${escapeJsAttr(c.code)}', ${!!c.is_active})" class="min-h-[44px] px-2 border border-[#E5E5E5] bg-white text-xs">
+                          ${c.is_active ? 'Nonaktifkan' : 'Aktifkan'}
+                        </button>
+                        <button type="button" onclick="openAddCouponModal('${escapeJsAttr(c.code)}')" class="min-h-[44px] px-2 border border-[#E5E5E5] bg-white text-xs">Ubah</button>
+                        <button type="button" onclick="deleteCouponAction('${escapeJsAttr(c.code)}')" class="min-h-[44px] px-2 border border-red-200 text-red-700 text-xs">Hapus</button>
+                      </div>
                     </td>
                   </tr>
                 `).join('')}
@@ -15280,7 +15304,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         const parsed = cfg.COLLAB_EVENTS_JSON
           ? (typeof cfg.COLLAB_EVENTS_JSON === 'string' ? JSON.parse(cfg.COLLAB_EVENTS_JSON) : cfg.COLLAB_EVENTS_JSON)
           : [];
-        return Array.isArray(parsed) ? parsed : [];
+        return Array.isArray(parsed) ? parsed.filter(Boolean).map(event => ({ ...event, event_id: event.event_id || event.id })) : [];
       } catch (e) { return []; }
     }
 
@@ -15294,7 +15318,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         return;
       }
       container.innerHTML = list.map(ev => {
-        const isActive = ev.is_active !== false;
+        const isActive = entryIsActive(ev);
         return `
           <div class="p-4 bg-[#F5F5F5] border border-[#E5E5E5] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
             <div class="flex items-start gap-3">
@@ -15310,8 +15334,8 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
               </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="editCollabModal('${escapeHtml(ev.event_id)}')" class="px-2.5 py-1.5 bg-white border border-[#E5E5E5] hover:border-[#1C1C1C] text-xs font-semibold">Edit</button>
-              <button type="button" onclick="deleteCollabAction('${escapeHtml(ev.event_id)}')" class="px-2.5 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold">Hapus</button>
+              <button type="button" onclick="editCollabModal('${escapeJsAttr(ev.event_id)}')" class="px-2.5 py-1.5 bg-white border border-[#E5E5E5] hover:border-[#1C1C1C] text-xs font-semibold">Ubah</button>
+              <button type="button" onclick="deleteCollabAction('${escapeJsAttr(ev.event_id)}')" class="px-2.5 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold">Hapus</button>
             </div>
           </div>
         `;
@@ -15332,7 +15356,8 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       document.getElementById('collab-form-id').value = ev.event_id;
       document.getElementById('collab-form-title').value = ev.title || '';
       document.getElementById('collab-form-title-en').value = ev.title_en || '';
-      document.getElementById('collab-form-status').value = ev.is_featured ? 'ongoing' : (ev.is_active === false ? 'archive' : 'upcoming');
+      document.getElementById('collab-form-status').value = ev.status || (ev.is_featured ? 'ongoing' : (/arsip|archive/i.test(ev.badge || '') ? 'archive' : 'upcoming'));
+      document.getElementById('collab-form-active').checked = entryIsActive(ev);
       document.getElementById('collab-form-date').value = ev.date_label || '';
       document.getElementById('collab-form-location').value = ev.location || '';
       document.getElementById('collab-form-desc').value = ev.summary || ev.story || '';
@@ -15369,7 +15394,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       const statusSel = document.getElementById('collab-form-status').value;
       const list = getAdminCollabList().slice();
       const newObj = {
-        event_id: id || ('COL-' + ('000' + (list.length + 1)).slice(-3)),
+        event_id: id || ('COL-' + Date.now().toString(36).toUpperCase()),
         title: document.getElementById('collab-form-title').value.trim(),
         title_en: document.getElementById('collab-form-title-en').value.trim() || document.getElementById('collab-form-title').value.trim(),
         partner: 'croosfaithdevotion Collaboration',
@@ -15389,13 +15414,14 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         linked_product_ids: document.getElementById('collab-form-products').value.split(',').map(s => s.trim().toUpperCase()).filter(Boolean),
         cta_label: 'Lihat Detail Acara',
         cta_label_en: 'View Event Details',
+        status: statusSel,
         is_featured: statusSel === 'ongoing',
-        is_active: true
+        is_active: document.getElementById('collab-form-active').checked
       };
 
       if (id) {
         const idx = list.findIndex(e => e.event_id === id);
-        if (idx !== -1) list[idx] = Object.assign(list[idx], newObj);
+        if (idx !== -1) list[idx] = Object.assign({}, list[idx], newObj);
         else list.push(newObj);
       } else {
         list.push(newObj);
@@ -15725,6 +15751,45 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         });
     }
 
+    function entryIsActive(entry) {
+      return entry.is_active !== false && String(entry.is_active).toUpperCase() !== 'FALSE';
+    }
+
+    function readStoreInfoCards(raw) {
+      try {
+        const cards = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        return Array.isArray(cards) ? cards.filter(card => card && typeof card === 'object') : [];
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function appendStoreInfoCard(card = {}) {
+      const row = document.createElement('fieldset');
+      row.className = 'min-w-0 p-3 bg-white border border-[#E5E5E5] space-y-2';
+      row.innerHTML = `
+        <label class="block">Judul (ID)
+          <input data-card-field="title" type="text" class="block w-full border border-[#E5E5E5] p-2" value="${escapeHtml(card.title || '')}">
+        </label>
+        <label class="block">Judul (EN)
+          <input data-card-field="title_en" type="text" class="block w-full border border-[#E5E5E5] p-2" value="${escapeHtml(card.title_en || '')}">
+        </label>
+        <label class="block">Deskripsi (ID)
+          <textarea data-card-field="desc" rows="2" class="block w-full border border-[#E5E5E5] p-2">${escapeHtml(card.desc || '')}</textarea>
+        </label>
+        <label class="block">Deskripsi (EN)
+          <textarea data-card-field="desc_en" rows="2" class="block w-full border border-[#E5E5E5] p-2">${escapeHtml(card.desc_en || '')}</textarea>
+        </label>
+        <div class="flex items-center justify-between gap-2">
+          <label class="inline-flex items-center gap-2 min-h-[44px]">
+            <input data-card-field="is_active" type="checkbox" ${entryIsActive(card) ? 'checked' : ''}> Aktif
+          </label>
+          <button type="button" class="min-h-[44px] px-3 border border-red-200 text-red-700">Hapus Kartu</button>
+        </div>`;
+      row.querySelector('button').addEventListener('click', () => row.remove());
+      document.getElementById('store-info-card-list').appendChild(row);
+    }
+
     function loadAdminContentTab() {
       return callApi('getPublicConfig').then(res => {
         const cfg = (res && res.success && res.config)
@@ -15771,30 +15836,11 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         setCmsVal('cms-wa-cs-prod-id', cfg.WA_CS_PRODUCT_TEMPLATE);
         setCmsVal('cms-wa-cs-prod-en', cfg.WA_CS_PRODUCT_TEMPLATE_EN);
 
-        // Value Propositions (Trust Bar)
-        if (cfg.VALUE_PROPOSITIONS_JSON) {
-          try {
-            const props = typeof cfg.VALUE_PROPOSITIONS_JSON === 'string'
-              ? JSON.parse(cfg.VALUE_PROPOSITIONS_JSON)
-              : cfg.VALUE_PROPOSITIONS_JSON;
-            if (Array.isArray(props)) {
-              for (let i = 0; i < 4; i++) {
-                const idx = i + 1;
-                const p = props[i] || {};
-                const tEl = document.getElementById('cms-prop-title-' + idx);
-                const tEnEl = document.getElementById('cms-prop-title-' + idx + '-en');
-                const dEl = document.getElementById('cms-prop-desc-' + idx);
-                const dEnEl = document.getElementById('cms-prop-desc-' + idx + '-en');
-                if (tEl) tEl.value = p.title || '';
-                if (tEnEl) tEnEl.value = p.title_en || '';
-                if (dEl) dEl.value = p.desc || '';
-                if (dEnEl) dEnEl.value = p.desc_en || '';
-              }
-            }
-          } catch (e) {
-            console.warn('Gagal mengisi form kartu nilai:', e);
-          }
-        }
+        const cards = readStoreInfoCards(cfg.VALUE_PROPOSITIONS_JSON);
+        const cardList = document.getElementById('store-info-card-list');
+        cardList.replaceChildren();
+        cards.forEach(appendStoreInfoCard);
+        document.getElementById('add-store-info-card').onclick = () => appendStoreInfoCard();
       });
     }
 
@@ -15802,16 +15848,12 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       evt.preventDefault();
       const btn = document.getElementById('cms-save-btn');
 
-      // Kumpulkan 4 Value Propositions
-      const valueProps = [];
-      for (let i = 1; i <= 4; i++) {
-        valueProps.push({
-          title: (document.getElementById('cms-prop-title-' + i).value || '').trim(),
-          title_en: (document.getElementById('cms-prop-title-' + i + '-en').value || '').trim(),
-          desc: (document.getElementById('cms-prop-desc-' + i).value || '').trim(),
-          desc_en: (document.getElementById('cms-prop-desc-' + i + '-en').value || '').trim()
-        });
-      }
+      const valueProps = Array.from(document.querySelectorAll('#store-info-card-list fieldset'), card => {
+        const fields = card.querySelectorAll('[data-card-field]');
+        return Object.fromEntries(Array.from(fields, field => [
+          field.dataset.cardField, field.type === 'checkbox' ? field.checked : field.value.trim()
+        ]));
+      }).filter(card => card.title || card.title_en || card.desc || card.desc_en);
 
       const payload = {
         ANNOUNCEMENT_TAG: document.getElementById('cms-announcement-tag').value.trim(),
@@ -15872,7 +15914,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
           <input type="text" value="${escapeHtml(st.whatsapp_no || '')}" onchange="updateStaffField(${idx}, 'whatsapp_no', this.value)" placeholder="WA CS (62...)" class="sm:col-span-2 p-1.5 bg-[#F5F5F5] border border-[#E5E5E5] font-mono">
           <div class="sm:col-span-2 flex items-center justify-between gap-2">
             <label class="inline-flex items-center gap-1 cursor-pointer">
-              <input type="checkbox" ${st.is_active !== false ? 'checked' : ''} onchange="updateStaffField(${idx}, 'is_active', this.checked)" class="accent-[#1C1C1C]">
+              <input type="checkbox" ${entryIsActive(st) ? 'checked' : ''} onchange="updateStaffField(${idx}, 'is_active', this.checked)" class="accent-[#1C1C1C]">
               <span>Aktif</span>
             </label>
             <button type="button" onclick="removeStaffAccountRow(${idx})" class="px-2 py-1 text-red-700 bg-red-50 border border-red-200 font-semibold">Hapus</button>
@@ -15918,7 +15960,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
           <input type="text" value="${escapeHtml(b.url || '')}" onchange="updateLinktreeButtonField(${idx}, 'url', this.value)" placeholder="URL / ?view=home" class="sm:col-span-3 p-1.5 bg-[#F5F5F5] border border-[#E5E5E5] font-mono">
           <div class="sm:col-span-2 flex items-center justify-between gap-1">
             <label class="inline-flex items-center gap-1 cursor-pointer">
-              <input type="checkbox" ${b.is_active !== false ? 'checked' : ''} onchange="updateLinktreeButtonField(${idx}, 'is_active', this.checked)" class="accent-[#1C1C1C]">
+              <input type="checkbox" ${entryIsActive(b) ? 'checked' : ''} onchange="updateLinktreeButtonField(${idx}, 'is_active', this.checked)" class="accent-[#1C1C1C]">
               <span>Aktif</span>
             </label>
             <button type="button" onclick="removeLinktreeButtonRow(${idx})" class="px-2 py-1 text-red-700 bg-red-50 border border-red-200 font-semibold">Hapus</button>
@@ -16713,6 +16755,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
     window.updateProductOgPreview = updateProductOgPreview;
     window.onAdminCouponTypeChange = onAdminCouponTypeChange;
     window.toggleCouponActiveAction = toggleCouponActiveAction;
+    window.deleteCouponAction = deleteCouponAction;
     window.openAddCollabModal = openAddCollabModal;
     window.editCollabModal = editCollabModal;
     window.closeAdminCollabModal = closeAdminCollabModal;
