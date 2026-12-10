@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="same-origin">
+  <title>Staff | croosfaithdevotion</title>
+  <style>
+    :root { color-scheme: light; font-family: Arial, sans-serif; color: #1c1c1c; background: #f5f5f5; }
+    body { min-height: 100vh; margin: 0; display: grid; place-items: center; }
+    main { width: min(28rem, calc(100% - 2rem)); padding: 1.5rem; background: #fff; border: 1px solid #ddd; }
+    h1 { margin: 0 0 .5rem; font-size: 1.25rem; }
+    p { margin: 0 0 1rem; line-height: 1.5; color: #525252; }
+    a { display: inline-block; padding: .75rem 1rem; background: #1c1c1c; color: #fff; text-decoration: none; font-weight: 700; }
+    iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
+    .fallback { display: none; }
+  </style>
+</head>
+<body>
+  <iframe id="staff-console" title="croosfaithdevotion Staff Console" referrerpolicy="same-origin" src="../?view=home&amp;admin=1&amp;staff=1"></iframe>
+  <main class="fallback" id="staff-fallback">
+    <h1>Console Staff croosfaithdevotion</h1>
+    <p>Jika konsol tidak tampil, buka kembali menggunakan tombol berikut. Login tetap memerlukan PIN staf.</p>
+    <a href="../?view=home&amp;admin=1&amp;staff=1">Buka Console Staff</a>
+  </main>
+  <script>
+    const frame = document.getElementById('staff-console');
+    const fallback = document.getElementById('staff-fallback');
+    frame.addEventListener('error', () => {
+      frame.remove();
+      fallback.classList.remove('fallback');
+    });
+    window.setTimeout(() => {
+      try {
+        if (!frame.contentDocument || !frame.contentDocument.body) {
+          frame.remove();
+          fallback.classList.remove('fallback');
+        }
+      } catch (_) {
+        // Cross-origin navigation is expected after the hosted app loads.
+      }
+    }, 8000);
+  </script>
+</body>
+</html>

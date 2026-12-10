@@ -467,6 +467,49 @@ function getTimestamp_() {
   return new Date().toISOString().replace('T', ' ').substring(0, 19);
 }
 
+function getProductPublicUrl_(productId, configuredBaseUrl) {
+  var settings = configuredBaseUrl ? null : loadSettingsDictionary_();
+  var baseUrl = String(configuredBaseUrl || settings['STORE_BASE_URL'] || 'https://croosfaithdevotion.com').trim().replace(/\/+$/, '');
+  return baseUrl + '/?product=' + encodeURIComponent(String(productId || ''));
+}
+
+/** Rebuilds customer order counters from the Orders ledger so status changes stay idempotent. */
+function syncCustomerOrderSummary_(customerId) {
+  if (!customerId) return;
+  var ss = getSpreadsheet_();
+  if (!ss) return;
+  var customersSheet = ss.getSheetByName(SHEET_NAMES.CUSTOMERS);
+  var ordersSheet = ss.getSheetByName(SHEET_NAMES.ORDERS);
+  if (!customersSheet || !ordersSheet) return;
+
+  var customerLastRow = customersSheet.getLastRow();
+  if (customerLastRow <= 1) return;
+  var customerRows = customersSheet.getRange(2, 1, customerLastRow - 1, customersSheet.getLastColumn()).getDisplayValues();
+  var customerRowIndex = -1;
+  for (var c = 0; c < customerRows.length; c++) {
+    if (String(customerRows[c][COL_CUSTOMERS.CUSTOMER_ID]) === String(customerId)) {
+      customerRowIndex = c + 2;
+      break;
+    }
+  }
+  if (customerRowIndex < 0) return;
+
+  var orderCount = 0;
+  var totalSpent = 0;
+  var orderLastRow = ordersSheet.getLastRow();
+  if (orderLastRow > 1) {
+    var orderRows = ordersSheet.getRange(2, 1, orderLastRow - 1, Math.max(ordersSheet.getLastColumn(), COL_ORDERS.ADDRESS_JSON + 1)).getDisplayValues();
+    for (var o = 0; o < orderRows.length; o++) {
+      var order = orderRows[o];
+      if (String(order[COL_ORDERS.CUSTOMER_ID]) !== String(customerId)) continue;
+      var status = String(order[COL_ORDERS.STATUS] || '');
+      if (status !== 'Dibatalkan') orderCount++;
+      if (status === 'Selesai') totalSpent += parseFloat(order[COL_ORDERS.GRAND_TOTAL]) || 0;
+    }
+  }
+  customersSheet.getRange(customerRowIndex, COL_CUSTOMERS.TOTAL_ORDERS + 1, 1, 2).setValues([[orderCount, totalSpent]]);
+}
+
 /**
  * Safely accesses the active Google Spreadsheet.
  */
@@ -811,6 +854,7 @@ function getProducts(filters) {
 
     var productRows = getSheetDisplayRows_(SHEET_NAMES.PRODUCTS);
     var variantRows = getSheetDisplayRows_(SHEET_NAMES.VARIANTS);
+    var productBaseUrl = loadSettingsDictionary_()['STORE_BASE_URL'] || 'https://croosfaithdevotion.com';
 
     var variantsByProduct = {};
     for (var v = 0; v < variantRows.length; v++) {
@@ -937,6 +981,7 @@ function getProducts(filters) {
 
       filtered.push({
         id: prodId,
+        product_url: getProductPublicUrl_(prodId, productBaseUrl),
         name: prodName,
         name_en: prodNameEn,
         category: prodCat,
@@ -1095,6 +1140,7 @@ function getProductDetail(productId) {
 
         product = {
           id: row[COL_PRODUCTS.ID],
+          product_url: getProductPublicUrl_(row[COL_PRODUCTS.ID]),
           name: row[COL_PRODUCTS.NAME],
           name_en: row[COL_PRODUCTS.NAME_EN] || row[COL_PRODUCTS.NAME],
           category: row[COL_PRODUCTS.CATEGORY],
@@ -1474,6 +1520,7 @@ function validateCoupon(code, subtotal, context) {
  */
 function createOrder(payload) {
   var lock = LockService.getScriptLock();
+  var transactionRollback = null;
   try {
     lock.waitLock(10000);
 
@@ -1533,6 +1580,7 @@ function createOrder(payload) {
     var variantDataRange = variantsSheet.getDataRange();
     var variantValues = variantDataRange.getDisplayValues();
     var stockDeductions = [];
+    var stockOriginals = {};
     var verifiedItems = [];
     var totalWeightGram = 0;
 
@@ -1569,6 +1617,8 @@ function createOrder(payload) {
           message: 'Varian barang dengan SKU ' + (skuToFind || varIdToFind) + ' tidak ditemukan di sistem'
         };
       }
+
+      if (stockOriginals[foundRowIndex] === undefined) stockOriginals[foundRowIndex] = currentStock;
 
       if (currentStock < requestedQty) {
         return {
@@ -1790,6 +1840,15 @@ function createOrder(payload) {
 
     var grandTotal = Math.max(0, verifiedSubtotal - couponDiscount + shippingCost);
 
+    // Record compensation data before the first write so partial failures cannot desynchronize inventory and orders.
+    transactionRollback = {
+      stockOriginals: stockOriginals,
+      customerRowIndex: 0,
+      customerRowValues: null,
+      newCustomerId: '',
+      orderInvoice: ''
+    };
+
     // 4. Commit inventory deductions now that all price, coupon, and shipping validations passed
     for (var sd = 0; sd < stockDeductions.length; sd++) {
       variantsSheet.getRange(stockDeductions[sd].rowIndex, COL_VARIANTS.STOCK + 1).setValue(stockDeductions[sd].newStock);
@@ -1829,6 +1888,8 @@ function createOrder(payload) {
         if (storedPhone === cleanPhone) {
           customerId = custValues[c][COL_CUSTOMERS.CUSTOMER_ID];
           existingCustomerRowIdx = c + 2;
+          transactionRollback.customerRowIndex = existingCustomerRowIdx;
+          transactionRollback.customerRowValues = customersSheet.getRange(existingCustomerRowIdx, 1, 1, Math.min(customersSheet.getLastColumn(), COL_CUSTOMERS.NOTES + 1)).getValues()[0];
           break;
         }
       }
@@ -1836,12 +1897,17 @@ function createOrder(payload) {
 
     var timestamp = getTimestamp_();
 
-    if (existingCustomerRowIdx > 0) {
-      var currentOrderCount = parseInt(customersSheet.getRange(existingCustomerRowIdx, COL_CUSTOMERS.TOTAL_ORDERS + 1).getValue(), 10) || 0;
-      customersSheet.getRange(existingCustomerRowIdx, COL_CUSTOMERS.TOTAL_ORDERS + 1).setValue(currentOrderCount + 1);
-    } else {
-      var newCustSeq = Math.max(1, customerLastRow);
+    if (existingCustomerRowIdx <= 0) {
+      var newCustSeq = 1;
+      if (customerLastRow > 1) {
+        var existingCustomerIds = customersSheet.getRange(2, COL_CUSTOMERS.CUSTOMER_ID + 1, customerLastRow - 1, 1).getDisplayValues();
+        for (var custIdIdx = 0; custIdIdx < existingCustomerIds.length; custIdIdx++) {
+          var custIdMatch = String(existingCustomerIds[custIdIdx][0] || '').match(/^CST-(\d+)$/i);
+          if (custIdMatch) newCustSeq = Math.max(newCustSeq, parseInt(custIdMatch[1], 10) + 1);
+        }
+      }
       customerId = 'CST-' + ('000' + newCustSeq).slice(-3);
+      transactionRollback.newCustomerId = customerId;
       customersSheet.appendRow([
         customerId,
         customerName,
@@ -1897,7 +1963,10 @@ function createOrder(payload) {
       addressJsonStr
     ];
 
+    transactionRollback.orderInvoice = invoiceNo;
     ordersSheet.appendRow(newOrderRow);
+    SpreadsheetApp.flush();
+    syncCustomerOrderSummary_(customerId);
     SpreadsheetApp.flush();
 
     logAudit_('Customer', 'Orders', 'Pesanan baru berhasil dibuat: ' + invoiceNo + ' (' + currencyCode + ' ' + grandTotal + ', ' + customerProvince + ') oleh ' + customerName);
@@ -1922,6 +1991,42 @@ function createOrder(payload) {
       message: 'Pesanan berhasil dibuat dengan nomor invoice ' + invoiceNo
     };
   } catch (err) {
+    if (transactionRollback) {
+      try {
+        var rollbackSs = getSpreadsheet_();
+        if (rollbackSs) {
+          var rollbackVariants = rollbackSs.getSheetByName(SHEET_NAMES.VARIANTS);
+          var rollbackOrders = rollbackSs.getSheetByName(SHEET_NAMES.ORDERS);
+          var rollbackCustomers = rollbackSs.getSheetByName(SHEET_NAMES.CUSTOMERS);
+          Object.keys(transactionRollback.stockOriginals || {}).forEach(function(rowIndex) {
+            if (rollbackVariants) rollbackVariants.getRange(Number(rowIndex), COL_VARIANTS.STOCK + 1).setValue(transactionRollback.stockOriginals[rowIndex]);
+          });
+          if (rollbackOrders && transactionRollback.orderInvoice) {
+            var rollbackLastOrder = rollbackOrders.getLastRow();
+            if (rollbackLastOrder > 1) {
+              var rollbackInvoices = rollbackOrders.getRange(2, COL_ORDERS.INVOICE_NO + 1, rollbackLastOrder - 1, 1).getDisplayValues();
+              for (var ri = rollbackInvoices.length - 1; ri >= 0; ri--) {
+                if (String(rollbackInvoices[ri][0]) === transactionRollback.orderInvoice) rollbackOrders.deleteRow(ri + 2);
+              }
+            }
+          }
+          if (rollbackCustomers && transactionRollback.customerRowIndex && transactionRollback.customerRowValues) {
+            rollbackCustomers.getRange(transactionRollback.customerRowIndex, 1, 1, transactionRollback.customerRowValues.length).setValues([transactionRollback.customerRowValues]);
+          } else if (rollbackCustomers && transactionRollback.newCustomerId) {
+            var rollbackLastCustomer = rollbackCustomers.getLastRow();
+            if (rollbackLastCustomer > 1) {
+              var rollbackCustomerIds = rollbackCustomers.getRange(2, COL_CUSTOMERS.CUSTOMER_ID + 1, rollbackLastCustomer - 1, 1).getDisplayValues();
+              for (var rci = rollbackCustomerIds.length - 1; rci >= 0; rci--) {
+                if (String(rollbackCustomerIds[rci][0]) === transactionRollback.newCustomerId) rollbackCustomers.deleteRow(rci + 2);
+              }
+            }
+          }
+          SpreadsheetApp.flush();
+        }
+      } catch (rollbackErr) {
+        console.error('Order rollback failed: ' + rollbackErr);
+      }
+    }
     return {
       success: false,
       message: 'Gagal memproses pesanan: ' + err.toString()
@@ -3499,6 +3604,9 @@ function updateOrderStatus(invoiceNo, newStatus, manualOngkir, notes, role, sess
     }
 
     var oldStatus = orderData[COL_ORDERS.STATUS];
+    if (oldStatus === 'Dibatalkan' && newStatus && newStatus !== 'Dibatalkan') {
+      return { success: false, message: 'Pesanan yang sudah dibatalkan tidak dapat diaktifkan kembali. Buat pesanan baru agar stok dan riwayat pelanggan tetap konsisten.' };
+    }
     var subtotal = parseFloat(orderData[COL_ORDERS.SUBTOTAL]) || 0;
     var couponDiscount = parseFloat(orderData[COL_ORDERS.COUPON_DISCOUNT]) || 0;
     var currentOngkir = parseFloat(orderData[COL_ORDERS.SHIPPING_COST]) || 0;
@@ -3522,21 +3630,6 @@ function updateOrderStatus(invoiceNo, newStatus, manualOngkir, notes, role, sess
       statusChanged = true;
 
       if (newStatus === 'Selesai' && oldStatus !== 'Selesai') {
-        var customerId = orderData[COL_ORDERS.CUSTOMER_ID];
-        if (customersSheet && customerId) {
-          var cLastRow = customersSheet.getLastRow();
-          if (cLastRow > 1) {
-            var cRows = customersSheet.getRange(2, 1, cLastRow - 1, customersSheet.getLastColumn()).getDisplayValues();
-            for (var c = 0; c < cRows.length; c++) {
-              if (cRows[c][COL_CUSTOMERS.CUSTOMER_ID] === customerId) {
-                var cRowIdx = c + 2;
-                var currentSpent = parseFloat(cRows[c][COL_CUSTOMERS.TOTAL_SPENT]) || 0;
-                customersSheet.getRange(cRowIdx, COL_CUSTOMERS.TOTAL_SPENT + 1).setValue(currentSpent + grandTotal);
-                break;
-              }
-            }
-          }
-        }
         logEvent('order_completed', { invoice_no: cleanInv, grand_total: grandTotal });
       }
 
@@ -3565,6 +3658,8 @@ function updateOrderStatus(invoiceNo, newStatus, manualOngkir, notes, role, sess
       }
     }
 
+    SpreadsheetApp.flush();
+    syncCustomerOrderSummary_(orderData[COL_ORDERS.CUSTOMER_ID]);
     SpreadsheetApp.flush();
 
     var actionSummary = 'Pesanan ' + cleanInv + ' diperbarui: ';
@@ -3644,12 +3739,14 @@ function updateOrderShipping(invoiceNo, shippingPayload, role, sessionToken) {
     var targetRowIdx = -1;
     var currentStatus = '';
     var existingMethod = '';
+    var orderCustomerId = '';
 
     for (var i = 0; i < rows.length; i++) {
       if (String(rows[i][COL_ORDERS.INVOICE_NO]).trim().toUpperCase() === cleanInv) {
         targetRowIdx = i + 2;
         currentStatus = rows[i][COL_ORDERS.STATUS];
         existingMethod = String(rows[i][COL_ORDERS.SHIPPING_METHOD] || '').trim();
+        orderCustomerId = String(rows[i][COL_ORDERS.CUSTOMER_ID] || '');
         break;
       }
     }
@@ -3686,6 +3783,8 @@ function updateOrderShipping(invoiceNo, shippingPayload, role, sessionToken) {
     }
 
     SpreadsheetApp.flush();
+    syncCustomerOrderSummary_(orderCustomerId);
+    SpreadsheetApp.flush();
 
     logAudit_(role, 'Orders', 'Resi pengiriman ' + cleanInv + ' diperbarui: ' + (courierMethod || 'Kurir') + ' | Resi: ' + (trackingNo || '-') + ' | Status Kirim: ' + shipStatus + ' | Tgl Kirim: ' + (shippedAt || '-'));
 
@@ -3711,7 +3810,9 @@ function updateOrderShipping(invoiceNo, shippingPayload, role, sessionToken) {
  * Creates a new fashion catalog product (full 14 columns including color_images_json and compare_at_price).
  */
 function addProduct(productData, role, sessionToken) {
+  var lock = LockService.getScriptLock();
   try {
+    lock.waitLock(10000);
     if (!verifyRoleAuthorization(role, ['Super Admin', 'Store Manager'], sessionToken)) {
       return { success: false, message: 'Otorisasi ditolak. Peran tidak berwenang menambah produk.' };
     }
@@ -3726,7 +3827,14 @@ function addProduct(productData, role, sessionToken) {
     if (!sheet) return { success: false, message: 'Sheet Products tidak ditemukan' };
 
     var lastRow = sheet.getLastRow();
-    var nextSeq = Math.max(1, lastRow);
+    var nextSeq = 1;
+    if (lastRow > 1) {
+      var existingIds = sheet.getRange(2, COL_PRODUCTS.ID + 1, lastRow - 1, 1).getDisplayValues();
+      for (var idIdx = 0; idIdx < existingIds.length; idIdx++) {
+        var idMatch = String(existingIds[idIdx][0] || '').match(/^PRD-(\d+)$/i);
+        if (idMatch) nextSeq = Math.max(nextSeq, parseInt(idMatch[1], 10) + 1);
+      }
+    }
     var newId = 'PRD-' + ('000' + nextSeq).slice(-3);
 
     var timestamp = getTimestamp_();
@@ -3767,6 +3875,7 @@ function addProduct(productData, role, sessionToken) {
     return {
       success: true,
       product_id: newId,
+      product_url: getProductPublicUrl_(newId),
       message: 'Produk berhasil ditambahkan'
     };
   } catch (err) {
@@ -3774,6 +3883,8 @@ function addProduct(productData, role, sessionToken) {
       success: false,
       message: 'Gagal menambah produk: ' + err.toString()
     };
+  } finally {
+    try { lock.releaseLock(); } catch (lockErr) {}
   }
 }
 

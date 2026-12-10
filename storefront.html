@@ -772,15 +772,6 @@
                 class="absolute top-1.5 right-1 bg-[#1C1C1C] text-[#FFFFFF] text-[10px] font-bold min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center tabular-nums">0</span>
             </button>
 
-            <!-- Account / Admin Console -->
-            <button type="button" onclick="openAdminLoginModal()"
-              class="min-h-[44px] min-w-[44px] flex items-center justify-center text-[#1C1C1C] hover:bg-[#F5F5F5] rounded-lg transition-colors"
-              title="Account &amp; Admin Console" aria-label="Admin Console Login">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
-              </svg>
-            </button>
           </div>
         </div>
 
@@ -897,14 +888,6 @@
             <span id="cart-badge-count-mobile"
               class="absolute top-1.5 right-1 bg-[#1C1C1C] text-[#FFFFFF] text-[10px] font-bold min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center tabular-nums">0</span>
           </button>
-          <button type="button" onclick="openAdminLoginModal()"
-            class="min-h-[44px] min-w-[44px] flex items-center justify-center text-[#1C1C1C]"
-            aria-label="Account &amp; Admin">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
-            </svg>
-          </button>
         </div>
       </div>
     </header>
@@ -1017,12 +1000,6 @@
             </div>
           </div>
 
-          <div class="p-5 border-t border-[#E5E5E5] bg-[#F5F5F5]">
-            <button type="button" onclick="closeMobileNav(); openAdminLoginModal();"
-              class="w-full py-3 min-h-[44px] text-xs text-center border border-[#1C1C1C] text-[#1C1C1C] font-display font-bold uppercase tracking-wider hover:bg-[#1C1C1C] hover:text-[#FFFFFF] rounded-xl transition-colors">
-              Admin Console
-            </button>
-          </div>
         </div>
       </div>
     </div>
@@ -2183,6 +2160,7 @@
                         <div id="product-qr-canvas-container"
                           class="bg-[#FFFFFF] p-2 border border-[#E5E5E5] inline-block"></div>
                         <p class="text-[10px] text-[#525252] mt-1 font-mono">Scan Deep-Link</p>
+                        <a id="product-deep-link" class="block mt-1 max-w-[220px] break-all text-[10px] text-[#1C1C1C] underline underline-offset-2" target="_blank" rel="noopener noreferrer"></a>
                       </div>
                       <div class="text-center">
                         <div id="product-code128-container"
@@ -3004,14 +2982,11 @@
           </div>
         </div>
 
-        <!-- Quick Portal Actions (Return & Admin Console) -->
+        <!-- Customer portal actions -->
         <div class="pt-3 border-t border-[#E5E5E5] flex flex-wrap items-center justify-between gap-2 text-xs">
           <button type="button" onclick="closeOrderTrackerModal(); openReturnModal();"
             class="text-[#1C1C1C] hover:text-[#525252] underline underline-offset-4 font-semibold"
             data-i18n="tracker_quick_return">Ajukan Retur / Tukar Ukuran</button>
-          <button type="button" onclick="closeOrderTrackerModal(); openAdminLoginModal();"
-            class="text-[#525252] hover:text-[#000000] underline underline-offset-4 font-mono text-[11px]"
-            data-i18n="tracker_quick_admin">Admin Console</button>
         </div>
 
       </div>
@@ -9256,7 +9231,11 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       } else if (hashVal === '#track') {
         setTimeout(() => openOrderTrackerModal(), 150);
       }
-      if (urlParams.get('admin') === '1') {
+      const staffEntryReferrer = (() => {
+        try { return new URL(document.referrer).pathname.replace(/\/+$/, '') === '/staff'; }
+        catch (e) { return false; }
+      })();
+      if (urlParams.get('admin') === '1' && urlParams.get('staff') === '1' && staffEntryReferrer) {
         setTimeout(() => openAdminLoginModal(), 150);
       }
     }
@@ -10063,6 +10042,10 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       } else {
         closeInlineProductWa('pdp');
       }
+      if (options && options.expandProductQr) {
+        const qrDetails = document.getElementById('product-qr-canvas-container')?.closest('details');
+        if (qrDetails) qrDetails.open = true;
+      }
 
       // Technical SEO: Update dynamic Product JSON-LD & OG Tags
       updateProductJSONLD(prod);
@@ -10273,7 +10256,15 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       `).join('');
 
       // Generate 2D QR Code & 1D Code128 Barcode
-      const productDeepLink = getConfiguredStoreBaseUrl() + '?product=' + encodeURIComponent(prod.id);
+      const productDeepLinkUrl = new URL(getConfiguredStoreBaseUrl(), window.location.origin);
+      productDeepLinkUrl.searchParams.set('product', prod.id);
+      const productDeepLink = productDeepLinkUrl.toString();
+      const productDeepLinkAnchor = document.getElementById('product-deep-link');
+      if (productDeepLinkAnchor) {
+        productDeepLinkAnchor.href = productDeepLink;
+        productDeepLinkAnchor.textContent = productDeepLink;
+        productDeepLinkAnchor.setAttribute('aria-label', 'Buka tautan produk ' + (prod.name || prod.id));
+      }
       const qrSvg = generateQRCodeSVG(productDeepLink, 110);
       document.getElementById('product-qr-canvas-container').innerHTML = qrSvg;
 
@@ -14559,6 +14550,19 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
             }
             closeAdminProductModal();
             loadAdminProducts();
+            if (!id && res.product_id) {
+              const createdProduct = Object.assign({}, payload, {
+                id: res.product_id,
+                product_url: res.product_url || '',
+                variants: [],
+                total_stock: 0,
+                available_sizes: [],
+                colors: [],
+                variants_count: 0
+              });
+              AppState.products.unshift(createdProduct);
+              openProductDetailModal(res.product_id, { expandProductQr: true });
+            }
           } else {
             showToast(res.message || 'Gagal menyimpan produk', 'error');
           }

@@ -26,3 +26,6 @@ Produksi diaktifkan atas instruksi pemilik pada 10 Desember 2026. Storefront dir
 Push source runtime dengan clasp, perbarui deployment Web App yang sama, lalu push source ke `main` agar GitHub Pages diterbitkan. `bridge.html` harus disertakan dalam `.claspignore`. Jaga paritas `index.html` dan `storefront.html` ketika mengubah UI.
 
 Data warisan dari spreadsheet salinan tetap perlu ditinjau pemilik selama audit. Instruksi produksi membuka transaksi riil; status produksi tidak berarti seluruh isi katalog dan kebijakan sudah diaudit.
+# Akses Console Staf
+
+Console staf dibuka melalui [`https://croosfaithdevotion.com/staff/`](https://croosfaithdevotion.com/staff/). Tidak ada tombol login admin pada storefront publik. Akses tetap memerlukan PIN dan pemeriksaan peran server-side; URL staf sendiri bukan pengganti autentikasi.

@@ -7,3 +7,12 @@ Tanggal: 10 Desember 2026. Disetujui langsung melalui instruksi go live producti
 - Pembuatan order dibuka dengan validasi server yang sudah ada. Order sukses ditulis ke Sheets dan mengurangi stok riil.
 - Setup tidak dijalankan dan tidak ada penghapusan data Sheet.
 - UI dan dokumen diselaraskan dengan status production; audit data bisnis masih dapat berlanjut.
+
+## Audit Akses Staf, Sinkronisasi, dan QR Produk
+
+- Login tidak lagi memiliki tombol dari storefront, navigasi mobile, atau pelacakan pesanan. Jalur staf adalah `https://croosfaithdevotion.com/staff/`, dengan login PIN dan RBAC yang sama. Jalur query `?admin=1` saja tidak membuka login.
+- Setiap produk mendapatkan URL kanonis berbentuk `https://croosfaithdevotion.com/?product=<ID>`. QR dan URL ditampilkan otomatis setelah produk baru dibuat; tidak ada kolom URL/QR tersimpan yang berisiko tidak sinkron.
+- Pembuatan produk memakai lock dan ID berikutnya ditentukan dari ID tertinggi untuk mencegah duplikasi setelah baris dihapus.
+- Ringkasan `Customers.total_orders` dan `Customers.total_spent` dihitung ulang dari ledger `Orders` pada pembuatan order dan perubahan status. Total order mengecualikan order dibatalkan; total pembelanjaan hanya menjumlah order `Selesai`.
+- Commit order menyimpan snapshot stok dan pelanggan agar perubahan parsial dapat dikompensasi jika penulisan ledger gagal. Order yang dibatalkan dibuat terminal agar stok tidak direstock dua kali melalui perubahan status berulang.
+- Audit baca-saja spreadsheet menemukan 19 Products, 116 ProductVariants, 5 CampaignsAndBundles, 8 Orders, 7 Customers, 7 Coupons, 1 Returns, 8 AuditLogs, 22 EventLogs, serta tab `Sheet1` kosong. Pembersihan data untuk trial belum dijalankan; konfigurasi dan PIN Super Admin belum diubah.
