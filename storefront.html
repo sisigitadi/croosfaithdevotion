@@ -3757,7 +3757,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <p class="font-bold text-[#1C1C1C] text-xs uppercase tracking-wider">Daftar Akun Staff (Store Manager &amp; Customer Service)</p>
-                    <p class="text-[11px] text-[#525252]">Setiap akun memiliki PIN unik. Nomor WhatsApp CS aktif akan tampil di pemilih chat WhatsApp pelanggan.</p>
+                    <p class="text-[11px] text-[#525252]">Setiap akun memiliki PIN unik. Akun CS aktif digunakan untuk membuka WhatsApp langsung dengan pesan yang sudah disiapkan.</p>
                   </div>
                   <button type="button" onclick="addStaffAccountRow()"
                     class="px-3 py-1.5 bg-[#1C1C1C] hover:bg-[#404040] text-white text-[11px] font-semibold uppercase rounded">
@@ -6493,7 +6493,7 @@
       const bestSellersSection = document.getElementById('linktree-best-sellers');
       if (bestSellersSection) {
         const bestSellers = (AppState.products || [])
-          .filter(product => String(product.badge || '').trim().toLowerCase() === 'best seller' && Number(product.total_stock) > 0)
+          .filter(product => String(product.badge || '').trim().toLowerCase() === 'best seller')
           .slice(0, 6);
         bestSellersSection.classList.remove('hidden');
         if (bestSellers.length) {
@@ -6507,13 +6507,14 @@
               ${bestSellers.map(product => {
                 const title = isEn && product.name_en ? product.name_en : product.name;
                 const image = resolveDriveImageUrl(product.image_url) || staticBase + '/logo.webp';
+                const inStock = Number(product.total_stock) > 0;
                 return `<article class="w-36 sm:w-40 shrink-0 overflow-hidden rounded-lg bg-white text-[#1C1C1C] snap-start">
                   <button type="button" onclick="openProductDetailModal('${escapeJsAttr(product.id)}')" class="block w-full text-left">
                     <img src="${escapeHtml(image)}" alt="${escapeHtml(title)}" loading="lazy" class="w-full aspect-[4/5] object-cover" onerror="this.onerror=null;this.src='${staticBase}/logo.webp'">
                     <span class="block px-2.5 pt-2 font-display text-[10px] font-bold uppercase leading-snug line-clamp-2">${escapeHtml(title)}</span>
                     <span class="block px-2.5 pt-1 pb-2 text-[11px] font-mono">${escapeHtml(formatMoney(product.base_price))}</span>
                   </button>
-                  <button type="button" onclick="openQuickBuyModal('${escapeJsAttr(product.id)}')" class="w-full min-h-[40px] border-t border-[#E5E5E5] font-display text-[9px] font-bold uppercase tracking-wider">${isEn ? 'Choose color & size' : 'Pilih warna & ukuran'}</button>
+                  <button type="button" onclick="${inStock ? `openQuickBuyModal('${escapeJsAttr(product.id)}')` : `openProductDetailModal('${escapeJsAttr(product.id)}')`}" class="w-full min-h-[40px] border-t border-[#E5E5E5] font-display text-[9px] font-bold uppercase tracking-wider">${inStock ? (isEn ? 'Choose color & size' : 'Pilih warna & ukuran') : (isEn ? 'View availability' : 'Lihat ketersediaan')}</button>
                 </article>`;
               }).join('')}
             </div>`;
