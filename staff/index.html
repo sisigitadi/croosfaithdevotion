@@ -31,16 +31,6 @@
       frame.remove();
       fallback.classList.remove('fallback');
     });
-    window.setTimeout(() => {
-      try {
-        if (!frame.contentDocument || !frame.contentDocument.body) {
-          frame.remove();
-          fallback.classList.remove('fallback');
-        }
-      } catch (_) {
-        // Cross-origin navigation is expected after the hosted app loads.
-      }
-    }, 8000);
   </script>
 </body>
 </html>
