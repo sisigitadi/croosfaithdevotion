@@ -1,6 +1,6 @@
 # Rencana Revisi Kesiapan Deploy
 
-**Status:** Audit selesai. Atas permintaan deploy ke repository GitHub, hardening RPC lokal diterapkan dan source sedang disiapkan untuk publikasi. Apps Script live, GitHub Pages, dan DNS belum diubah. Temuan awal dibatasi ke source lokal, metadata/read-only Sheets, dan GET read-only ke URL Web App.
+**Status:** Source dan hardening RPC lokal sudah dipublikasikan ke branch `main` pada commit `e916f091a649c9ae0b9cd7d285947d9babca866c`. Apps Script live, GitHub Pages, dan DNS belum diubah. Temuan awal dibatasi ke source lokal, metadata/read-only Sheets, dan GET read-only ke URL Web App.
 
 **Target dikonfirmasi pemilik:** Google Sheets dan Apps Script yang diberikan merupakan salinan AryaStore untuk croosfaithdevotion. Gunakan kedua salinan itu sebagai target croosfaithdevotion; tidak perlu membuat database atau project produksi baru. Source Apps Script aktif dan versi deploy tetap perlu diperiksa karena belum dapat dipastikan sama dengan source lokal.
 
@@ -72,4 +72,4 @@ Jika domain harus tetap terlihat di address bar selama aplikasi berjalan, perlu 
 | `.claspignore`, `CNAME`, metadata Pages/DNS | Menyelaraskan file deploy dengan origin hosting yang dipilih. |
 | `PRD.md`, `README.md`, `AGENTS.md` | Memperbarui arsitektur yang benar, langkah deploy, dan operasi rollback setelah implementasi. |
 
-**Batas deploy saat ini:** source repository dapat dipublikasikan; jangan mengaktifkan GitHub Pages sebagai storefront atau menganggap Apps Script live sudah aman sampai source hardened disinkronkan dan URL staging diverifikasi. Push source tidak mengubah DNS maupun menerbitkan Apps Script.
+**Batas deploy saat ini:** source repository sudah dipublikasikan; jangan mengaktifkan GitHub Pages sebagai storefront atau menganggap Apps Script live sudah aman sampai source hardened disinkronkan dan URL staging diverifikasi. Push source tidak mengubah DNS maupun menerbitkan Apps Script.
