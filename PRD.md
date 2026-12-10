@@ -9,7 +9,7 @@
 
 ## Status Saat Ini: Pre-production
 
-Implementasi pre-production terbaru sudah direvisi di workspace lokal, tetapi belum dipublikasikan ke GitHub Pages atau deployment Web App Apps Script.
+Implementasi pre-production terbaru sudah dipublikasikan ke GitHub Pages dan deployment Web App Apps Script. Commit GitHub `10bb0d78`; deployment Web App versi 3. Google Sheets tidak ditulis atau dibersihkan.
 
 | Elemen | Target | Status saat revisi |
 |---|---|---|
@@ -17,8 +17,8 @@ Implementasi pre-production terbaru sudah direvisi di workspace lokal, tetapi be
 | Domain | [croosfaithdevotion.com](https://croosfaithdevotion.com/) | Domain GitHub Pages sudah aktif sebelumnya. Perubahan halaman status lokal menunggu publikasi. |
 | Repository | [sisigitadi/croosfaithdevotion](https://github.com/sisigitadi/croosfaithdevotion) | Target repository; perubahan revisi ini belum didorong. |
 | Google Sheets | [croosfaithdevotion DB](https://docs.google.com/spreadsheets/d/1OQLXPtI__Sd4RpePd6ME_wPt8Q0R6uqCsDVQWpVOTdo/edit) | Tetap memakai salinan yang diberikan pemilik. Tidak ada penulisan atau penghapusan data pada revisi ini. Baris lama belum diaudit ulang untuk menentukan mana yang data bisnis resmi. |
-| Apps Script | [Editor project](https://script.google.com/u/0/home/projects/1kGWKRVrlIHxsuWOAm84rkrS2CloMLD-Lg-rLVUGET-s8bN9lkm3QkIC8/edit) | File lokal sudah direvisi; belum disinkronkan atau di-deploy ulang. |
-| Web App | [Runtime pre-production](https://script.google.com/macros/s/AKfycbxXmX6kufouOelu5TMIRqCwFKA3Bfrq0YccngKBoCixLVUDZSNkXBU7PQiWEE0PQ94C/exec) | Deployment online masih perlu diperbarui sebelum perubahan lokal aktif. |
+| Apps Script | [Editor project](https://script.google.com/u/0/home/projects/1kGWKRVrlIHxsuWOAm84rkrS2CloMLD-Lg-rLVUGET-s8bN9lkm3QkIC8/edit) | Empat file runtime sudah disinkronkan. Google Sheets tetap utuh. |
+| Web App | [Runtime pre-production](https://script.google.com/macros/s/AKfycbxXmX6kufouOelu5TMIRqCwFKA3Bfrq0YccngKBoCixLVUDZSNkXBU7PQiWEE0PQ94C/exec) | Deployment yang sama sudah diperbarui ke versi 3 dan merespons HTTP 200. |
 
 ### Keputusan teknis pre-production
 
@@ -35,7 +35,7 @@ Implementasi pre-production terbaru sudah direvisi di workspace lokal, tetapi be
 2. Apps Script masih menggunakan `XFrameOptionsMode.ALLOWALL`. Jangan membungkus runtime GAS di iframe custom domain sebelum desain keamanan dan kebutuhan autentikasi ditinjau.
 3. Spreadsheet dan Apps Script adalah salinan project lama. Setup mempertahankan semua row yang ada; pemilik perlu mengaudit data katalog, tarif, promo, customer, order, event, dan kontak sebelum transaksi publik.
 4. `PREPRODUCTION_MODE` harus tetap aktif selama UAT. Jangan menonaktifkannya sebelum nilai konfigurasi nyata, penyimpanan bukti pembayaran, shipping, otorisasi staff, dan alur order diverifikasi.
-5. Revisi lokal belum diterbitkan. Pastikan halaman domain yang live sudah memuat status pre-production dan service worker lama tidak menyajikan cache storefront lama setelah publikasi.
+5. Revisi pre-production sudah diterbitkan. Halaman domain dan Web App merespons HTTP 200; service worker lama dibersihkan oleh revisi yang terbit.
 
 ---
 
@@ -45,7 +45,7 @@ Spesifikasi di bawah adalah blueprint fitur target. Isi katalog, tarif, kontak, 
 
 ### 0. Identitas & Integrasi yang Diterapkan
 
-Brand dan tautan integrasi mengacu pada croosfaithdevotion. Penyediaan halaman status GitHub Pages dan storefront HTML Service Apps Script merupakan runtime yang berbeda. Perubahan pre-production yang belum dipublikasikan dicatat pada status saat ini di atas.
+Brand dan tautan integrasi mengacu pada croosfaithdevotion. Halaman status GitHub Pages dan storefront HTML Service Apps Script merupakan runtime yang berbeda. Status publikasi terakhir tercatat pada tabel di atas.
 
 ### 1. Identitas & Ruang Lingkup Produk
 
@@ -223,7 +223,7 @@ Google Spreadsheet (croosfaithdevotion Database Engine)
 
 ### 1.1 Peta Sistem Hasil Reverse Engineering
 
-Basis kode adalah **croosfaithdevotion**. Revisi pre-production ini berada di workspace lokal dan belum diterbitkan ke GitHub Pages atau deployment Apps Script. Database tidak ditulis atau dibersihkan pada revisi ini.
+Basis kode adalah **croosfaithdevotion**. Revisi pre-production sudah diterbitkan ke GitHub Pages dan deployment Apps Script versi 3. Database tidak ditulis atau dibersihkan pada revisi ini.
 
 #### Bagian sistem
 

@@ -1,7 +1,7 @@
 # Catatan Revisi Pre-production
 
 **Tanggal:** 10 Desember 2026
-**Status:** Revisi disetujui dan diterapkan pada workspace lokal.
+**Status:** Revisi diterapkan dan diterbitkan.
 
 ## Perubahan
 
@@ -18,10 +18,12 @@
 
 - Pemeriksaan statis memastikan tidak ada `MockDB` atau `executeMockApi` di `storefront.html`.
 - Pemeriksaan teks sumber untuk seed sample dan keberhasilan simulasi backend dilakukan; pemeriksaan lanjutan tercatat pada respons penyelesaian.
-- Perubahan hanya ada di workspace lokal. Tidak ada commit, push GitHub, deploy Apps Script, atau penulisan/penghapusan Google Sheets pada revisi ini.
+- Commit `10bb0d78` berhasil dipush ke `main`; workflow GitHub Pages selesai dengan status sukses.
+- Empat file runtime (`appsscript.json`, `code.gs`, `setup.gs`, `storefront.html`) tersinkron ke Script ID croosfaithdevotion. Deployment Web App yang sama diperbarui ke versi 3.
+- Pemeriksaan URL publik GitHub Pages dan Web App menunjukkan HTTP 200 serta penanda pre-production.
+- Google Sheets tidak ditulis atau dibersihkan.
 
 ## Batas sebelum publikasi
 
-- Perubahan GitHub Pages dan Apps Script belum live sampai dipublikasikan dan deployment Web App diperbarui.
 - Row lama pada spreadsheet yang disalin tetap dipertahankan dan belum disahkan sebagai data resmi. Pemilik perlu meninjau catalog, Settings, promo, pesanan, pelanggan, retur, dan event lama sebelum UAT.
 - `PREPRODUCTION_MODE` harus tetap `TRUE` selama UAT. Setelah data resmi dan alur nyata diverifikasi, pemilik dapat mematikannya melalui Settings untuk membuka storefront runtime.
