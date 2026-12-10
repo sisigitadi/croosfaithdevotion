@@ -7067,7 +7067,7 @@
 
       const url = new URL(window.location);
       url.searchParams.set('cur', cur);
-      window.history.replaceState({}, '', url);
+      if (!isGAS) window.history.replaceState({}, '', url);
 
       renderProductsGrid();
       renderBundles();
@@ -7442,7 +7442,7 @@
       switchView('storefront');
       const url = new URL(window.location.href);
       url.searchParams.set('view', 'home');
-      window.history.replaceState({}, '', url);
+      if (!isGAS) window.history.replaceState({}, '', url);
       if (tabKey === 'bundles') {
         switchCatalogTab('bundles', true);
       } else {
@@ -7459,7 +7459,7 @@
       url.searchParams.delete('bundle');
       url.searchParams.delete('event');
       url.hash = '';
-      window.history.replaceState({}, '', url);
+      if (!isGAS) window.history.replaceState({}, '', url);
       renderLinktreeView();
       updateDynamicOgAndSeoTags();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -8621,7 +8621,7 @@
 
       const url = new URL(window.location);
       url.searchParams.set('lang', lang);
-      window.history.replaceState({}, '', url);
+      if (!isGAS) window.history.replaceState({}, '', url);
 
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
@@ -8697,7 +8697,7 @@
 
       const quietZone = 8;
       const svgWidth = Math.round((totalModules + quietZone * 2) * barWidth);
-      let svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + svgWidth + ' ' + (height + 16) + '" width="' + svgWidth + '" height="' + (height + 16) + '">';
+      let svg = '<svg xmlns="http:\x2f\x2fwww.w3.org/2000/svg" viewBox="0 0 ' + svgWidth + ' ' + (height + 16) + '" width="' + svgWidth + '" height="' + (height + 16) + '">';
       svg += '<rect width="100%" height="100%" fill="#FFFFFF"/>';
 
       let currentX = quietZone * barWidth;
@@ -8726,7 +8726,7 @@
         console.warn('QR Code generation fallback:', e);
       }
       // Fallback clean QR-like SVG pattern
-      return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" xmlns="http://www.w3.org/2000/svg"><rect width="100%" height="100%" fill="#FFFFFF"/><rect x="8" y="8" width="' + (size - 16) + '" height="' + (size - 16) + '" fill="none" stroke="#1C1C1C" stroke-width="3"/><text x="' + (size / 2) + '" y="' + (size / 2 + 4) + '" font-size="10" font-family="monospace" text-anchor="middle" fill="#1C1C1C">QR CODE</text></svg>';
+      return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" xmlns="http:\x2f\x2fwww.w3.org/2000/svg"><rect width="100%" height="100%" fill="#FFFFFF"/><rect x="8" y="8" width="' + (size - 16) + '" height="' + (size - 16) + '" fill="none" stroke="#1C1C1C" stroke-width="3"/><text x="' + (size / 2) + '" y="' + (size / 2 + 4) + '" font-size="10" font-family="monospace" text-anchor="middle" fill="#1C1C1C">QR CODE</text></svg>';
     }
 
     // Helper: SVG to Canvas to PNG Download

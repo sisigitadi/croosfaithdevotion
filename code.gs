@@ -429,9 +429,7 @@ function doGet(e) {
   var ogMeta = resolveDynamicOgMetadata_(params);
   var htmlOutput;
   try {
-    var template = HtmlService.createTemplateFromFile('storefront');
-    template.serverOg = ogMeta;
-    var rawHtml = template.evaluate().getContent();
+    var rawHtml = HtmlService.createHtmlOutputFromFile('storefront').getContent();
     if (params.staff === '1') {
       rawHtml = rawHtml.replace(/<body\b/i, '<body data-staff-entry="true"');
       rawHtml = rawHtml.replace(/<\/head>/i, '<meta name="robots" content="noindex,nofollow,noarchive"></head>');
