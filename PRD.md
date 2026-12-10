@@ -5,7 +5,7 @@
 Daftar ini menggantikan spesifikasi lama yang bertentangan di bawahnya:
 
 - Input stok SKU warna/ukuran tersedia langsung di daftar produk admin saat dibuka; tidak ada cetak hangtag massal.
-- Tautan bio menampilkan produk bertanda Best Seller. Produk habis stok tetap membuka detail agar pembeli dapat memeriksa ketersediaan; pilihan cepat hanya tersedia untuk produk berstok. Bio tidak menampilkan bottom dock atau bagian "Jelajahi Toko". Ikon marketplace dan sosial tampil vertikal tanpa teks visual, dengan nama platform untuk aksesibilitas.
+- Tautan bio menampilkan produk bertanda Best Seller. Produk habis stok tetap membuka detail agar pembeli dapat memeriksa ketersediaan; pilihan cepat hanya tersedia untuk produk berstok. Bio tidak menampilkan bottom dock atau bagian "Jelajahi Toko". Ikon marketplace dan sosial tampil horizontal rata tengah tanpa teks visual, dengan nama platform untuk aksesibilitas.
 - Tidak ada feed katalog Google, TikTok, atau Meta, ID pelacak iklan, status pixel, atau riwayat telemetri event di UI admin.
 - Ongkir manual dikonfigurasi berdasarkan area, grup domestik/internasional, tarif 1 kg pertama, tarif tambahan per kg, dan cakupan provinsi opsional. Checkout menggunakan area terkonfigurasi dan server menghitung ulang biaya; integrasi RajaOngkir/Biteship tidak digunakan.
 - Tombol Tanya CS membuka WhatsApp langsung dengan template; tidak menampilkan nomor CS atau pratinjau. Tombol detail membawa pembeli ke PDP dan pembeli memilih warna serta ukuran.

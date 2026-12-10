@@ -5,7 +5,7 @@
 Ketentuan di bawah ini mengesampingkan rincian fitur lama yang masih tersisa dalam dokumen v3.2. Ini adalah acuan aktif untuk kode dan admin:
 
 - Inventaris memakai input stok langsung per SKU warna/ukuran, terbuka saat daftar produk admin dimuat. Hangtag massal tidak tersedia; barcode per produk tetap tersedia.
-- Link bio menampilkan produk dengan badge Best Seller, termasuk saat stok habis agar pelanggan tetap dapat melihat ketersediaan. Bio tidak menampilkan bottom dock atau bagian "Jelajahi Toko". Ikon sosial dan marketplace ditampilkan vertikal tanpa teks visual, dengan nama platform untuk aksesibilitas.
+- Link bio menampilkan produk dengan badge Best Seller, termasuk saat stok habis agar pelanggan tetap dapat melihat ketersediaan. Bio tidak menampilkan bottom dock atau bagian "Jelajahi Toko". Ikon sosial dan marketplace ditampilkan horizontal rata tengah tanpa teks visual, dengan nama platform untuk aksesibilitas.
 - Feed katalog Google, TikTok, dan Meta serta seluruh ID/tag pelacak iklan dan status pixel tidak digunakan.
 - Ongkir diatur manual di Settings per area dengan tarif 1 kg pertama dan tarif tiap kg berikutnya. Backend menghitung ulang tarif dari Settings saat pesanan dibuat; data area/provinsi dan kategori domestik/internasional divalidasi server-side. Integrasi tarif RajaOngkir/Biteship dan koneksinya dihapus.
 - Tombol Tanya CS langsung membuka WhatsApp dengan template pesan, tanpa layar pratinjau atau daftar nomor CS. Aksi detail produk membuka PDP; pilihan warna dan ukuran tersedia sebelum pembelian.
