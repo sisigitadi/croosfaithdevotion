@@ -9150,6 +9150,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
 
       const hasStorefrontIntent =
         document.body.dataset.staffEntry === 'true' ||
+        urlParams.get('staff') === '1' ||
         urlParams.get('view') === 'home' ||
         hashVal === '#home' ||
         hashVal === '#bundles' ||
@@ -9232,7 +9233,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       } else if (hashVal === '#track') {
         setTimeout(() => openOrderTrackerModal(), 150);
       }
-      if (isGAS && document.body.dataset.staffEntry === 'true') {
+      if (document.body.dataset.staffEntry === 'true' || urlParams.get('staff') === '1') {
         setTimeout(() => openAdminLoginModal(), 150);
       }
     }

@@ -28,4 +28,4 @@ Push source runtime dengan clasp, perbarui deployment Web App yang sama, lalu pu
 Data warisan dari spreadsheet salinan tetap perlu ditinjau pemilik selama audit. Instruksi produksi membuka transaksi riil; status produksi tidak berarti seluruh isi katalog dan kebijakan sudah diaudit.
 # Akses Console Staf
 
-Console staf dibuka melalui [`https://croosfaithdevotion.com/staff/`](https://croosfaithdevotion.com/staff/). Tidak ada tombol login admin pada storefront publik. Akses tetap memerlukan PIN dan pemeriksaan peran server-side; URL staf sendiri bukan pengganti autentikasi.
+Console staf dibuka melalui [`https://croosfaithdevotion.com/staff/`](https://croosfaithdevotion.com/staff/). Jalur ini memuat antarmuka statis dari domain yang sama dan membuka modal login staf; operasi backend tetap memakai koneksi API tersembunyi ke Apps Script. Tidak ada tombol login admin pada storefront publik. Akses tetap memerlukan PIN dan pemeriksaan peran server-side; URL staf sendiri bukan pengganti autentikasi.
