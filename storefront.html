@@ -601,24 +601,11 @@
       <!-- Tautan khusus yang dapat diatur pemilik -->
       <div id="linktree-buttons-list" class="w-full mt-3 space-y-3"></div>
       <section id="linktree-best-sellers" class="hidden w-full mt-6" aria-labelledby="linktree-best-sellers-title"></section>
-      <div id="linktree-marketplaces-row" class="w-full flex flex-nowrap items-center justify-start sm:justify-center gap-2 mt-5 overflow-x-auto scrollbar-none px-1" aria-label="Marketplace"></div>
+      <div id="linktree-marketplaces-row" class="w-full flex flex-col items-center gap-3 mt-5" aria-label="Marketplace"></div>
 
       <!-- Social Icons Row -->
-      <div id="linktree-socials-row" class="flex flex-nowrap items-center justify-start sm:justify-center gap-3 mt-7 overflow-x-auto scrollbar-none px-1" aria-label="Media sosial"></div>
+      <div id="linktree-socials-row" class="flex flex-col items-center gap-3 mt-4" aria-label="Media sosial"></div>
     </div>
-
-    <!-- Fixed White Bottom Dock (max-w-480px, 3 square bundle thumbnails + 1 Home icon tile) -->
-    <nav id="linktree-bottom-dock" aria-label="Quick Storefront Dock"
-      class="hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-[calc(100%-1.5rem)] max-w-[480px] z-30 bg-[#FFFFFF] text-[#1C1C1C] rounded-t-2xl shadow-card border border-b-0 border-[#E5E5E5] px-3 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-      <div class="flex items-center justify-between mb-2 px-0.5">
-        <span id="linktree-dock-title"
-          class="font-display text-[10px] font-extrabold uppercase tracking-widest text-[#1C1C1C]">Paket Kurasi &amp; Etalase</span>
-        <button type="button" onclick="goToStorefrontHome('all')"
-          class="text-[10px] font-mono font-bold text-[#525252] hover:text-[#000000] underline underline-offset-2"
-          data-i18n="linktree_view_home">Lihat Toko</button>
-      </div>
-      <div id="linktree-dock-grid" class="grid grid-cols-4 gap-2"></div>
-    </nav>
   </div>
 
   <!-- ========================================== -->
@@ -3957,14 +3944,6 @@
                   <label class="block font-semibold text-[#525252] mb-1">Short Bio (EN)</label>
                   <input type="text" id="cfg-lt-bio-en" class="w-full p-2 bg-white border border-[#E5E5E5]">
                 </div>
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1">Judul Dock Bawah (ID)</label>
-                  <input type="text" id="cfg-lt-dock-id" class="w-full p-2 bg-white border border-[#E5E5E5]">
-                </div>
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1">Bottom Dock Title (EN)</label>
-                  <input type="text" id="cfg-lt-dock-en" class="w-full p-2 bg-white border border-[#E5E5E5]">
-                </div>
                 <div class="sm:col-span-2 flex flex-col sm:flex-row items-stretch sm:items-end gap-2">
                   <div class="flex-1">
                     <label class="block font-semibold text-[#525252] mb-1">URL Foto Profil Bio Links</label>
@@ -5322,7 +5301,6 @@
         "cart_move_wishlist": "Pindah ke Wishlist",
         "cart_remove_btn": "Hapus",
         "nav_bio_links": "Tautan Bio",
-        "linktree_dock_home": "Beranda",
         "floating_wa_cs_label": "Chat CS",
         "pdp_ask_cs_wa": "Tanya CS via WhatsApp",
         "collab_kicker": "Edisi Kurasi &amp; Kolaborasi",
@@ -5353,7 +5331,6 @@
         "checkout_copy_inv_btn": "Salin Nomor Invoice",
         "checkout_track_btn": "Lacak / Unggah Bukti Bayar",
         "linktree_open_store": "Masuk ke Toko Utama",
-        "linktree_view_home": "Lihat Toko",
         "collab_eyebrow": "Kolaborasi &amp; Acara",
         "collab_copy_link": "Salin Tautan Kolaborasi",
         "cart_mode_courier": "Kurir Reguler / Ekspres",
@@ -5658,7 +5635,6 @@
         "cart_move_wishlist": "Move to Wishlist",
         "cart_remove_btn": "Remove",
         "nav_bio_links": "Bio Links",
-        "linktree_dock_home": "Home",
         "floating_wa_cs_label": "Ask CS",
         "pdp_ask_cs_wa": "Ask CS via WhatsApp",
         "collab_kicker": "Curated Editions &amp; Collaborations",
@@ -5689,7 +5665,6 @@
         "checkout_copy_inv_btn": "Copy Invoice Number",
         "checkout_track_btn": "Track Order / Upload Proof",
         "linktree_open_store": "Enter Full Storefront",
-        "linktree_view_home": "Visit Store",
         "collab_eyebrow": "Collaborations &amp; Events",
         "collab_copy_link": "Copy Collaboration Link",
         "cart_mode_courier": "Regular / Express Courier",
@@ -6546,7 +6521,7 @@
         ].map(x => ({ ...x, url: normalizeExternalLink(x.url) })).filter(x => x.url);
         socialsRow.innerHTML = entries.map(x => `
           <a href="${escapeHtml(x.url)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(x.label)}" title="${escapeHtml(x.label)}"
-            class="group w-11 h-11 rounded-full border border-white/40 text-white hover:bg-white hover:text-[#1C1C1C] flex items-center justify-center transition-colors">
+            class="group w-12 h-12 rounded-full border border-white/40 text-white hover:bg-white hover:text-[#1C1C1C] flex items-center justify-center transition-colors">
             ${getBrandIconMarkup(x.key)}
           </a>
         `).join('');
@@ -6565,55 +6540,9 @@
         const entries = Object.keys(platformLabels).map(key => ({ key, label: platformLabels[key], icon: platformIcons[key], url: normalizeExternalLink(marketplaces[key]) })).filter(x => x.url);
         marketplaceRow.innerHTML = entries.map(x => `
           <a href="${escapeHtml(x.url)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(x.label)}" title="${escapeHtml(x.label)}"
-            class="group min-h-11 px-4 rounded-full border border-white/40 text-white hover:bg-white hover:text-[#1C1C1C] flex items-center gap-2 transition-colors">
-            ${getBrandIconMarkup(x.icon || x.key)}<span class="text-[10px] font-bold uppercase tracking-wider">${escapeHtml(x.label)}</span>
+            class="group w-12 h-12 rounded-full border border-white/40 text-white hover:bg-white hover:text-[#1C1C1C] flex items-center justify-center transition-colors">
+            ${getBrandIconMarkup(x.icon || x.key)}
           </a>`).join('');
-      }
-
-      const hasBundles = (AppState.campaigns.bundles || []).some(bundle => bundle.is_active !== false);
-      const dock = document.getElementById('linktree-bottom-dock');
-      if (dock) dock.classList.remove('hidden');
-      const dockTitleEl = document.getElementById('linktree-dock-title');
-      if (dockTitleEl) {
-        dockTitleEl.textContent = hasBundles
-          ? (isEn ? (lt.dock_title_en || lt.dock_title || 'Product Bundles') : (lt.dock_title || 'Paket Produk'))
-          : (isEn ? 'Shop' : 'Jelajahi Toko');
-      }
-      const dockEl = document.getElementById('linktree-dock-grid');
-      if (dockEl) {
-        const bundles = (AppState.campaigns && AppState.campaigns.bundles ? AppState.campaigns.bundles : []).filter(b => b.is_active !== false);
-        const dockIds = Array.isArray(lt.dock_bundle_ids) && lt.dock_bundle_ids.length ? lt.dock_bundle_ids : bundles.map(bundle => bundle.campaign_id);
-        const chosenBundles = dockIds
-          .map(id => bundles.find(b => b.campaign_id === id))
-          .filter(Boolean)
-          .slice(0, 2);
-        const tilesHtml = chosenBundles.map(b => {
-          const bTitle = isEn && b.title_en ? b.title_en : b.banner_title;
-          const bundleImage = resolveDriveImageUrl(b.image_url || '') || 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=400&q=80';
-          return `
-            <button type="button" onclick="openBundleFromLinktreeDock('${escapeHtml(b.campaign_id)}')" title="${escapeHtml(bTitle)}"
-              class="group relative aspect-square rounded-lg overflow-hidden border border-[#E5E5E5] bg-[#F5F5F5] hover:border-[#1C1C1C] transition-all">
-              <img src="${bundleImage}" alt="${escapeHtml(bTitle)}" onerror="this.onerror=null;this.src='https://croosfaithdevotion.com/logo.webp'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-              <span class="absolute bottom-0 inset-x-0 bg-[#1C1C1C]/85 text-white text-[9px] font-mono font-bold uppercase px-1 py-0.5 truncate">${escapeHtml(b.campaign_id)}</span>
-            </button>
-          `;
-        }).join('');
-        const homeTileHtml = `
-          <button type="button" onclick="goToStorefrontHome('all')" aria-label="${isEn ? 'Home' : 'Beranda'}"
-            class="aspect-square rounded-lg border-2 border-[#1C1C1C] bg-[#1C1C1C] hover:bg-[#404040] text-white flex flex-col items-center justify-center gap-1 transition-colors">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955a1.125 1.125 0 011.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/>
-            </svg>
-            <span class="font-display text-[9px] font-bold uppercase tracking-wider">${t('linktree_dock_home')}</span>
-          </button>
-        `;
-        const productsTileHtml = `
-          <button type="button" onclick="goToStorefrontHome('all');setTimeout(()=>document.getElementById('katalog-section')?.scrollIntoView({behavior:'smooth',block:'start'}),120)" aria-label="${isEn ? 'Products' : 'Produk'}"
-            class="aspect-square rounded-lg border border-[#E5E5E5] bg-white hover:bg-[#F5F5F5] text-[#1C1C1C] flex flex-col items-center justify-center gap-1 transition-colors">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-            <span class="font-display text-[9px] font-bold uppercase tracking-wider">${isEn ? 'Products' : 'Produk'}</span>
-          </button>`;
-        dockEl.innerHTML = tilesHtml + homeTileHtml + productsTileHtml;
       }
     }
 
@@ -6629,13 +6558,6 @@
         setTimeout(() => document.getElementById('katalog-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
       } else {
         goToStorefrontHome('all');
-      }
-    }
-
-    function openBundleFromLinktreeDock(bundleId) {
-      goToStorefrontHome('bundles');
-      if (bundleId) {
-        AppState.entryChannel = 'linktree';
       }
     }
 
@@ -15294,8 +15216,6 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
           setV('cfg-lt-youtube', ltObj.youtube_url || '');
           setV('cfg-lt-bio-id', ltObj.bio || '');
           setV('cfg-lt-bio-en', ltObj.bio_en || '');
-          setV('cfg-lt-dock-id', ltObj.dock_title || 'Kurasi Bundle');
-          setV('cfg-lt-dock-en', ltObj.dock_title_en || 'Curated Bundles');
           setV('cfg-lt-avatar', ltObj.profile_image_url || 'https://croosfaithdevotion.com/logo.webp');
           renderAdminLinktreeEditor();
 
@@ -15410,9 +15330,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         title: getV('cfg-lt-title') || 'croosfaithdevotion',
         youtube_url: getV('cfg-lt-youtube'),
         bio: getV('cfg-lt-bio-id'),
-        bio_en: getV('cfg-lt-bio-en'),
-        dock_title: getV('cfg-lt-dock-id'),
-        dock_title_en: getV('cfg-lt-dock-en')
+        bio_en: getV('cfg-lt-bio-en')
       });
 
       const payload = {
@@ -15849,7 +15767,6 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
     window.goToStorefrontHome = goToStorefrontHome;
     window.openLinktreeView = openLinktreeView;
     window.handleLinktreeButtonNav = handleLinktreeButtonNav;
-    window.openBundleFromLinktreeDock = openBundleFromLinktreeDock;
     window.openHomeWhatsAppCS = openHomeWhatsAppCS;
     window.openProductWhatsAppCS = openProductWhatsAppCS;
     window.openCollabEventModal = openCollabEventModal;
