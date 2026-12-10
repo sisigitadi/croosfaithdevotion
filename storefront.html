@@ -599,6 +599,12 @@
 <body
   class="min-h-full flex flex-col bg-[#FFFFFF] text-[#1C1C1C] antialiased selection:bg-[#1C1C1C] selection:text-[#FFFFFF]">
 
+  <div role="status" aria-live="polite" class="w-full bg-[#1C1C1C] text-[#FFFFFF] px-4 py-2.5 text-center text-xs leading-relaxed">
+    <strong class="font-display uppercase tracking-wider">Pre-production</strong>
+    <span class="mx-1.5" aria-hidden="true">|</span>
+    <span data-i18n="preproduction_banner_note">Etalase terbuka untuk uji klien. Checkout belum mencatat pesanan.</span>
+  </div>
+
   <!-- NOTIFIKASI TOAST MINIMALIS -->
   <div id="toast-container"
     class="fixed top-5 right-5 z-[70] flex flex-col space-y-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
@@ -2884,8 +2890,9 @@
 
           <button type="button" id="cart-checkout-btn" onclick="executeCheckout()"
             class="w-full bg-[#5E5D5D] hover:bg-[#404040] text-[#FFFFFF] py-3.5 min-h-[44px] font-display text-xs font-bold uppercase tracking-widest rounded-xl transition-colors flex items-center justify-center space-x-2 shadow-sm">
-            <span data-i18n="cart_checkout_btn">Pesan via WhatsApp Resmi</span>
+            <span data-i18n="cart_checkout_btn">Uji Checkout (Pesanan Tidak Dicatat)</span>
           </button>
+          <p data-i18n="preproduction_checkout_note" class="mt-2 text-center text-xs leading-relaxed text-[#525252]">Checkout dapat diuji, tetapi backend tidak menyimpan pesanan selama pre-production.</p>
         </div>
 
       </div>
@@ -6128,7 +6135,9 @@
         "cart_customer_wa": "Nomor WhatsApp (Contoh: 08123456789)",
         "cart_customer_address": "Alamat Pengiriman Lengkap (Jalan, No, RT/RW, Kota, Kode Pos)",
         "cart_customer_notes": "Catatan Khusus untuk Kurir (Opsional)",
-        "cart_checkout_btn": "Pesan via WhatsApp Resmi",
+        "cart_checkout_btn": "Uji Checkout (Pesanan Tidak Dicatat)",
+        "preproduction_banner_note": "Etalase terbuka untuk uji klien. Checkout belum mencatat pesanan.",
+        "preproduction_checkout_note": "Checkout dapat diuji, tetapi backend tidak menyimpan pesanan selama pre-production.",
         "cart_checkout_dual_notice": "Transaksi luar negeri diproses dengan kurs terkini dan konfirmasi admin WhatsApp.",
         "tracker_title": "Lacak Status Pesanan",
         "tracker_subtitle": "Masukkan nomor invoice pesanan Anda untuk memeriksa progres dan mengunggah bukti pembayaran.",
@@ -6502,7 +6511,9 @@
         "cart_customer_wa": "WhatsApp Number (e.g. +628123456789)",
         "cart_customer_address": "Complete Shipping Address (Street, Unit, City, Postal Code, Country)",
         "cart_customer_notes": "Special Courier Instructions (Optional)",
-        "cart_checkout_btn": "Checkout via Official WhatsApp",
+        "cart_checkout_btn": "Test Checkout (Order Not Recorded)",
+        "preproduction_banner_note": "The storefront is open for client testing. Checkout does not record orders.",
+        "preproduction_checkout_note": "You can test checkout, but the backend will not save an order during pre-production.",
         "cart_checkout_dual_notice": "International payments are calculated at live exchange rates and confirmed with atelier concierge.",
         "tracker_title": "Track Your Order",
         "tracker_subtitle": "Enter your invoice number and registered WhatsApp number to view real-time fulfillment status.",

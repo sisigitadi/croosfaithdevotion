@@ -2,9 +2,9 @@
 
 ## Status proyek
 
-**Tahap: Pre-production.** Domain GitHub Pages tidak melayani katalog atau transaksi. `index.html` adalah halaman status yang mengarah ke runtime Google Apps Script. Backend transaksi tetap menggunakan `google.script.run` dan Google Sheets, tanpa fallback `MockDB`.
+**Tahap: Pre-production, storefront terbuka untuk uji klien.** Domain mengarahkan pengunjung ke etalase publik di Google Apps Script. Klien dapat meninjau katalog, keranjang, dan validasi checkout. Backend tetap menolak pencatatan order selama test mode aktif, tanpa fallback `MockDB`.
 
-Revisi pre-production sudah dipublikasikan ke GitHub Pages dan deployment Web App Apps Script. Commit GitHub: `10bb0d78`. Deployment Web App: versi 3 pada URL yang sama. Google Sheets tidak ditulis atau dibersihkan.
+Storefront pre-production terbuka untuk klien melalui domain dan Web App Apps Script versi 4. Checkout tetap terkunci. Google Sheets tidak ditulis atau dibersihkan.
 
 - **Domain:** [croosfaithdevotion.com](https://croosfaithdevotion.com/)
 - **Repository:** [sisigitadi/croosfaithdevotion](https://github.com/sisigitadi/croosfaithdevotion)
@@ -14,20 +14,20 @@ Revisi pre-production sudah dipublikasikan ke GitHub Pages dan deployment Web Ap
 
 ## Runtime dan database
 
-- `index.html` serves the static pre-production status page on GitHub Pages.
-- `storefront.html` is the Apps Script HTML Service interface and is deployed with `code.gs`.
+- `index.html` forwards visitors to `?view=home` on the public Apps Script runtime and removes stale service workers.
+- `storefront.html` is the public Apps Script HTML Service storefront. The admin login is still separately protected by RBAC.
 - `code.gs` is the server API. `setup.gs` creates or appends schema headers and inserts only neutral settings for new keys.
 - The setup process does not seed example products, customers, orders, returns, campaigns, coupons, or telemetry events.
-- `PREPRODUCTION_MODE` defaults to `TRUE`. `createOrder` rejects new orders while this flag is enabled.
+- The storefront shows a pre-production test notice. `CROOSFAITH_CLIENT_TEST_MODE` locks `createOrder` even if an old Settings row contains a different value.
 - Existing spreadsheet rows are preserved. The source does not delete old rows, so copied sample rows may still be present and need owner review before a public launch.
 
 ## Deployment checklist
 
 1. Review old rows in the connected spreadsheet and identify which catalog/configuration records are approved business data. Do not use demo orders or events as operational analytics.
 2. Set real WhatsApp contacts, shipping rules, product catalog, staff accounts, payment workflow, and policies before accepting orders.
-3. The status page is published at the domain. Confirm the domain still shows the status page and no cached old PWA storefront.
-4. The bound Apps Script project is synced and Web App deployment version 3 is active. Verify public status and internal `?admin=1` separately.
-5. Keep `PREPRODUCTION_MODE=TRUE` through UAT. Turn it off only after owner approval and verification of configuration, roles, shipping, payment proof storage, and order persistence.
+3. The domain forwards visitors to the public storefront. Confirm the client test notice is visible and no cached old PWA storefront appears.
+4. The bound Apps Script project serves the public storefront. Verify the normal `?view=home` route and protected `?admin=1` route separately.
+5. Keep `CROOSFAITH_CLIENT_TEST_MODE` enabled through UAT. Only unlock order creation after owner approval and verification of configuration, roles, shipping, payment proof storage, and order persistence.
 6. Verify the public page and Apps Script runtime separately. Do not treat a successful static page response as evidence that Sheets transactions work.
 
 ## Project specification

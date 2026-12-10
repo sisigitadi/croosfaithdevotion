@@ -11,10 +11,10 @@
 
 Instruksi ini mengesampingkan bagian blueprint v3.2 di bawah apabila bertentangan dengan status proyek saat ini.
 
-- Stage resmi adalah **Pre-production**, bukan demo. `index.html` hanya halaman status GitHub Pages; `storefront.html` hanya dijalankan melalui Apps Script HTML Service.
+- Stage resmi adalah **Pre-production**, bukan demo. `index.html` meneruskan pengunjung domain ke storefront publik `storefront.html` melalui Apps Script HTML Service. Klien dapat menguji katalog dan keranjang tanpa login admin.
 - Dilarang membawa `MockDB`, mock API, transaksi contoh, fallback simulasi, maupun angka analitik rekaan ke build mana pun.
 - `setup.gs` dan salinan initializer di `code.gs` tidak boleh menambah produk, varian, kampanye, kupon, pelanggan, order, retur, atau event contoh. Setup hanya membuat skema dan konfigurasi netral serta mempertahankan row lama.
-- `PREPRODUCTION_MODE` harus `TRUE` sampai UAT dan persetujuan pemilik selesai. Backend menolak pembuatan order pada mode ini.
+- `CROOSFAITH_CLIENT_TEST_MODE` harus tetap `true` selama pengujian klien. Backend menolak pencatatan order meskipun baris `PREPRODUCTION_MODE` lama di Sheets bernilai berbeda.
 - Data lama pada spreadsheet hasil copy belum tentu data Croosfaithdevotion. Jangan menghapus/mengubahnya tanpa audit dan persetujuan pemilik.
 - Revisi source lokal tidak otomatis mengubah GitHub Pages maupun deployment Web App. Catat keduanya sebagai belum diterbitkan sampai deploy terverifikasi.
 
@@ -36,7 +36,7 @@ d:\Projects\Website E-commerce\
  ├── sw.js                          # Worker penghenti dan pembersih cache PWA lama
  ├── robots.txt                     # Kebijakan perayapan bot mesin pencari & AI search crawlers + deklarasi sitemap
  ├── llms.txt                       # Ringkasan terstruktur Markdown standar llmstxt.org untuk AI Search / GEO
- ├── sitemap.xml                    # Sitemap halaman status pre-production
+ ├── sitemap.xml                    # Indeks halaman pre-production
  ├── setup.gs                       # Migrasi skema database 10 sheet dan pengaturan netral idempoten
  ├── code.gs                        # Server-side API endpoints, pemetaan indeks kolom, server OG injection & LockService mutex
  ├── index.html                     # Halaman status pre-production GitHub Pages

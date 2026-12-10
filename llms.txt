@@ -1,10 +1,10 @@
 # croosfaithdevotion
 
-> croosfaithdevotion is in pre-production. The custom domain currently provides a status page and does not accept orders. No public catalog, prices, shipping promises, customer support details, or operational policies are confirmed for publication.
+> croosfaithdevotion is in pre-production client testing. The public storefront is open for catalog, cart, and checkout validation. Order submission is locked and does not write to Google Sheets.
 
 ## Pre-production application
 
-- [Status page](https://croosfaithdevotion.com/): Deployment status and access to the connected Google Apps Script pre-production runtime.
-- [Google Apps Script runtime](https://script.google.com/macros/s/AKfycbxXmX6kufouOelu5TMIRqCwFKA3Bfrq0YccngKBoCixLVUDZSNkXBU7PQiWEE0PQ94C/exec): Pre-production application connected to the project's Google Sheets database.
+- [Client test storefront](https://croosfaithdevotion.com/): Public pre-production storefront for reviewing the current catalog and cart.
+- [Google Apps Script runtime](https://script.google.com/macros/s/AKfycbxXmX6kufouOelu5TMIRqCwFKA3Bfrq0YccngKBoCixLVUDZSNkXBU7PQiWEE0PQ94C/exec?view=home): Pre-production application connected to the project's Google Sheets database.
 
-The Google Apps Script link is for controlled pre-production use. The public storefront and checkout are not launched.
+Checkout validation is available, but order creation is deliberately locked during client testing.

@@ -26,6 +26,9 @@
 // 1. COLUMN INDEX CONSTANTS (Zero-Based Mapping for 10 Sheets v2.0)
 // ================================================================================
 
+// Public client preview remains order-locked until a reviewed production release.
+var CROOSFAITH_CLIENT_TEST_MODE = true;
+
 var COL_PRODUCTS = {
   ID: 0,
   NAME: 1,
@@ -253,10 +256,10 @@ function resolveDynamicOgMetadata_(params) {
 
   var brandName = settings['BRAND_NAME'] || 'croosfaithdevotion';
   var baseUrl = (settings['STORE_BASE_URL'] || 'https://croosfaithdevotion.com').replace(/\/+$/, '');
-  if (String(settings['PREPRODUCTION_MODE'] || 'TRUE').toUpperCase() !== 'FALSE') {
+  if (CROOSFAITH_CLIENT_TEST_MODE || String(settings['PREPRODUCTION_MODE'] || 'TRUE').toUpperCase() !== 'FALSE') {
     return {
       title: brandName + ' | Pre-production',
-      description: 'Aplikasi croosfaithdevotion sedang dalam tahap pre-production dan belum menerima pesanan.',
+      description: 'Storefront croosfaithdevotion terbuka untuk uji klien. Checkout belum mencatat pesanan.',
       image: baseUrl + '/logo.webp',
       url: baseUrl + '/',
       type: 'website'
@@ -417,25 +420,6 @@ function injectOgMetaTagsIntoHtml_(htmlStr, ogMeta) {
 function doGet(e) {
   var params = (e && e.parameter) ? e.parameter : {};
   var ogMeta = resolveDynamicOgMetadata_(params);
-  var runtimeSettings = {};
-  try { runtimeSettings = loadSettingsDictionary_(); } catch (settingsError) {}
-  var preproductionMode = String(runtimeSettings['PREPRODUCTION_MODE'] || 'TRUE').toUpperCase() !== 'FALSE';
-  if (preproductionMode && String(params.admin || '') !== '1') {
-    var statusHtml = '<!doctype html><html lang="id"><head><meta charset="utf-8">' +
-      '<meta name="viewport" content="width=device-width, initial-scale=1">' +
-      '<meta name="robots" content="noindex,nofollow"><title>' + escapeHtmlAttr_(ogMeta.title) + '</title>' +
-      '<meta name="description" content="' + escapeHtmlAttr_(ogMeta.description) + '">' +
-      '<meta property="og:image" content="' + escapeHtmlAttr_(ogMeta.image) + '">' +
-      '<style>body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:#111214;color:#f5f5f5;font:16px/1.6 Arial,sans-serif}.card{width:min(100%,520px);padding:40px 28px;text-align:center;border:1px solid #393a3e;border-radius:16px;background:#1b1c20}.logo{width:96px;height:96px;border-radius:50%;object-fit:cover}.status{margin:24px 0 8px;color:#e9d89b;font-size:12px;font-weight:bold;letter-spacing:.12em;text-transform:uppercase}p{color:#c2c3c8}a{display:inline-block;margin-top:14px;padding:12px 20px;border-radius:8px;background:#f5f5f5;color:#171719;font-weight:bold;text-decoration:none}:focus-visible{outline:2px solid #fff;outline-offset:3px}</style>' +
-      '</head><body><main class="card"><img class="logo" src="' + escapeHtmlAttr_(ogMeta.image) + '" alt="Logo croosfaithdevotion">' +
-      '<div class="status">Pre-production</div><h1>croosfaithdevotion</h1>' +
-      '<p>Aplikasi publik sedang disiapkan dan belum menerima pesanan. Akses operasional memerlukan akun admin.</p>' +
-      '<a href="?admin=1">Masuk konsol admin</a></main></body></html>';
-    return HtmlService.createHtmlOutput(statusHtml)
-      .setTitle(ogMeta.title)
-      .addMetaTag('viewport', 'width=device-width, initial-scale=1.0')
-      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
-  }
   var htmlOutput;
   try {
     var template = HtmlService.createTemplateFromFile('storefront');
@@ -1518,8 +1502,8 @@ function createOrder(payload) {
     }
 
     var settings = loadSettingsDictionary_();
-    if (String(settings['PREPRODUCTION_MODE'] || 'TRUE').toUpperCase() !== 'FALSE') {
-      return { success: false, message: 'Checkout dinonaktifkan selama tahap pre-production.' };
+    if (CROOSFAITH_CLIENT_TEST_MODE || String(settings['PREPRODUCTION_MODE'] || 'TRUE').toUpperCase() !== 'FALSE') {
+      return { success: false, message: 'Checkout masih terkunci selama uji klien pre-production. Pesanan tidak dicatat.' };
     }
 
     // Load authoritative product prices, categories, and weights

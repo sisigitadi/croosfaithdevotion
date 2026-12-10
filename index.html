@@ -5,67 +5,72 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111214">
   <meta name="robots" content="noindex, nofollow">
-  <title>croosfaithdevotion | Pre-production</title>
-  <meta name="description" content="croosfaithdevotion sedang menyiapkan storefront pre-production yang tersambung ke sistem data resmi.">
+  <title>croosfaithdevotion | Uji Storefront Pre-production</title>
+  <meta name="description" content="Storefront croosfaithdevotion dibuka untuk uji klien. Checkout belum menyimpan pesanan.">
   <link rel="canonical" href="https://croosfaithdevotion.com/">
   <link rel="icon" type="image/webp" href="https://croosfaithdevotion.com/logo.webp">
   <link rel="apple-touch-icon" href="https://croosfaithdevotion.com/logo.webp">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://croosfaithdevotion.com/">
-  <meta property="og:title" content="croosfaithdevotion | Pre-production">
-  <meta property="og:description" content="Storefront sedang disiapkan dan diverifikasi sebelum pembukaan transaksi.">
+  <meta property="og:title" content="croosfaithdevotion | Uji Storefront Pre-production">
+  <meta property="og:description" content="Storefront dibuka untuk uji klien. Checkout belum menyimpan pesanan.">
   <meta property="og:image" content="https://croosfaithdevotion.com/logo.webp">
   <meta property="og:image:alt" content="Logo croosfaithdevotion">
   <meta property="og:site_name" content="croosfaithdevotion">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="croosfaithdevotion | Pre-production">
-  <meta name="twitter:description" content="Storefront sedang disiapkan dan diverifikasi sebelum pembukaan transaksi.">
+  <meta name="twitter:title" content="croosfaithdevotion | Uji Storefront Pre-production">
+  <meta name="twitter:description" content="Storefront dibuka untuk uji klien. Checkout belum menyimpan pesanan.">
   <meta name="twitter:image" content="https://croosfaithdevotion.com/logo.webp">
   <style>
     :root { color-scheme: dark; font-family: "Plus Jakarta Sans", Arial, sans-serif; background: #111214; color: #f5f5f5; }
     * { box-sizing: border-box; }
-    body { min-height: 100svh; margin: 0; display: grid; place-items: center; padding: 24px; background: radial-gradient(ellipse at 50% 28%, #202124 0, #111214 52%, #0a0a0c 100%); }
-    main { width: min(100%, 560px); text-align: center; padding: clamp(28px, 7vw, 52px); border: 1px solid #35363a; border-radius: 18px; background: rgba(22, 23, 26, .94); box-shadow: 0 24px 80px rgba(0, 0, 0, .34); }
-    .logo { display: block; width: 104px; height: 104px; margin: 0 auto 24px; border-radius: 50%; object-fit: cover; }
-    .status { display: inline-flex; align-items: center; gap: 8px; padding: 7px 11px; border: 1px solid #655b33; border-radius: 999px; color: #e9d89b; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
-    .status::before { width: 7px; height: 7px; border-radius: 50%; background: #e9bd52; content: ""; }
-    h1 { margin: 20px 0 12px; font-size: clamp(25px, 6vw, 34px); line-height: 1.2; letter-spacing: -.035em; }
-    p { margin: 0 auto; max-width: 420px; color: #b9bac0; font-size: 15px; line-height: 1.7; }
-    .actions { display: grid; gap: 12px; margin-top: 28px; }
-    a { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; padding: 12px 18px; border: 1px solid #73757c; border-radius: 10px; color: #f5f5f5; font-size: 14px; font-weight: 700; text-decoration: none; transition: background-color .18s ease, border-color .18s ease; }
-    a.primary { border-color: #f1f1f1; background: #f1f1f1; color: #171719; }
-    a:hover { border-color: #f1f1f1; background: #292a2e; }
-    a.primary:hover { background: #d9d9db; }
+    body { min-height: 100svh; margin: 0; display: grid; place-items: center; padding: 24px; background: #111214; }
+    main { width: min(100%, 560px); text-align: center; padding: clamp(28px, 7vw, 52px); border: 1px solid #35363a; border-radius: 12px; background: #1c1c1c; }
+    .logo { display: block; width: 96px; height: 96px; margin: 0 auto 22px; border-radius: 50%; object-fit: cover; }
+    .status { color: #e9d89b; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    h1 { margin: 12px 0; font-size: clamp(23px, 5vw, 31px); line-height: 1.2; }
+    p { margin: 0 auto; max-width: 440px; color: #dedee1; font-size: 15px; line-height: 1.65; }
+    a { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; margin-top: 24px; padding: 12px 20px; border: 1px solid #f5f5f5; border-radius: 10px; background: #f5f5f5; color: #171719; font-size: 14px; font-weight: 700; text-decoration: none; }
+    a:hover { background: #d9d9db; }
     a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-    .note { margin-top: 22px; color: #85868d; font-size: 12px; }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
   </style>
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', function () {
-        navigator.serviceWorker.getRegistrations().then(function (registrations) {
-          return Promise.all(registrations.map(function (registration) { return registration.unregister(); }));
-        });
-        if ('caches' in window) {
-          caches.keys().then(function (keys) {
-            return Promise.all(keys.filter(function (key) { return key.indexOf('croosfaithdevotion-admin-') === 0; }).map(function (key) { return caches.delete(key); }));
-          });
-        }
-      });
-    }
-  </script>
 </head>
 <body>
   <main>
-    <img class="logo" src="https://croosfaithdevotion.com/logo.webp" width="104" height="104" alt="Emblem croosfaithdevotion">
-    <div class="status">Pre-production</div>
-    <h1>Storefront sedang disiapkan</h1>
-    <p>Domain ini belum menerima pesanan. Aplikasi pre-production memakai backend Google Apps Script yang tersambung ke Google Sheets.</p>
-    <div class="actions">
-      <a class="primary" href="https://script.google.com/macros/s/AKfycbxXmX6kufouOelu5TMIRqCwFKA3Bfrq0YccngKBoCixLVUDZSNkXBU7PQiWEE0PQ94C/exec">Buka status runtime</a>
-      <a href="https://script.google.com/macros/s/AKfycbxXmX6kufouOelu5TMIRqCwFKA3Bfrq0YccngKBoCixLVUDZSNkXBU7PQiWEE0PQ94C/exec?admin=1">Masuk konsol admin</a>
-    </div>
-    <p class="note">Tautan aplikasi membuka Google Apps Script. Domain akan diaktifkan untuk transaksi setelah integrasi dan verifikasi selesai.</p>
+    <img class="logo" src="https://croosfaithdevotion.com/logo.webp" width="96" height="96" alt="Logo croosfaithdevotion">
+    <div class="status">Pre-production : uji klien</div>
+    <h1>Storefront terbuka untuk diuji</h1>
+    <p>Katalog dan keranjang menggunakan backend project. Checkout dapat dicoba, tetapi pesanan tidak disimpan selama tahap ini.</p>
+    <a id="open-storefront" href="https://script.google.com/macros/s/AKfycbxXmX6kufouOelu5TMIRqCwFKA3Bfrq0YccngKBoCixLVUDZSNkXBU7PQiWEE0PQ94C/exec?view=home">Buka etalase croosfaithdevotion</a>
   </main>
+  <script>
+    (async function () {
+      var endpoint = 'https://script.google.com/macros/s/AKfycbxXmX6kufouOelu5TMIRqCwFKA3Bfrq0YccngKBoCixLVUDZSNkXBU7PQiWEE0PQ94C/exec';
+      var source = new URL(window.location.href);
+      var target = new URL(endpoint);
+      var routeKeys = ['view', 'product', 'bundle', 'event', 'admin'];
+      var optionKeys = ['lang', 'cur', 'utm_source', 'utm_medium', 'utm_campaign'];
+      routeKeys.concat(optionKeys).forEach(function (key) {
+        source.searchParams.getAll(key).forEach(function (value) { target.searchParams.append(key, value); });
+      });
+      if (!routeKeys.some(function (key) { return source.searchParams.has(key); })) {
+        target.searchParams.set('view', 'home');
+      }
+      target.hash = source.hash;
+      document.getElementById('open-storefront').href = target.href;
+      try {
+        if ('serviceWorker' in navigator) {
+          var registrations = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(registrations.map(function (registration) { return registration.unregister(); }));
+        }
+        if ('caches' in window) {
+          var cacheKeys = await caches.keys();
+          await Promise.all(cacheKeys.filter(function (key) { return key.indexOf('croosfaithdevotion-admin-') === 0; }).map(function (key) { return caches.delete(key); }));
+        }
+      } catch (error) {}
+      window.location.replace(target.href);
+    })();
+  </script>
 </body>
 </html>
