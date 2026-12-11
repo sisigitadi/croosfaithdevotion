@@ -13,9 +13,9 @@ Ketentuan di bawah ini mengesampingkan rincian fitur lama yang masih tersisa dal
 
 ### Otorisasi staf aktif
 
-- Login Store Manager dan Customer Service harus mencocokkan nama yang dinormalisasi dan PIN pada satu akun aktif di `STAFF_ACCOUNTS_JSON`. Nama atau PIN yang tidak cocok, PIN duplikat, atau akun ambigu harus ditolak dengan pesan generik.
-- PIN Super Admin harus ditolak bila nama operator cocok dengan akun staf mana pun (termasuk akun nonaktif), agar staf tidak masuk sebagai Super Admin menggunakan identitas stafnya. Identitas operator Super Admin harus berbeda dari seluruh nama staf.
-- Sesi staf berlaku paling lama 30 menit tanpa aktivitas dan langsung tidak berlaku saat nama, PIN, peran, status aktif, atau ID akun berubah.
+- Semua login harus mencocokkan pasangan nama ternormalisasi dan PIN dari satu kredensial terdaftar. Super Admin memakai `SUPER_ADMIN_NAME` + `PIN_SUPER_ADMIN`; Store Manager dan Customer Service memakai akun aktif di `STAFF_ACCOUNTS_JSON`. Nama tidak terdaftar, pasangan salah, PIN duplikat, atau nama ambigu harus ditolak dengan pesan generik.
+- Nama Super Admin wajib tersedia, unik, dan berbeda dari seluruh nama staf, termasuk akun nonaktif. Nama akun staf juga harus unik setelah normalisasi. Nama Super Admin tidak boleh dikirim ke konfigurasi publik.
+- Sesi staf dan Super Admin berlaku paling lama 30 menit tanpa aktivitas dan langsung tidak berlaku saat nama, PIN, peran, status aktif, atau ID akun berubah.
 - Store Manager hanya memiliki ringkasan operasional, katalog untuk membaca produk dan mengubah stok SKU, pesanan berstatus `Diproses`/`Dikirim` untuk mengelola pengiriman, serta penanganan retur. Peran ini tidak dapat melihat bukti pembayaran/nominal pesanan, mengubah status pembayaran, membatalkan pesanan, mengubah ongkir, mengelola katalog, promo, konten, analitik/atribusi, pelanggan, pengaturan, audit, atau ekspor.
 - Pembatasan peran wajib diterapkan pada setiap endpoint server, bukan hanya dengan menyembunyikan tab atau tombol di browser.
 
@@ -275,6 +275,7 @@ Lembar kerja `Settings` pada v3.2 memuat kunci konfigurasi komprehensif (termasu
 | `BITESHIP_ORIGIN_POSTAL_CODE` | `12190` | Kode pos gudang asal Biteship |
 | `BITESHIP_COURIERS` | `jne,jnt,sicepat,paxel,anteraja,pos,dhl,tlx,rayspeed` | Kurir Biteship |
 | `PIN_SUPER_ADMIN` | kosong, wajib diatur sebelum login pertama | PIN otorisasi Super Admin (RAHASIA) |
+| `SUPER_ADMIN_NAME` | kosong, wajib diatur sebelum login pertama | Nama login kanonis Super Admin; wajib cocok dengan `PIN_SUPER_ADMIN` |
 | `DRIVE_FOLDER_NAME` | `CROOSFAITHDEVOTION_PAYMENTS` | Nama folder Google Drive bukti bayar (RAHASIA) |
 | `DRIVE_PRODUCTS_FOLDER_NAME` | `CROOSFAITHDEVOTION_PRODUCTS` | Nama folder Google Drive foto produk & varian warna (RAHASIA) |
 | `HERO_SLIDES_JSON` | `[{"id":"SLIDE-01",...},...]` | Array JSON multi-slide Hero Campaign Carousel (PUBLIK) |
@@ -305,7 +306,7 @@ Lembar kerja `Settings` pada v3.2 memuat kunci konfigurasi komprehensif (termasu
 
 #### Aturan Keamanan Mutlak `getPublicConfig()`
 Fungsi endpoint publik `getPublicConfig()` yang dipanggil oleh antarmuka browser (`index.html`) **WAJIB MENYARING DAN MENIADAKAN** kunci PIN otorisasi, akun staff rahasia, kunci rahasia API eksternal, dan nama folder Google Drive internal:
-- **DILARANG KERAS**: Membocorkan `PIN_SUPER_ADMIN`, `PIN_STORE_MANAGER`, `PIN_CUSTOMER_SERVICE`, `STAFF_ACCOUNTS_JSON`, `RAJAONGKIR_API_KEY`, `BITESHIP_API_KEY`, `DRIVE_FOLDER_NAME`, atau `DRIVE_PRODUCTS_FOLDER_NAME` ke respon publik.
+- **DILARANG KERAS**: Membocorkan `PIN_SUPER_ADMIN`, `SUPER_ADMIN_NAME`, `PIN_STORE_MANAGER`, `PIN_CUSTOMER_SERVICE`, `STAFF_ACCOUNTS_JSON`, `RAJAONGKIR_API_KEY`, `BITESHIP_API_KEY`, `DRIVE_FOLDER_NAME`, atau `DRIVE_PRODUCTS_FOLDER_NAME` ke respon publik.
 - **WHITELIST PUBLIK v3.2**: Wajib menyertakan `'HERO_SLIDES_JSON'`, `'ORDER_NOTICE_TEXT'`, `'ORDER_NOTICE_TEXT_EN'`, `'LINKS_PAGE_CONFIG_JSON'`, `'WA_CS_HOME_TEMPLATE'`, `'WA_CS_HOME_TEMPLATE_EN'`, `'WA_CS_PRODUCT_TEMPLATE'`, `'WA_CS_PRODUCT_TEMPLATE_EN'`, `'COLLAB_EVENTS_JSON'`, `'JASTIP_CONFIG_JSON'`, `'OG_TITLE'`, `'OG_DESCRIPTION'`, `'OG_IMAGE_URL'`, dan `'PRODUCT_OG_OVERRIDES_JSON'` dalam array `publicKeys`.
 - **KONTAK CS TERSANITASI (`CS_WHATSAPP_CONTACTS`)**: Bangun array terpisah `CS_WHATSAPP_CONTACTS: [{id, name, whatsapp_no}]` hanya dari akun Customer Service aktif yang memiliki `whatsapp_no` di `STAFF_ACCOUNTS_JSON` (tanpa pernah membocorkan PIN).
 - **ENDPOINT KUPON PUBLIK (`getPublicCoupons`)**: Hanya mengembalikan kupon dengan `is_active === true` beserta `rules_json` untuk fitur chip promo 1-klik di laci keranjang.
@@ -340,9 +341,9 @@ Fungsi endpoint publik `getPublicConfig()` yang dipanggil oleh antarmuka browser
 | 12. Panduan & Infografis (`infographics`) | Ya (`?scope=all`) | Ya (`?scope=manager` : CS+SM) | Ya (`?scope=cs` : Khusus CS) |
 
 - **Aturan Multi-Akun & Login (`verifyAdminPin` / `adminLogin`)**:
-  - Periksa `PIN_SUPER_ADMIN` terlebih dahulu (Super Admin wajib terkunci tepat 1 akun; tolak entri bertipe `Super Admin` di dalam `STAFF_ACCOUNTS_JSON`). PIN awal harus ditetapkan manual sebelum login pertama.
+  - Wajibkan pasangan `SUPER_ADMIN_NAME` + `PIN_SUPER_ADMIN` untuk Super Admin; keduanya harus unik terhadap seluruh akun staf. Tolak nama yang tidak terdaftar dan jangan sediakan jalur fallback berbasis PIN saja.
   - Periksa akun aktif di `STAFF_ACCOUNTS_JSON`; login Store Manager dan Customer Service hanya menggunakan akun staf terdaftar. Kunci legacy `PIN_STORE_MANAGER` / `PIN_CUSTOMER_SERVICE` diabaikan dan dikosongkan saat pengaturan disimpan.
-  - Validasi keunikan PIN di `updateSettings()` agar tidak ada PIN ganda antara Super Admin dan seluruh akun staff.
+  - Validasi keunikan PIN dan nama ternormalisasi di `updateSettings()` agar tidak ada pasangan ambigu antara Super Admin dan akun staf.
   - Gunakan nama staff terdaftar secara bersih di `actorDisplay` dan `AuditLogs`, serta aktifkan auto-lock inaktivitas 30 menit.
   - Penegakan `verifyRoleAuthorization` wajib diterapkan pada `getOrders`, `getCustomers` (Super Admin & CS saja), `getReturns`, `getAuditLogs` (Super Admin saja), `exportOrdersCSV` (Super Admin saja, menyertakan kolom Provinsi & Alamat), `updateSettings` (Super Admin saja), `exportDashboardToGoogleSheet` (Super Admin saja), dan `updateStorefrontContent` (strip/tolak `LINKS_PAGE_CONFIG_JSON` & `STAFF_ACCOUNTS_JSON` bila `baseRole !== 'Super Admin'`).
   - `uploadPaymentProof(invoiceNo, base64Data, mimeType, fileName, whatsappNo)` wajib memverifikasi `whatsappNo` cocok dengan baris `Orders` sebelum menimpa bukti bayar.

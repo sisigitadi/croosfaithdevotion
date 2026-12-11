@@ -3039,7 +3039,7 @@
           <div>
             <h3 class="font-display uppercase tracking-tight text-lg font-bold text-[#1C1C1C]">Otorisasi Tim Croosfaith Devotion
             </h3>
-            <p class="text-xs text-[#525252]">Masukkan nama operator dan PIN otorisasi akun Anda.</p>
+            <p class="text-xs text-[#525252]">Masukkan nama dan PIN yang terdaftar pada akun Anda.</p>
           </div>
           <button onclick="closeAdminLoginModal()"
             class="text-[#525252] hover:text-[#1C1C1C] p-2 min-h-[44px] min-w-[44px] flex items-center justify-center">
@@ -3052,9 +3052,9 @@
         <form id="admin-login-form" onsubmit="adminLoginAction(event)" class="space-y-4">
           <div>
             <label class="block text-xs font-semibold text-[#1C1C1C] mb-1">Nama Petugas / Operator</label>
-            <input type="text" id="admin-operator-name" placeholder="Contoh: Budi Santoso"
+            <input type="text" id="admin-operator-name" placeholder="Contoh: Budi Santoso" required maxlength="80" autocomplete="username"
               class="w-full py-2.5 px-3 bg-[#F5F5F5] border border-[#E5E5E5] focus:border-[#1C1C1C] text-xs text-[#1C1C1C] min-h-[44px]">
-            <p class="mt-1 text-[10px] text-[#525252]">Untuk akun staf, nama harus sama dengan yang didaftarkan Super Admin.</p>
+            <p class="mt-1 text-[10px] text-[#525252]">Nama harus cocok dengan PIN akun Super Admin atau staf yang terdaftar.</p>
           </div>
           <div>
             <label for="admin-pin-input" class="block text-xs font-semibold text-[#1C1C1C] mb-1">PIN Otorisasi</label>
@@ -3697,6 +3697,13 @@
                 <div>
                   <label class="block font-semibold text-[#525252] mb-1">Nomor WhatsApp Utama Toko (62...)</label>
                   <input type="text" id="cfg-wa-number" class="w-full p-2 bg-white border border-[#E5E5E5] font-mono">
+                </div>
+                <div>
+                  <label class="block font-semibold text-[#525252] mb-1">Nama Login Super Admin</label>
+                  <input type="text" id="cfg-super-admin-name" maxlength="80" autocomplete="off" required
+                    placeholder="Nama yang digunakan bersama PIN Super Admin"
+                    class="w-full p-2 bg-white border border-[#E5E5E5]">
+                  <p class="mt-1 text-[10px] text-[#525252]">Nama ini harus berbeda dari semua nama akun staf. Perubahan akan mengakhiri sesi Super Admin.</p>
                 </div>
                 <div>
                   <label class="block font-semibold text-[#525252] mb-1">PIN Super Admin (Terkunci 1 Akun Utama)</label>
@@ -15385,6 +15392,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       setV('cfg-brand-name', s.BRAND_NAME || 'Croosfaith Devotion');
           setV('cfg-wa-number', s.WA_NUMBER || '');
           setV('cfg-store-base-url', s.STORE_BASE_URL || 'https://croosfaithdevotion.com/');
+          setV('cfg-super-admin-name', s.SUPER_ADMIN_NAME || '');
           setV('cfg-pin-super', '');
           setV('cfg-drive-folder', s.DRIVE_FOLDER_NAME || 'CROOSFAITHDEVOTION_PAYMENTS');
           setV('cfg-drive-products-folder', s.DRIVE_PRODUCTS_FOLDER_NAME || 'CROOSFAITHDEVOTION_PRODUCTS');
@@ -15470,17 +15478,30 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       const isChk = (id) => Boolean(document.getElementById(id)?.checked);
 
       const superPin = getV('cfg-pin-super');
+      const superAdminName = getV('cfg-super-admin-name');
+      if (!superAdminName) {
+        showToast('Isi nama login Super Admin sebelum menyimpan pengaturan.', 'error');
+        return;
+      }
       if (superPin && superPin.length < 4) {
         showToast('PIN Super Admin minimal 4 karakter.', 'error');
         return;
       }
       const staffDraft = (AppState.adminStaffDraft || []).filter(s => s && (s.name || s.pin));
       const seenPins = new Set([superPin]);
+      const normalizeAccountName = value => String(value || '').trim().normalize('NFKC').toLowerCase().replace(/\s+/g, ' ');
+      const seenNames = new Set([normalizeAccountName(superAdminName)]);
       for (const st of staffDraft) {
         if (st.role === 'Super Admin') {
           showToast('Super Admin terkunci 1 akun utama dan tidak boleh ditambahkan pada daftar staff.', 'error');
           return;
         }
+        const staffName = normalizeAccountName(st.name);
+        if (!staffName || seenNames.has(staffName)) {
+          showToast('Setiap akun harus memakai nama yang terdaftar dan berbeda.', 'error');
+          return;
+        }
+        seenNames.add(staffName);
         const sPin = String(st.pin || '').trim();
         if (!sPin && st.existing) continue;
         if (sPin.length < 4) {
@@ -15555,6 +15576,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
 
       const payload = {
         BRAND_NAME: getV('cfg-brand-name'),
+        SUPER_ADMIN_NAME: superAdminName,
         WA_NUMBER: getV('cfg-wa-number'),
         STORE_BASE_URL: getV('cfg-store-base-url') || 'https://croosfaithdevotion.com/',
         ...(superPin ? {PIN_SUPER_ADMIN: superPin} : {}),
@@ -15580,7 +15602,9 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       withButtonLoading(btn, () => {
         return callApi('updateSettings', payload, role).then(async res => {
           if (res && res.success) {
-            if (superPin) { logoutAdmin(); return; }
+            const currentAdminName = AppState.adminUser?.role === 'Super Admin' ? AppState.adminUser.operatorName : '';
+            const nameKey = value => String(value || '').trim().toLowerCase().replace(/\s+/g, ' ');
+            if (superPin || (currentAdminName && nameKey(currentAdminName) !== nameKey(superAdminName))) { logoutAdmin(); return; }
             const fresh = await callApi('getPublicConfig');
             if (fresh?.success) {
               AppState.publicConfig = fresh.config;

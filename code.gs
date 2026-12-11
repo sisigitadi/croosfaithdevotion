@@ -793,6 +793,7 @@ function getPublicConfig() {
 
     // Explicit security purge to prevent any secret or PIN leak
     delete publicConfig['PIN_SUPER_ADMIN'];
+    delete publicConfig['SUPER_ADMIN_NAME'];
     delete publicConfig['PIN_STORE_MANAGER'];
     delete publicConfig['PIN_CUSTOMER_SERVICE'];
     delete publicConfig['STAFF_ACCOUNTS_JSON'];
@@ -2470,9 +2471,7 @@ function logEvent(eventName, eventData) {
 // 6. RBAC & ADMIN DASHBOARD ENDPOINTS
 // ================================================================================
 
-/**
- * Resolves Super Admin by PIN and staff by the exact configured name + PIN pair.
- */
+/** Resolves every admin role from one registered, normalized name-and-PIN pair. */
 function normalizeStaffName_(name) {
   var value = String(name || '').trim().replace(/\s+/g, ' ');
   try { value = value.normalize('NFKC'); } catch (e) {}
@@ -2486,22 +2485,28 @@ function verifyAdminPin_(pin, operatorName) {
 
   var settings = loadSettingsDictionary_();
   var pinSuperAdmin = String(settings['PIN_SUPER_ADMIN'] || '').trim();
+  var superAdminName = normalizeStaffName_(settings['SUPER_ADMIN_NAME'] || '');
   var staffAccounts = parseStaffAccounts_(settings['STAFF_ACCOUNTS_JSON'] || '[]');
   var normalizedOperatorName = normalizeStaffName_(operatorName);
-  var operatorNameIsStaff = !!normalizedOperatorName && staffAccounts.some(function(acc) {
+  var operatorNameMatches = normalizedOperatorName ? staffAccounts.filter(function(acc) {
     return normalizeStaffName_(acc.name) === normalizedOperatorName;
+  }) : [];
+  var superAdminNameCollision = !!superAdminName && staffAccounts.some(function(acc) {
+    return normalizeStaffName_(acc.name) === superAdminName;
   });
   var configuredPinMatches = staffAccounts.filter(function(acc) {
     return acc && acc.role !== 'Super Admin' && String(acc.pin || '').trim() === cleanPin;
   });
 
+  if (superAdminNameCollision) return null;
+
   if (pinSuperAdmin && cleanPin === pinSuperAdmin) {
-    // A staff identity must never be promoted by entering the Super Admin PIN.
-    if (configuredPinMatches.length || operatorNameIsStaff) return null;
+    // Super Admin uses the same name-and-PIN pairing rule as every staff account.
+    if (!superAdminName || normalizedOperatorName !== superAdminName || configuredPinMatches.length || operatorNameMatches.length) return null;
     return {
       role: 'Super Admin',
       staff_id: 'SUPER-ADMIN',
-      staff_name: '',
+      staff_name: String(settings['SUPER_ADMIN_NAME']).trim().replace(/\s+/g, ' '),
       permissions: ['ALL'],
       source: 'PIN_SUPER_ADMIN'
     };
@@ -2510,6 +2515,7 @@ function verifyAdminPin_(pin, operatorName) {
   if (configuredPinMatches.length !== 1) return null;
   var account = configuredPinMatches[0];
   if (!account.is_active) return null;
+  if (operatorNameMatches.length !== 1 || operatorNameMatches[0].id !== account.id || operatorNameMatches[0].role !== account.role) return null;
   var activeIdMatches = staffAccounts.filter(function(staff) {
     return staff.is_active && staff.id === account.id && staff.role === account.role;
   });
@@ -2531,9 +2537,7 @@ function verifyAdminPin_(pin, operatorName) {
 
 }
 
-/**
- * Authenticates admin using PIN; staff must also match the configured operator name.
- */
+/** Authenticates every admin role with its registered operator name and PIN pair. */
 function adminLogin(pin, operatorName) {
   try {
     if (!pin) {
@@ -2585,14 +2589,35 @@ var ADMIN_SESSION_PROPERTY_PREFIX = 'ADMIN_SESSION_';
 var ADMIN_SESSION_MAX_ACTIVE = 100;
 
 function currentSessionPin_(session, settings) {
-  if (session.role === 'Super Admin') return String(settings.PIN_SUPER_ADMIN || '').trim();
-  var matches = parseStaffAccounts_(settings.STAFF_ACCOUNTS_JSON).filter(function(staff) {
+  var staffAccounts = parseStaffAccounts_(settings.STAFF_ACCOUNTS_JSON);
+  if (session.role === 'Super Admin') {
+    var superPin = String(settings.PIN_SUPER_ADMIN || '').trim();
+    var superName = normalizeStaffName_(settings.SUPER_ADMIN_NAME || '');
+    var sessionName = normalizeStaffName_(session.staff_name || '');
+    var conflictingStaffName = staffAccounts.some(function(staff) {
+      return normalizeStaffName_(staff.name) === superName;
+    });
+    var conflictingStaffPin = staffAccounts.some(function(staff) {
+      return String(staff.pin || '').trim() === superPin;
+    });
+    if (!superPin || !superName || sessionName !== superName || conflictingStaffName || conflictingStaffPin) return '';
+    return superPin;
+  }
+  var matches = staffAccounts.filter(function(staff) {
     return staff && staff.is_active && staff.id === session.staff_id && staff.role === session.role;
   });
   if (matches.length !== 1) return '';
   var account = matches[0];
-  if (!normalizeStaffName_(session.staff_name) || normalizeStaffName_(session.staff_name) !== normalizeStaffName_(account.name)) return '';
-  return String(account.pin || '').trim();
+  var normalizedSessionName = normalizeStaffName_(session.staff_name);
+  var normalizedAccountName = normalizeStaffName_(account.name);
+  var normalizedSuperAdminName = normalizeStaffName_(settings.SUPER_ADMIN_NAME || '');
+  var sessionPin = String(account.pin || '').trim();
+  if (!normalizedSessionName || normalizedSessionName !== normalizedAccountName) return '';
+  if (normalizedAccountName === normalizedSuperAdminName) return '';
+  if (staffAccounts.filter(function(staff) { return String(staff.pin || '').trim() === sessionPin; }).length !== 1) return '';
+  if (staffAccounts.filter(function(staff) { return normalizeStaffName_(staff.name) === normalizedAccountName; }).length !== 1) return '';
+  if (sessionPin === String(settings.PIN_SUPER_ADMIN || '').trim()) return '';
+  return sessionPin;
 }
 
 function sessionPinTag_(token, pin) {
@@ -5066,10 +5091,8 @@ function getSettings(role, sessionToken) {
   }
 }
 
-/**
- * Validates STAFF_ACCOUNTS_JSON against the single Super Admin PIN.
- */
-function validateStaffAccountsAndPins_(staffRaw, superAdminPin) {
+/** Validates unique names and PINs across the Super Admin and staff credentials. */
+function validateStaffAccountsAndPins_(staffRaw, superAdminPin, superAdminName) {
   var parsed;
   try {
     parsed = typeof staffRaw === 'string' ? JSON.parse(staffRaw || '[]') : staffRaw;
@@ -5082,11 +5105,17 @@ function validateStaffAccountsAndPins_(staffRaw, superAdminPin) {
   }
 
   var pinRegistry = Object.create(null);
+  var nameRegistry = Object.create(null);
   var cleanSuperPin = String(superAdminPin || '').trim();
+  var cleanSuperName = normalizeStaffName_(superAdminName || '');
   if (!cleanSuperPin) {
     return { valid: false, message: 'PIN_SUPER_ADMIN tidak boleh kosong.' };
   }
+  if (!cleanSuperName || String(superAdminName || '').trim().length > 80) {
+    return { valid: false, message: 'Nama login Super Admin wajib diisi (maksimal 80 karakter).' };
+  }
   pinRegistry[cleanSuperPin] = 'Super Admin';
+  nameRegistry[cleanSuperName] = 'Super Admin';
 
   for (var i = 0; i < parsed.length; i++) {
     var acc = parsed[i];
@@ -5114,6 +5143,13 @@ function validateStaffAccountsAndPins_(staffRaw, superAdminPin) {
         message: 'Setiap akun staf wajib memiliki nama dan PIN yang valid.'
       };
     }
+    var normalizedStaffName = normalizeStaffName_(staffName);
+    if (nameRegistry[normalizedStaffName]) {
+      return {
+        valid: false,
+        message: 'Nama akun Super Admin dan staf harus unik.'
+      };
+    }
     if (pinRegistry[staffPin]) {
       return {
         valid: false,
@@ -5121,6 +5157,7 @@ function validateStaffAccountsAndPins_(staffRaw, superAdminPin) {
       };
     }
     pinRegistry[staffPin] = staffName + ' (' + rName + ')';
+    nameRegistry[normalizedStaffName] = staffName + ' (' + rName + ')';
   }
 
   return { valid: true };
@@ -5147,6 +5184,12 @@ function updateSettings(newSettings, role, sessionToken) {
     if (newSettings.PIN_SUPER_ADMIN !== undefined && !/^.{4,32}$/.test(String(newSettings.PIN_SUPER_ADMIN).trim())) {
       return {success:false, message:'Gunakan PIN 4 sampai 32 karakter.'};
     }
+    if (newSettings.SUPER_ADMIN_NAME !== undefined) {
+      newSettings.SUPER_ADMIN_NAME = String(newSettings.SUPER_ADMIN_NAME || '').trim().replace(/\s+/g, ' ');
+      if (!newSettings.SUPER_ADMIN_NAME || newSettings.SUPER_ADMIN_NAME.length > 80) {
+        return {success:false, message:'Nama login Super Admin wajib diisi (maksimal 80 karakter).'};
+      }
+    }
     if (newSettings.STAFF_ACCOUNTS_JSON !== undefined) {
       var priorStaff = parseStaffAccounts_(currentDict.STAFF_ACCOUNTS_JSON);
       var edited = JSON.parse(newSettings.STAFF_ACCOUNTS_JSON);
@@ -5164,15 +5207,19 @@ function updateSettings(newSettings, role, sessionToken) {
     var effectiveSuperPin = newSettings['PIN_SUPER_ADMIN'] !== undefined
       ? String(newSettings['PIN_SUPER_ADMIN']).trim()
       : String(currentDict['PIN_SUPER_ADMIN'] || '').trim();
+    var effectiveSuperName = newSettings['SUPER_ADMIN_NAME'] !== undefined
+      ? String(newSettings['SUPER_ADMIN_NAME']).trim()
+      : String(currentDict['SUPER_ADMIN_NAME'] || '').trim();
     var effectiveStaffRaw = newSettings['STAFF_ACCOUNTS_JSON'] !== undefined
       ? newSettings['STAFF_ACCOUNTS_JSON']
       : (currentDict['STAFF_ACCOUNTS_JSON'] || '[]');
 
     if (
       newSettings['STAFF_ACCOUNTS_JSON'] !== undefined ||
-      newSettings['PIN_SUPER_ADMIN'] !== undefined
+      newSettings['PIN_SUPER_ADMIN'] !== undefined ||
+      newSettings['SUPER_ADMIN_NAME'] !== undefined
     ) {
-      var staffCheck = validateStaffAccountsAndPins_(effectiveStaffRaw, effectiveSuperPin);
+      var staffCheck = validateStaffAccountsAndPins_(effectiveStaffRaw, effectiveSuperPin, effectiveSuperName);
       if (!staffCheck.valid) {
         return { success: false, message: staffCheck.message };
       }
@@ -5220,6 +5267,7 @@ function updateSettings(newSettings, role, sessionToken) {
 
       var isPlainTextSetting = (
         key === 'PIN_SUPER_ADMIN' ||
+        key === 'SUPER_ADMIN_NAME' ||
         key === 'WA_NUMBER'
       );
 
@@ -5238,7 +5286,9 @@ function updateSettings(newSettings, role, sessionToken) {
     }
 
     SpreadsheetApp.flush();
-    if (newSettings.STAFF_ACCOUNTS_JSON !== undefined || newSettings.PIN_SUPER_ADMIN !== undefined) {
+    var authSettingsChanged = newSettings.STAFF_ACCOUNTS_JSON !== undefined ||
+      newSettings.PIN_SUPER_ADMIN !== undefined || newSettings.SUPER_ADMIN_NAME !== undefined;
+    if (authSettingsChanged) {
       var effective = Object.assign({}, currentDict, newSettings);
       var properties = PropertiesService.getScriptProperties();
       var sessions = properties.getProperties();
@@ -5283,6 +5333,7 @@ function updateStorefrontContent(contentSettings, role, sessionToken) {
       if (
         contentSettings['LINKS_PAGE_CONFIG_JSON'] !== undefined ||
         contentSettings['STAFF_ACCOUNTS_JSON'] !== undefined ||
+        contentSettings['SUPER_ADMIN_NAME'] !== undefined ||
         contentSettings['PIN_SUPER_ADMIN'] !== undefined ||
         contentSettings['PIN_STORE_MANAGER'] !== undefined ||
         contentSettings['PIN_CUSTOMER_SERVICE'] !== undefined
@@ -5539,7 +5590,8 @@ function seedDatabase_() {
     ['SEO_TITLE', 'Croosfaith Devotion | Pre-production', 'Judul sampai storefront siap'],
     ['SEO_DESCRIPTION', 'Storefront Croosfaith Devotion sedang disiapkan.', 'Deskripsi pre-production'],
     ['SEO_KEYWORDS', 'Croosfaith Devotion', 'Kata kunci brand'],
-    ['PIN_SUPER_ADMIN', '', 'Wajib diatur oleh pemilik sebelum login pertama'],
+    ['PIN_SUPER_ADMIN', '', 'Wajib dipasangkan dengan SUPER_ADMIN_NAME sebelum login pertama'],
+    ['SUPER_ADMIN_NAME', '', 'Nama login Super Admin; harus dipasangkan dengan PIN Super Admin'],
     ['STAFF_ACCOUNTS_JSON', '[]', 'Akun staff resmi; jangan gunakan data contoh'],
     ['DRIVE_FOLDER_NAME', 'CROOSFAITHDEVOTION_PAYMENTS', 'Folder Drive bukti pembayaran'],
     ['DRIVE_PRODUCTS_FOLDER_NAME', 'CROOSFAITHDEVOTION_PRODUCTS', 'Folder Drive aset produk'],
