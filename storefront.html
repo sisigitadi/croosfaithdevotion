@@ -46,6 +46,8 @@
   <!-- Google Fonts: Archivo (Display/Headings) & Plus Jakarta Sans (Body/UI/Tabular) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://script.google.com">
+  <link rel="preconnect" href="https://script.googleusercontent.com">
   <link
     href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,700;1,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet">
@@ -80,12 +82,6 @@
       }
     };
   </script>
-
-  <!-- 2D QR Code Generator CDN (qrcode-generator) with fallback -->
-  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-
-  <!-- SheetJS Multi-Sheet Excel Export CDN (with pure-JS SpreadsheetML fallback) -->
-  <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
   <!-- Rich JSON-LD Structured Data @graph: Organization, OnlineStore, WebSite, ItemList, Event -->
   <script id="main-schema-jsonld" type="application/ld+json">
@@ -3094,35 +3090,44 @@
   <div id="admin-view" class="hidden min-h-screen bg-[#F5F5F5] flex flex-col">
 
     <!-- Admin Topbar -->
-    <header class="bg-[#1C1C1C] text-white border-b border-[#404040] px-4 sm:px-8 py-3 sticky top-0 z-30">
-      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center space-x-3 sm:space-x-4">
-          <span class="font-display uppercase tracking-tight text-lg font-bold tracking-tight">Croosfaith Devotion Admin
-            Console</span>
-          <span id="admin-role-badge"
-            class="px-2 py-0.5 bg-[#404040] text-[11px] font-mono border border-[#737373] rounded-sm">Super Admin</span>
+    <header class="bg-[#1C1C1C] text-white border-b border-[#404040] px-3 sm:px-8 py-2.5 sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
+        <div class="flex min-w-0 items-center gap-1 sm:gap-3">
+          <span class="min-w-0 flex flex-col leading-tight">
+            <span class="font-display uppercase tracking-tight text-[10px] sm:text-base font-bold truncate">Croosfaith Devotion</span>
+            <span class="text-[11px] text-[#D4D4D4]">Admin Console</span>
+          </span>
+          <span id="admin-role-badge" role="img" title="Super Admin" aria-label="Super Admin"
+            class="shrink-0 w-7 h-7 sm:w-9 sm:h-9 bg-[#404040] border border-[#737373] rounded-full flex items-center justify-center">
+            <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m3 8 5 4 4-7 4 7 5-4-2 12H5L3 8Z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 16h14"/>
+            </svg>
+            <span class="sr-only">Super Admin</span>
+          </span>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2 text-xs">
-
-          <!-- Tombol Refresh Data In-Memory Cache -->
-          <button onclick="refreshAdminData()" id="admin-refresh-btn"
-            class="flex items-center space-x-1.5 px-3 py-1.5 min-h-[36px] bg-[#404040] hover:bg-stone-700 text-stone-200 border border-[#737373] rounded-sm">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div class="flex shrink-0 items-center gap-1 sm:gap-1.5 text-xs">
+          <button type="button" onclick="refreshAdminData()" id="admin-refresh-btn" aria-label="Muat ulang data" title="Muat ulang data"
+            class="w-11 h-11 bg-[#404040] hover:bg-stone-700 text-white border border-[#737373] rounded-lg flex items-center justify-center focus-visible:outline-2 focus-visible:outline-white">
+            <svg aria-hidden="true" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
-            <span>Refresh Data</span>
           </button>
 
-          <button onclick="switchView('storefront')"
-            class="px-3 py-1.5 min-h-[36px] border border-[#737373] hover:bg-[#404040] text-[#E5E5E5]">
-            Lihat Etalase Toko
+          <button type="button" onclick="switchView('storefront')" aria-label="Lihat toko" title="Lihat toko"
+            class="w-11 h-11 border border-[#737373] hover:bg-[#404040] text-white rounded-lg flex items-center justify-center focus-visible:outline-2 focus-visible:outline-white">
+            <svg aria-hidden="true" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 10 5 4h14l2 6M4 10v10h16V10M3 10h18M9 20v-6h6v6"/>
+            </svg>
           </button>
 
-          <button onclick="logoutAdmin()"
-            class="px-3 py-1.5 min-h-[36px] bg-[#404040] hover:bg-red-950 hover:text-red-300 text-[#E5E5E5]">
-            Keluar
+          <button type="button" onclick="logoutAdmin()" aria-label="Keluar dari konsol" title="Keluar"
+            class="w-11 h-11 bg-[#404040] hover:bg-red-950 hover:text-red-300 text-white rounded-lg flex items-center justify-center focus-visible:outline-2 focus-visible:outline-white">
+            <svg aria-hidden="true" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10 4H5v16h5M14 8l4 4-4 4m4-4H9"/>
+            </svg>
           </button>
         </div>
       </div>
@@ -5979,6 +5984,7 @@
         {
           const sessionProtectedArity = {
             uploadProductImage: 6,
+            touchAdminSession: 1,
             getAdminDashboard: 1,
             getOrders: 2,
             updateOrderStatus: 5,
@@ -6103,6 +6109,7 @@
       url.searchParams.set('cur', cur);
       if (!isGAS) window.history.replaceState(history.state, '', url);
 
+      if (AppState.activeView !== 'storefront' || isStaffConsoleRoute()) return;
       renderProductsGrid();
       renderBundles();
       updateCartDrawerSummary();
@@ -7426,9 +7433,13 @@
           ? 'Croosfaith Devotion : Modern Minimalist Fashion & Curated Apparel'
           : 'Croosfaith Devotion : Koleksi Busana & Apparel Minimalis Kontemporer';
       updateDynamicOgAndSeoTags();
-      renderLinktreeView();
-      renderCollabEventsSection();
-      populateCartProvinces();
+      const staffConsole = isStaffConsoleRoute();
+      const storefrontActive = AppState.activeView === 'storefront' && !staffConsole;
+      if (!staffConsole) renderLinktreeView();
+      if (storefrontActive) {
+        renderCollabEventsSection();
+        populateCartProvinces();
+      }
 
       updateLocaleTriggerLabel();
 
@@ -7465,23 +7476,25 @@
       const mobSearchInp = document.getElementById('mobile-filter-search');
       if (mobSearchInp) mobSearchInp.placeholder = t('filter_search_placeholder');
 
-      renderProductsGrid();
-      renderBundles();
-      updateCartDrawerList();
-      updateCartDrawerSummary();
-      renderCartAvailableCoupons();
-      renderSizeGuideTable();
-      if (AppState.activeDetailProduct) {
-        renderProductDetailModalContent(AppState.activeDetailProduct);
+      if (storefrontActive) {
+        renderProductsGrid();
+        renderBundles();
+        updateCartDrawerList();
+        updateCartDrawerSummary();
+        renderCartAvailableCoupons();
+        renderSizeGuideTable();
+        if (AppState.activeDetailProduct) {
+          renderProductDetailModalContent(AppState.activeDetailProduct);
+        }
+        if (AppState.quickBuyProduct) {
+          renderQuickBuyModalContent(AppState.quickBuyProduct);
+        }
+        const policyModal = document.getElementById('policy-modal');
+        if (policyModal && !policyModal.classList.contains('hidden')) {
+          openPolicyModal(activePolicyType);
+        }
+        hydrateStorefrontContent();
       }
-      if (AppState.quickBuyProduct) {
-        renderQuickBuyModalContent(AppState.quickBuyProduct);
-      }
-      const policyModal = document.getElementById('policy-modal');
-      if (policyModal && !policyModal.classList.contains('hidden')) {
-        openPolicyModal(activePolicyType);
-      }
-      hydrateStorefrontContent();
     }
 
     // 11. Pure-JS Code128 1D SVG Barcode Generator
@@ -7552,6 +7565,36 @@
       }
       // Fallback clean QR-like SVG pattern
       return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" xmlns="http:\x2f\x2fwww.w3.org/2000/svg"><rect width="100%" height="100%" fill="#FFFFFF"/><rect x="8" y="8" width="' + (size - 16) + '" height="' + (size - 16) + '" fill="none" stroke="#1C1C1C" stroke-width="3"/><text x="' + (size / 2) + '" y="' + (size / 2 + 4) + '" font-size="10" font-family="monospace" text-anchor="middle" fill="#1C1C1C">QR CODE</text></svg>';
+    }
+
+    let qrLibraryPromise = null;
+    function loadQrLibrary() {
+      if (typeof qrcode === 'function') return Promise.resolve(true);
+      if (!qrLibraryPromise) {
+        qrLibraryPromise = new Promise(resolve => {
+          const script = document.createElement('script');
+          script.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';
+          script.async = true;
+          script.onload = () => resolve(typeof qrcode === 'function');
+          script.onerror = () => resolve(false);
+          document.head.appendChild(script);
+        }).then(loaded => {
+          if (!loaded) qrLibraryPromise = null;
+          return loaded;
+        });
+      }
+      return qrLibraryPromise;
+    }
+
+    function renderQRCodeInto(container, text, size) {
+      if (!container) return;
+      container.dataset.qrValue = text;
+      container.innerHTML = generateQRCodeSVG(text, size);
+      loadQrLibrary().then(loaded => {
+        if (loaded && container.isConnected && container.dataset.qrValue === text) {
+          container.innerHTML = generateQRCodeSVG(text, size);
+        }
+      });
     }
 
     // Helper: SVG to Canvas to PNG Download
@@ -7880,6 +7923,52 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       }
     }
 
+    const PUBLIC_CONFIG_CACHE_KEY = 'croosfaithdevotion_public_config_v1';
+    const PUBLIC_CONFIG_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+
+    function readCachedPublicConfig() {
+      const cached = safeGetRecordStorage(PUBLIC_CONFIG_CACHE_KEY, null);
+      if (!cached || !cached.config || typeof cached.config !== 'object') return null;
+      if (Date.now() - Number(cached.savedAt || 0) > PUBLIC_CONFIG_CACHE_TTL_MS) return null;
+      return cached.config;
+    }
+
+    function cachePublicConfig(config) {
+      safeSetStorage(PUBLIC_CONFIG_CACHE_KEY, {savedAt:Date.now(), config});
+    }
+
+    let linktreeFeaturedProductsRequested = false;
+    function loadLinktreeFeaturedProducts() {
+      if (linktreeFeaturedProductsRequested || AppState.activeView !== 'linktree') return;
+      linktreeFeaturedProductsRequested = true;
+      callApi('getFeaturedProducts').then(res => {
+        if (!res || !res.success || !Array.isArray(res.products)) throw new Error('Produk pilihan tidak tersedia.');
+        if (AppState.activeView !== 'linktree') return;
+        AppState.products = res.products;
+        renderLinktreeView();
+        updateDynamicOgAndSeoTags();
+      }).catch(err => console.warn('Produk pilihan bio belum dapat dimuat:', err));
+    }
+
+    function scheduleLinktreeFeaturedProducts() {
+      const section = document.getElementById('linktree-best-sellers');
+      if (!section) return;
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(entries => {
+          if (entries.some(entry => entry.isIntersecting)) {
+            observer.disconnect();
+            loadLinktreeFeaturedProducts();
+          }
+        }, {rootMargin:'320px 0px'});
+        observer.observe(section);
+      }
+      if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(loadLinktreeFeaturedProducts, {timeout:3000});
+      } else {
+        window.setTimeout(loadLinktreeFeaturedProducts, 2200);
+      }
+    }
+
     function initStorefrontApp() {
       if (storefrontInitializationStarted) return;
       storefrontInitializationStarted = true;
@@ -7932,6 +8021,24 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         urlParams.get('admin') === '1';
 
       switchView(hasStorefrontIntent ? 'storefront' : 'linktree');
+      const staffConsole = isStaffConsoleRoute();
+      const storefrontPage = AppState.activeView === 'storefront' && !staffConsole;
+      if (!staffConsole) {
+        const cachedConfig = readCachedPublicConfig();
+        if (cachedConfig) {
+          AppState.publicConfig = cachedConfig;
+          if (storefrontPage) {
+            try {
+              const rates = typeof cachedConfig.CURRENCY_RATES_JSON === 'string'
+                ? JSON.parse(cachedConfig.CURRENCY_RATES_JSON)
+                : (cachedConfig.CURRENCY_RATES_JSON || {});
+              AppState.rates = Object.assign({IDR:1}, rates);
+            } catch (e) { }
+            applyShippingSettings(cachedConfig);
+            hydrateStorefrontContent();
+          } else renderLinktreeView();
+        }
+      }
       if (!hasStorefrontIntent) {
         AppState.entryChannel = 'linktree';
       }
@@ -7939,33 +8046,35 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       // 2. Synchronous Immediate Currency & Language initialization
       setCurrency(AppState.currency);
       setLanguage(AppState.language);
-      syncFilterControlsUI();
-      populateCartProvinces();
-      renderRecentlyViewedStrips();
-      renderCollabEventsSection();
-      renderLinktreeView();
+      if (storefrontPage) {
+        syncFilterControlsUI();
+        populateCartProvinces();
+        renderRecentlyViewedStrips();
+        renderCollabEventsSection();
+      }
+      if (!staffConsole && !storefrontPage) scheduleLinktreeFeaturedProducts();
 
-      // Fetch live rates asynchronously in background
-      fetchRates().then(() => {
-        setCurrency(AppState.currency);
-      }).catch(() => { });
+      if (storefrontPage && AppState.currency !== 'IDR') {
+        fetchRates().then(() => setCurrency(AppState.currency)).catch(() => { });
+      }
 
-      // 3. Load storefront data from Google Apps Script
-      loadStorefrontData();
+      if (!staffConsole) loadStorefrontData(storefrontPage);
 
-      // 4. Initialize Marketing Tracker & Cookie Banner
-      MarketingTracker.init();
-      initCookieConsentBanner();
-      syncFloatingButtonsOffset();
-      window.addEventListener('resize', syncFloatingButtonsOffset, { passive: true });
-      setTimeout(syncFloatingButtonsOffset, 80);
+      if (!staffConsole) {
+        MarketingTracker.init();
+        initCookieConsentBanner();
+      }
+      if (storefrontPage) {
+        syncFloatingButtonsOffset();
+        window.addEventListener('resize', syncFloatingButtonsOffset, { passive: true });
+        setTimeout(syncFloatingButtonsOffset, 80);
+      }
 
-      // 5. Render Footer Dynamic Channels & Website QR
-      renderFooterChannels();
-      renderWebsiteQRCode();
-
-      // 6. Start Flash Sale Countdown
-      startCountdownTimer();
+      if (storefrontPage) {
+        renderFooterChannels();
+        renderWebsiteQRCode();
+        startCountdownTimer();
+      }
 
       // 7. Update Cart and Wishlist Badges
       updateCartBadgeCount();
@@ -7983,7 +8092,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       }, { passive: true });
 
       // 9. Initialize Scroll Reveal & Hero Carousel Hover/Focus Controls
-      initScrollReveal();
+      if (!staffConsole) initScrollReveal();
       const heroSec = document.getElementById('hero-carousel-section');
       if (heroSec) {
         heroSec.addEventListener('mouseenter', pauseHeroCarousel);
@@ -8009,29 +8118,41 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       }
     }
 
-    function loadStorefrontData() {
+    function loadStorefrontData(includeCatalog) {
+      const cachedConfig = readCachedPublicConfig();
       callApi('getPublicConfig').then(res => {
         if (!res || !res.success || !res.config) throw new Error('Konfigurasi storefront tidak tersedia dari server.');
+        cachePublicConfig(res.config);
         AppState.publicConfig = res.config;
-        let configuredRates = {};
-        try { configuredRates = typeof res.config.CURRENCY_RATES_JSON === 'string' ? JSON.parse(res.config.CURRENCY_RATES_JSON) : (res.config.CURRENCY_RATES_JSON || {}); } catch (e) { configuredRates = {}; }
-        AppState.rates = Object.assign({ IDR: 1 }, configuredRates);
-        applyShippingSettings(res.config);
-        hydrateStorefrontContent();
+        if (!includeCatalog) {
+          renderLinktreeView();
+          updateDynamicOgAndSeoTags();
+        } else {
+          let configuredRates = {};
+          try { configuredRates = typeof res.config.CURRENCY_RATES_JSON === 'string' ? JSON.parse(res.config.CURRENCY_RATES_JSON) : (res.config.CURRENCY_RATES_JSON || {}); } catch (e) { configuredRates = {}; }
+          AppState.rates = Object.assign({ IDR: 1 }, configuredRates);
+          applyShippingSettings(res.config);
+          hydrateStorefrontContent();
+        }
         if (!AppState.pageViewTracked) {
           AppState.pageViewTracked = true;
           MarketingTracker.track('PageView', { page: window.location.pathname + window.location.search });
         }
-        renderFooterChannels();
-        renderWebsiteQRCode();
+        if (includeCatalog) {
+          renderFooterChannels();
+          renderWebsiteQRCode();
+        }
       }).catch(err => {
-        AppState.publicConfig = {};
-        hydrateStorefrontContent();
         console.error('Konfigurasi storefront gagal dimuat:', err);
-        showToast('Data storefront dari server belum tersedia. Fitur terkait dinonaktifkan sementara.', 'error');
+        if (!cachedConfig) {
+          AppState.publicConfig = {};
+          if (includeCatalog) hydrateStorefrontContent();
+          else renderLinktreeView();
+          showToast('Data toko belum dapat dimuat. Periksa koneksi lalu coba lagi.', 'error');
+        }
       });
 
-      loadCartAvailableCoupons();
+      if (!includeCatalog) return;
 
       callApi('getProducts').then(res => {
         if (!res || !res.success || !Array.isArray(res.products)) throw new Error('Katalog tidak tersedia dari server.');
@@ -11081,14 +11202,18 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       if (!AppState.activeDetailProduct) return;
       const prod = AppState.activeDetailProduct;
       const url = getConfiguredStoreBaseUrl() + '?product=' + encodeURIComponent(prod.id);
-      const svg = generateQRCodeSVG(url, 260);
-      downloadSVGAsPNG(svg, 'croosfaithdevotion-qr-' + prod.id + '.png');
+      loadQrLibrary().then(loaded => {
+        if (!loaded) return showToast('QR belum dapat dimuat. Periksa koneksi lalu coba lagi.', 'error');
+        downloadSVGAsPNG(generateQRCodeSVG(url, 260), 'croosfaithdevotion-qr-' + prod.id + '.png');
+      });
     }
 
     function downloadWebsiteQRPNG() {
       const url = getConfiguredStoreBaseUrl();
-      const svg = generateQRCodeSVG(url, 260);
-      downloadSVGAsPNG(svg, 'croosfaithdevotion-website-qr.png');
+      loadQrLibrary().then(loaded => {
+        if (!loaded) return showToast('QR belum dapat dimuat. Periksa koneksi lalu coba lagi.', 'error');
+        downloadSVGAsPNG(generateQRCodeSVG(url, 260), 'croosfaithdevotion-website-qr.png');
+      });
     }
 
     // 28. Footer Channels & Website QR Renderer (Monochrome Gallery)
@@ -11177,7 +11302,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       const container = document.getElementById('website-qr-container');
       if (!container) return;
       const url = ((AppState.publicConfig || {}).STORE_BASE_URL || 'https://croosfaithdevotion.com/');
-      container.innerHTML = generateQRCodeSVG(url, 100);
+      renderQRCodeInto(container, url, 100);
     }
 
     // 29. Cookie Consent Controller
@@ -11328,6 +11453,9 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
     // Inactivity Auto-Lock Controller (30 Menit Tanpa Interaksi)
     let adminInactivityTimer = null;
     const ADMIN_INACTIVITY_TIMEOUT_MS = 30 * 60 * 1000;
+    const ADMIN_SESSION_HEARTBEAT_MS = 5 * 60 * 1000;
+    let lastAdminHeartbeatAt = 0;
+    let adminHeartbeatInFlight = false;
 
     function resetAdminInactivityTimer() {
       if (!AppState.adminUser) return;
@@ -11340,12 +11468,60 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       }, ADMIN_INACTIVITY_TIMEOUT_MS);
     }
 
+    function lockAdminSession(message) {
+      stopAdminInactivityTimer();
+      AppState.adminUser = null;
+      AppState.adminActiveTab = 'overview';
+      clearStoredAdminSession();
+      if (isStaffConsoleRoute()) {
+        switchView('storefront');
+        openAdminLoginModal();
+        const errorEl = document.getElementById('admin-login-error');
+        if (errorEl) {
+          errorEl.textContent = message || 'Sesi staf berakhir. Silakan masuk kembali.';
+          errorEl.classList.remove('hidden');
+        }
+      } else {
+        openLinktreeView();
+      }
+      showToast(message || 'Sesi staf berakhir. Silakan masuk kembali.', 'warning');
+    }
+
+    function handleAdminUserActivity() {
+      if (!AppState.adminUser) return;
+      resetAdminInactivityTimer();
+      if (document.visibilityState === 'hidden' || adminHeartbeatInFlight) return;
+      const now = Date.now();
+      if (now - lastAdminHeartbeatAt < ADMIN_SESSION_HEARTBEAT_MS) return;
+      lastAdminHeartbeatAt = now;
+      adminHeartbeatInFlight = true;
+      callApi('touchAdminSession', AppState.adminUser.role).then(res => {
+        if (!res || !res.success) {
+          lockAdminSession((res && res.message) || 'Sesi staf berakhir. Silakan masuk kembali.');
+        } else {
+          lastAdminHeartbeatAt = Date.now();
+        }
+      }).catch(() => {
+        // Keep the current session during transient connectivity failures and retry on later activity.
+        lastAdminHeartbeatAt = Date.now() - ADMIN_SESSION_HEARTBEAT_MS + 60000;
+      }).finally(() => {
+        adminHeartbeatInFlight = false;
+      });
+    }
+
     function startAdminInactivityTimer() {
+      lastAdminHeartbeatAt = Date.now();
       resetAdminInactivityTimer();
       ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll'].forEach(evt => {
-        window.removeEventListener(evt, resetAdminInactivityTimer);
-        window.addEventListener(evt, resetAdminInactivityTimer, { passive: true });
+        window.removeEventListener(evt, handleAdminUserActivity);
+        window.addEventListener(evt, handleAdminUserActivity, { passive: true });
       });
+      document.removeEventListener('visibilitychange', handleAdminVisibilityChange);
+      document.addEventListener('visibilitychange', handleAdminVisibilityChange);
+    }
+
+    function handleAdminVisibilityChange() {
+      if (document.visibilityState === 'visible') handleAdminUserActivity();
     }
 
     function stopAdminInactivityTimer() {
@@ -11354,8 +11530,11 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         adminInactivityTimer = null;
       }
       ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll'].forEach(evt => {
-        window.removeEventListener(evt, resetAdminInactivityTimer);
+        window.removeEventListener(evt, handleAdminUserActivity);
       });
+      document.removeEventListener('visibilitychange', handleAdminVisibilityChange);
+      lastAdminHeartbeatAt = 0;
+      adminHeartbeatInFlight = false;
     }
 
     const ADMIN_SESSION_STORAGE_KEY = 'croosfaithdevotion_admin_session';
@@ -11558,7 +11737,19 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
     function setupAdminRoleUI(role) {
       const baseRole = getAdminBaseRole(role);
       const badge = document.getElementById('admin-role-badge');
-      if (badge) badge.textContent = role;
+      if (badge) {
+        const iconPaths = {
+          'Super Admin': '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="m3 8 5 4 4-7 4 7 5-4-2 12H5L3 8Z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 16h14"/>',
+          'Store Manager': '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 8h18v12H3zM8 8V5h8v3M3 13h18M10 13v2h4v-2"/>',
+          'Customer Service': '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 13v-2a8 8 0 0 1 16 0v2M4 13H3v6h4v-6H4Zm16 0h1v6h-4v-6h3Zm-1 6c-.5 2-2 3-5 3"/>'
+        };
+        const accessibleRole = role || baseRole;
+        badge.title = accessibleRole;
+        badge.setAttribute('aria-label', accessibleRole);
+        badge.innerHTML = '<svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">' +
+          (iconPaths[baseRole] || iconPaths['Customer Service']) +
+          '</svg><span class="sr-only">' + escapeHtml(accessibleRole) + '</span>';
+      }
       syncAdminSuperAdminPortalCard(baseRole);
       const allowed = ADMIN_ROLE_TABS[baseRole] || ADMIN_ROLE_TABS['Customer Service'];
       const visibleGroups = new Set(allowed.map(getAdminTabGroup));
@@ -12327,7 +12518,37 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       return xml;
     }
 
-    function executeKpiExport(format) {
+    let xlsxLibraryPromise = null;
+    function loadXlsxLibrary() {
+      if (window.XLSX && window.XLSX.utils) return Promise.resolve(true);
+      if (!xlsxLibraryPromise) {
+        xlsxLibraryPromise = new Promise(resolve => {
+          const script = document.createElement('script');
+          let settled = false;
+          const finish = loaded => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            resolve(loaded && !!(window.XLSX && window.XLSX.utils));
+          };
+          const timer = setTimeout(() => {
+            script.remove();
+            finish(false);
+          }, 8000);
+          script.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+          script.async = true;
+          script.onload = () => finish(true);
+          script.onerror = () => finish(false);
+          document.head.appendChild(script);
+        }).then(loaded => {
+          if (!loaded) xlsxLibraryPromise = null;
+          return loaded;
+        });
+      }
+      return xlsxLibraryPromise;
+    }
+
+    async function executeKpiExport(format) {
       const role = AppState.adminUser ? AppState.adminUser.role : '';
       if (String(role).split('(')[0].trim() !== 'Super Admin') {
         showToast('Akses ditolak: Ekspor KPI khusus Super Admin.', 'error');
@@ -12393,6 +12614,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       }
 
       if (format === 'xlsx') {
+        await loadXlsxLibrary();
         if (typeof XLSX !== 'undefined' && XLSX.utils) {
           const wb = XLSX.utils.book_new();
           sheets.forEach(sh => {
@@ -14960,7 +15182,6 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
               renderProductDetailModalContent(AppState.activeDetailProduct);
             }
             showToast('Seluruh konten etalase toko berhasil disimpan.', 'success');
-            loadStorefrontData();
           } else {
             showToast((res && res.message) ? res.message : 'Gagal menyimpan konten etalase toko', 'error');
           }

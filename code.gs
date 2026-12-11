@@ -1110,6 +1110,33 @@ function getProducts(filters) {
 }
 
 /**
+ * Lightweight public product cards for the bio page. Product detail and inventory
+ * are revalidated from the live catalog when a shopper opens an item.
+ */
+function getFeaturedProducts() {
+  var result = getProducts({ badge: 'Best Seller', sortBy: 'featured', page: 1, limit: 6 });
+  if (!result || !result.success) return result || { success: false, products: [] };
+  return {
+    success: true,
+    products: (result.products || []).map(function(product) {
+      return {
+        id: product.id,
+        name: product.name,
+        name_en: product.name_en,
+        category: product.category,
+        base_price: product.base_price,
+        compare_at_price: product.compare_at_price,
+        discount_percent: product.discount_percent,
+        image_url: product.image_url,
+        color_images: product.color_images,
+        total_stock: product.total_stock,
+        badge: product.badge
+      };
+    })
+  };
+}
+
+/**
  * Returns full details of a specific product and all its variant stock units including color images.
  */
 function getProductDetail(productId) {
@@ -2673,6 +2700,13 @@ function verifyRoleAuthorization(role, allowedRoles, sessionToken) {
   if (baseRole !== session.role) return false;
   if (session.role === 'Super Admin') return true;
   return allowedRoles.indexOf(session.role) !== -1;
+}
+
+function touchAdminSession(role, sessionToken) {
+  if (!verifyRoleAuthorization(role, ['Super Admin', 'Store Manager', 'Customer Service'], sessionToken)) {
+    return { success: false, message: 'Sesi staf berakhir. Silakan masuk kembali.' };
+  }
+  return { success: true };
 }
 
 /**
@@ -5485,6 +5519,7 @@ function storefrontRpc(method, args) {
   var methods = {
     getPublicConfig: getPublicConfig,
     getProducts: getProducts,
+    getFeaturedProducts: getFeaturedProducts,
     getProductDetail: getProductDetail,
     getActiveCampaigns: getActiveCampaigns,
     getPublicCoupons: getPublicCoupons,
@@ -5497,6 +5532,7 @@ function storefrontRpc(method, args) {
     adminLogin: adminLogin,
     adminLogout: adminLogout,
     resumeAdminSession: resumeAdminSession,
+    touchAdminSession: touchAdminSession,
     uploadProductImage: uploadProductImage,
     getAdminDashboard: getAdminDashboard,
     getOrders: getOrders,
