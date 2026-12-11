@@ -3054,6 +3054,7 @@
             <label class="block text-xs font-semibold text-[#1C1C1C] mb-1">Nama Petugas / Operator</label>
             <input type="text" id="admin-operator-name" placeholder="Contoh: Budi Santoso"
               class="w-full py-2.5 px-3 bg-[#F5F5F5] border border-[#E5E5E5] focus:border-[#1C1C1C] text-xs text-[#1C1C1C] min-h-[44px]">
+            <p class="mt-1 text-[10px] text-[#525252]">Untuk akun staf, nama harus sama dengan yang didaftarkan Super Admin.</p>
           </div>
           <div>
             <label for="admin-pin-input" class="block text-xs font-semibold text-[#1C1C1C] mb-1">PIN Otorisasi</label>
@@ -3257,11 +3258,11 @@
             <div>
               <h2 class="font-display uppercase tracking-tight text-xl font-bold text-[#1C1C1C]">Katalog Produk &
                 Matriks Varian SKU</h2>
-              <p class="text-xs text-[#525252]">Kelola produk, warna, ukuran, dan jumlah stok untuk setiap SKU.</p>
+              <p id="admin-products-description" class="text-xs text-[#525252]">Kelola produk, warna, ukuran, dan jumlah stok untuk setiap SKU.</p>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-              <button onclick="openAddProductModal()"
+              <button id="admin-add-product-btn" onclick="openAddProductModal()"
                 class="px-3 py-2 bg-[#1C1C1C] text-white text-xs font-semibold uppercase hover:bg-[#404040]">
                 + Tambah Produk
               </button>
@@ -6001,6 +6002,7 @@
             updateCoupon: 2,
             deleteCoupon: 2,
             getCustomers: 1,
+            getCampaigns: 1,
             addCampaign: 2,
             updateCampaign: 2,
             deleteCampaign: 2,
@@ -11714,9 +11716,13 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
     };
     const ADMIN_ROLE_TABS = {
       'Super Admin': ['overview', 'analytics', 'products', 'orders', 'returns', 'customers', 'coupons', 'bundles', 'content', 'audit', 'settings'],
-      'Store Manager': ['overview', 'analytics', 'products', 'orders', 'returns', 'coupons', 'bundles', 'content'],
+      'Store Manager': ['overview', 'products', 'orders', 'returns'],
       'Customer Service': ['overview', 'orders', 'returns', 'customers']
     };
+
+    function isAdminSuperAdmin() {
+      return getAdminBaseRole() === 'Super Admin';
+    }
 
     function getAdminTabGroup(tabKey) {
       return (ADMIN_TAB_GROUPS[tabKey] || ADMIN_TAB_GROUPS.overview).group;
@@ -11766,7 +11772,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         if (button) button.classList.toggle('hidden', !visibleGroups.has(group));
       });
       const groupLabels = {
-        overview: baseRole === 'Customer Service' ? 'Ringkasan' : 'Ringkasan & Analitik',
+        overview: baseRole === 'Super Admin' ? 'Ringkasan & Analitik' : 'Ringkasan',
         orders: baseRole === 'Store Manager' ? 'Pesanan & Retur' : 'Pesanan, Retur & Pelanggan'
       };
       Object.keys(groupLabels).forEach(group => {
@@ -11781,6 +11787,16 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       });
       const kpiExportBtn = document.getElementById('overview-kpi-export-btn');
       if (kpiExportBtn) kpiExportBtn.classList.toggle('hidden', baseRole !== 'Super Admin');
+      const addProductBtn = document.getElementById('admin-add-product-btn');
+      if (addProductBtn) addProductBtn.classList.toggle('hidden', baseRole !== 'Super Admin');
+      const productDescription = document.getElementById('admin-products-description');
+      if (productDescription) productDescription.textContent = baseRole === 'Store Manager'
+        ? 'Lihat katalog dan perbarui stok SKU. Perubahan nama, harga, foto, dan varian hanya untuk Super Admin.'
+        : 'Kelola produk, warna, ukuran, dan jumlah stok untuk setiap SKU.';
+      ['ord-filter-waiting', 'ord-filter-verify', 'ord-filter-done'].forEach(id => {
+        const button = document.getElementById(id);
+        if (button) button.classList.toggle('hidden', baseRole === 'Store Manager');
+      });
       const current = allowed.includes(AppState.adminActiveTab) ? AppState.adminActiveTab : 'overview';
       switchAdminTab(current);
     }
@@ -12200,7 +12216,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       const badgeEl = document.getElementById('overview-rbac-scope-badge');
       const descEl = document.getElementById('overview-rbac-scope-desc');
       if (badgeEl) {
-        badgeEl.textContent = isCS ? 'Customer Service (Layanan & Resi)' : (isManager ? 'Store Manager (Komersial & Stok)' : 'Super Admin (Eksekutif Penuh)');
+        badgeEl.textContent = isCS ? 'Customer Service (Layanan & Resi)' : (isManager ? 'Store Manager (Operasional & Stok)' : 'Super Admin (Eksekutif Penuh)');
         badgeEl.className = 'px-2.5 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider ' +
           (isCS ? 'bg-[#5E5D5D] text-[#FFFFFF]' : (isManager ? 'bg-[#404040] text-[#FFFFFF]' : 'bg-[#1C1C1C] text-[#FFFFFF]'));
       }
@@ -12208,7 +12224,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         descEl.textContent = isCS
           ? 'Tampilan khusus operasional verifikasi pembayaran, pelacakan resi pengiriman, pelanggan, dan SLA retur (data omzet finansial disamarkan sesuai RBAC).'
           : (isManager
-            ? 'Tampilan komersial omzet, performa kategori busana, konversi etalase, dan kesehatan inventaris stok (data PII direktori pelanggan dibatasi sesuai RBAC).'
+            ? 'Tampilan operasional stok, pesanan yang siap dikirim, dan retur. Pengaturan produk, pembayaran, pelanggan, serta promosi hanya dapat diakses oleh peran yang berwenang.'
             : 'Tampilan eksekutif penuh mencakup tren omzet finansial, volume pesanan, status pengiriman, segmen pelanggan, kategori busana, dan retur.');
       }
 
@@ -12225,11 +12241,10 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
           ];
         } else if (isManager) {
           cards = [
-            { label: 'Total Omzet Terkonfirmasi', val: formatMoney(kpis.revenue || 0, 'IDR'), id: 'kpi-revenue', accent: 'text-[#000000]', sub: 'AOV: ' + formatMoney(kpis.aov || 0, 'IDR') },
-            { label: 'Total Pesanan', val: kpis.orders_count ?? 0, id: 'kpi-orders-count', accent: 'text-[#1C1C1C]', sub: (kpis.active_shipments || 0) + ' sedang dikirim' },
-            { label: 'Provinsi Teratas', val: escapeHtml(kpis.top_province || '-'), id: 'kpi-top-province', accent: 'text-[#1C1C1C]', sub: (kpis.active_provinces_count || 0) + ' wilayah aktif' },
+            { label: 'Pesanan Siap Diproses', val: (res.status_breakdown || {})['Diproses'] || 0, id: 'kpi-orders-ready', accent: 'text-[#1C1C1C]', sub: 'Sudah diverifikasi untuk pengiriman' },
+            { label: 'Dalam Pengiriman', val: kpis.active_shipments ?? 0, id: 'kpi-active-shipments', accent: 'text-[#1C1C1C]', sub: 'Pesanan dengan status Dikirim' },
             { label: 'SKU Stok Menipis (<5)', val: kpis.low_stock_count ?? 0, id: 'kpi-low-stock', accent: 'text-[#B91C1C]', sub: 'Perlu restok segera' },
-            { label: 'Permohonan Retur Aktif', val: kpis.returns_count ?? 0, id: 'kpi-returns-count', accent: 'text-[#525252]', sub: 'Tukar ukuran / garansi' }
+            { label: 'Permohonan Retur Aktif', val: kpis.returns_count ?? 0, id: 'kpi-returns-count', accent: 'text-[#525252]', sub: 'Menunggu penanganan' }
           ];
         } else {
           cards = [
@@ -12261,7 +12276,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         let chartCards = [];
 
         // CHART A: Tren Omzet & Volume Pesanan (Super Admin & Store Manager ONLY)
-        if (!isCS) {
+        if (!isCS && !isManager) {
           chartCards.push(
             '<div class="p-4 bg-[#FFFFFF] border border-[#E5E5E5] rounded-lg space-y-3">' +
             '<div class="flex items-center justify-between gap-2 border-b border-[#E5E5E5] pb-2">' +
@@ -12282,7 +12297,10 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         // CHART B: Distribusi Status Pesanan & Pengiriman (ALL 3 ROLES)
         const stBr = res.status_breakdown || {};
         const shBr = res.shipping_breakdown || {};
-        const orderDonutEntries = [
+        const orderDonutEntries = isManager ? [
+          { label: 'Diproses', value: stBr['Diproses'] || 0, color: '#737373' },
+          { label: 'Dikirim', value: stBr['Dikirim'] || 0, color: '#1C1C1C' }
+        ] : [
           { label: 'Menunggu Pembayaran', value: stBr['Menunggu Pembayaran'] || 0, color: '#D4D4D4' },
           { label: 'Verifikasi Pembayaran', value: stBr['Verifikasi Pembayaran'] || 0, color: '#A3A3A3' },
           { label: 'Diproses', value: stBr['Diproses'] || 0, color: '#737373' },
@@ -12290,7 +12308,14 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
           { label: 'Selesai / Terkirim', value: stBr['Selesai'] || 0, color: '#1C1C1C' },
           { label: 'Dibatalkan', value: stBr['Dibatalkan'] || 0, color: '#B91C1C' }
         ];
-        const shipDonutEntries = [
+        const shipDonutEntries = isManager ? [
+          { label: 'Belum Dikirim', value: shBr['Belum Dikirim'] || 0, color: '#D4D4D4' },
+          { label: 'Menunggu Pick-up', value: shBr['Menunggu Pick-up'] || 0, color: '#A3A3A3' },
+          { label: 'Dalam Pengiriman', value: shBr['Dalam Pengiriman'] || 0, color: '#737373' },
+          { label: 'Transit Hub', value: shBr['Transit Hub'] || 0, color: '#5E5D5D' },
+          { label: 'Kurir Menuju Alamat', value: shBr['Kurir Menuju Alamat'] || 0, color: '#404040' },
+          { label: 'Kendala Pengiriman', value: shBr['Kendala Pengiriman'] || 0, color: '#B91C1C' }
+        ] : [
           { label: 'Belum Dikirim', value: shBr['Belum Dikirim'] || 0, color: '#D4D4D4' },
           { label: 'Menunggu Pick-up', value: shBr['Menunggu Pick-up'] || 0, color: '#A3A3A3' },
           { label: 'Dalam Pengiriman', value: shBr['Dalam Pengiriman'] || 0, color: '#737373' },
@@ -12317,7 +12342,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         );
 
         // CHART C: Performa Omzet per Kategori Busana (Super Admin & Store Manager ONLY)
-        if (!isCS && res.category_sales) {
+        if (!isCS && !isManager && res.category_sales) {
           const catColors = { Outerwear: '#000000', Tops: '#1C1C1C', Bottoms: '#404040', Footwear: '#5E5D5D', Accessories: '#737373' };
           const catItems = Object.keys(res.category_sales).map(k => ({
             label: k + ' (' + (res.category_sales[k].units || 0) + ' pcs)',
@@ -12359,7 +12384,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         }
 
         // CHART E: Status Antrean Retur & SLA Layanan (Customer Service & Super Admin)
-        if ((isCS || (!isCS && !isManager)) && res.returns_breakdown) {
+        if (res.returns_breakdown) {
           const rb = res.returns_breakdown;
           const retItems = [
             { label: 'Diajukan (Menunggu Tinjauan)', value: rb['Diajukan'] || 0, color: '#5E5D5D' },
@@ -12783,6 +12808,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
     function renderAdminProductsTable() {
       const container = document.getElementById('admin-products-table-container');
       if (!container) return;
+      const isManager = getAdminBaseRole() === 'Store Manager';
 
       let items = [...AppState.products];
 
@@ -12860,7 +12886,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
                     <div class="bg-white border border-[#E5E5E5] p-3 rounded-xs space-y-2">
                       <div class="flex items-center justify-between pb-2 border-b border-[#E5E5E5]">
                         <span class="text-[11px] font-mono font-bold text-[#1C1C1C] uppercase tracking-wider">Matriks Varian SKU: ${escapeHtml(p.name)} (${p.id})</span>
-                        <button onclick="openAddVariantModal('${p.id}')" class="px-2 py-1 bg-[#1C1C1C] text-white text-[10px] font-semibold uppercase hover:bg-[#404040]">+ Tambah SKU</button>
+                         ${isManager ? '' : `<button onclick="openAddVariantModal('${p.id}')" class="px-2 py-1 bg-[#1C1C1C] text-white text-[10px] font-semibold uppercase hover:bg-[#404040]">+ Tambah SKU</button>`}
                       </div>
                       ${variants.length === 0 ? `
                         <p class="text-[#525252] text-xs py-2">Belum ada varian SKU untuk produk ini.</p>
@@ -12873,7 +12899,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
                               <th class="p-1.5">Ukuran</th>
                               <th class="p-1.5">Stok Fisik (Input Langsung)</th>
                               <th class="p-1.5">Status</th>
-                              <th class="p-1.5 text-right">Aksi Varian</th>
+                               ${isManager ? '' : '<th class="p-1.5 text-right">Aksi Varian</th>'}
                             </tr>
                           </thead>
                           <tbody class="divide-y divide-[#E5E5E5] text-xs">
@@ -12895,10 +12921,10 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
               ? '<span class="text-amber-700 font-bold font-mono text-[10px]">Menipis (' + (Number(v.stock) || 0) + ')</span>'
               : '<span class="text-emerald-700 font-semibold font-mono text-[10px]">Ready (' + (Number(v.stock) || 0) + ')</span>')}
                                 </td>
-                                <td class="p-1.5 text-right space-x-1">
+                                ${isManager ? '' : `<td class="p-1.5 text-right space-x-1">
                                   <button onclick="editVariantModal('${escapeJsAttr(p.id)}', '${escapeJsAttr(v.variant_id)}')" class="px-2 py-0.5 bg-[#F5F5F5] hover:bg-[#E5E5E5] border border-[#E5E5E5] text-[10px]">Edit</button>
                                   <button onclick="deleteVariantAction('${escapeJsAttr(p.id)}', '${escapeJsAttr(v.variant_id)}', '${escapeJsAttr(v.sku)}')" class="px-2 py-0.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[10px]">Hapus</button>
-                                </td>
+                                </td>`}
                               </tr>
                             `).join('')}
                           </tbody>
@@ -12933,10 +12959,11 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
                     </button>
                   </td>
                   <td class="p-2.5 text-right space-x-1 whitespace-nowrap">
+                    ${isManager ? '<span class="text-[11px] text-[#737373]">Stok saja</span>' : `
                     <button onclick="editProductModal('${escapeJsAttr(p.id)}')" class="px-2 py-1 bg-[#F5F5F5] hover:bg-[#E5E5E5] border border-[#E5E5E5] rounded text-[11px]">Edit</button>
                     <button onclick="openAddVariantModal('${escapeJsAttr(p.id)}')" class="px-2 py-1 bg-[#F5F5F5] hover:bg-[#E5E5E5] border border-[#E5E5E5] rounded text-[11px]">+ Varian</button>
                     <button onclick="printSingleProductHangtagFromAdmin('${escapeJsAttr(p.id)}')" class="px-2 py-1 bg-[#1C1C1C] text-[#FFFFFF] rounded text-[11px]">Barcode</button>
-                    <button onclick="deleteProductAction('${escapeJsAttr(p.id)}', '${escapeJsAttr(p.name)}')" class="px-2 py-1 bg-red-50 hover:bg-red-100 text-[#B91C1C] border border-red-200 rounded text-[11px]">Hapus</button>
+                    <button onclick="deleteProductAction('${escapeJsAttr(p.id)}', '${escapeJsAttr(p.name)}')" class="px-2 py-1 bg-red-50 hover:bg-red-100 text-[#B91C1C] border border-red-200 rounded text-[11px]">Hapus</button>`}
                   </td>
                 </tr>
                 ${variantSubRows}
@@ -13221,6 +13248,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
     }
 
     function openAddProductModal() {
+      if (!isAdminSuperAdmin()) return showToast('Akses katalog penuh hanya untuk Super Admin.', 'error');
       document.getElementById('admin-prod-modal-title').textContent = 'Tambah Artikel Produk Baru';
       document.getElementById('prod-form-id').value = '';
       document.getElementById('admin-prod-form').reset();
@@ -13294,6 +13322,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
     }
 
     function editProductModal(prodId) {
+      if (!isAdminSuperAdmin()) return showToast('Akses katalog penuh hanya untuk Super Admin.', 'error');
       const prod = AppState.products.find(p => p.id === prodId);
       if (!prod) return;
       document.getElementById('admin-prod-modal-title').textContent = 'Edit Artikel Produk (' + prod.id + ')';
@@ -13366,6 +13395,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
 
     function saveProductAction(evt, form) {
       evt.preventDefault();
+      if (!isAdminSuperAdmin()) return showToast('Akses katalog penuh hanya untuk Super Admin.', 'error');
       const id = document.getElementById('prod-form-id').value;
       // Gather color images
       const colorImages = {};
@@ -13470,6 +13500,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
     }
 
     function openAddVariantModal(prodId) {
+      if (!isAdminSuperAdmin()) return showToast('Akses katalog penuh hanya untuk Super Admin.', 'error');
       document.getElementById('admin-var-modal-title').textContent = 'Tambah Varian SKU Baru';
       document.getElementById('var-form-prod-id').value = prodId;
       document.getElementById('var-form-id').value = '';
@@ -13481,6 +13512,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
     }
 
     function editVariantModal(productId, variantId) {
+      if (!isAdminSuperAdmin()) return showToast('Akses katalog penuh hanya untuk Super Admin.', 'error');
       const prod = AppState.products.find(p => p.id === productId);
       if (!prod) return;
       const variant = (prod.variants || []).find(v => v.variant_id === variantId);
@@ -13505,6 +13537,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
 
     function saveVariantAction(evt, form) {
       evt.preventDefault();
+      if (!isAdminSuperAdmin()) return showToast('Akses katalog penuh hanya untuk Super Admin.', 'error');
       const varId = document.getElementById('var-form-id').value;
       const prodId = document.getElementById('var-form-prod-id').value;
       const sku = document.getElementById('var-form-sku').value.trim().toUpperCase();
@@ -13742,6 +13775,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
 
       const container = document.getElementById('admin-orders-table-container');
       if (!container) return;
+      const isManager = getAdminBaseRole() === 'Store Manager';
 
       if (filtered.length === 0) {
         container.innerHTML = '<div class="p-8 text-center bg-[#F5F5F5] border border-[#E5E5E5] text-xs text-[#525252]">Tidak ada pesanan yang cocok dengan filter pencarian.</div>';
@@ -13754,8 +13788,8 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
             <tr>
               <th class="p-2.5">Invoice &amp; Tanggal</th>
               <th class="p-2.5">Pelanggan</th>
-              <th class="p-2.5">Total &amp; Ongkir</th>
-              <th class="p-2.5">Bukti Bayar</th>
+              ${isManager ? '' : '<th class="p-2.5">Total &amp; Ongkir</th>'}
+              ${isManager ? '' : '<th class="p-2.5">Bukti Bayar</th>'}
               <th class="p-2.5">Resi &amp; Status Pengiriman</th>
               <th class="p-2.5">Status Pesanan</th>
               <th class="p-2.5 text-right">Proses</th>
@@ -13767,7 +13801,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         const shipBadgeCls = getShippingStatusBadgeClass(shipStatus);
         const r = AppState.adminUser ? AppState.adminUser.role : '';
         const baseR = String(r).split('(')[0].trim();
-        const ongkirCell = baseR === 'Customer Service'
+        const ongkirCell = baseR === 'Store Manager' ? '' : baseR === 'Customer Service'
           ? '<span class="text-[#525252] font-mono">Ongkir: ' + formatMoney(o.shipping_cost || 0, 'IDR') + '</span>'
           : '<div class="flex items-center gap-1 mt-0.5"><span class="text-[10px] text-[#525252]">Ongkir:</span><input type="number" value="' + (Number(o.shipping_cost) || 0) + '" onchange="updateInlineOngkir(\'' + escapeJsAttr(o.invoice_no) + '\', this.value)" class="w-20 px-1 py-0.5 border border-[#E5E5E5] font-mono text-[11px] bg-white"></div>';
 
@@ -13782,7 +13816,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
                   <div class="font-semibold text-[#1C1C1C]">${escapeHtml(o.customer_name)}</div>
                   <div class="font-mono text-[11px] text-[#525252]">${escapeHtml(o.whatsapp_no)}</div>
                 </td>
-                <td class="p-2.5 font-mono">
+                ${isManager ? '' : `<td class="p-2.5 font-mono">
                   <div class="font-bold text-[#1C1C1C]">${formatMoney(o.grand_total, 'IDR')}</div>
                   <div class="text-[10px] text-[#525252]">Sub: ${formatMoney(o.subtotal, 'IDR')}</div>
                   ${ongkirCell}
@@ -13791,7 +13825,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
                   ${o.payment_proof_url ? `
                     <button onclick="openPaymentProofModal('${escapeJsAttr(o.invoice_no)}', '${escapeJsAttr(proofSafeUrl)}')" class="px-2 py-1 bg-purple-50 text-purple-700 border border-purple-200 text-[11px] font-semibold hover:bg-purple-100">Lihat Foto</button>
                   ` : '<span class="text-[#525252] italic">Belum Ada</span>'}
-                </td>
+                </td>`}
                 <td class="p-2.5 min-w-[190px]">
                   <div class="space-y-1">
                     <div class="flex items-center justify-between gap-1">
@@ -13834,6 +13868,16 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       const baseR = String(r).split('(')[0].trim();
       const invAttr = escapeJsAttr(order.invoice_no);
       let btns = '';
+
+      if (baseR === 'Store Manager') {
+        if (order.status === 'Diproses') {
+          return '<button onclick="openAdminShippingModal(\'' + invAttr + '\')" class="px-2 py-1 bg-blue-700 hover:bg-blue-800 text-white text-[11px]">Kirim Resi</button>';
+        }
+        if (order.status === 'Dikirim') {
+          return '<button onclick="openAdminShippingModal(\'' + invAttr + '\')" class="px-2 py-1 border border-blue-700 text-blue-700 hover:bg-blue-50 text-[11px]">Lacak/Edit</button>';
+        }
+        return '';
+      }
 
       if (order.status === 'Menunggu Pembayaran' || order.status === 'Verifikasi Pembayaran') {
         btns += '<button onclick="advanceOrderStatus(\'' + invAttr + '\', \'Diproses\')" class="px-2 py-1 bg-[#1C1C1C] text-white text-[11px]">Verifikasi</button>';
@@ -14325,7 +14369,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       const container = document.getElementById('admin-bundles-container');
       if (!container) return Promise.resolve();
 
-      return callApi('getCampaigns').then(res => {
+      return callApi('getCampaigns', AppState.adminUser ? AppState.adminUser.role : '').then(res => {
         const campaigns = (res && res.success && res.campaigns) ? res.campaigns : (AppState.campaigns.bundles || []);
         if (campaigns.length === 0) {
           container.innerHTML = `
@@ -14477,7 +14521,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
 
 
     function editBundleModal(campaignId) {
-      return callApi('getCampaigns').then(res => {
+      return callApi('getCampaigns', AppState.adminUser ? AppState.adminUser.role : '').then(res => {
         const campaigns = (res && res.success && res.campaigns) ? res.campaigns : (AppState.campaigns.bundles || []);
         const b = campaigns.find(c => c.campaign_id === campaignId);
         if (!b) return;
