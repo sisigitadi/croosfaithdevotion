@@ -6461,16 +6461,16 @@
         bestSellersSection.classList.remove('hidden');
         if (bestSellers.length) {
           bestSellersSection.innerHTML = `
-            <div class="flex items-end gap-3 mb-3 text-left">
+            <div class="flex items-end justify-center gap-3 mb-3 text-center">
               <div><p class="font-display text-xs font-bold uppercase tracking-widest">${isEn ? 'Best sellers' : 'Terlaris'}</p>
                 <h2 id="linktree-best-sellers-title" class="text-[11px] text-white/70">${isEn ? 'Popular picks from the store' : 'Pilihan populer dari toko'}</h2></div>
             </div>
-            <div class="flex gap-3 overflow-x-auto scrollbar-none pb-2 snap-x">
+            <div class="flex flex-wrap justify-center gap-3 pb-2">
               ${bestSellers.map(product => {
                 const title = isEn && product.name_en ? product.name_en : product.name;
                 const image = resolveDriveImageUrl(product.image_url) || staticBase + '/logo.webp';
                 const inStock = Number(product.total_stock) > 0;
-                return `<article class="w-36 sm:w-40 shrink-0 overflow-hidden rounded-lg bg-white text-[#1C1C1C] snap-start">
+                return `<article class="w-36 sm:w-40 shrink-0 overflow-hidden rounded-lg bg-white text-[#1C1C1C]">
                   <button type="button" onclick="openProductDetailModal('${escapeJsAttr(product.id)}')" class="block w-full text-left">
                     <img src="${escapeHtml(image)}" alt="${escapeHtml(title)}" loading="lazy" class="w-full aspect-[4/5] object-cover" onerror="this.onerror=null;this.src='${staticBase}/logo.webp'">
                     <span class="block px-2.5 pt-2 font-display text-[10px] font-bold uppercase leading-snug line-clamp-2">${escapeHtml(title)}</span>
