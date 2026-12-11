@@ -3775,6 +3775,7 @@
             <section class="p-4 bg-[#F5F5F5] border border-[#E5E5E5] space-y-3" aria-labelledby="shipping-areas-title">
               <div class="border-b border-[#E5E5E5] pb-2">
                 <h3 id="shipping-areas-title" class="font-bold uppercase tracking-wider text-[#1C1C1C] text-xs">3. Area Pengiriman &amp; Ongkir</h3>
+                <p class="text-[11px] text-[#525252] mt-1">Area dipilih otomatis dari negara alamat. Tarif dalam negeri berlaku untuk seluruh Indonesia; tarif luar negeri berlaku untuk negara selain Indonesia.</p>
                 <p id="shipping-rates-status" role="status" class="text-sm mt-1"></p>
               </div>
               <div id="shipping-areas-editor" class="grid gap-3 md:grid-cols-2"></div>
@@ -7646,20 +7647,24 @@
     // 14. Shipping quotes come from the active Settings configuration.
     let SHIPPING_DATA = { domestic: [], international: [] };
 
-    const rateGroups = { DOMESTIC: 'Dalam negeri', INTERNATIONAL: 'Luar negeri' };
+    const rateGroups = {
+      DOMESTIC: { label: 'Dalam negeri', coverage: 'Seluruh provinsi di Indonesia' },
+      INTERNATIONAL: { label: 'Luar negeri', coverage: 'Negara di luar Indonesia' }
+    };
 
     function renderShippingAreasEditor(rawConfig) {
       const matrix = typeof rawConfig === 'string' ? JSON.parse(rawConfig) : rawConfig;
       const active = matrix?.mode === 'country';
       document.getElementById('shipping-rates-status').textContent = active
-        ? 'Tarif berlaku untuk pesanan baru.' : 'Tarif wilayah lama berlaku sampai Anda menyimpan kedua tarif berikut.';
-      document.getElementById('shipping-areas-editor').innerHTML = Object.entries(rateGroups).map(([group, name]) => {
-        const rate = active ? matrix.zones[group] : {};
+        ? 'Sistem memilih area dari negara alamat dan menerapkan tarif ini pada pesanan baru.'
+        : 'Tarif wilayah lama masih berlaku. Isi kedua kelompok ini untuk mengaktifkan pembagian Dalam negeri dan Luar negeri.';
+      document.getElementById('shipping-areas-editor').innerHTML = Object.entries(rateGroups).map(([group, area]) => {
+        const rate = active && matrix.zones ? (matrix.zones[group] || {}) : {};
         const fields = [['flat','1 kg pertama'], ['perKg','per kg tambahan']].map(([key,label]) => {
           const value = Number.isSafeInteger(rate[key]) ? rate[key] : '';
           return '<label class="block mt-2">Tarif ' + label + ' (Rp)<input class="block w-full min-h-[44px] p-2 border" form="country-rate-fields" type="number" min="0" step="1" id="rate-' + group + '-' + key + '" value="' + value + '"></label>';
         });
-        return '<fieldset class="bg-white p-3"><legend class="font-bold">' + name + '</legend>' + fields.join('') + '</fieldset>';
+        return '<fieldset class="bg-white p-3" aria-labelledby="rate-heading-' + group + '"><div class="border-b border-[#E5E5E5] pb-2"><h4 id="rate-heading-' + group + '" class="font-bold text-sm text-[#1C1C1C]">' + area.label + '</h4><p class="text-[11px] text-[#525252]">' + area.coverage + '</p></div>' + fields.join('') + '</fieldset>';
       }).join('');
     }
 
@@ -10421,6 +10426,21 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       if (note) note.textContent = AppState.language === 'en'
         ? 'The store sets a manual rate for the selected delivery area.'
         : 'Toko menetapkan tarif manual untuk area pengiriman yang dipilih.';
+      const areaNote = document.getElementById('cart-live-shipping-panel');
+      if (areaNote) {
+        let matrix = {};
+        try {
+          const raw = (AppState.publicConfig || {}).SHIPPING_RATES_JSON;
+          matrix = raw ? (typeof raw === 'string' ? JSON.parse(raw) : raw) : {};
+        } catch (e) { matrix = {}; }
+        if (matrix.mode === 'country') {
+          const country = String(document.getElementById('cart-cust-country')?.value || AppState.shipping.country || 'Indonesia').trim().toLowerCase();
+          const domestic = country === 'indonesia' || country === 'id';
+          areaNote.textContent = AppState.language === 'en'
+            ? (domestic ? 'Delivery area: Domestic. This rate covers all provinces in Indonesia.' : 'Delivery area: International. This rate covers countries outside Indonesia.')
+            : (domestic ? 'Area pengiriman: Dalam negeri. Tarif berlaku untuk seluruh provinsi di Indonesia.' : 'Area pengiriman: Luar negeri. Tarif berlaku untuk negara selain Indonesia.');
+        }
+      }
     }
 
     function resetToMatrixRates() {
