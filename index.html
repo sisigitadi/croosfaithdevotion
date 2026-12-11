@@ -534,6 +534,11 @@
       -webkit-text-fill-color: #1C1C1C !important;
     }
 
+    #shipping-areas-editor :is(button, input, select, summary):focus-visible {
+      outline: 3px solid #1C1C1C;
+      outline-offset: 2px;
+    }
+
     /* Mobile Touch & Input Ergonomics */
     @media (max-width: 639px) {
 
@@ -2506,14 +2511,7 @@
                   <label for="cart-cust-country" data-i18n="cart_cust_country_lbl" class="block text-[10px] font-semibold text-[#525252] mb-1">Negara</label>
                   <select id="cart-cust-country" onchange="onCartCountryChange(this.value)"
                     class="w-full px-3 py-2 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg text-base sm:text-xs min-h-[44px]">
-                    <option value="Indonesia">Indonesia</option>
-                    <option value="Singapore">Singapore</option>
-                    <option value="Malaysia">Malaysia</option>
-                    <option value="Australia">Australia</option>
-                    <option value="Japan">Japan</option>
-                    <option value="United Kingdom">United Kingdom</option>
-                    <option value="United States">United States</option>
-                    <option value="Other">Other Country</option>
+                    <option value="ID">Indonesia</option>
                   </select>
                 </div>
                 <div>
@@ -3775,11 +3773,14 @@
             <section class="p-4 bg-[#F5F5F5] border border-[#E5E5E5] space-y-3" aria-labelledby="shipping-areas-title">
               <div class="border-b border-[#E5E5E5] pb-2">
                 <h3 id="shipping-areas-title" class="font-bold uppercase tracking-wider text-[#1C1C1C] text-xs">3. Area Pengiriman &amp; Ongkir</h3>
-                <p class="text-[11px] text-[#525252] mt-1">Area dipilih otomatis dari negara alamat. Tarif dalam negeri berlaku untuk seluruh Indonesia; tarif luar negeri berlaku untuk negara selain Indonesia.</p>
+                <p class="text-[11px] text-[#525252] mt-1">Buat area tarif dari provinsi Indonesia atau negara/wilayah tujuan. Tarif dihitung dari berat kiriman; pembagian awal hanya saran geografis.</p>
                 <p id="shipping-rates-status" role="status" class="text-sm mt-1"></p>
               </div>
               <div id="shipping-areas-editor" class="grid gap-3 md:grid-cols-2"></div>
-              <button type="button" onclick="saveCountryRates(this)" class="min-h-[44px] px-4 bg-[#1C1C1C] text-white rounded-lg">Simpan tarif pengiriman</button>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="addShippingArea()" class="min-h-[44px] px-4 border border-[#1C1C1C] rounded-lg">Tambah area tarif</button>
+                <button type="button" onclick="saveShippingAreas(this)" class="min-h-[44px] px-4 bg-[#1C1C1C] text-white rounded-lg">Simpan area &amp; tarif</button>
+              </div>
               <div>
                 <label class="block font-semibold text-[#525252] mb-1 text-xs">Ambang bebas ongkir domestik (opsional)</label>
                 <input type="number" min="0" id="cfg-free-ship-threshold" placeholder="Kosongkan jika tidak digunakan" class="w-full sm:max-w-xs p-2 bg-white border border-[#E5E5E5] font-mono text-xs">
@@ -5739,7 +5740,7 @@
         destinationType: 'domestic',
         zone: '',
         province: '',
-        country: 'Indonesia',
+        country: 'ID',
         totalWeightGram: 0,
         calculatedCost: 0,
         isFreeShipping: false,
@@ -6022,7 +6023,7 @@
             exportDashboardToGoogleSheet: 2,
             getSettings: 1,
             updateSettings: 2,
-            saveCountryRates: 2,
+            saveShippingAreas: 2,
             updateStorefrontContent: 2,
             uploadHeroImage: 5,
             getConversionFunnel: 1
@@ -6190,6 +6191,9 @@
       { name: 'Papua Tengah', zone: 'MALUKU_PAPUA' },
       { name: 'Papua Pegunungan', zone: 'MALUKU_PAPUA' }
     ];
+
+    // ISO-alpha2 destinations from the UN M49 country/area table; area groupings are store-editable.
+    const SHIPPING_COUNTRIES = [{"code":"DZ","name":"Algeria","zone":"AFRICA"},{"code":"EG","name":"Egypt","zone":"AFRICA"},{"code":"LY","name":"Libya","zone":"AFRICA"},{"code":"MA","name":"Morocco","zone":"AFRICA"},{"code":"SD","name":"Sudan","zone":"AFRICA"},{"code":"TN","name":"Tunisia","zone":"AFRICA"},{"code":"EH","name":"Western Sahara","zone":"AFRICA"},{"code":"IO","name":"British Indian Ocean Territory","zone":"AFRICA"},{"code":"BI","name":"Burundi","zone":"AFRICA"},{"code":"KM","name":"Comoros","zone":"AFRICA"},{"code":"DJ","name":"Djibouti","zone":"AFRICA"},{"code":"ER","name":"Eritrea","zone":"AFRICA"},{"code":"ET","name":"Ethiopia","zone":"AFRICA"},{"code":"TF","name":"French Southern Territories","zone":"AFRICA"},{"code":"KE","name":"Kenya","zone":"AFRICA"},{"code":"MG","name":"Madagascar","zone":"AFRICA"},{"code":"MW","name":"Malawi","zone":"AFRICA"},{"code":"MU","name":"Mauritius","zone":"AFRICA"},{"code":"YT","name":"Mayotte","zone":"AFRICA"},{"code":"MZ","name":"Mozambique","zone":"AFRICA"},{"code":"RE","name":"Réunion","zone":"AFRICA"},{"code":"RW","name":"Rwanda","zone":"AFRICA"},{"code":"SC","name":"Seychelles","zone":"AFRICA"},{"code":"SO","name":"Somalia","zone":"AFRICA"},{"code":"SS","name":"South Sudan","zone":"AFRICA"},{"code":"UG","name":"Uganda","zone":"AFRICA"},{"code":"TZ","name":"United Republic of Tanzania","zone":"AFRICA"},{"code":"ZM","name":"Zambia","zone":"AFRICA"},{"code":"ZW","name":"Zimbabwe","zone":"AFRICA"},{"code":"AO","name":"Angola","zone":"AFRICA"},{"code":"CM","name":"Cameroon","zone":"AFRICA"},{"code":"CF","name":"Central African Republic","zone":"AFRICA"},{"code":"TD","name":"Chad","zone":"AFRICA"},{"code":"CG","name":"Congo","zone":"AFRICA"},{"code":"CD","name":"Democratic Republic of the Congo","zone":"AFRICA"},{"code":"GQ","name":"Equatorial Guinea","zone":"AFRICA"},{"code":"GA","name":"Gabon","zone":"AFRICA"},{"code":"ST","name":"Sao Tome and Principe","zone":"AFRICA"},{"code":"BW","name":"Botswana","zone":"AFRICA"},{"code":"SZ","name":"Eswatini","zone":"AFRICA"},{"code":"LS","name":"Lesotho","zone":"AFRICA"},{"code":"NA","name":"Namibia","zone":"AFRICA"},{"code":"ZA","name":"South Africa","zone":"AFRICA"},{"code":"BJ","name":"Benin","zone":"AFRICA"},{"code":"BF","name":"Burkina Faso","zone":"AFRICA"},{"code":"CV","name":"Cabo Verde","zone":"AFRICA"},{"code":"CI","name":"Côte d’Ivoire","zone":"AFRICA"},{"code":"GM","name":"Gambia","zone":"AFRICA"},{"code":"GH","name":"Ghana","zone":"AFRICA"},{"code":"GN","name":"Guinea","zone":"AFRICA"},{"code":"GW","name":"Guinea-Bissau","zone":"AFRICA"},{"code":"LR","name":"Liberia","zone":"AFRICA"},{"code":"ML","name":"Mali","zone":"AFRICA"},{"code":"MR","name":"Mauritania","zone":"AFRICA"},{"code":"NE","name":"Niger","zone":"AFRICA"},{"code":"NG","name":"Nigeria","zone":"AFRICA"},{"code":"SH","name":"Saint Helena","zone":"AFRICA"},{"code":"SN","name":"Senegal","zone":"AFRICA"},{"code":"SL","name":"Sierra Leone","zone":"AFRICA"},{"code":"TG","name":"Togo","zone":"AFRICA"},{"code":"AI","name":"Anguilla","zone":"LATIN_AMERICA"},{"code":"AG","name":"Antigua and Barbuda","zone":"LATIN_AMERICA"},{"code":"AW","name":"Aruba","zone":"LATIN_AMERICA"},{"code":"BS","name":"Bahamas","zone":"LATIN_AMERICA"},{"code":"BB","name":"Barbados","zone":"LATIN_AMERICA"},{"code":"BQ","name":"Bonaire, Sint Eustatius and Saba","zone":"LATIN_AMERICA"},{"code":"VG","name":"British Virgin Islands","zone":"LATIN_AMERICA"},{"code":"KY","name":"Cayman Islands","zone":"LATIN_AMERICA"},{"code":"CU","name":"Cuba","zone":"LATIN_AMERICA"},{"code":"CW","name":"Curaçao","zone":"LATIN_AMERICA"},{"code":"DM","name":"Dominica","zone":"LATIN_AMERICA"},{"code":"DO","name":"Dominican Republic","zone":"LATIN_AMERICA"},{"code":"GD","name":"Grenada","zone":"LATIN_AMERICA"},{"code":"GP","name":"Guadeloupe","zone":"LATIN_AMERICA"},{"code":"HT","name":"Haiti","zone":"LATIN_AMERICA"},{"code":"JM","name":"Jamaica","zone":"LATIN_AMERICA"},{"code":"MQ","name":"Martinique","zone":"LATIN_AMERICA"},{"code":"MS","name":"Montserrat","zone":"LATIN_AMERICA"},{"code":"PR","name":"Puerto Rico","zone":"LATIN_AMERICA"},{"code":"BL","name":"Saint Barthélemy","zone":"LATIN_AMERICA"},{"code":"KN","name":"Saint Kitts and Nevis","zone":"LATIN_AMERICA"},{"code":"LC","name":"Saint Lucia","zone":"LATIN_AMERICA"},{"code":"MF","name":"Saint Martin (French Part)","zone":"LATIN_AMERICA"},{"code":"VC","name":"Saint Vincent and the Grenadines","zone":"LATIN_AMERICA"},{"code":"SX","name":"Sint Maarten (Dutch part)","zone":"LATIN_AMERICA"},{"code":"TT","name":"Trinidad and Tobago","zone":"LATIN_AMERICA"},{"code":"TC","name":"Turks and Caicos Islands","zone":"LATIN_AMERICA"},{"code":"VI","name":"United States Virgin Islands","zone":"LATIN_AMERICA"},{"code":"BZ","name":"Belize","zone":"LATIN_AMERICA"},{"code":"CR","name":"Costa Rica","zone":"LATIN_AMERICA"},{"code":"SV","name":"El Salvador","zone":"LATIN_AMERICA"},{"code":"GT","name":"Guatemala","zone":"LATIN_AMERICA"},{"code":"HN","name":"Honduras","zone":"LATIN_AMERICA"},{"code":"MX","name":"Mexico","zone":"LATIN_AMERICA"},{"code":"NI","name":"Nicaragua","zone":"LATIN_AMERICA"},{"code":"PA","name":"Panama","zone":"LATIN_AMERICA"},{"code":"AR","name":"Argentina","zone":"LATIN_AMERICA"},{"code":"BO","name":"Bolivia (Plurinational State of)","zone":"LATIN_AMERICA"},{"code":"BV","name":"Bouvet Island","zone":"LATIN_AMERICA"},{"code":"BR","name":"Brazil","zone":"LATIN_AMERICA"},{"code":"CL","name":"Chile","zone":"LATIN_AMERICA"},{"code":"CO","name":"Colombia","zone":"LATIN_AMERICA"},{"code":"EC","name":"Ecuador","zone":"LATIN_AMERICA"},{"code":"FK","name":"Falkland Islands (Malvinas)","zone":"LATIN_AMERICA"},{"code":"GF","name":"French Guiana","zone":"LATIN_AMERICA"},{"code":"GY","name":"Guyana","zone":"LATIN_AMERICA"},{"code":"PY","name":"Paraguay","zone":"LATIN_AMERICA"},{"code":"PE","name":"Peru","zone":"LATIN_AMERICA"},{"code":"GS","name":"South Georgia and the South Sandwich Islands","zone":"LATIN_AMERICA"},{"code":"SR","name":"Suriname","zone":"LATIN_AMERICA"},{"code":"UY","name":"Uruguay","zone":"LATIN_AMERICA"},{"code":"VE","name":"Venezuela (Bolivarian Republic of)","zone":"LATIN_AMERICA"},{"code":"BM","name":"Bermuda","zone":"NORTH_AMERICA"},{"code":"CA","name":"Canada","zone":"NORTH_AMERICA"},{"code":"GL","name":"Greenland","zone":"NORTH_AMERICA"},{"code":"PM","name":"Saint Pierre and Miquelon","zone":"NORTH_AMERICA"},{"code":"US","name":"United States of America","zone":"NORTH_AMERICA"},{"code":"KZ","name":"Kazakhstan","zone":"SOUTH_CENTRAL_ASIA"},{"code":"KG","name":"Kyrgyzstan","zone":"SOUTH_CENTRAL_ASIA"},{"code":"TJ","name":"Tajikistan","zone":"SOUTH_CENTRAL_ASIA"},{"code":"TM","name":"Turkmenistan","zone":"SOUTH_CENTRAL_ASIA"},{"code":"UZ","name":"Uzbekistan","zone":"SOUTH_CENTRAL_ASIA"},{"code":"CN","name":"China","zone":"EAST_ASIA"},{"code":"HK","name":"China, Hong Kong Special Administrative Region","zone":"EAST_ASIA"},{"code":"MO","name":"China, Macao Special Administrative Region","zone":"EAST_ASIA"},{"code":"KP","name":"Democratic People's Republic of Korea","zone":"EAST_ASIA"},{"code":"JP","name":"Japan","zone":"EAST_ASIA"},{"code":"MN","name":"Mongolia","zone":"EAST_ASIA"},{"code":"KR","name":"Republic of Korea","zone":"EAST_ASIA"},{"code":"BN","name":"Brunei Darussalam","zone":"SOUTHEAST_ASIA"},{"code":"KH","name":"Cambodia","zone":"SOUTHEAST_ASIA"},{"code":"LA","name":"Lao People's Democratic Republic","zone":"SOUTHEAST_ASIA"},{"code":"MY","name":"Malaysia","zone":"SOUTHEAST_ASIA"},{"code":"MM","name":"Myanmar","zone":"SOUTHEAST_ASIA"},{"code":"PH","name":"Philippines","zone":"SOUTHEAST_ASIA"},{"code":"SG","name":"Singapore","zone":"SOUTHEAST_ASIA"},{"code":"TH","name":"Thailand","zone":"SOUTHEAST_ASIA"},{"code":"TL","name":"Timor-Leste","zone":"SOUTHEAST_ASIA"},{"code":"VN","name":"Viet Nam","zone":"SOUTHEAST_ASIA"},{"code":"AF","name":"Afghanistan","zone":"SOUTH_CENTRAL_ASIA"},{"code":"BD","name":"Bangladesh","zone":"SOUTH_CENTRAL_ASIA"},{"code":"BT","name":"Bhutan","zone":"SOUTH_CENTRAL_ASIA"},{"code":"IN","name":"India","zone":"SOUTH_CENTRAL_ASIA"},{"code":"IR","name":"Iran (Islamic Republic of)","zone":"SOUTH_CENTRAL_ASIA"},{"code":"MV","name":"Maldives","zone":"SOUTH_CENTRAL_ASIA"},{"code":"NP","name":"Nepal","zone":"SOUTH_CENTRAL_ASIA"},{"code":"PK","name":"Pakistan","zone":"SOUTH_CENTRAL_ASIA"},{"code":"LK","name":"Sri Lanka","zone":"SOUTH_CENTRAL_ASIA"},{"code":"AM","name":"Armenia","zone":"WEST_ASIA"},{"code":"AZ","name":"Azerbaijan","zone":"WEST_ASIA"},{"code":"BH","name":"Bahrain","zone":"WEST_ASIA"},{"code":"CY","name":"Cyprus","zone":"WEST_ASIA"},{"code":"GE","name":"Georgia","zone":"WEST_ASIA"},{"code":"IQ","name":"Iraq","zone":"WEST_ASIA"},{"code":"IL","name":"Israel","zone":"WEST_ASIA"},{"code":"JO","name":"Jordan","zone":"WEST_ASIA"},{"code":"KW","name":"Kuwait","zone":"WEST_ASIA"},{"code":"LB","name":"Lebanon","zone":"WEST_ASIA"},{"code":"OM","name":"Oman","zone":"WEST_ASIA"},{"code":"QA","name":"Qatar","zone":"WEST_ASIA"},{"code":"SA","name":"Saudi Arabia","zone":"WEST_ASIA"},{"code":"PS","name":"State of Palestine","zone":"WEST_ASIA"},{"code":"SY","name":"Syrian Arab Republic","zone":"WEST_ASIA"},{"code":"TR","name":"Türkiye","zone":"WEST_ASIA"},{"code":"AE","name":"United Arab Emirates","zone":"WEST_ASIA"},{"code":"YE","name":"Yemen","zone":"WEST_ASIA"},{"code":"BY","name":"Belarus","zone":"EUROPE"},{"code":"BG","name":"Bulgaria","zone":"EUROPE"},{"code":"CZ","name":"Czechia","zone":"EUROPE"},{"code":"HU","name":"Hungary","zone":"EUROPE"},{"code":"PL","name":"Poland","zone":"EUROPE"},{"code":"MD","name":"Republic of Moldova","zone":"EUROPE"},{"code":"RO","name":"Romania","zone":"EUROPE"},{"code":"RU","name":"Russian Federation","zone":"EUROPE"},{"code":"SK","name":"Slovakia","zone":"EUROPE"},{"code":"UA","name":"Ukraine","zone":"EUROPE"},{"code":"AX","name":"Åland Islands","zone":"EUROPE"},{"code":"DK","name":"Denmark","zone":"EUROPE"},{"code":"EE","name":"Estonia","zone":"EUROPE"},{"code":"FO","name":"Faroe Islands","zone":"EUROPE"},{"code":"FI","name":"Finland","zone":"EUROPE"},{"code":"GG","name":"Guernsey","zone":"EUROPE"},{"code":"IS","name":"Iceland","zone":"EUROPE"},{"code":"IE","name":"Ireland","zone":"EUROPE"},{"code":"IM","name":"Isle of Man","zone":"EUROPE"},{"code":"JE","name":"Jersey","zone":"EUROPE"},{"code":"LV","name":"Latvia","zone":"EUROPE"},{"code":"LT","name":"Lithuania","zone":"EUROPE"},{"code":"NO","name":"Norway","zone":"EUROPE"},{"code":"SJ","name":"Svalbard and Jan Mayen Islands","zone":"EUROPE"},{"code":"SE","name":"Sweden","zone":"EUROPE"},{"code":"GB","name":"United Kingdom of Great Britain and Northern Ireland","zone":"EUROPE"},{"code":"AL","name":"Albania","zone":"EUROPE"},{"code":"AD","name":"Andorra","zone":"EUROPE"},{"code":"BA","name":"Bosnia and Herzegovina","zone":"EUROPE"},{"code":"HR","name":"Croatia","zone":"EUROPE"},{"code":"GI","name":"Gibraltar","zone":"EUROPE"},{"code":"GR","name":"Greece","zone":"EUROPE"},{"code":"VA","name":"Holy See","zone":"EUROPE"},{"code":"IT","name":"Italy","zone":"EUROPE"},{"code":"MT","name":"Malta","zone":"EUROPE"},{"code":"ME","name":"Montenegro","zone":"EUROPE"},{"code":"MK","name":"North Macedonia","zone":"EUROPE"},{"code":"PT","name":"Portugal","zone":"EUROPE"},{"code":"SM","name":"San Marino","zone":"EUROPE"},{"code":"RS","name":"Serbia","zone":"EUROPE"},{"code":"SI","name":"Slovenia","zone":"EUROPE"},{"code":"ES","name":"Spain","zone":"EUROPE"},{"code":"AT","name":"Austria","zone":"EUROPE"},{"code":"BE","name":"Belgium","zone":"EUROPE"},{"code":"FR","name":"France","zone":"EUROPE"},{"code":"DE","name":"Germany","zone":"EUROPE"},{"code":"LI","name":"Liechtenstein","zone":"EUROPE"},{"code":"LU","name":"Luxembourg","zone":"EUROPE"},{"code":"MC","name":"Monaco","zone":"EUROPE"},{"code":"NL","name":"Netherlands (Kingdom of the)","zone":"EUROPE"},{"code":"CH","name":"Switzerland","zone":"EUROPE"},{"code":"AU","name":"Australia","zone":"OCEANIA"},{"code":"CX","name":"Christmas Island","zone":"OCEANIA"},{"code":"CC","name":"Cocos (Keeling) Islands","zone":"OCEANIA"},{"code":"HM","name":"Heard Island and McDonald Islands","zone":"OCEANIA"},{"code":"NZ","name":"New Zealand","zone":"OCEANIA"},{"code":"NF","name":"Norfolk Island","zone":"OCEANIA"},{"code":"FJ","name":"Fiji","zone":"OCEANIA"},{"code":"NC","name":"New Caledonia","zone":"OCEANIA"},{"code":"PG","name":"Papua New Guinea","zone":"OCEANIA"},{"code":"SB","name":"Solomon Islands","zone":"OCEANIA"},{"code":"VU","name":"Vanuatu","zone":"OCEANIA"},{"code":"GU","name":"Guam","zone":"OCEANIA"},{"code":"KI","name":"Kiribati","zone":"OCEANIA"},{"code":"MH","name":"Marshall Islands","zone":"OCEANIA"},{"code":"FM","name":"Micronesia (Federated States of)","zone":"OCEANIA"},{"code":"NR","name":"Naoero","zone":"OCEANIA"},{"code":"MP","name":"Northern Mariana Islands","zone":"OCEANIA"},{"code":"PW","name":"Palau","zone":"OCEANIA"},{"code":"UM","name":"United States Minor Outlying Islands","zone":"OCEANIA"},{"code":"AS","name":"American Samoa","zone":"OCEANIA"},{"code":"CK","name":"Cook Islands","zone":"OCEANIA"},{"code":"PF","name":"French Polynesia","zone":"OCEANIA"},{"code":"NU","name":"Niue","zone":"OCEANIA"},{"code":"PN","name":"Pitcairn","zone":"OCEANIA"},{"code":"WS","name":"Samoa","zone":"OCEANIA"},{"code":"TK","name":"Tokelau","zone":"OCEANIA"},{"code":"TO","name":"Tonga","zone":"OCEANIA"},{"code":"TV","name":"Tuvalu","zone":"OCEANIA"},{"code":"WF","name":"Wallis and Futuna Islands","zone":"OCEANIA"}];
 
     function getConfiguredStoreBaseUrl() {
       const cfg = AppState.publicConfig || {};
@@ -7646,51 +7650,330 @@
 
     // 14. Shipping quotes come from the active Settings configuration.
     let SHIPPING_DATA = { domestic: [], international: [] };
+    let SHIPPING_MATRIX = {};
 
-    const rateGroups = {
-      DOMESTIC: { label: 'Dalam negeri', coverage: 'Seluruh provinsi di Indonesia' },
-      INTERNATIONAL: { label: 'Luar negeri', coverage: 'Negara di luar Indonesia' }
-    };
+    const SHIPPING_AREA_PRESETS = [
+      {id:'ID_DOMESTIC',group:'DOMESTIC',label_id:'Indonesia',label_en:'Indonesia',provinces:INDONESIA_PROVINCES_38.map(p=>p.name),countryZone:null},
+      {id:'SEA',group:'INTERNATIONAL',label_id:'Asia Tenggara',label_en:'Southeast Asia',countryZone:'SOUTHEAST_ASIA'},
+      {id:'EAST_ASIA',group:'INTERNATIONAL',label_id:'Asia Timur',label_en:'East Asia',countryZone:'EAST_ASIA'},
+      {id:'SOUTH_CENTRAL_ASIA',group:'INTERNATIONAL',label_id:'Asia Selatan & Tengah',label_en:'South & Central Asia',countryZone:'SOUTH_CENTRAL_ASIA'},
+      {id:'WEST_ASIA',group:'INTERNATIONAL',label_id:'Asia Barat',label_en:'West Asia',countryZone:'WEST_ASIA'},
+      {id:'EUROPE',group:'INTERNATIONAL',label_id:'Eropa',label_en:'Europe',countryZone:'EUROPE'},
+      {id:'NORTH_AMERICA',group:'INTERNATIONAL',label_id:'Amerika Utara',label_en:'North America',countryZone:'NORTH_AMERICA'},
+      {id:'LATIN_AMERICA',group:'INTERNATIONAL',label_id:'Amerika Latin & Karibia',label_en:'Latin America & Caribbean',countryZone:'LATIN_AMERICA'},
+      {id:'AFRICA',group:'INTERNATIONAL',label_id:'Afrika',label_en:'Africa',countryZone:'AFRICA'},
+      {id:'OCEANIA',group:'INTERNATIONAL',label_id:'Oseania',label_en:'Oceania',countryZone:'OCEANIA'}
+    ];
+    let SHIPPING_AREA_DRAFT = [];
 
-    function renderShippingAreasEditor(rawConfig) {
-      const matrix = typeof rawConfig === 'string' ? JSON.parse(rawConfig) : rawConfig;
-      const active = matrix?.mode === 'country';
-      document.getElementById('shipping-rates-status').textContent = active
-        ? 'Sistem memilih area dari negara alamat dan menerapkan tarif ini pada pesanan baru.'
-        : 'Tarif wilayah lama masih berlaku. Isi kedua kelompok ini untuk mengaktifkan pembagian Dalam negeri dan Luar negeri.';
-      document.getElementById('shipping-areas-editor').innerHTML = Object.entries(rateGroups).map(([group, area]) => {
-        const rate = active && matrix.zones ? (matrix.zones[group] || {}) : {};
-        const fields = [['flat','1 kg pertama'], ['perKg','per kg tambahan']].map(([key,label]) => {
-          const value = Number.isSafeInteger(rate[key]) ? rate[key] : '';
-          return '<label class="block mt-2">Tarif ' + label + ' (Rp)<input class="block w-full min-h-[44px] p-2 border" form="country-rate-fields" type="number" min="0" step="1" id="rate-' + group + '-' + key + '" value="' + value + '"></label>';
-        });
-        return '<fieldset class="bg-white p-3" aria-labelledby="rate-heading-' + group + '"><div class="border-b border-[#E5E5E5] pb-2"><h4 id="rate-heading-' + group + '" class="font-bold text-sm text-[#1C1C1C]">' + area.label + '</h4><p class="text-[11px] text-[#525252]">' + area.coverage + '</p></div>' + fields.join('') + '</fieldset>';
-      }).join('');
+    function getShippingCountryRecord(code) {
+      return SHIPPING_COUNTRIES.find(country => country.code === String(code || '').toUpperCase()) || null;
     }
 
-    function saveCountryRates(button) {
-      const rates = {};
-      for (const group of Object.keys(rateGroups)) {
-        rates[group] = {};
-        for (const key of ['flat','perKg']) {
-          const input = document.getElementById('rate-' + group + '-' + key);
-          if (!input.value.trim() || !Number.isSafeInteger(input.valueAsNumber) || input.valueAsNumber < 0) {
-            showToast('Isi keempat tarif dengan rupiah bulat. Masukkan 0 untuk tarif gratis.', 'error');
-            input.focus();
-            return;
-          }
-          rates[group][key] = input.valueAsNumber;
+    function getShippingCountryLabel(code) {
+      const country = getShippingCountryRecord(code);
+      if (!country) return String(code || '');
+      if (AppState.language === 'en') return country.name;
+      try { return new Intl.DisplayNames(['id'], {type:'region'}).of(country.code) || country.name; }
+      catch (err) { return country.name; }
+    }
+
+    function getCountryCodesForPreset(zoneId) {
+      return SHIPPING_COUNTRIES.filter(country => country.zone === zoneId).map(country => country.code);
+    }
+
+    function makeShippingAreaPresets(matrix) {
+      const legacy = matrix?.zones || {};
+      const domesticRate = legacy.DOMESTIC || {};
+      const internationalRate = legacy.INTERNATIONAL || {};
+      return SHIPPING_AREA_PRESETS.map(preset => {
+        const isDomestic = preset.group === 'DOMESTIC';
+        const countries = preset.countryZone ? getCountryCodesForPreset(preset.countryZone) : [];
+        const countryNames = Object.fromEntries(countries.map(code => [code, getShippingCountryRecord(code)?.name || code]));
+        const rate = isDomestic ? domesticRate : internationalRate;
+        return {
+          id:preset.id,
+          group:preset.group,
+          label_id:preset.label_id,
+          label_en:preset.label_en,
+          provinces:isDomestic ? [...preset.provinces] : [],
+          country_codes:countries,
+          country_names:countryNames,
+          flat:rate.flat !== undefined && rate.flat !== null && String(rate.flat).trim() !== '' && Number.isSafeInteger(Number(rate.flat)) ? Number(rate.flat) : '',
+          perKg:rate.perKg !== undefined && rate.perKg !== null && String(rate.perKg).trim() !== '' && Number.isSafeInteger(Number(rate.perKg)) ? Number(rate.perKg) : ''
+        };
+      });
+    }
+
+    function normalizeShippingAreaDraft(rawConfig) {
+      let matrix = rawConfig;
+      try { if (typeof rawConfig === 'string') matrix = JSON.parse(rawConfig || '{}'); } catch (err) { matrix = {}; }
+      if (Array.isArray(matrix)) return matrix.map(area => ({
+        ...area,
+        provinces:Array.isArray(area.provinces) ? [...area.provinces] : [],
+        country_codes:Array.isArray(area.country_codes) ? [...area.country_codes] : [],
+        country_names:area.country_names && typeof area.country_names === 'object' ? {...area.country_names} : {}
+      }));
+      if (matrix?.mode !== 'areas') return makeShippingAreaPresets(matrix || {});
+      return Object.entries(matrix.zones || {}).map(([id, zone]) => ({
+        id:String(zone.id || id),
+        group:String(zone.group || '').toUpperCase(),
+        label_id:String(zone.label_id || zone.name || id),
+        label_en:String(zone.label_en || zone.name_en || zone.label_id || id),
+        provinces:Array.isArray(zone.provinces) ? [...zone.provinces] : [],
+        country_codes:Array.isArray(zone.country_codes) ? zone.country_codes.map(code => String(code).toUpperCase()) : [],
+        country_names:zone.country_names && typeof zone.country_names === 'object' ? {...zone.country_names} : {},
+        flat:zone.flat !== undefined && zone.flat !== null && String(zone.flat).trim() !== '' && Number.isSafeInteger(Number(zone.flat)) ? Number(zone.flat) : '',
+        perKg:zone.perKg !== undefined && zone.perKg !== null && String(zone.perKg).trim() !== '' && Number.isSafeInteger(Number(zone.perKg)) ? Number(zone.perKg) : ''
+      }));
+    }
+
+    function renderShippingAreaSelection(index) {
+      const card = document.querySelector('[data-shipping-area-index="' + index + '"]');
+      const area = SHIPPING_AREA_DRAFT[index];
+      if (!card || !area) return;
+      const isDomestic = area.group === 'DOMESTIC';
+      const selected = isDomestic ? area.provinces : area.country_codes;
+      const countLabel = isDomestic ? 'provinsi' : 'negara/wilayah';
+      const countNode = card.querySelector('[data-area-count]');
+      if (countNode) countNode.textContent = selected.length + ' ' + countLabel + ' dipilih';
+      const summaryCount = card.querySelector('[data-area-summary-count]');
+      if (summaryCount) summaryCount.textContent = selected.length + ' tujuan';
+      const summaryTitle = card.querySelector('[data-area-summary-title]');
+      if (summaryTitle) summaryTitle.textContent = area.label_id || 'Area baru';
+      const list = card.querySelector('[data-area-selected]');
+      if (!list) return;
+      list.innerHTML = selected.length ? selected.map(value => {
+        const label = isDomestic ? value : getShippingCountryRecord(value)?.name || area.country_names[value] || value;
+        return '<button type="button" class="min-h-[44px] px-2 py-1 border border-[#767676] rounded-full text-[11px] bg-white" data-remove-area-destination="' + escapeHtml(value) + '" onclick="removeShippingAreaDestination(' + index + ',\'' + (isDomestic ? 'province' : 'country') + '\',\'' + escapeJsAttr(value) + '\')" aria-label="Hapus ' + escapeHtml(label) + '">' + escapeHtml(label) + ' <span aria-hidden="true">×</span></button>';
+      }).join('') : '<span class="text-xs text-[#525252]">Belum ada tujuan dipilih.</span>';
+    }
+
+    function renderShippingAreaChoices(index) {
+      const card = document.querySelector('[data-shipping-area-index="' + index + '"]');
+      const area = SHIPPING_AREA_DRAFT[index];
+      if (!card || !area) return;
+      const input = card.querySelector('[data-area-search]');
+      const result = card.querySelector('[data-area-results]');
+      if (!input || !result) return;
+      const query = String(input.value || '').trim().toLocaleLowerCase();
+      if (query.length < 2) {
+        result.innerHTML = '<p class="text-xs text-[#525252]">Ketik minimal 2 huruf untuk mencari tujuan.</p>';
+        return;
+      }
+      const isDomestic = area.group === 'DOMESTIC';
+      const choices = isDomestic
+        ? INDONESIA_PROVINCES_38.map(province => ({code:province.name,name:province.name}))
+        : SHIPPING_COUNTRIES.map(country => ({code:country.code,name:country.name,localized:getShippingCountryLabel(country.code)}));
+      const matches = choices.filter(choice => (choice.name + ' ' + (choice.localized || '') + ' ' + choice.code).toLocaleLowerCase().includes(query)).slice(0, 30);
+      result.innerHTML = matches.length ? matches.map(choice => {
+        const selected = isDomestic ? area.provinces.includes(choice.code) : area.country_codes.includes(choice.code);
+        return '<label class="flex min-h-[44px] items-center gap-2 px-2 border-b border-[#E5E5E5] text-sm"><input class="h-4 w-4" type="checkbox" ' + (selected ? 'checked ' : '') + 'onchange="updateShippingAreaDestination(' + index + ',\'' + (isDomestic ? 'province' : 'country') + '\',\'' + escapeJsAttr(choice.code) + '\',this.checked)"><span>' + escapeHtml(isDomestic ? choice.name : getShippingCountryLabel(choice.code)) + '</span></label>';
+      }).join('') : '<p class="text-xs text-[#525252]">Tidak ada tujuan yang cocok.</p>';
+      if (matches.length === 30) result.insertAdjacentHTML('beforeend','<p class="text-xs text-[#525252] p-2">Tampilkan 30 hasil pertama. Persempit pencarian untuk hasil lain.</p>');
+    }
+
+    function renderShippingAreaCard(area, index) {
+      const isDomestic = area.group === 'DOMESTIC';
+      const isNew = String(area.id || '').startsWith('AREA_');
+      return `<details class="bg-white border border-[#767676] rounded-lg" data-shipping-area-index="${index}" ${isNew ? 'open' : ''}>
+        <summary class="min-h-[52px] px-3 flex items-center justify-between gap-2 cursor-pointer rounded-lg">
+          <span data-area-summary-title class="font-semibold text-sm text-[#1C1C1C]">${escapeHtml(area.label_id || 'Area baru')}</span>
+          <span class="flex items-center gap-2 text-xs text-[#525252]"><span data-area-summary-count>${(isDomestic ? area.provinces : area.country_codes).length} tujuan</span><span aria-hidden="true">⌄</span></span>
+        </summary>
+        <div class="p-3 border-t border-[#E5E5E5] space-y-3">
+          <div class="flex items-start gap-2"><label class="flex-1 block text-xs font-semibold">Nama area<input data-area-field="name" oninput="updateShippingAreaSummary(${index})" type="text" maxlength="60" value="${escapeHtml(area.label_id)}" class="mt-1 block w-full min-h-[44px] px-3 border border-[#767676] rounded-lg text-base sm:text-sm" placeholder="Contoh: Jabodetabek"></label><button type="button" onclick="removeShippingArea(${index})" aria-label="Hapus area ${escapeHtml(area.label_id)}" class="min-h-[44px] min-w-[44px] mt-4 border border-[#767676] rounded-lg">Hapus</button></div>
+          <label class="block text-xs font-semibold">Jenis area<select data-area-field="group" onchange="changeShippingAreaGroup(${index},this.value)" class="mt-1 block w-full min-h-[44px] px-3 border border-[#767676] rounded-lg text-base sm:text-sm"><option value="DOMESTIC" ${isDomestic ? 'selected' : ''}>Dalam negeri — provinsi</option><option value="INTERNATIONAL" ${!isDomestic ? 'selected' : ''}>Internasional — negara/wilayah</option></select></label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><label class="block text-xs font-semibold">Tarif 1 kg pertama (Rp)<input data-area-field="flat" type="number" min="0" max="1000000000" step="1" value="${Number.isSafeInteger(area.flat) ? area.flat : ''}" class="mt-1 block w-full min-h-[44px] px-3 border border-[#767676] rounded-lg text-base sm:text-sm" placeholder="Masukkan tarif"></label><label class="block text-xs font-semibold">Tarif per kg tambahan (Rp)<input data-area-field="perKg" type="number" min="0" max="1000000000" step="1" value="${Number.isSafeInteger(area.perKg) ? area.perKg : ''}" class="mt-1 block w-full min-h-[44px] px-3 border border-[#767676] rounded-lg text-base sm:text-sm" placeholder="Masukkan tarif"></label></div>
+          <details class="border-t border-[#E5E5E5] pt-2"><summary class="min-h-[44px] flex items-center cursor-pointer text-sm font-semibold">Pilih tujuan: <span data-area-count class="ml-1 font-normal text-[#525252]"></span></summary><div class="space-y-2 pt-2"><div data-area-selected class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto p-1"></div><label class="block text-xs font-semibold">Cari ${isDomestic ? 'provinsi' : 'negara atau wilayah'}<input data-area-search type="search" oninput="renderShippingAreaChoices(${index})" class="mt-1 block w-full min-h-[44px] px-3 border border-[#767676] rounded-lg text-base sm:text-sm" placeholder="Ketik nama tujuan"></label><div data-area-results class="max-h-56 overflow-y-auto border border-[#767676] rounded-lg" aria-live="polite"><p class="text-xs text-[#525252] p-2">Ketik minimal 2 huruf untuk mencari tujuan.</p></div></div></details>
+        </div>
+      </details>`;
+    }
+
+    function updateShippingAreaSummary(index) {
+      const card = document.querySelector('[data-shipping-area-index="' + index + '"]');
+      const title = card?.querySelector('[data-area-summary-title]');
+      const input = card?.querySelector('[data-area-field="name"]');
+      if (title && input) title.textContent = input.value.trim() || 'Area baru';
+    }
+
+    function renderShippingAreasEditor(rawConfig) {
+      let matrix = rawConfig;
+      try { if (typeof rawConfig === 'string') matrix = JSON.parse(rawConfig || '{}'); } catch (err) { matrix = {}; }
+      SHIPPING_AREA_DRAFT = normalizeShippingAreaDraft(matrix || {});
+      const status = document.getElementById('shipping-rates-status');
+      if (status) status.textContent = matrix?.mode === 'areas'
+        ? 'Tarif baru dihitung dari provinsi atau negara tujuan. Setiap tujuan hanya boleh masuk ke satu area.'
+        : 'Tarif lama tetap berlaku sampai Anda menyimpan area baru. Nilai awalnya dipertahankan; saran area internasional mengikuti pembagian geografis PBB dan tarif perlu disesuaikan dengan layanan ekspedisi Anda.';
+      const editor = document.getElementById('shipping-areas-editor');
+      if (editor) editor.innerHTML = SHIPPING_AREA_DRAFT.map(renderShippingAreaCard).join('');
+      SHIPPING_AREA_DRAFT.forEach((_, index) => renderShippingAreaSelection(index));
+    }
+
+    function collectShippingAreasDraft() {
+      document.querySelectorAll('[data-shipping-area-index]').forEach(card => {
+        const index = Number(card.dataset.shippingAreaIndex);
+        const area = SHIPPING_AREA_DRAFT[index];
+        if (!area) return;
+        area.label_id = card.querySelector('[data-area-field="name"]')?.value || '';
+        area.label_en = area.label_id;
+        const flat = card.querySelector('[data-area-field="flat"]');
+        const perKg = card.querySelector('[data-area-field="perKg"]');
+        area.flat = flat && flat.value.trim() ? flat.valueAsNumber : '';
+        area.perKg = perKg && perKg.value.trim() ? perKg.valueAsNumber : '';
+      });
+      return SHIPPING_AREA_DRAFT;
+    }
+
+    function updateShippingAreaDestination(index, type, code, selected) {
+      const area = SHIPPING_AREA_DRAFT[index];
+      if (!area) return;
+      const list = type === 'province' ? area.provinces : area.country_codes;
+      const value = type === 'province' ? code : String(code).toUpperCase();
+      const at = list.indexOf(value);
+      if (selected && at < 0) list.push(value);
+      if (!selected && at >= 0) list.splice(at, 1);
+      if (type === 'country') area.country_names[value] = getShippingCountryRecord(value)?.name || value;
+      renderShippingAreaSelection(index);
+    }
+
+    function removeShippingAreaDestination(index, type, code) {
+      updateShippingAreaDestination(index, type, code, false);
+      renderShippingAreaChoices(index);
+    }
+
+    function changeShippingAreaGroup(index, group) {
+      collectShippingAreasDraft();
+      const area = SHIPPING_AREA_DRAFT[index];
+      if (!area || !['DOMESTIC','INTERNATIONAL'].includes(group)) return;
+      area.group = group;
+      area.provinces = [];
+      area.country_codes = [];
+      area.country_names = {};
+      renderShippingAreasEditor(SHIPPING_AREA_DRAFT);
+    }
+
+    function addShippingArea() {
+      collectShippingAreasDraft();
+      SHIPPING_AREA_DRAFT.push({id:'AREA_' + Date.now().toString(36).toUpperCase() + '_' + Math.random().toString(36).slice(2,7).toUpperCase(),group:'INTERNATIONAL',label_id:'Area baru',label_en:'New area',provinces:[],country_codes:[],country_names:{},flat:'',perKg:''});
+      renderShippingAreasEditor(SHIPPING_AREA_DRAFT);
+      document.querySelector('[data-shipping-area-index="' + (SHIPPING_AREA_DRAFT.length - 1) + '"] [data-area-field="name"]')?.focus();
+    }
+
+    function removeShippingArea(index) {
+      if (SHIPPING_AREA_DRAFT.length <= 1) return showToast('Pertahankan minimal satu area pengiriman.', 'error');
+      if (!window.confirm('Hapus area ini dari tarif baru?')) return;
+      collectShippingAreasDraft();
+      SHIPPING_AREA_DRAFT.splice(index, 1);
+      renderShippingAreasEditor(SHIPPING_AREA_DRAFT);
+    }
+
+    function validateShippingAreasDraft(areas) {
+      if (!areas.length || areas.length > 30) return 'Buat 1 sampai 30 area pengiriman.';
+      const names = new Set();
+      const destinations = new Set();
+      for (const area of areas) {
+        const name = String(area.label_id || '').trim().replace(/\s+/g, ' ');
+        if (!name || name.length > 60 || names.has(name.toLocaleLowerCase())) return 'Isi nama area yang unik (maksimal 60 karakter).';
+        names.add(name.toLocaleLowerCase());
+        if (!Number.isSafeInteger(area.flat) || area.flat < 0 || area.flat > 1000000000 || !Number.isSafeInteger(area.perKg) || area.perKg < 0 || area.perKg > 1000000000) return 'Isi tarif per area dengan rupiah bulat. Masukkan 0 jika gratis.';
+        const isDomestic = area.group === 'DOMESTIC';
+        const list = isDomestic ? area.provinces : area.country_codes;
+        if (!Array.isArray(list) || !list.length) return 'Pilih minimal satu provinsi atau negara untuk setiap area.';
+        if (isDomestic && area.country_codes.length) return 'Area domestik hanya boleh berisi provinsi Indonesia.';
+        if (!isDomestic && area.provinces.length) return 'Area internasional hanya boleh berisi negara/wilayah.';
+        for (const destination of list) {
+          const key = (isDomestic ? 'ID:' : 'INT:') + String(destination).toLocaleLowerCase();
+          if (destinations.has(key)) return 'Satu tujuan tidak boleh masuk ke lebih dari satu area.';
+          destinations.add(key);
         }
       }
-      if (!window.confirm('Gunakan kedua tarif ini untuk seluruh pesanan baru?')) return;
+      return '';
+    }
+
+    async function saveShippingAreas(button) {
+      const areas = collectShippingAreasDraft().map(area => ({...area}));
+      const error = validateShippingAreasDraft(areas);
+      if (error) return showToast(error, 'error');
+      const zones = Object.fromEntries(areas.map(area => [area.id, {
+        id:area.id, group:area.group, label_id:area.label_id.trim().replace(/\s+/g, ' '), label_en:area.label_id.trim().replace(/\s+/g, ' '),
+        provinces:area.group === 'DOMESTIC' ? [...area.provinces] : [],
+        country_codes:area.group === 'INTERNATIONAL' ? [...area.country_codes] : [],
+        country_names:area.group === 'INTERNATIONAL' ? Object.fromEntries(area.country_codes.map(code => [code, area.country_names[code] || getShippingCountryRecord(code)?.name || code])) : {},
+        flat:area.flat, perKg:area.perKg
+      }]));
+      if (!window.confirm('Aktifkan ' + areas.length + ' area ini untuk pesanan baru? Pesanan lama tetap memakai ongkir yang tersimpan.')) return;
       withButtonLoading(button, async () => {
-        const res = await callApi('saveCountryRates', rates, AppState.adminUser.role);
-        if (!res?.success) throw new Error(res?.message || 'Tarif gagal disimpan.');
+        const res = await callApi('saveShippingAreas', {version:2,mode:'areas',zones}, AppState.adminUser.role);
+        if (!res?.success) throw new Error(res?.message || 'Area dan tarif gagal disimpan.');
         AppState.publicConfig.SHIPPING_RATES_JSON = res.matrix;
         applyShippingSettings(AppState.publicConfig);
         renderShippingAreasEditor(res.matrix);
-        showToast('Tarif pengiriman tersimpan.', 'success');
+        showToast('Area dan tarif pengiriman tersimpan.', 'success');
       });
+    }
+
+    function getShippingMatrix() {
+      try {
+        const raw = (AppState.publicConfig || {}).SHIPPING_RATES_JSON;
+        return raw ? (typeof raw === 'string' ? JSON.parse(raw) : raw) : {};
+      } catch (err) { return {}; }
+    }
+
+    function normalizeShippingCountryCode(value) {
+      const raw = String(value || '').trim();
+      if (/^(id|indonesia)$/i.test(raw)) return 'ID';
+      const code = raw.toUpperCase();
+      if (/^[A-Z]{2}$/.test(code) && getShippingCountryRecord(code)) return code;
+      const normalized = raw.toLocaleLowerCase();
+      const match = SHIPPING_COUNTRIES.find(country => country.name.toLocaleLowerCase() === normalized || getShippingCountryLabel(country.code).toLocaleLowerCase() === normalized);
+      return match ? match.code : '';
+    }
+
+    function refreshShippingCountryOptions(matrix) {
+      const select = document.getElementById('cart-cust-country');
+      if (!select) return;
+      const config = matrix || SHIPPING_MATRIX || {};
+      const previous = normalizeShippingCountryCode(select.value || AppState.shipping.country || 'ID') || 'ID';
+      const countryGroups = [];
+      if (config.mode === 'areas') {
+        Object.values(config.zones || {}).filter(zone => String(zone.group || '').toUpperCase() === 'INTERNATIONAL').forEach(zone => {
+          const codes = new Set(Array.isArray(zone.country_codes) ? zone.country_codes.map(code => String(code).toUpperCase()) : []);
+          const countries = SHIPPING_COUNTRIES.filter(country => codes.has(country.code));
+          if (countries.length) countryGroups.push({label:zone.label_id || zone.name || 'Internasional',countries});
+        });
+      } else {
+        const presets = SHIPPING_AREA_PRESETS.filter(preset => preset.group === 'INTERNATIONAL');
+        presets.forEach(preset => {
+          const countries = SHIPPING_COUNTRIES.filter(country => country.zone === preset.countryZone);
+          if (countries.length) countryGroups.push({label:AppState.language === 'en' ? preset.label_en : preset.label_id,countries});
+        });
+      }
+      const available = new Set(countryGroups.flatMap(group => group.countries.map(country => country.code)));
+      const groupsHtml = countryGroups.map(group => {
+        const sorted = [...group.countries].sort((a,b) => getShippingCountryLabel(a.code).localeCompare(getShippingCountryLabel(b.code), AppState.language === 'en' ? 'en' : 'id'));
+        return '<optgroup label="' + escapeHtml(group.label) + '">' + sorted.map(country => '<option value="' + country.code + '">' + escapeHtml(getShippingCountryLabel(country.code)) + '</option>').join('') + '</optgroup>';
+      }).join('');
+      select.innerHTML = '<option value="ID">Indonesia</option>' + groupsHtml;
+      select.value = previous === 'ID' || available.has(previous) ? previous : 'ID';
+    }
+
+    function selectShippingAreaForDestination(countryCode, province) {
+      const code = normalizeShippingCountryCode(countryCode || 'ID');
+      const isDomestic = code === 'ID';
+      const zones = isDomestic ? SHIPPING_DATA.domestic : SHIPPING_DATA.international;
+      let matching = [];
+      if (SHIPPING_MATRIX.mode === 'areas') {
+        matching = zones.filter(zone => isDomestic
+          ? zone.provinces.some(name => String(name).trim().toLowerCase() === String(province || '').trim().toLowerCase())
+          : zone.country_codes.includes(code));
+      } else if (SHIPPING_MATRIX.mode === 'country') {
+        matching = zones.filter(zone => zone.id === (isDomestic ? 'DOMESTIC' : 'INTERNATIONAL'));
+      } else if (isDomestic && province) {
+        matching = zones.filter(zone => zone.provinces.some(name => String(name).trim().toLowerCase() === String(province).trim().toLowerCase()));
+      }
+      AppState.shipping.zone = matching.length === 1 ? matching[0].id : (!['areas','country'].includes(SHIPPING_MATRIX.mode) ? zones[0]?.id || '' : '');
+      return matching.length === 1 ? matching[0] : null;
     }
 
     function applyShippingSettings(config) {
@@ -7702,15 +7985,21 @@
       } catch (err) {
         console.error('Matriks ongkir dari Settings tidak valid:', err);
       }
-      const grouped = matrix.mode === 'country';
+      SHIPPING_MATRIX = matrix;
+      const grouped = matrix.mode === 'country' || matrix.mode === 'areas';
       document.getElementById('destination-toggle').hidden = grouped;
       document.getElementById('cart-zone-matrix-container').hidden = grouped;
-      if (grouped) AppState.shipping.destinationType = document.getElementById('cart-cust-country').value === 'Indonesia' ? 'domestic' : 'international';
+      refreshShippingCountryOptions(matrix);
+      const countrySelect = document.getElementById('cart-cust-country');
+      AppState.shipping.country = countrySelect?.value || 'ID';
+      if (grouped) AppState.shipping.destinationType = AppState.shipping.country === 'ID' ? 'domestic' : 'international';
       const zones = Object.entries(matrix.zones || {}).map(([id, item]) => ({
         id: id,
         name: item.label_id || item.name || id,
         name_en: item.label_en || item.name_en || id,
         provinces: Array.isArray(item.provinces) ? item.provinces : [],
+        country_codes: Array.isArray(item.country_codes) ? item.country_codes.map(code => String(code).toUpperCase()) : [],
+        country_names: item.country_names && typeof item.country_names === 'object' ? item.country_names : {},
         group: String(item.group || (['SINGAPORE','MALAYSIA','SOUTHEAST_ASIA','EAST_ASIA','AU_NZ','EUROPE','NORTH_AMERICA','REST_OF_WORLD'].includes(id) ? 'INTERNATIONAL' : 'DOMESTIC')).toUpperCase(),
         flat: Number(item.flat) || 0,
         perKg: Number(item.perKg) || 0
@@ -7719,7 +8008,9 @@
         domestic: zones.filter(zone => zone.group !== 'INTERNATIONAL'),
         international: zones.filter(zone => zone.group === 'INTERNATIONAL')
       };
-      AppState.shipping.zone = (AppState.shipping.destinationType === 'domestic' ? SHIPPING_DATA.domestic : SHIPPING_DATA.international)[0]?.id || '';
+      populateCartProvinces();
+      if (!grouped) AppState.shipping.zone = (AppState.shipping.destinationType === 'domestic' ? SHIPPING_DATA.domestic : SHIPPING_DATA.international)[0]?.id || '';
+      selectShippingAreaForDestination(AppState.shipping.country || 'ID', AppState.shipping.province || document.getElementById('cart-cust-province-select')?.value || '');
       populateShippingZonesDropdown();
       renderCourierOptions();
     }
@@ -7805,17 +8096,22 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       if (!sel) return;
       const isEn = AppState.language === 'en';
       const prev = sel.value || AppState.shipping.province || 'DKI Jakarta';
-      sel.innerHTML = `<option value="">${isEn ? '-- Select Province (38 Provinces) --' : '-- Pilih Provinsi (38 Provinsi) --'}</option>` +
-        INDONESIA_PROVINCES_38.map(p => `<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)}</option>`).join('');
-      if (INDONESIA_PROVINCES_38.some(p => p.name === prev)) {
+      let provinces = INDONESIA_PROVINCES_38;
+      if (SHIPPING_MATRIX.mode === 'areas') {
+        const assigned = new Set(Object.values(SHIPPING_MATRIX.zones || {}).flatMap(area => Array.isArray(area.provinces) ? area.provinces.map(name => String(name).toLowerCase()) : []));
+        provinces = INDONESIA_PROVINCES_38.filter(province => assigned.has(province.name.toLowerCase()));
+      }
+      sel.innerHTML = `<option value="">${isEn ? '-- Select Province (' + provinces.length + ' available) --' : '-- Pilih Provinsi (' + provinces.length + ' tersedia) --'}</option>` +
+        provinces.map(p => `<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)}</option>`).join('');
+      if (provinces.some(p => p.name === prev)) {
         sel.value = prev;
       }
     }
 
     function onCartCountryChange(countryVal) {
-      const c = String(countryVal || 'Indonesia').trim();
+      const c = normalizeShippingCountryCode(countryVal || 'ID') || 'ID';
       AppState.shipping.country = c;
-      const isDomestic = c === 'Indonesia';
+      const isDomestic = c === 'ID';
       const provSelect = document.getElementById('cart-cust-province-select');
       const provText = document.getElementById('cart-cust-province-text');
       if (provSelect) provSelect.classList.toggle('hidden', !isDomestic);
@@ -7826,25 +8122,23 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       } else if (!isDomestic && AppState.shipping.destinationType !== 'international') {
         setShippingDestinationType('international');
       }
-      if (!isDomestic && provText && !provText.value) {
-        AppState.shipping.province = c;
-      }
+      if (!isDomestic && provText && !provText.value) AppState.shipping.province = getShippingCountryRecord(c)?.name || c;
+      selectShippingAreaForDestination(c, isDomestic ? (provSelect?.value || AppState.shipping.province) : '');
+      renderCourierOptions();
       updateCartDrawerSummary();
     }
 
     function onCartProvinceSelected(provName) {
       AppState.shipping.province = provName || '';
-      const matchingArea = getShippingDestinationZones().find(zone =>
-        Array.isArray(zone.provinces) && zone.provinces.some(province => String(province).trim().toLowerCase() === String(provName || '').trim().toLowerCase())
-      );
+      const matchingArea = selectShippingAreaForDestination(AppState.shipping.country || 'ID', provName);
       if (matchingArea && AppState.shipping.destinationType === 'domestic') {
         AppState.shipping.zone = matchingArea.id;
         const zoneSel = document.getElementById('cart-shipping-zone-select');
         if (zoneSel) zoneSel.value = matchingArea.id;
-        resetToMatrixRates();
-        renderCourierOptions();
-        updateCartDrawerSummary();
       }
+      resetToMatrixRates();
+      renderCourierOptions();
+      updateCartDrawerSummary();
     }
 
     function calculateShippingCost() {
@@ -10433,12 +10727,17 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
           const raw = (AppState.publicConfig || {}).SHIPPING_RATES_JSON;
           matrix = raw ? (typeof raw === 'string' ? JSON.parse(raw) : raw) : {};
         } catch (e) { matrix = {}; }
-        if (matrix.mode === 'country') {
-          const country = String(document.getElementById('cart-cust-country')?.value || AppState.shipping.country || 'Indonesia').trim().toLowerCase();
-          const domestic = country === 'indonesia' || country === 'id';
+        if (matrix.mode === 'areas') {
+          const selectedArea = getShippingDestinationZones().find(zone => zone.id === AppState.shipping.zone);
+          areaNote.textContent = selectedArea
+            ? (AppState.language === 'en' ? 'Delivery area: ' + selectedArea.name_en : 'Area pengiriman: ' + selectedArea.name)
+            : (AppState.language === 'en' ? 'This destination is not covered by a shipping area.' : 'Tujuan ini belum masuk ke area pengiriman yang dilayani.');
+        } else if (matrix.mode === 'country') {
+          const countryCode = normalizeShippingCountryCode(document.getElementById('cart-cust-country')?.value || AppState.shipping.country || 'ID');
+          const domestic = countryCode === 'ID';
           areaNote.textContent = AppState.language === 'en'
             ? (domestic ? 'Delivery area: Domestic. This rate covers all provinces in Indonesia.' : 'Delivery area: International. This rate covers countries outside Indonesia.')
-            : (domestic ? 'Area pengiriman: Dalam negeri. Tarif berlaku untuk seluruh provinsi di Indonesia.' : 'Area pengiriman: Luar negeri. Tarif berlaku untuk negara selain Indonesia.');
+            : (domestic ? 'Area pengiriman: Dalam negeri. Tarif berlaku untuk seluruh provinsi di Indonesia.' : 'Area pengiriman: Internasional. Tarif berlaku untuk semua negara tujuan yang dipilih toko.');
         }
       }
     }
@@ -10707,8 +11006,13 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       }
       const name = document.getElementById('cart-cust-name').value.trim();
       const phone = document.getElementById('cart-cust-wa').value.trim();
-      const country = (document.getElementById('cart-cust-country')?.value || 'Indonesia').trim();
-      const isDomestic = country === 'Indonesia';
+      const countryCode = normalizeShippingCountryCode(document.getElementById('cart-cust-country')?.value || 'ID');
+      if (!countryCode) {
+        showToast('Pilih negara tujuan yang tersedia.', 'error');
+        return;
+      }
+      const country = countryCode === 'ID' ? 'Indonesia' : (getShippingCountryRecord(countryCode)?.name || countryCode);
+      const isDomestic = countryCode === 'ID';
       const province = isDomestic
         ? (document.getElementById('cart-cust-province-select')?.value || '').trim()
         : (document.getElementById('cart-cust-province-text')?.value || '').trim();
@@ -10741,6 +11045,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       const fullAddressText = [address, district, city, province, postal, country].filter(Boolean).join(', ');
       const addressJsonObj = {
         country: country,
+        country_code: countryCode,
         province: province,
         city: city,
         district: district,
@@ -10795,7 +11100,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         shipping_courier_id: 'MANUAL',
         shipping_rate_id: '',
         destination_type: AppState.shipping.destinationType,
-        country_code: isDomestic ? 'ID' : country,
+        country_code: countryCode,
         shipping_notes: [notes, jastipNote ? ('Jastip: ' + jastipNote) : ''].filter(Boolean).join(' | '),
         currency_code: AppState.currency,
         exchange_rate: AppState.rates[AppState.currency] || 1,
@@ -15996,7 +16301,14 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
     window.openPaymentProofModal = openPaymentProofModal;
     window.closePaymentProofModal = closePaymentProofModal;
     window.decideReturn = decideReturn;
-    window.saveCountryRates = saveCountryRates;
+    window.saveShippingAreas = saveShippingAreas;
+    window.addShippingArea = addShippingArea;
+    window.removeShippingArea = removeShippingArea;
+    window.changeShippingAreaGroup = changeShippingAreaGroup;
+    window.renderShippingAreaChoices = renderShippingAreaChoices;
+    window.updateShippingAreaDestination = updateShippingAreaDestination;
+    window.removeShippingAreaDestination = removeShippingAreaDestination;
+    window.updateShippingAreaSummary = updateShippingAreaSummary;
     window.saveStoreSettings = saveStoreSettings;
     window.exportOrdersCSVAction = exportOrdersCSVAction;
     window.MarketingTracker = MarketingTracker;

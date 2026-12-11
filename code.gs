@@ -1777,10 +1777,50 @@ function createOrder(payload) {
     var countryStr = String((addressObj && addressObj.country) || payload.country_code || 'Indonesia').trim();
     var zoneMatrix = {};
     try { zoneMatrix = JSON.parse(settings['SHIPPING_RATES_JSON'] || '{}'); } catch (e) { zoneMatrix = {}; }
+    var countryCode = String((addressObj && addressObj.country_code) || payload.country_code || '').trim().toUpperCase();
+    if (!/^[A-Z]{2}$/.test(countryCode)) countryCode = '';
+    if (!countryCode && /^(indonesia|id)$/i.test(countryStr)) countryCode = 'ID';
+    if (!countryCode && zoneMatrix.mode === 'areas') {
+      var normalizedCountryName = countryStr.toLowerCase().replace(/\s+/g, ' ').trim();
+      Object.keys(zoneMatrix.zones || {}).some(function(zoneId) {
+        var names = zoneMatrix.zones[zoneId] && zoneMatrix.zones[zoneId].country_names || {};
+        return Object.keys(names).some(function(code) {
+          if (String(names[code] || '').toLowerCase().replace(/\s+/g, ' ').trim() !== normalizedCountryName) return false;
+          countryCode = String(code).toUpperCase();
+          return true;
+        });
+      });
+    }
+    if (zoneMatrix.mode === 'areas' && countryCode) {
+      var normalizedAddressCountry = countryStr.toLowerCase().replace(/\s+/g, ' ').trim();
+      if (countryCode === 'ID') {
+        if (normalizedAddressCountry !== 'indonesia' && normalizedAddressCountry !== 'id') {
+          return {success:false, message:'Negara pada alamat tidak sesuai dengan kode negara.'};
+        }
+        if (normalizedAddressCountry === 'id') countryStr = 'Indonesia';
+      } else {
+        var configuredCountryName = '';
+        Object.keys(zoneMatrix.zones || {}).some(function(zoneId) {
+          var area = zoneMatrix.zones[zoneId] || {};
+          if (Array.isArray(area.country_codes) && area.country_codes.indexOf(countryCode) !== -1) {
+            configuredCountryName = String((area.country_names || {})[countryCode] || '');
+            return true;
+          }
+          return false;
+        });
+        if (configuredCountryName && normalizedAddressCountry === countryCode.toLowerCase()) {
+          countryStr = configuredCountryName;
+          normalizedAddressCountry = configuredCountryName.toLowerCase().replace(/\s+/g, ' ').trim();
+        }
+        if (configuredCountryName && configuredCountryName.toLowerCase().replace(/\s+/g, ' ').trim() !== normalizedAddressCountry) {
+          return {success:false, message:'Negara pada alamat tidak sesuai dengan kode negara.'};
+        }
+      }
+    }
     var requestedZoneKey = String(payload.shipping_zone_key || shippingZone || '').trim();
     var requestedZoneCfg = zoneMatrix.zones && zoneMatrix.zones[requestedZoneKey];
     var destinationIsIntl = String(payload.destination_type || '').toLowerCase() === 'international';
-    var isIntl = countryStr.toLowerCase() !== 'indonesia' && countryStr.toLowerCase() !== 'id';
+    var isIntl = countryCode ? countryCode !== 'ID' : countryStr.toLowerCase() !== 'indonesia' && countryStr.toLowerCase() !== 'id';
     if (payload.destination_type && destinationIsIntl !== isIntl) {
       return { success: false, message: 'Jenis tujuan tidak sesuai dengan negara pada alamat.' };
     }
@@ -1820,9 +1860,32 @@ function createOrder(payload) {
       shippingCost = jastipCalc.totalCost;
     } else {
       var groupedRates = zoneMatrix.mode === 'country';
-      var zoneKey = groupedRates ? (isIntl ? 'INTERNATIONAL' : 'DOMESTIC')
-        : String(payload.shipping_zone_key || (isIntl ? shippingZone : mapProvinceToZone_(customerProvince)) || '').trim();
+      var areaRates = zoneMatrix.mode === 'areas';
+      var zoneKey = '';
+      if (areaRates) {
+        var matchingAreas = Object.keys(zoneMatrix.zones || {}).filter(function(id) {
+          var area = zoneMatrix.zones[id] || {};
+          if ((String(area.group || '').toUpperCase() === 'INTERNATIONAL') !== isIntl) return false;
+          if (isIntl) {
+            return Array.isArray(area.country_codes) && area.country_codes.indexOf(countryCode) !== -1;
+          }
+          return Array.isArray(area.provinces) && area.provinces.some(function(name) {
+            return String(name).trim().toLowerCase() === customerProvince.toLowerCase();
+          });
+        });
+        if (matchingAreas.length !== 1) {
+          return {success:false, code:'SHIPPING_AREA_UNAVAILABLE', message:'Area pengiriman untuk alamat ini belum tersedia atau perlu diperbaiki.'};
+        }
+        zoneKey = matchingAreas[0];
+        if (requestedZoneKey !== zoneKey) {
+          return {success:false, code:'SHIPPING_CHANGED', matrix:zoneMatrix, threshold:settings.FREE_SHIPPING_THRESHOLD_IDR || '', message:'Area pengiriman berubah. Periksa kembali total pesanan.'};
+        }
+      } else {
+        zoneKey = groupedRates ? (isIntl ? 'INTERNATIONAL' : 'DOMESTIC')
+          : String(payload.shipping_zone_key || (isIntl ? shippingZone : mapProvinceToZone_(customerProvince)) || '').trim();
+      }
       if (groupedRates) shippingZone = zoneKey;
+      if (areaRates) shippingZone = zoneKey;
       var zoneCfg = zoneMatrix.zones && zoneMatrix.zones[zoneKey];
       var flatRate = zoneCfg ? parseFloat(zoneCfg.flat) : NaN;
       var perKgRate = zoneCfg ? parseFloat(zoneCfg.perKg) : NaN;
@@ -5632,19 +5695,86 @@ function getExistingColumnValues_(sheet, colIndex) {
   return values;
 }
 
+var SHIPPING_VALID_PROVINCES_ = [
+  'Aceh','Sumatera Utara','Sumatera Barat','Riau','Kepulauan Riau','Jambi','Sumatera Selatan',
+  'Kepulauan Bangka Belitung','Bengkulu','Lampung','DKI Jakarta','Banten','Jawa Barat','Jawa Tengah',
+  'D.I. Yogyakarta','Jawa Timur','Bali','Nusa Tenggara Barat','Nusa Tenggara Timur','Kalimantan Barat',
+  'Kalimantan Tengah','Kalimantan Selatan','Kalimantan Timur','Kalimantan Utara','Sulawesi Utara',
+  'Gorontalo','Sulawesi Tengah','Sulawesi Barat','Sulawesi Selatan','Sulawesi Tenggara','Maluku',
+  'Maluku Utara','Papua','Papua Barat','Papua Selatan','Papua Tengah','Papua Pegunungan','Papua Barat Daya'
+];
+var SHIPPING_VALID_COUNTRY_CODES_ = 'AD AE AF AG AI AL AM AO AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW'.split(' ');
+
 // Only published operations are callable from the storefront transport.
-function saveCountryRates(rates, role, token) {
+function saveShippingAreas(input, role, token) {
   if (!verifyRoleAuthorization(role, ['Super Admin'], token)) return {success:false, message:'Akses ditolak.'};
-  var matrix = {mode:'country', zones:{}};
-  for (var group of ['DOMESTIC','INTERNATIONAL']) {
-    var rate = rates && rates[group];
-    if (!rate || ![rate.flat, rate.perKg].every(function(n) { return Number.isSafeInteger(n) && n >= 0; })) {
-      return {success:false, message:'Keempat tarif harus berupa rupiah bulat.'};
+  var sourceZones = input && input.zones && typeof input.zones === 'object' ? input.zones : {};
+  var sourceIds = Object.keys(sourceZones);
+  if (!sourceIds.length || sourceIds.length > 30) return {success:false, message:'Buat 1 sampai 30 area pengiriman.'};
+  var validProvinceMap = {};
+  SHIPPING_VALID_PROVINCES_.forEach(function(name) { validProvinceMap[name.toLowerCase()] = name; });
+  var matrix = {version:2, mode:'areas', zones:Object.create(null)};
+  var seenProvince = {};
+  var seenCountry = {};
+  var seenName = {};
+  for (var i = 0; i < sourceIds.length; i++) {
+    var id = String(sourceIds[i] || '').trim();
+    var source = sourceZones[id] || {};
+    var name = String(source.label_id || source.name || '').trim().replace(/\s+/g, ' ');
+    var group = String(source.group || '').toUpperCase();
+    var flatBlank = source.flat === undefined || source.flat === null || String(source.flat).trim() === '';
+    var perKgBlank = source.perKg === undefined || source.perKg === null || String(source.perKg).trim() === '';
+    var flat = Number(source.flat);
+    var perKg = Number(source.perKg);
+    if (!/^[A-Za-z0-9_-]{1,40}$/.test(id) || ['__proto__','prototype','constructor'].indexOf(id.toLowerCase()) !== -1 || !name || name.length > 60 || seenName[name.toLowerCase()]) {
+      return {success:false, message:'Nama area harus diisi dan tidak boleh sama.'};
     }
-    var domestic = group === 'DOMESTIC';
-    matrix.zones[group] = {group:group, label_id:domestic ? 'Dalam negeri' : 'Luar negeri',
-      label_en:domestic ? 'Domestic' : 'International', flat:rate.flat, perKg:rate.perKg};
+    seenName[name.toLowerCase()] = true;
+    if (group !== 'DOMESTIC' && group !== 'INTERNATIONAL') return {success:false, message:'Pilih jenis area Dalam negeri atau Internasional.'};
+    if (flatBlank || perKgBlank || ![flat, perKg].every(function(rate) { return Number.isSafeInteger(rate) && rate >= 0 && rate <= 1000000000; })) {
+      return {success:false, message:'Tarif setiap area harus berupa rupiah bulat antara 0 sampai 1 miliar.'};
+    }
+    var provinces = Array.isArray(source.provinces) ? source.provinces : [];
+    var countryCodes = Array.isArray(source.country_codes) ? source.country_codes : [];
+    var countryNames = source.country_names && typeof source.country_names === 'object' ? source.country_names : {};
+    if (group === 'DOMESTIC') {
+      if (!provinces.length || provinces.length > SHIPPING_VALID_PROVINCES_.length || countryCodes.length) return {success:false, message:'Area Dalam negeri harus berisi provinsi Indonesia saja.'};
+      var normalizedProvinces = [];
+      for (var p = 0; p < provinces.length; p++) {
+        var province = validProvinceMap[String(provinces[p] || '').trim().toLowerCase()];
+        if (!province || seenProvince[province.toLowerCase()]) return {success:false, message:'Provinsi tidak valid atau sudah masuk ke area lain.'};
+        seenProvince[province.toLowerCase()] = true;
+        normalizedProvinces.push(province);
+      }
+      provinces = normalizedProvinces;
+    } else {
+      if (!countryCodes.length || countryCodes.length > SHIPPING_VALID_COUNTRY_CODES_.length || provinces.length) return {success:false, message:'Area Internasional harus berisi negara atau wilayah saja.'};
+      var normalizedCountryCodes = [];
+      for (var c = 0; c < countryCodes.length; c++) {
+        var value = countryCodes[c];
+        var code = String(value || '').trim().toUpperCase();
+        if (!/^[A-Z]{2}$/.test(code) || SHIPPING_VALID_COUNTRY_CODES_.indexOf(code) === -1 || seenCountry[code]) return {success:false, message:'Negara atau wilayah tidak valid atau sudah masuk ke area lain.'};
+        var countryName = String(countryNames[code] || '').trim().replace(/\s+/g, ' ');
+        if (!countryName || countryName.length > 100) return {success:false, message:'Nama negara/wilayah tidak valid.'};
+        seenCountry[code] = true;
+        countryNames[code] = countryName;
+        normalizedCountryCodes.push(code);
+      }
+      countryCodes = normalizedCountryCodes;
+    }
+    matrix.zones[id] = {
+      id:id,
+      group:group,
+      label_id:name,
+      label_en:String(source.label_en || name).trim().replace(/\s+/g, ' ').slice(0, 60),
+      provinces:group === 'DOMESTIC' ? provinces : [],
+      country_codes:group === 'INTERNATIONAL' ? countryCodes : [],
+      country_names:group === 'INTERNATIONAL' ? countryNames : {},
+      flat:flat,
+      perKg:perKg
+    };
   }
+  if (!Object.keys(seenProvince).length && !Object.keys(seenCountry).length) return {success:false, message:'Pilih setidaknya satu tujuan pengiriman.'};
   var lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
@@ -5654,7 +5784,7 @@ function saveCountryRates(rates, role, token) {
     if (index < 1) throw new Error('Konfigurasi ongkir belum tersedia.');
     sheet.getRange(index + 1, COL_SETTINGS.VALUE + 1).setValue(JSON.stringify(matrix));
     SpreadsheetApp.flush();
-    logAudit_(role, 'Shipping', 'Tarif dalam dan luar negeri disimpan');
+    logAudit_(role, 'Shipping', 'Area dan tarif pengiriman disimpan');
     return {success:true, matrix:matrix};
   } finally { lock.releaseLock(); }
 }
@@ -5705,7 +5835,7 @@ function storefrontRpc(method, args) {
     exportOrdersCSV: exportOrdersCSV,
     exportDashboardToGoogleSheet: exportDashboardToGoogleSheet,
     getSettings: getSettings,
-    saveCountryRates: saveCountryRates,
+    saveShippingAreas: saveShippingAreas,
     updateSettings: updateSettings,
     updateStorefrontContent: updateStorefrontContent,
     uploadHeroImage: uploadHeroImage,
