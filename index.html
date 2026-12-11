@@ -4494,7 +4494,7 @@
               <div
                 class="w-20 h-20 shrink-0 bg-[#E5E5E5] border border-[#E5E5E5] overflow-hidden flex items-center justify-center">
                 <img id="bundle-form-preview-img"
-                  src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=400&q=80"
+                  src="/logo.webp"
                   alt="Preview Foto Sampul" class="w-full h-full object-cover">
               </div>
               <div class="flex-1 space-y-2 w-full">
@@ -7940,6 +7940,10 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
     let linktreeFeaturedProductsRequested = false;
     function loadLinktreeFeaturedProducts() {
       if (linktreeFeaturedProductsRequested || AppState.activeView !== 'linktree') return;
+      if (document.readyState !== 'complete') {
+        window.addEventListener('load', loadLinktreeFeaturedProducts, {once:true});
+        return;
+      }
       linktreeFeaturedProductsRequested = true;
       callApi('getFeaturedProducts').then(res => {
         if (!res || !res.success || !Array.isArray(res.products)) throw new Error('Produk pilihan tidak tersedia.');
@@ -8058,7 +8062,10 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         fetchRates().then(() => setCurrency(AppState.currency)).catch(() => { });
       }
 
-      if (!staffConsole) loadStorefrontData(storefrontPage);
+      if (!staffConsole) {
+        if (storefrontPage || document.readyState === 'complete') loadStorefrontData(storefrontPage);
+        else window.addEventListener('load', () => loadStorefrontData(false), {once:true});
+      }
 
       if (!staffConsole) {
         MarketingTracker.init();
