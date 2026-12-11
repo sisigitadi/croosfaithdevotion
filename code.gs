@@ -2487,13 +2487,17 @@ function verifyAdminPin_(pin, operatorName) {
   var settings = loadSettingsDictionary_();
   var pinSuperAdmin = String(settings['PIN_SUPER_ADMIN'] || '').trim();
   var staffAccounts = parseStaffAccounts_(settings['STAFF_ACCOUNTS_JSON'] || '[]');
+  var normalizedOperatorName = normalizeStaffName_(operatorName);
+  var operatorNameIsStaff = !!normalizedOperatorName && staffAccounts.some(function(acc) {
+    return normalizeStaffName_(acc.name) === normalizedOperatorName;
+  });
   var configuredPinMatches = staffAccounts.filter(function(acc) {
     return acc && acc.role !== 'Super Admin' && String(acc.pin || '').trim() === cleanPin;
   });
 
   if (pinSuperAdmin && cleanPin === pinSuperAdmin) {
-    // Configuration collisions fail closed instead of turning a staff credential into an admin login.
-    if (configuredPinMatches.length) return null;
+    // A staff identity must never be promoted by entering the Super Admin PIN.
+    if (configuredPinMatches.length || operatorNameIsStaff) return null;
     return {
       role: 'Super Admin',
       staff_id: 'SUPER-ADMIN',
@@ -2511,7 +2515,7 @@ function verifyAdminPin_(pin, operatorName) {
   });
   if (activeIdMatches.length !== 1) return null;
   if (!['Store Manager', 'Customer Service'].includes(account.role)) return null;
-  if (!normalizeStaffName_(operatorName) || normalizeStaffName_(operatorName) !== normalizeStaffName_(account.name)) return null;
+  if (!normalizedOperatorName || normalizedOperatorName !== normalizeStaffName_(account.name)) return null;
   if (!account.id || !String(account.name || '').trim()) return null;
 
   return {

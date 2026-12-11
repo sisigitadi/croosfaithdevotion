@@ -14,6 +14,7 @@ Ketentuan di bawah ini mengesampingkan rincian fitur lama yang masih tersisa dal
 ### Otorisasi staf aktif
 
 - Login Store Manager dan Customer Service harus mencocokkan nama yang dinormalisasi dan PIN pada satu akun aktif di `STAFF_ACCOUNTS_JSON`. Nama atau PIN yang tidak cocok, PIN duplikat, atau akun ambigu harus ditolak dengan pesan generik.
+- PIN Super Admin harus ditolak bila nama operator cocok dengan akun staf mana pun (termasuk akun nonaktif), agar staf tidak masuk sebagai Super Admin menggunakan identitas stafnya. Identitas operator Super Admin harus berbeda dari seluruh nama staf.
 - Sesi staf berlaku paling lama 30 menit tanpa aktivitas dan langsung tidak berlaku saat nama, PIN, peran, status aktif, atau ID akun berubah.
 - Store Manager hanya memiliki ringkasan operasional, katalog untuk membaca produk dan mengubah stok SKU, pesanan berstatus `Diproses`/`Dikirim` untuk mengelola pengiriman, serta penanganan retur. Peran ini tidak dapat melihat bukti pembayaran/nominal pesanan, mengubah status pembayaran, membatalkan pesanan, mengubah ongkir, mengelola katalog, promo, konten, analitik/atribusi, pelanggan, pengaturan, audit, atau ekspor.
 - Pembatasan peran wajib diterapkan pada setiap endpoint server, bukan hanya dengan menyembunyikan tab atau tombol di browser.
