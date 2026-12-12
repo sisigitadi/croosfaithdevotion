@@ -2,12 +2,12 @@
 
 ## Audit alur transaksi, Drive, tombol, dan kontrol fitur (13 Desember 2026)
 
-Disetujui dengan **OKE TERAPKAN** dan diterapkan pada source lokal.
+Disetujui dengan **OKE TERAPKAN**. Rilis produksi `6c73063` terbit pada 13 Desember 2026, dengan Apps Script versi **35** pada deployment `/exec` yang sama. Versi sebelumnya adalah Apps Script **34** dan commit storefront `661579f`. [Build GitHub Pages](https://github.com/sisigitadi/croosfaithdevotion/actions/runs/49009896655)
 
 - Kontrol fitur di Settings memisahkan aksi pelanggan dan staf. Sakelar backend berlaku untuk panggilan melalui dispatcher dan runtime Apps Script langsung.
 - Foto utama, warna, varian, sudut kedua, bundle, dan konten menggunakan kontrak unggahan Drive yang sama. Tombol simpan menunggu unggahan. Audit media menampilkan kandidat file tanpa referensi atau referensi di luar folder, dengan batas 2.000 file per pemeriksaan.
 - Alur pesanan dan retur memeriksa tahap, kepemilikan invoice, benturan stok, serta keputusan yang sudah berubah. Penghapusan produk/varian memeriksa pesanan aktif. Bundle menyimpan SKU, kuantitas, dan sampul sebagai satu referensi katalog.
-- Pengujian lokal memakai fixture Apps Script dan browser. Data Drive, Sheets, konfigurasi, dan deployment produksi belum diverifikasi dalam revisi ini.
+- Delapan tes regresi dan uji Chrome lokal lulus dengan data uji. Pemeriksaan produksi memastikan HTML publik cocok dengan file rilis, halaman pemasangan staf merespons, dan bridge dapat membaca konfigurasi publik serta katalog tanpa mengekspos kredensial staf. Pemeriksaan produksi bersifat baca saja dan belum menguji login staf, transaksi, atau unggahan Drive.
 
 ## Konsol staf memakai koneksi native Apps Script
 
