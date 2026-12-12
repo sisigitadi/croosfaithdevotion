@@ -265,9 +265,9 @@ flowchart TD
 
 #### Kontrol fitur dan pengelolaan media
 
-- Super Admin dapat menjeda fitur dari **Pengaturan Toko > Kontrol fitur**. Checkout, pelacakan, bukti bayar, pengajuan retur, kupon, bundle, elemen etalase, unggahan, aksi operasional staf, dan ekspor memiliki kontrol sendiri. Pengaturan disimpan pada `DISABLED_STORE_FEATURES_JSON`. Fitur aktif secara default pada instalasi tanpa pengaturan ini. Login, RBAC, pencatatan audit, dan akses ke pengaturan inti tetap tersedia.
+- Super Admin dapat menjeda fitur dari menu **Pengaturan**, pada bagian **Kontrol fitur** di halaman **Pengaturan Toko**. Checkout, pelacakan, bukti bayar, pengajuan retur, kupon, bundle, elemen etalase, unggahan, aksi operasional staf, dan ekspor memiliki kontrol sendiri. Pengaturan disimpan pada `DISABLED_STORE_FEATURES_JSON`. Fitur aktif secara default pada instalasi tanpa pengaturan ini. Login, RBAC, pencatatan audit, dan akses ke pengaturan inti tetap tersedia.
 - Aksi yang mengubah atau membaca data sensitif memeriksa sakelar di endpoint Apps Script. Menjeda aksi baru mempertahankan konfigurasi, pesanan, stok, dan riwayat lama. Kontrol tampilan berlaku saat browser menerima konfigurasi terbaru.
-- Drive menyimpan berkas gambar, sedangkan Sheets menyimpan teks produk/konten, SKU, dan referensi URL gambar. Unggah menyiapkan URL untuk pratinjau. Simpan formulir untuk menerbitkan referensi. **Pengaturan Toko > Periksa referensi media Drive** melaporkan gambar tanpa referensi dan referensi di luar folder media yang dipindai.
+- Drive menyimpan berkas gambar, sedangkan Sheets menyimpan teks produk/konten, SKU, dan referensi URL gambar. Unggah menyiapkan URL untuk pratinjau. Simpan formulir untuk menerbitkan referensi. **Pengaturan → Periksa referensi media Drive** melaporkan gambar tanpa referensi dan referensi di luar folder media yang dipindai.
 - Bukti pembayaran memerlukan invoice dan WhatsApp yang cocok serta status pembayaran yang masih dapat menerima bukti. Pengajuan retur juga memakai invoice dan WhatsApp, tersedia setelah barang dikirim, dan menyimpan nama pemesan dari ledger.
 - Bundle menyimpan sampul bersama daftar produk dan SKU. Editor memakai format seperti `SHIRT-M*2` untuk dua unit SKU yang sama. Jika produk memiliki beberapa varian, gunakan SKU agar warna dan ukuran paket jelas sebelum pembeli memasukkannya ke tas.
 
