@@ -1,0 +1,202 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+const vm = require('node:vm');
+
+const root = path.join(__dirname, '..');
+const server = fs.readFileSync(path.join(root, 'code.gs'), 'utf8');
+const setup = fs.readFileSync(path.join(root, 'setup.gs'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+
+function appsScript() {
+  const state = { shares: 0, trash: 0, uploads: 0, settings: {}, flush: () => {} };
+  const file = {
+    setSharing() { state.shares++; if (state.failSharing) throw new Error('Sharing denied'); },
+    getId: () => 'local-test-file',
+    getUrl: () => 'https://drive.google.com/file/d/local-test-file/view',
+    setTrashed() { state.trash++; }
+  };
+  const context = vm.createContext({
+    console: { error() {} },
+    LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {}, hasLock: () => true }) },
+    SpreadsheetApp: { flush: () => state.flush() },
+    DriveApp: { Access: { ANYONE_WITH_LINK: 1 }, Permission: { VIEW: 1 } },
+    Utilities: {
+      base64Decode: encoded => Array.from(Buffer.from(encoded, 'base64')),
+      newBlob: (bytes, mime, name) => ({ bytes, mime, name }),
+      getUuid: () => 'test-id-1234',
+      formatDate: () => '202612'
+    }
+  });
+  vm.runInContext(server, context);
+  context.loadSettingsDictionary_ = () => state.settings;
+  context.logAudit_ = () => {};
+  context.verifyRoleAuthorization = (role, roles, token) => token === 'session' && roles.includes(role);
+  context.getOrCreateStoreDriveFolder_ = () => ({ createFile(blob) { state.uploads++; state.blob = blob; return file; } });
+  return { context, state };
+}
+
+const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jP30AAAAASUVORK5CYII=';
+
+test('Pages and Apps Script have identical templates and valid inline scripts', () => {
+  assert.deepEqual(fs.readFileSync(path.join(root, 'index.html')), fs.readFileSync(path.join(root, 'storefront.html')));
+  for (const [, attributes, code] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+    if (!/\b(?:src|type)=/.test(attributes)) assert.doesNotThrow(() => new vm.Script(code));
+  }
+  assert.doesNotThrow(() => new vm.Script(setup));
+  const methods = server.slice(server.indexOf('function storefrontRpc('));
+  const called = [...new Set([...html.matchAll(/\bcallApi\(['"](\w+)['"]/g)].map(match => match[1]))];
+  for (const name of called) assert.match(methods, new RegExp('\\b' + name + ':\\s*' + name + '\\b'), name);
+});
+
+test('feature pauses protect direct Apps Script calls and bridge calls', () => {
+  const { context, state } = appsScript();
+  state.settings.DISABLED_STORE_FEATURES_JSON = JSON.stringify(['coupons', 'productDelete', 'bulkHangtags']);
+  assert.equal(context.getPublicCoupons().coupons.length, 0);
+  assert.equal(context.validateCoupon('TEST', 1000, {}).valid, false);
+  assert.match(context.deleteProduct('PRD-001', 'Super Admin', 'session').message, /dijeda/);
+  assert.match(context.storefrontRpc('deleteProduct', ['PRD-001', 'Super Admin', 'session']).message, /dijeda/);
+  assert.deepEqual(Array.from(context.publicDisabledStoreFeatures_(state.settings)), ['coupons']);
+});
+
+test('only Super Admin can save controls and a stale snapshot cannot overwrite newer settings', () => {
+  const { context, state } = appsScript();
+  state.settings.DISABLED_STORE_FEATURES_JSON = '["tracking"]';
+  let writes = 0;
+  const sheet = {
+    getDataRange: () => ({ getDisplayValues: () => [['key', 'value'], ['DISABLED_STORE_FEATURES_JSON', state.settings.DISABLED_STORE_FEATURES_JSON]] }),
+    getRange: () => ({ setValue(value) { writes++; state.settings.DISABLED_STORE_FEATURES_JSON = value; } })
+  };
+  context.getSpreadsheet_ = () => ({ getSheetByName: () => sheet });
+  assert.equal(context.saveStoreFeatures([], ['tracking'], 'Store Manager', 'session').success, false);
+  assert.equal(context.saveStoreFeatures([], [], 'Super Admin', 'session').success, false);
+  assert.equal(writes, 0);
+  assert.equal(context.saveStoreFeatures(['returns'], ['tracking'], 'Super Admin', 'session').success, true);
+  assert.equal(state.settings.DISABLED_STORE_FEATURES_JSON, '["returns"]');
+  assert.equal(writes, 1);
+});
+
+test('media response uses the shared Drive reference and upload failure is compensated', () => {
+  const { context, state } = appsScript();
+  const main = context.uploadProductImage(png, 'image/png', 'uji.png', 'PRD-001', 'hitam', 'Super Admin', 'session');
+  assert.equal(main.success, true);
+  assert.equal(main.imageUrl, main.url);
+  assert.equal(main.fileId, 'local-test-file');
+  assert.match(state.blob.name, /^uji_[\w-]+\.png$/);
+  assert.equal(state.shares, 1);
+  assert.equal(context.uploadProductImage(png, 'image/png', 'uji.png', 'PRD-001', '', 'Store Manager', 'session').success, false);
+  assert.equal(context.uploadHeroImage(png, 'image/jpeg', 'uji.jpg', 'Super Admin', true, 'session').success, false);
+  assert.equal(state.uploads, 1);
+  state.failSharing = true;
+  assert.equal(context.uploadHeroImage(png, 'image/png', 'uji.png', 'Super Admin', true, 'session').success, false);
+  assert.equal(state.trash, 1);
+});
+
+test('proof upload checks ownership and status, and rolls back a failed Sheets commit', () => {
+  const { context, state } = appsScript();
+  const columns = vm.runInContext('COL_ORDERS', context);
+  const row = [];
+  row[columns.INVOICE_NO] = 'INV-202612-001';
+  row[columns.WHATSAPP_NO] = context.normalizePhoneNumber('081111111111');
+  row[columns.STATUS] = 'Diproses';
+  row[columns.PAYMENT_PROOF_URL] = '';
+  const sheet = {
+    getDataRange: () => ({ getDisplayValues: () => [[], row] }),
+    getRange: () => ({ setValues([values]) {
+      row[columns.PAYMENT_PROOF_URL] = values[0];
+      row[columns.STATUS] = values[1];
+    } })
+  };
+  context.getSpreadsheet_ = () => ({ getSheetByName: () => sheet });
+  const upload = phone => context.uploadPaymentProof(row[0], png, 'image/png', 'bukti.png', phone);
+  assert.equal(upload('081111111111').success, false);
+  assert.equal(upload('089999999999').success, false);
+  assert.equal(state.uploads, 0);
+  row[columns.STATUS] = 'Menunggu Pembayaran';
+  let flushCount = 0;
+  state.flush = () => { if (flushCount++ === 0) throw new Error('Flush failed'); };
+  assert.equal(upload('081111111111').success, false);
+  assert.equal(row[columns.STATUS], 'Menunggu Pembayaran');
+  assert.equal(row[columns.PAYMENT_PROOF_URL], '');
+  assert.equal(state.trash, 1);
+  const saved = upload('081111111111');
+  assert.equal(saved.success, true);
+  assert.equal(row[columns.STATUS], 'Bukti Diupload');
+  assert.equal(row[columns.PAYMENT_PROOF_URL], saved.url);
+});
+
+test('bundle editor preserves exact SKU, quantity, and Drive cover reference', () => {
+  const { context } = appsScript();
+  const products = [['PRD-001', 'Kaos uji', 'Tops', 100000]];
+  const variants = [['VAR-0001', 'PRD-001', 'SHIRT-M', 'Hitam', 'M', 5]];
+  context.campaignCatalog_ = () => ({ products, variants });
+  const cover = 'https://lh3.googleusercontent.com/d/local-cover=w1000';
+  const saved = context.saveCampaignItems_(['SHIRT-M*2'], cover, '');
+  assert.deepEqual(JSON.parse(saved), [{
+    product_id: 'PRD-001', variant_id: 'VAR-0001', sku: 'SHIRT-M', quantity: 2, bundle_image_url: cover
+  }]);
+  const item = context.resolveCampaignItems_(saved, { products, variants })[0];
+  assert.equal(item.stock, 5);
+  assert.equal(item.size, 'M');
+  assert.equal(item.bundle_image_url, cover);
+  assert.equal(context.campaignEndTime_('31:12:2026 23:59'), Date.parse('2026-12-31T23:59:00+07:00'));
+});
+
+test('return requests require invoice ownership and use the order ledger for the customer name', () => {
+  const { context } = appsScript();
+  const cols = vm.runInContext('COL_ORDERS', context);
+  const order = [];
+  order[cols.INVOICE_NO] = 'INV-202612-008';
+  order[cols.CUSTOMER_NAME] = 'Pemesan dalam ledger';
+  order[cols.WHATSAPP_NO] = context.normalizePhoneNumber('081111111111');
+  order[cols.STATUS] = 'Diproses';
+  const written = [];
+  const returns = { getLastRow: () => 1, appendRow: row => written.push(Array.from(row)) };
+  context.getSpreadsheet_ = () => ({ getSheetByName: () => returns });
+  context.getSheetDisplayRows_ = name => name === 'Orders' ? [order] : written;
+  const submit = phone => context.submitReturn({
+    invoice_no: order[cols.INVOICE_NO], whatsapp_no: phone, reason: 'Tukar Ukuran', requested_size: 'L'
+  });
+  assert.equal(submit('081111111111').success, false);
+  order[cols.STATUS] = 'Dikirim';
+  assert.equal(submit('089999999999').success, false);
+  assert.equal(submit('081111111111').success, true);
+  assert.equal(written[0][2], 'Pemesan dalam ledger');
+  assert.equal(submit('081111111111').success, false);
+  assert.equal(written.length, 1);
+});
+
+test('cancelling a pending order restores repeated SKU quantities once', () => {
+  const { context } = appsScript();
+  const orderCols = vm.runInContext('COL_ORDERS', context);
+  const variantCols = vm.runInContext('COL_VARIANTS', context);
+  const order = [];
+  order[orderCols.INVOICE_NO] = 'INV-202612-011';
+  order[orderCols.STATUS] = 'Diproses';
+  order[orderCols.ITEMS_JSON] = JSON.stringify([
+    { variant_id: 'VAR-0001', sku: 'SHIRT-M', quantity: 2 },
+    { variant_id: 'VAR-0001', sku: 'SHIRT-M', quantity: 1 }
+  ]);
+  const variant = ['VAR-0001', 'PRD-001', 'SHIRT-M', 'Hitam', 'M', 5];
+  const orders = {
+    getLastRow: () => 2,
+    getLastColumn: () => 24,
+    getRange(row, col) {
+      return { getDisplayValues: () => [order.slice()], setValue(value) { order[col - 1] = value; } };
+    }
+  };
+  const variants = {
+    getDataRange: () => ({ getDisplayValues: () => [[], variant.slice()] }),
+    getRange: (row, col) => ({ setValue(value) { variant[col - 1] = value; } })
+  };
+  context.getSpreadsheet_ = () => ({ getSheetByName: name => name === 'Orders' ? orders : variants });
+  context.syncCustomerOrderSummary_ = () => {};
+  const cancel = role => context.updateOrderStatus(order[0], 'Dibatalkan', null, '', role, 'session');
+  assert.equal(cancel('Store Manager').success, false);
+  assert.equal(cancel('Super Admin').success, true);
+  assert.equal(order[orderCols.STATUS], 'Dibatalkan');
+  assert.equal(variant[variantCols.STOCK], 8);
+  assert.equal(cancel('Super Admin').success, true);
+  assert.equal(variant[variantCols.STOCK], 8);
+});

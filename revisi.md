@@ -1,5 +1,14 @@
 # Revisi Produksi Domain Utama
 
+## Audit alur transaksi, Drive, tombol, dan kontrol fitur (13 Desember 2026)
+
+Disetujui dengan **OKE TERAPKAN** dan diterapkan pada source lokal.
+
+- Kontrol fitur di Settings memisahkan aksi pelanggan dan staf. Sakelar backend berlaku untuk panggilan melalui dispatcher dan runtime Apps Script langsung.
+- Foto utama, warna, varian, sudut kedua, bundle, dan konten menggunakan kontrak unggahan Drive yang sama. Tombol simpan menunggu unggahan. Audit media menampilkan kandidat file tanpa referensi atau referensi di luar folder, dengan batas 2.000 file per pemeriksaan.
+- Alur pesanan dan retur memeriksa tahap, kepemilikan invoice, benturan stok, serta keputusan yang sudah berubah. Penghapusan produk/varian memeriksa pesanan aktif. Bundle menyimpan SKU, kuantitas, dan sampul sebagai satu referensi katalog.
+- Pengujian lokal memakai fixture Apps Script dan browser. Data Drive, Sheets, konfigurasi, dan deployment produksi belum diverifikasi dalam revisi ini.
+
 ## Konsol staf memakai koneksi native Apps Script
 
 Timeout bridge pada iframe staf muncul kembali setelah reload, meskipun percobaan login versi 8 sempat berhasil. `/staff/` sekarang memuat Web App Apps Script secara langsung dalam frame konsol. Server menandai permintaan `staff=1` untuk membuka login dan menambahkan noindex; `callApi` memakai `google.script.run` native termasuk session token untuk operasi admin. Login staf tidak lagi bergantung pada handshake postMessage storefront. Storefront publik tetap disajikan GitHub Pages. Uji terarah memverifikasi marker staf, noindex, rute publik tanpa marker, login native, serta upload dengan session token. Versi server: 10.

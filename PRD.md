@@ -9,6 +9,8 @@ Daftar ini menggantikan spesifikasi lama yang bertentangan di bawahnya:
 - Tidak ada feed katalog Google, TikTok, atau Meta, ID pelacak iklan, status pixel, atau riwayat telemetri event di UI admin.
 - Ongkir manual dikonfigurasi berdasarkan area, grup domestik/internasional, tarif 1 kg pertama, tarif tambahan per kg, dan cakupan provinsi opsional. Checkout menggunakan area terkonfigurasi dan server menghitung ulang biaya; integrasi RajaOngkir/Biteship tidak digunakan.
 - Tombol Tanya CS membuka WhatsApp langsung dengan template; tidak menampilkan nomor CS atau pratinjau. Tombol detail membawa pembeli ke PDP dan pembeli memilih warna serta ukuran.
+- Login mencocokkan nama ternormalisasi dan PIN dalam satu akun. Super Admin memakai `SUPER_ADMIN_NAME` dan `PIN_SUPER_ADMIN`, sedangkan staf memakai akun aktif pada `STAFF_ACCOUNTS_JSON`. Sesi kedaluwarsa setelah 30 menit tanpa aktivitas dan dibatalkan saat identitas atau kredensial akun berubah.
+- Store Manager hanya mengakses ringkasan operasional, baca katalog dan ubah stok SKU, pengiriman untuk pesanan `Diproses` atau `Dikirim`, serta penanganan retur. Server menyaring bukti pembayaran dan nominal pesanan serta membatasi operasi menurut peran.
 
 Rincian v3.2 selanjutnya yang bertentangan dengan daftar aktif di atas merupakan catatan historis.
 
@@ -217,25 +219,26 @@ Dokumen blueprint fitur di bawah dipertahankan sebagai referensi; status runtime
 
 | Bagian | Berkas utama | Tanggung jawab |
 |---|---|---|
-| Halaman publik | `index.html` | Mengalihkan domain ke storefront publik untuk uji klien. |
-| Storefront dan konsol | `storefront.html` | Etalase publik serta modal login admin dalam runtime HTML Service GAS. |
+| Halaman publik | `index.html` | Menyajikan Bio di `/` dan etalase di `/?view=home` langsung pada domain. |
+| Koneksi Apps Script | `bridge.html`, `storefront.html` | Halaman domain memakai iframe `bridge.html` untuk mengirim operasi ke `storefrontRpc` di Apps Script. Runtime GAS memakai `google.script.run` langsung. `storefront.html` identik dengan `index.html`. |
+| Konsol staf | `staff/index.html`, `index.html` | `/staff/` memberi panduan instalasi di tab browser. PWA standalone memuat `/?view=home&staff=1` dalam iframe satu origin dan membuka sesi staf melalui bridge. |
 | API toko | `code.gs` | Menyediakan konfigurasi dan katalog publik, menerima order, mengunci stok, memvalidasi promo/ongkir, mengelola media, autentikasi admin, otorisasi, audit, dan analitik. |
 | Database toko | Google Sheets yang disiapkan oleh `setup.gs` | Menyimpan 10 entitas: produk, varian, kampanye, pesanan, pelanggan, kupon, retur, audit, event, dan pengaturan. Migrasi skema menambahkan kolom di sisi kanan. |
 | Portal klien | `docs/portal-klien.html`, `docs/portal-backend.gs` | Mengelola onboarding proyek, proposal, revisi, data klien, invoice, UAT, go-live, BAST, unggahan aset, dan peninjauan dokumen oleh pengembang. |
 | Materi operasional | `docs/`, dua infografis alur, `README.md` | Menjelaskan onboarding, SOP, UAT, cutover, serah-terima, serta panduan pembeli dan staf. |
-| Publikasi dan temu balik | GitHub Pages, GAS Web App, `robots.txt`, `sitemap.xml`, `llms.txt`, OG assets | Menyediakan domain pengarah, storefront uji klien, metadata pre-production, dan runtime Apps Script. |
+| Publikasi dan temu balik | GitHub Pages, GAS Web App, `robots.txt`, `sitemap.xml`, `llms.txt`, aset OG | Menyediakan halaman publik pada domain produksi, metadata, dan runtime Apps Script. |
 
 ```mermaid
 flowchart TD
     Buyer[Pengunjung / pembeli] --> Linktree[Linktree /]
     Buyer --> Store[Storefront ?view=home]
     Linktree --> Store
-    Store -->|baca katalog dan konfigurasi| API[Google Apps Script: code.gs]
-    Store -->|buat order dan unggah bukti| API
-    Admin[Staf toko: PWA Admin] -->|sesi PIN dan operasi sesuai peran| API
+    Store --> Bridge[bridge.html]
+    Admin[Staf toko: PWA Admin] --> Console[Konsol staf dalam iframe]
+    Console --> Bridge
+    Bridge -->|storefrontRpc| API[Google Apps Script: code.gs]
     API --> Sheets[(Google Sheets: 10 tab)]
     API --> Drive[(Google Drive: foto dan bukti bayar)]
-    API --> Carrier[API ekspedisi jika dikonfigurasi]
     Client[Klien proyek] --> Portal[Portal Dokumen Klien]
     Portal --> PortalAPI[Google Apps Script: portal-backend.gs]
     PortalAPI --> PortalSheets[(Data proyek, invoice, submission, aset)]
@@ -247,24 +250,32 @@ flowchart TD
 
 #### Alur inti
 
-1. Pengunjung masuk dari Linktree atau langsung ke storefront. Frontend memuat konfigurasi publik dan katalog melalui `google.script.run` saat berada di GAS; halaman statis memiliki jalur pratinjau lokal.
-2. Pembeli memilih produk dan varian, lalu mengirim checkout. `createOrder()` di backend memeriksa SKU dan stok, menghitung ulang harga, kupon, dan pengiriman di server, mengurangi stok dalam transaksi terkunci, lalu menyimpan invoice dan alamat.
-3. Staf masuk ke konsol dengan PIN. Backend membatasi data dan operasi berdasarkan peran; perubahan pesanan, katalog, pengaturan, dan konten dicatat sesuai modulnya.
+1. Pengunjung masuk dari Bio atau langsung ke etalase. Frontend domain memuat konfigurasi dan katalog melalui bridge yang memvalidasi origin dan channel. Dispatcher GAS membatasi nama operasi yang dapat dipanggil.
+2. Pembeli memilih produk dan varian, lalu mengirim checkout. `createOrder()` memeriksa SKU dan stok, menghitung ulang harga dan kupon, serta memvalidasi cakupan area dan menghitung tarif manual dari Settings. Backend mengunci transaksi saat mengurangi stok serta menyimpan invoice dan alamat.
+3. Staf masuk melalui PWA dengan nama dan PIN. Backend memvalidasi token sesi serta membatasi data dan operasi berdasarkan peran. Perubahan pesanan, katalog, pengaturan, dan konten dicatat sesuai modulnya.
 4. Staf meninjau pembayaran, menyiapkan pengiriman dan resi; pembeli dapat melacak invoice dan mengajukan retur.
 5. Untuk proyek klien, klien mengirim dokumen atau bukti pembayaran melalui portal. Backend portal menyimpan state, submission, invoice, dan aset, lalu menyediakan status tinjauan dan dokumen serah-terima.
 
 #### Batas sistem yang perlu dipertahankan
 
 - Storefront dan portal klien merupakan dua antarmuka dengan endpoint GAS dan alur data masing-masing; perubahan autentikasi, spreadsheet, atau deployment salah satunya harus ditelusuri terpisah.
-- Browser hanya menerima whitelist konfigurasi publik. PIN, daftar PIN staf, API key ekspedisi, dan nama folder Drive tetap di sisi server.
+- Browser publik menerima konfigurasi dari whitelist. Nama Super Admin, PIN, daftar akun staf, dan nama folder Drive tetap di sisi server.
 - Harga, diskon, promo, stok, invoice, dan ongkir harus dihitung atau divalidasi ulang di backend. Nilai dari browser bukan sumber kebenaran transaksi.
 - Konfigurasi Google Sheets, Google Drive, deployment GAS, dan kanal notifikasi merupakan prasyarat operasional; keberadaan berkas sumber saja belum membuktikan bahwa integrasi live telah dikonfigurasi.
 
+#### Kontrol fitur dan pengelolaan media
+
+- Super Admin dapat menjeda fitur dari **Pengaturan Toko > Kontrol fitur**. Checkout, pelacakan, bukti bayar, pengajuan retur, kupon, bundle, elemen etalase, unggahan, aksi operasional staf, dan ekspor memiliki kontrol sendiri. Pengaturan disimpan pada `DISABLED_STORE_FEATURES_JSON`. Fitur aktif secara default pada instalasi tanpa pengaturan ini. Login, RBAC, pencatatan audit, dan akses ke pengaturan inti tetap tersedia.
+- Aksi yang mengubah atau membaca data sensitif memeriksa sakelar di endpoint Apps Script. Menjeda aksi baru mempertahankan konfigurasi, pesanan, stok, dan riwayat lama. Kontrol tampilan berlaku saat browser menerima konfigurasi terbaru.
+- Drive menyimpan berkas gambar, sedangkan Sheets menyimpan teks produk/konten, SKU, dan referensi URL gambar. Unggah menyiapkan URL untuk pratinjau. Simpan formulir untuk menerbitkan referensi. **Pengaturan Toko > Periksa referensi media Drive** melaporkan gambar tanpa referensi dan referensi di luar folder media yang dipindai.
+- Bukti pembayaran memerlukan invoice dan WhatsApp yang cocok serta status pembayaran yang masih dapat menerima bukti. Pengajuan retur juga memakai invoice dan WhatsApp, tersedia setelah barang dikirim, dan menyimpan nama pemesan dari ledger.
+- Bundle menyimpan sampul bersama daftar produk dan SKU. Editor memakai format seperti `SHIRT-M*2` untuk dua unit SKU yang sama. Jika produk memiliki beberapa varian, gunakan SKU agar warna dan ukuran paket jelas sebelum pembeli memasukkannya ke tas.
+
 #### Catatan konsistensi hasil audit
 
-Isi seed yang terlihat pada `setup.gs` dan blok seed di `code.gs` sudah memuat 116 ID varian (`VAR-0001` sampai `VAR-0116`) serta tiga bundle (`BND-001` sampai `BND-003`). Namun komentar ringkas di bagian atas `setup.gs` masih menyebut 73 SKU dan dua bundle, sementara komentar `seedDatabase()` di `code.gs` juga menyebut jumlah lama. Ini ketidaksesuaian komentar sumber dengan data seed; catatan ini tidak mengubah kode atau data produksi.
+`seedDatabase_()` di `setup.gs` dan `code.gs` menambahkan kunci Settings netral yang belum ada. Matriks produk dan bundle di bagian berikut mendokumentasikan baseline historis.
 
-Status dalam PRD ini mencerminkan inspeksi source lokal, metadata dan header spreadsheet secara read-only, serta GET read-only ke URL Web App. Source/version deployment, binding project ke spreadsheet, izin folder Drive, DNS, workflow GitHub Pages, dan transaksi produksi belum diverifikasi.
+Peta runtime diperbarui pada 13 Desember 2026 berdasarkan pemeriksaan source lokal. Status deployment, isi spreadsheet, dan transaksi produksi belum diperiksa dalam pembaruan dokumentasi ini.
 
 ### 2. Matriks 19 Produk Busana Terverifikasi Visual (Baseline Catalog v3.0 dengan Compare-At Price)
 

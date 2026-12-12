@@ -562,7 +562,7 @@ function logAudit_(actorRole, moduleName, actionDetail) {
  */
 function loadSettingsDictionary_() {
   var rows = getSheetDisplayRows_(SHEET_NAMES.SETTINGS);
-  var dict = {};
+  var dict = Object.create(null);
   for (var i = 0; i < rows.length; i++) {
     var key = rows[i][COL_SETTINGS.KEY];
     var val = rows[i][COL_SETTINGS.VALUE];
@@ -724,9 +724,138 @@ function buildPublicCsContacts_(dict) {
  * Returns safe public storefront configuration parameters.
  * STRICTLY redacts and filters out administrative PINs, staff PIN rosters, private API keys, and internal folder names.
  */
+var STORE_FEATURES = {
+  checkout: { label: 'Checkout', public: true },
+  tracking: { label: 'Pelacakan pesanan', public: true },
+  paymentProof: { label: 'Unggah bukti pembayaran', public: true },
+  returns: { label: 'Pengajuan retur pelanggan', public: true },
+  coupons: { label: 'Kupon di etalase', public: true },
+  bundles: { label: 'Bundle di etalase', public: true },
+  collaborations: { label: 'Acara kolaborasi', public: true },
+  whatsapp: { label: 'Tanya CS via WhatsApp', public: true },
+  wishlist: { label: 'Wishlist', public: true },
+  quickBuy: { label: 'Pilihan varian cepat', public: true },
+  search: { label: 'Pencarian produk', public: true },
+  sizeGuide: { label: 'Panduan ukuran', public: true },
+  hero: { label: 'Carousel hero', public: true },
+  announcement: { label: 'Pengumuman', public: true },
+  trustBar: { label: 'Keunggulan toko', public: true },
+  bioProducts: { label: 'Best Seller di Bio', public: true },
+  bioVideo: { label: 'Video di Bio', public: true },
+  bioPlatforms: { label: 'Ikon platform di Bio', public: true },
+  telemetry: { label: 'Pencatatan statistik kunjungan', public: true },
+  recentlyViewed: { label: 'Produk yang baru dilihat', public: true },
+  productSharing: { label: 'Bagikan tautan produk', public: true },
+  localePicker: { label: 'Pilihan bahasa dan mata uang', public: true },
+  websiteQr: { label: 'QR situs di footer', public: true },
+  productWrite: { label: 'Tambah dan ubah produk', public: false },
+  productDelete: { label: 'Hapus produk', public: false },
+  variantWrite: { label: 'Tambah dan ubah varian', public: false },
+  variantDelete: { label: 'Hapus varian', public: false },
+  stockWrite: { label: 'Ubah stok cepat SKU', public: false },
+  productImages: { label: 'Unggah foto produk dan varian', public: false },
+  bundleImages: { label: 'Unggah foto bundle', public: false },
+  contentImages: { label: 'Unggah foto konten dan pengaturan', public: false },
+  barcode: { label: 'Cetak barcode produk', public: false },
+  orderStatus: { label: 'Ubah status dan ongkir pesanan', public: false },
+  shippingWrite: { label: 'Kelola resi dan status pengiriman', public: false },
+  returnReview: { label: 'Tinjau pengajuan retur', public: false },
+  couponWrite: { label: 'Tambah dan ubah kupon', public: false },
+  couponDelete: { label: 'Hapus kupon', public: false },
+  bundleWrite: { label: 'Tambah dan ubah bundle', public: false },
+  bundleDelete: { label: 'Hapus bundle', public: false },
+  contentWrite: { label: 'Ubah konten toko', public: false },
+  shippingAreas: { label: 'Ubah area dan tarif manual', public: false },
+  exports: { label: 'Ekspor pesanan dan ringkasan', public: false },
+  customerDirectory: { label: 'Direktori pelanggan', public: false },
+  auditViewer: { label: 'Tampilan log aktivitas staf', public: false },
+  mediaAudit: { label: 'Pemeriksaan referensi media Drive', public: false }
+};
+
+function getDisabledStoreFeatures_(settings) {
+  try {
+    var disabled = JSON.parse((settings || loadSettingsDictionary_()).DISABLED_STORE_FEATURES_JSON || '[]');
+    return Array.isArray(disabled) ? Object.keys(STORE_FEATURES).filter(function (key) {
+      return disabled.indexOf(key) !== -1;
+    }) : [];
+  } catch (err) {
+    return [];
+  }
+}
+
+function storeFeatureDisabled_(feature, settings) {
+  return getDisabledStoreFeatures_(settings).indexOf(feature) !== -1;
+}
+
+function featurePaused_() {
+  return { success: false, message: 'Fitur ini sedang dijeda di Pengaturan Toko.' };
+}
+
+function publicDisabledStoreFeatures_(settings) {
+  return getDisabledStoreFeatures_(settings).filter(function (key) {
+    return STORE_FEATURES[key].public;
+  });
+}
+
+function saveStoreFeatures(disabled, expected, role, sessionToken) {
+  if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
+    return { success: false, message: 'Pengaturan fitur hanya tersedia untuk Super Admin.' };
+  }
+  if (!Array.isArray(disabled) || !Array.isArray(expected) || disabled.length > Object.keys(STORE_FEATURES).length ||
+      disabled.some(function (key) {
+        return typeof key !== 'string' || !Object.prototype.hasOwnProperty.call(STORE_FEATURES, key);
+      })) {
+    return { success: false, message: 'Daftar fitur tidak valid.' };
+  }
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+    if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
+      return { success: false, message: 'Sesi berakhir. Silakan masuk kembali.' };
+    }
+    if (JSON.stringify(getDisabledStoreFeatures_()) !== JSON.stringify(expected)) {
+      return { success: false, message: 'Pengaturan fitur sudah berubah. Muat ulang pengaturan sebelum menyimpan.' };
+    }
+    var next = Object.keys(STORE_FEATURES).filter(function (key) { return disabled.indexOf(key) !== -1; });
+    var sheet = getSpreadsheet_().getSheetByName(SHEET_NAMES.SETTINGS);
+    var rows = sheet.getDataRange().getDisplayValues();
+    var rowIndex = rows.findIndex(function (row) { return row[COL_SETTINGS.KEY] === 'DISABLED_STORE_FEATURES_JSON'; });
+    if (rowIndex < 0) sheet.appendRow(['DISABLED_STORE_FEATURES_JSON', JSON.stringify(next), 'Fitur toko yang dijeda']);
+    else sheet.getRange(rowIndex + 1, COL_SETTINGS.VALUE + 1).setValue(JSON.stringify(next));
+    logAudit_(role, 'Settings', 'Fitur yang dijeda: ' + (next.join(', ') || 'tidak ada'));
+    SpreadsheetApp.flush();
+    return { success: true, disabled: next };
+  } catch (err) {
+    console.error('Gagal menyimpan pengaturan fitur.', err);
+    return { success: false, message: 'Pengaturan fitur gagal disimpan.' };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function reserveCatalogId_(prefix, minSequence, digits) {
+  var props = PropertiesService.getScriptProperties();
+  var key = 'LAST_ID_' + prefix;
+  var sequence = Math.max(minSequence, (Number(props.getProperty(key)) || 0) + 1);
+  props.setProperty(key, String(sequence));
+  return prefix + '-' + String(sequence).padStart(digits, '0');
+}
+
+function keepCatalogId_(prefix, id) {
+  var match = String(id || '').match(/^[a-z]+-(\d+)$/i);
+  if (!match) return;
+  var props = PropertiesService.getScriptProperties();
+  var key = 'LAST_ID_' + prefix;
+  var sequence = Number(match[1]);
+  if (sequence > (Number(props.getProperty(key)) || 0)) props.setProperty(key, String(sequence));
+}
+
+function plainSheetText_(value) {
+  return typeof value === 'string' && /^\s*=/.test(value) ? "'" + value : value;
+}
+
 function getPublicConfig() {
   try {
-    clearRetiredIntegrationSettings_();
     var dict = loadSettingsDictionary_();
 
     var publicKeys = [
@@ -788,6 +917,7 @@ function getPublicConfig() {
       }
     }
 
+    publicConfig.disabledFeatures = publicDisabledStoreFeatures_(dict);
     publicConfig['PREPRODUCTION_MODE'] = CROOSFAITH_CLIENT_TEST_MODE ? 'TRUE' : 'FALSE';
     publicConfig['CS_WHATSAPP_CONTACTS'] = buildPublicCsContacts_(dict);
 
@@ -817,29 +947,6 @@ function getPublicConfig() {
  * One-way cleanup for settings explicitly removed from the active product.
  * Safe to call on each config request until the legacy rows no longer contain values.
  */
-function clearRetiredIntegrationSettings_() {
-  var ss = getSpreadsheet_();
-  if (!ss) return;
-  var sheet = ss.getSheetByName(SHEET_NAMES.SETTINGS);
-  if (!sheet || sheet.getLastRow() <= 1) return;
-  var lastColumn = sheet.getLastColumn();
-  var rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, lastColumn).getDisplayValues();
-  var retiredKeys = [
-    'GA4_MEASUREMENT_ID', 'GOOGLE_ADS_ID', 'GOOGLE_ADS_CONVERSION_LABEL', 'GTM_ID',
-    'META_PIXEL_ID', 'TIKTOK_PIXEL_ID', 'SHIPPING_PROVIDER', 'RAJAONGKIR_API_KEY',
-    'RAJAONGKIR_ORIGIN_ID', 'RAJAONGKIR_COURIERS_DOMESTIC', 'RAJAONGKIR_COURIERS_INTL',
-    'BITESHIP_API_KEY', 'BITESHIP_ORIGIN_POSTAL_CODE', 'BITESHIP_COURIERS'
-  ];
-  var changed = false;
-  rows.forEach(function(row, index) {
-    if (retiredKeys.indexOf(String(row[COL_SETTINGS.KEY] || '').trim()) > -1 && String(row[COL_SETTINGS.VALUE] || '') !== '') {
-      sheet.getRange(index + 2, COL_SETTINGS.VALUE + 1).clearContent();
-      changed = true;
-    }
-  });
-  if (changed) SpreadsheetApp.flush();
-}
-
 /**
  * Returns filtered, searched, sorted, and paginated product catalog items.
  * Joins ProductVariants to calculate aggregate inventory and available sizes.
@@ -1246,25 +1353,107 @@ function getProductDetail(productId) {
 /**
  * Returns all currently active promotional banners and outfit bundling sets.
  */
+function campaignItems_(value) {
+  var items = value;
+  if (typeof value === 'string') {
+    try { items = JSON.parse(value); }
+    catch (err) { items = value.split(','); }
+  }
+  if (!Array.isArray(items)) return [];
+  return items.map(function (item) {
+    if (item && typeof item === 'object') return item;
+    var parts = String(item || '').trim().split('*');
+    var code = parts[0].trim();
+    return { product_id: /^PRD-\d+$/i.test(code) ? code.toUpperCase() : '', sku: /^PRD-\d+$/i.test(code) ? '' : code,
+      quantity: parts.length === 1 ? 1 : Number(parts[1]) };
+  });
+}
+
+function campaignEndTime_(value) {
+  var text = String(value || '').trim();
+  var local = text.match(/^(\d{2})[:/](\d{2})[:/](\d{4})(?:\s+(\d{2}):(\d{2})(?::(\d{2}))?)?$/);
+  if (local) {
+    var time = local[4] ? local[4] + ':' + local[5] + ':' + (local[6] || '00') : '23:59:59';
+    text = local[3] + '-' + local[2] + '-' + local[1] + 'T' + time + '+07:00';
+  }
+  if (/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(?::\d{2})?$/.test(text)) text = text.replace(' ', 'T') + '+07:00';
+  return Date.parse(text);
+}
+
+function campaignIsLive_(row, now) {
+  if (String(row[COL_CAMPAIGNS.IS_ACTIVE]).toUpperCase() !== 'TRUE') return false;
+  var end = row[COL_CAMPAIGNS.ENDS_AT];
+  return !end || campaignEndTime_(end) > now;
+}
+
+function campaignCatalog_() {
+  return {
+    products: getSheetDisplayRows_(SHEET_NAMES.PRODUCTS),
+    variants: getSheetDisplayRows_(SHEET_NAMES.VARIANTS)
+  };
+}
+
+function resolveCampaignItems_(source, catalog) {
+  return campaignItems_(source).map(function (entry) {
+    var sku = String(entry.sku || '').trim().toUpperCase();
+    var variantId = String(entry.variant_id || '').trim();
+    var productId = String(entry.product_id || '').trim();
+    var candidates = catalog.variants.filter(function (row) {
+      return sku || variantId ? (!sku || String(row[COL_VARIANTS.SKU]).toUpperCase() === sku) &&
+        (!variantId || row[COL_VARIANTS.VARIANT_ID] === variantId) && (!productId || row[COL_VARIANTS.PRODUCT_ID] === productId) :
+        productId && row[COL_VARIANTS.PRODUCT_ID] === productId;
+    });
+    if (candidates.length === 1) productId = candidates[0][COL_VARIANTS.PRODUCT_ID];
+    var product = catalog.products.find(function (row) { return productId && row[COL_PRODUCTS.ID] === productId; });
+    var variant = candidates.length === 1 ? candidates[0] : null;
+    var qty = Number(entry.quantity === undefined ? 1 : entry.quantity);
+    return {
+      product_id: productId, variant_id: variant ? variant[COL_VARIANTS.VARIANT_ID] : '',
+      sku: variant ? variant[COL_VARIANTS.SKU] : '', name: product ? product[COL_PRODUCTS.NAME] : productId || sku,
+      name_en: product ? product[COL_PRODUCTS.NAME_EN] : '',
+      color: variant ? variant[COL_VARIANTS.COLOR] : '', size: variant ? variant[COL_VARIANTS.SIZE] : '',
+      quantity: Number.isSafeInteger(qty) && qty > 0 ? qty : 0,
+      stock: variant ? Number(variant[COL_VARIANTS.STOCK]) || 0 : 0,
+      base_price: product ? Number(product[COL_PRODUCTS.BASE_PRICE]) || 0 : 0,
+      weight_gram: product ? Number(product[COL_PRODUCTS.WEIGHT_GRAM]) || 0 : 0,
+      image_url: (variant && variant[COL_VARIANTS.IMAGE_URL]) || (product && product[COL_PRODUCTS.IMAGE_URL]) || '',
+      bundle_image_url: String(entry.bundle_image_url || ''),
+      valid: !!product && (!(sku || variantId) || !!variant)
+    };
+  });
+}
+
+function saveCampaignItems_(source, cover, previousCover) {
+  var items = resolveCampaignItems_(source, campaignCatalog_());
+  if (!items.length || items.some(function (item) { return !item.valid || !item.quantity; })) {
+    throw new Error('Masukkan ID produk atau SKU yang terdaftar. Gunakan SKU*2 untuk dua unit.');
+  }
+  var keys = Object.create(null);
+  var normalized = items.map(function (item) {
+    var key = item.variant_id || item.product_id;
+    if (keys[key]) throw new Error('Setiap produk atau SKU hanya boleh dicantumkan satu kali.');
+    keys[key] = true;
+    return { product_id: item.product_id, variant_id: item.variant_id, sku: item.sku, quantity: item.quantity };
+  });
+  var url = cover === undefined ? previousCover || items[0].bundle_image_url : String(cover).trim();
+  if (url && !/^https?:\/\/[^\s<>"']+$/i.test(url)) throw new Error('Gunakan URL HTTP atau HTTPS untuk foto sampul.');
+  if (url) normalized[0].bundle_image_url = url;
+  return JSON.stringify(normalized);
+}
+
 function getActiveCampaigns() {
+  if (storeFeatureDisabled_('bundles')) return { success: true, campaigns: [], bundles: [], flashSale: null };
   try {
     var rows = getSheetDisplayRows_(SHEET_NAMES.CAMPAIGNS);
     var activeCampaigns = [];
+    var catalog = campaignCatalog_();
+    var now = Date.now();
 
     for (var i = 0; i < rows.length; i++) {
       var row = rows[i];
-      var isActive = String(row[COL_CAMPAIGNS.IS_ACTIVE]).toUpperCase() === 'TRUE';
-      if (!isActive) continue;
-
-      var bundleItems = [];
-      try {
-        var jsonStr = row[COL_CAMPAIGNS.BUNDLE_ITEMS_JSON];
-        if (jsonStr) {
-          bundleItems = JSON.parse(jsonStr);
-        }
-      } catch (e) {
-        bundleItems = [];
-      }
+      if (!campaignIsLive_(row, now)) continue;
+      var bundleItems = resolveCampaignItems_(row[COL_CAMPAIGNS.BUNDLE_ITEMS_JSON], catalog);
+      if (!bundleItems.length || bundleItems.some(function (item) { return !item.valid || !item.quantity; })) continue;
 
       var imageUrl = '';
       if (bundleItems.length > 0 && bundleItems[0].bundle_image_url) {
@@ -1294,7 +1483,7 @@ function getActiveCampaigns() {
           title: activeCampaigns[0].banner_title,
           ends_at: activeCampaigns[0].ends_at
         }
-      : { title: 'Seasonal Curation', ends_at: '2026-12-31 23:59:59' };
+      : null;
 
     return {
       success: true,
@@ -1317,6 +1506,7 @@ function getActiveCampaigns() {
  * PERCENT, FIXED, BOGO, CHANNEL_EXCLUSIVE, SOCIAL_FOLLOW, FREE_SHIPPING.
  */
 function validateCoupon(code, subtotal, context) {
+  if (storeFeatureDisabled_('coupons')) return { valid: false, message: 'Kupon sedang dijeda.' };
   try {
     if (!code) {
       return { success: false, valid: false, discount: 0, message: 'Kode kupon wajib diisi' };
@@ -1594,6 +1784,7 @@ function createOrder(payload) {
     }
 
     var settings = loadSettingsDictionary_();
+    if (storeFeatureDisabled_('checkout', settings)) return featurePaused_();
     if (CROOSFAITH_CLIENT_TEST_MODE) {
       return { success: false, message: 'Checkout dijeda selama mode pengembang.' };
     }
@@ -1626,7 +1817,11 @@ function createOrder(payload) {
 
     for (var it = 0; it < items.length; it++) {
       var item = items[it];
-      var requestedQty = Math.max(1, parseInt(item.quantity !== undefined ? item.quantity : item.qty, 10) || 1);
+      if (!item || typeof item !== 'object') return { success: false, message: 'Baris pesanan tidak valid.' };
+      var requestedQty = Number(item.quantity !== undefined ? item.quantity : item.qty);
+      if (!Number.isSafeInteger(requestedQty) || requestedQty < 1) {
+        return { success: false, message: 'Jumlah barang harus bilangan bulat positif.' };
+      }
       var skuToFind = String(item.sku || '').trim();
       var varIdToFind = String(item.variant_id || '').trim();
       var foundRowIndex = -1;
@@ -1636,7 +1831,9 @@ function createOrder(payload) {
       for (var vr = 1; vr < variantValues.length; vr++) {
         var rowSku = String(variantValues[vr][COL_VARIANTS.SKU] || '').trim();
         var rowVarId = String(variantValues[vr][COL_VARIANTS.VARIANT_ID] || '').trim();
-        if ((skuToFind && rowSku === skuToFind) || (varIdToFind && rowVarId === varIdToFind)) {
+        if ((skuToFind || varIdToFind) && (!skuToFind || rowSku === skuToFind) &&
+            (!varIdToFind || rowVarId === varIdToFind) &&
+            (!matchedPid || variantValues[vr][COL_VARIANTS.PRODUCT_ID] === matchedPid)) {
           foundRowIndex = vr + 1;
           currentStock = rowStockTracker[foundRowIndex] !== undefined
             ? rowStockTracker[foundRowIndex]
@@ -1708,52 +1905,48 @@ function createOrder(payload) {
       verifiedSubtotal += verifiedItems[vi].subtotal;
     }
 
-    if (campaignsSheet) {
+    if (campaignsSheet && !storeFeatureDisabled_('bundles', settings)) {
       var campRows = getSheetDisplayRows_(SHEET_NAMES.CAMPAIGNS);
-      var remainingQtyByPid = {};
-      for (var rq = 0; rq < verifiedItems.length; rq++) {
-        var rPid = verifiedItems[rq].product_id;
-        remainingQtyByPid[rPid] = (remainingQtyByPid[rPid] || 0) + verifiedItems[rq].quantity;
-      }
-
+      var bundleCatalog = { products: productRows, variants: variantValues.slice(1) };
+      var left = verifiedItems.map(function (item) { return item.quantity; });
+      var campaignTime = Date.now();
       for (var cb = 0; cb < campRows.length; cb++) {
-        var cRow = campRows[cb];
-        if (String(cRow[COL_CAMPAIGNS.IS_ACTIVE]).toUpperCase() !== 'TRUE') continue;
-        var normP = parseFloat(cRow[COL_CAMPAIGNS.NORMAL_PRICE]) || 0;
-        var bndP = parseFloat(cRow[COL_CAMPAIGNS.BUNDLE_PRICE]) || 0;
-        if (bndP <= 0 || normP <= bndP) continue;
-
-        var bItems = [];
-        try {
-          bItems = JSON.parse(cRow[COL_CAMPAIGNS.BUNDLE_ITEMS_JSON] || '[]');
-        } catch (e) {
-          bItems = [];
-        }
-        if (!Array.isArray(bItems) || bItems.length === 0) continue;
-
-        // Determine how many complete bundle sets fit in remaining item quantities
-        var bundleSets = 999999;
-        for (var bi = 0; bi < bItems.length; bi++) {
-          var reqPid = bItems[bi].product_id;
-          var reqPerSet = Math.max(1, parseInt(bItems[bi].quantity, 10) || 1);
-          var avail = remainingQtyByPid[reqPid] || 0;
-          var possible = Math.floor(avail / reqPerSet);
-          if (possible < bundleSets) bundleSets = possible;
-        }
-
-        if (bundleSets > 0 && bundleSets < 999999) {
-          var normalSetSum = 0;
-          for (var bi2 = 0; bi2 < bItems.length; bi2++) {
-            var pInf = productMap[bItems[bi2].product_id];
-            var qPerSet = Math.max(1, parseInt(bItems[bi2].quantity, 10) || 1);
-            if (pInf) {
-              normalSetSum += pInf.base_price * qPerSet;
-              remainingQtyByPid[bItems[bi2].product_id] -= bundleSets * qPerSet;
+        var campaign = campRows[cb];
+        if (!campaignIsLive_(campaign, campaignTime)) continue;
+        var price = Number(campaign[COL_CAMPAIGNS.BUNDLE_PRICE]);
+        if (!Number.isFinite(price) || price <= 0) continue;
+        var bundleItems = resolveCampaignItems_(campaign[COL_CAMPAIGNS.BUNDLE_ITEMS_JSON], bundleCatalog);
+        if (!bundleItems.length || bundleItems.some(function (item) { return !item.valid || !item.quantity; })) continue;
+        bundleItems.sort(function (a, b) { return Number(!!b.variant_id) - Number(!!a.variant_id); });
+        var normalPrice = bundleItems.reduce(function (total, item) { return total + item.quantity * item.base_price; }, 0);
+        if (normalPrice <= price) continue;
+        var minSets = 0;
+        var unitsPerSet = bundleItems.reduce(function (sum, item) { return sum + item.quantity; }, 0);
+        var maxSets = Math.floor(left.reduce(function (sum, qty) { return sum + qty; }, 0) / unitsPerSet);
+        var best = left;
+        while (minSets < maxSets) {
+          var count = Math.ceil((minSets + maxSets) / 2);
+          var proposed = left.slice();
+          var whole = bundleItems.every(function (required) {
+            var needed = required.quantity * count;
+            for (var line = 0; line < verifiedItems.length && needed > 0; line++) {
+              var current = verifiedItems[line];
+              if (current.product_id !== required.product_id || (required.variant_id && current.variant_id !== required.variant_id)) continue;
+              var take = Math.min(proposed[line], needed);
+              proposed[line] -= take;
+              needed -= take;
             }
+            return needed === 0;
+          });
+          if (whole) {
+            minSets = count;
+            best = proposed;
+          } else {
+            maxSets = count - 1;
           }
-          var savingsPerSet = Math.max(0, normalSetSum - bndP);
-          verifiedSubtotal = Math.max(0, verifiedSubtotal - (savingsPerSet * bundleSets));
         }
+        left = best;
+        verifiedSubtotal -= minSets * (normalPrice - price);
       }
     }
 
@@ -1962,7 +2155,7 @@ function createOrder(payload) {
     }
 
     var nextInvoiceSeq = maxSeq + 1;
-    var invoiceNo = targetPrefix + ('000' + nextInvoiceSeq).slice(-3);
+    var invoiceNo = targetPrefix + String(nextInvoiceSeq).padStart(3, '0');
 
     // 6. Customer Directory lookup or insertion
     var customerLastRow = customersSheet.getLastRow();
@@ -1998,7 +2191,7 @@ function createOrder(payload) {
       transactionRollback.newCustomerId = customerId;
       customersSheet.appendRow([
         customerId,
-        customerName,
+        plainSheetText_(customerName),
         cleanPhone,
         1,
         0,
@@ -2028,7 +2221,7 @@ function createOrder(payload) {
       invoiceNo,
       timestamp,
       customerId,
-      customerName,
+      plainSheetText_(customerName),
       cleanPhone,
       JSON.stringify(verifiedItems),
       verifiedSubtotal,
@@ -2058,7 +2251,7 @@ function createOrder(payload) {
     SpreadsheetApp.flush();
 
     logAudit_('Customer', 'Orders', 'Pesanan baru berhasil dibuat: ' + invoiceNo + ' (' + currencyCode + ' ' + grandTotal + ', ' + customerProvince + ') oleh ' + customerName);
-    logEvent('wa_checkout', {
+    recordStoreEvent_('wa_checkout', {
       invoice_no: invoiceNo,
       grand_total: grandTotal,
       currency: currencyCode,
@@ -2128,6 +2321,7 @@ function createOrder(payload) {
  * Searches and returns order status and line items for self-service customer tracking.
  */
 function lookupOrder(invoiceNo, whatsappNo) {
+  if (storeFeatureDisabled_('tracking')) return featurePaused_();
   try {
     if (!invoiceNo || !whatsappNo) {
       return { success: false, message: 'Nomor invoice dan nomor WhatsApp wajib diisi' };
@@ -2238,7 +2432,7 @@ function lookupOrder(invoiceNo, whatsappNo) {
  * Uploads a base64-encoded payment proof receipt to Google Drive after verifying WhatsApp ownership.
  * Sets public view permissions, and saves direct embed lh3 URL to the Orders sheet.
  */
-function getOrCreateStoreDriveFolder_(folderName) {
+function findStoreDriveFolders_(folderName) {
   var legacyNames = {
     CROOSFAITHDEVOTION_PAYMENTS: ['ARYASTORE_PAYMENTS'],
     CROOSFAITHDEVOTION_PRODUCTS: ['ARYASTORE_PRODUCTS']
@@ -2249,6 +2443,11 @@ function getOrCreateStoreDriveFolder_(folderName) {
     var iterator = DriveApp.getFoldersByName(name);
     while (iterator.hasNext()) matches.push(iterator.next());
   });
+  return matches;
+}
+
+function getOrCreateStoreDriveFolder_(folderName) {
+  var matches = findStoreDriveFolders_(folderName);
   if (matches.length > 1) {
     throw new Error('Ditemukan lebih dari satu folder Drive untuk ' + folderName + '. Selesaikan duplikasi sebelum upload.');
   }
@@ -2260,102 +2459,198 @@ function getOrCreateStoreDriveFolder_(folderName) {
   return DriveApp.createFolder(folderName);
 }
 
-function uploadPaymentProof(invoiceNo, base64Data, mimeType, fileName, whatsappNo) {
+function auditStoreMedia(role, sessionToken) {
+  if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
+    return { success: false, message: 'Audit media hanya tersedia untuk Super Admin.' };
+  }
   try {
-    if (!invoiceNo || !base64Data) {
-      return { success: false, message: 'Nomor invoice dan file bukti pembayaran wajib disediakan' };
-    }
-
-    if (!whatsappNo || String(whatsappNo).trim() === '') {
-      return { success: false, message: 'Nomor WhatsApp wajib disertakan untuk verifikasi kepemilikan pesanan.' };
-    }
-
-    var cleanInv = String(invoiceNo).trim().toUpperCase();
-    var cleanPhone = normalizePhoneNumber(whatsappNo);
-
-    var ss = getSpreadsheet_();
-    if (!ss) return { success: false, message: 'Spreadsheet tidak dapat diakses' };
-    var ordersSheet = ss.getSheetByName(SHEET_NAMES.ORDERS);
-    if (!ordersSheet) return { success: false, message: 'Sheet Orders tidak ditemukan' };
-
-    var lastRow = ordersSheet.getLastRow();
-    if (lastRow <= 1) return { success: false, message: 'Data pesanan kosong' };
-
-    var orderRows = ordersSheet.getRange(2, 1, lastRow - 1, ordersSheet.getLastColumn()).getDisplayValues();
-    var targetRowIndex = -1;
-    var registeredPhone = '';
-
-    for (var i = 0; i < orderRows.length; i++) {
-      if (String(orderRows[i][COL_ORDERS.INVOICE_NO]).trim().toUpperCase() === cleanInv) {
-        targetRowIndex = i + 2;
-        registeredPhone = normalizePhoneNumber(orderRows[i][COL_ORDERS.WHATSAPP_NO]);
-        break;
+    if (storeFeatureDisabled_('mediaAudit')) return featurePaused_();
+    var settings = loadSettingsDictionary_();
+    var references = Object.create(null);
+    function collect(value, source) {
+      if (typeof value !== 'string' || !value) return;
+      var re = /https?:\/\/(?:lh3\.googleusercontent\.com\/d\/|drive\.google\.com\/file\/d\/|drive\.google\.com\/(?:thumbnail|uc|open)\?(?:[^"\s\\]*?&)?id=)([a-z0-9_-]+)/gi;
+      var hit;
+      while ((hit = re.exec(value))) {
+        if (!references[hit[1]]) references[hit[1]] = [];
+        if (references[hit[1]].indexOf(source) === -1) references[hit[1]].push(source);
       }
     }
+    getSheetDisplayRows_(SHEET_NAMES.PRODUCTS).forEach(function (row) {
+      [COL_PRODUCTS.IMAGE_URL, COL_PRODUCTS.HOVER_IMAGE_URL, COL_PRODUCTS.COLOR_IMAGES_JSON,
+        COL_PRODUCTS.MATERIAL_SPECS_JSON].forEach(function (column) {
+        collect(row[column], 'Produk ' + row[COL_PRODUCTS.ID]);
+      });
+    });
+    getSheetDisplayRows_(SHEET_NAMES.VARIANTS).forEach(function (row) {
+      collect(row[COL_VARIANTS.IMAGE_URL], 'SKU ' + row[COL_VARIANTS.SKU]);
+    });
+    getSheetDisplayRows_(SHEET_NAMES.CAMPAIGNS).forEach(function (row) {
+      collect(row[COL_CAMPAIGNS.BUNDLE_ITEMS_JSON], 'Bundle ' + row[COL_CAMPAIGNS.CAMPAIGN_ID]);
+    });
+    ['HERO_IMAGE_URL', 'HERO_SLIDES_JSON', 'LINKS_PAGE_CONFIG_JSON', 'COLLAB_EVENTS_JSON',
+      'OG_IMAGE_URL', 'PRODUCT_OG_OVERRIDES_JSON'].forEach(function (key) { collect(settings[key], key); });
 
-    if (targetRowIndex === -1) {
-      return { success: false, message: 'Pesanan ' + cleanInv + ' tidak ditemukan' };
+    var folderName = settings.DRIVE_PRODUCTS_FOLDER_NAME || 'CROOSFAITHDEVOTION_PRODUCTS';
+    var folders = findStoreDriveFolders_(folderName);
+    if (folders.length !== 1) {
+      return { success: false, message: folders.length ? 'Ada beberapa folder media dengan nama yang sama.' : 'Folder media Drive belum ditemukan.' };
     }
-
-    if (!cleanPhone || cleanPhone !== registeredPhone) {
-      logAudit_('System', 'Security', 'Penolakan unggah bukti transfer untuk ' + cleanInv + ': nomor WhatsApp tidak cocok.');
-      return {
-        success: false,
-        message: 'Nomor WhatsApp tidak cocok dengan nomor yang terdaftar pada invoice ' + cleanInv
-      };
+    var files = folders[0].getFiles();
+    var checked = Object.create(null);
+    var unreferenced = [];
+    var scanned = 0;
+    while (files.hasNext() && scanned < 2000) {
+      var file = files.next();
+      scanned++;
+      var id = file.getId();
+      checked[id] = true;
+      if (/^image\//.test(file.getMimeType()) && !references[id]) {
+        unreferenced.push({ id: id, name: file.getName() });
+      }
     }
-
-    var cleanBase64 = base64Data;
-    if (cleanBase64.indexOf(',') > -1) {
-      cleanBase64 = cleanBase64.split(',')[1];
-    }
-
-    mimeType = mimeType || 'image/jpeg';
-    fileName = fileName || ('bukti_bayar_' + cleanInv + '.jpg');
-
-    var decodedBytes;
-    try {
-      decodedBytes = Utilities.base64Decode(cleanBase64);
-    } catch (e) {
-      return { success: false, message: 'Format base64 gambar tidak valid' };
-    }
-
-    var blob = Utilities.newBlob(decodedBytes, mimeType, fileName);
-
-    var settings = loadSettingsDictionary_();
-    var folderName = settings['DRIVE_FOLDER_NAME'] || 'CROOSFAITHDEVOTION_PAYMENTS';
-
-    if (typeof DriveApp !== 'undefined') {
-      var targetFolder = getOrCreateStoreDriveFolder_(folderName);
-
-      var driveFile = targetFolder.createFile(blob);
-      driveFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-      var fileId = driveFile.getId();
-      var directEmbedUrl = 'https://lh3.googleusercontent.com/d/' + fileId + '=w1200';
-
-      ordersSheet.getRange(targetRowIndex, COL_ORDERS.PAYMENT_PROOF_URL + 1).setValue(directEmbedUrl);
-      ordersSheet.getRange(targetRowIndex, COL_ORDERS.STATUS + 1).setValue('Bukti Diupload');
-      SpreadsheetApp.flush();
-
-      logAudit_('Customer', 'Orders', 'Bukti transfer diunggah untuk invoice ' + cleanInv + ' (Drive File ID: ' + fileId + ')');
-
-      return {
-        success: true,
-        fileId: fileId,
-        url: directEmbedUrl,
-        proof_url: directEmbedUrl,
-        driveViewUrl: driveFile.getUrl(),
-        status: 'Bukti Diupload',
-        message: 'Bukti pembayaran berhasil diunggah. Tim admin akan segera memverifikasi pembayaran Anda.'
-      };
-    } else {
-      return { success: false, message: 'Google Drive tidak tersedia; bukti pembayaran belum disimpan.' };
-    }
-  } catch (err) {
+    var incomplete = files.hasNext();
+    var outside = incomplete ? [] : Object.keys(references).filter(function (id) { return !checked[id]; })
+      .map(function (id) { return { id: id, sources: references[id] }; });
     return {
-      success: false,
-      message: 'Gagal mengunggah bukti pembayaran: ' + err.toString()
+      success: true, scanned: scanned, incomplete: incomplete,
+      unreferencedCount: unreferenced.length, unreferenced: unreferenced.slice(0, 40),
+      outsideCount: outside.length, outside: outside.slice(0, 40)
     };
+  } catch (err) {
+    console.error('Audit media gagal.', err);
+    return { success: false, message: 'Audit media gagal. Periksa izin folder Drive.' };
+  }
+}
+
+function createSharedStoreImage_(data, mime, name, folder, maxBytes) {
+  var formats = {
+    'image/jpeg': { ext: 'jpg', bytes: [255, 216, 255] },
+    'image/png': { ext: 'png', bytes: [137, 80, 78, 71, 13, 10, 26, 10] },
+    'image/webp': { ext: 'webp', bytes: [82, 73, 70, 70] }
+  };
+  if (!Object.prototype.hasOwnProperty.call(formats, mime) || typeof data !== 'string') {
+    throw new Error('Pilih gambar JPG, PNG, atau WebP.');
+  }
+  var encoded = data.replace(/^data:image\/(?:jpeg|png|webp);base64,/, '');
+  if (encoded.length > Math.ceil(maxBytes / 3) * 4 || !/^[A-Za-z0-9+/]+={0,2}$/.test(encoded)) {
+    throw new Error('Ukuran atau format data gambar tidak valid.');
+  }
+  var bytes = Utilities.base64Decode(encoded);
+  var format = formats[mime];
+  function matches(signature, offset) {
+    return signature.every(function (value, index) {
+      return offset + index < bytes.length && (bytes[offset + index] & 255) === value;
+    });
+  }
+  if (bytes.length > maxBytes || !matches(format.bytes, 0) ||
+      (mime === 'image/webp' && !matches([87, 69, 66, 80], 8))) {
+    throw new Error('Isi gambar tidak sesuai dengan format atau ukuran yang diizinkan.');
+  }
+  var safeName = String(name || 'gambar').replace(/\.[a-z0-9]+$/i, '')
+    .replace(/[^a-z0-9_-]+/gi, '_').slice(0, 80);
+  var blob = Utilities.newBlob(bytes, mime, safeName + '_' + Utilities.getUuid().slice(0, 8) + '.' + format.ext);
+  var file = getOrCreateStoreDriveFolder_(folder).createFile(blob);
+  try {
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    var id = file.getId();
+    var url = 'https://lh3.googleusercontent.com/d/' + id + '=w1000';
+    return { file: file, result: {
+      success: true, fileId: id, imageUrl: url, url: url, driveViewUrl: file.getUrl(),
+      thumbnailUrl: 'https://drive.google.com/thumbnail?id=' + id + '&sz=w1000'
+    } };
+  } catch (err) {
+    trashUncommittedStoreImage_(file);
+    throw err;
+  }
+}
+
+function trashUncommittedStoreImage_(file) {
+  try {
+    file.setTrashed(true);
+  } catch (err) {
+    console.error('Gagal memindahkan unggahan yang belum tersimpan ke sampah.', err);
+  }
+}
+
+function uploadStoreMedia_(feature, module, data, mime, name, role, token) {
+  if (!verifyRoleAuthorization(role, ['Super Admin'], token)) {
+    return { success: false, message: 'Unggah foto hanya tersedia untuk Super Admin.' };
+  }
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+    var settings = loadSettingsDictionary_();
+    if (storeFeatureDisabled_(feature, settings)) {
+      return { success: false, message: 'Unggah foto untuk fitur ini sedang dijeda.' };
+    }
+    var upload = createSharedStoreImage_(data, mime, name,
+      settings.DRIVE_PRODUCTS_FOLDER_NAME || 'CROOSFAITHDEVOTION_PRODUCTS', 6 * 1024 * 1024);
+    logAudit_(role, module, 'Gambar diunggah ke Drive (ID: ' + upload.result.fileId + ')');
+    return upload.result;
+  } catch (err) {
+    console.error('Unggah gambar toko gagal.', err);
+    return { success: false, message: 'Foto gagal diunggah. Gunakan JPG, PNG, atau WebP hingga 6 MB.' };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function uploadPaymentProof(invoiceNo, base64Data, mimeType, fileName, whatsappNo) {
+  var lock = LockService.getScriptLock();
+  var upload;
+  var range;
+  var original;
+  try {
+    lock.waitLock(10000);
+    var invoice = String(invoiceNo || '').trim().toUpperCase();
+    var phone = normalizePhoneNumber(whatsappNo);
+    if (!invoice || !phone) return { success: false, message: 'Isi invoice dan WhatsApp pemesan.' };
+    var settings = loadSettingsDictionary_();
+    if (storeFeatureDisabled_('paymentProof', settings) || storeFeatureDisabled_('tracking', settings)) {
+      return { success: false, message: 'Unggah bukti pembayaran sedang dijeda.' };
+    }
+    var ss = getSpreadsheet_();
+    var sheet = ss && ss.getSheetByName(SHEET_NAMES.ORDERS);
+    if (!sheet) return { success: false, message: 'Data pesanan tidak tersedia.' };
+    var rows = sheet.getDataRange().getDisplayValues();
+    var index = rows.findIndex(function (row, i) {
+      return i > 0 && String(row[COL_ORDERS.INVOICE_NO]).trim().toUpperCase() === invoice &&
+        normalizePhoneNumber(row[COL_ORDERS.WHATSAPP_NO]) === phone;
+    });
+    if (index < 1) return { success: false, message: 'Invoice dan WhatsApp pemesan tidak cocok.' };
+    var status = rows[index][COL_ORDERS.STATUS];
+    if (['Menunggu Pembayaran', 'Bukti Diupload', 'Verifikasi Pembayaran'].indexOf(status) === -1) {
+      return { success: false, message: 'Pesanan sudah melewati tahap unggah bukti pembayaran.' };
+    }
+    upload = createSharedStoreImage_(base64Data, mimeType, 'bukti_bayar_' + invoice,
+      settings.DRIVE_FOLDER_NAME || 'CROOSFAITHDEVOTION_PAYMENTS', 6 * 1024 * 1024);
+    range = sheet.getRange(index + 1, COL_ORDERS.PAYMENT_PROOF_URL + 1, 1, 2);
+    original = [[rows[index][COL_ORDERS.PAYMENT_PROOF_URL], status]];
+    range.setValues([[upload.result.url, 'Bukti Diupload']]);
+    SpreadsheetApp.flush();
+    var result = upload.result;
+    upload = null;
+    logAudit_('Customer', 'Orders', 'Bukti pembayaran diunggah untuk ' + invoice + ' (Drive: ' + result.fileId + ')');
+    return Object.assign(result, {
+      proof_url: result.url, status: 'Bukti Diupload', message: 'Bukti pembayaran terkirim untuk diverifikasi.'
+    });
+  } catch (err) {
+    if (upload) {
+      try {
+        if (original) {
+          range.setValues(original);
+          SpreadsheetApp.flush();
+        }
+        trashUncommittedStoreImage_(upload.file);
+      } catch (rollbackError) {
+        console.error('Gagal memulihkan referensi bukti pembayaran.', rollbackError);
+      }
+    }
+    console.error('Unggah bukti pembayaran gagal.', err);
+    return { success: false, message: 'Bukti pembayaran gagal disimpan. Periksa gambar lalu coba lagi.' };
+  } finally {
+    lock.releaseLock();
   }
 }
 
@@ -2372,68 +2667,7 @@ function uploadPaymentProof(invoiceNo, base64Data, mimeType, fileName, whatsappN
  * @param {string} role
  */
 function uploadProductImage(base64Data, mimeType, fileName, productId, colorLabel, role, sessionToken) {
-  try {
-    if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
-      return { success: false, message: 'Otorisasi ditolak. Pengunggahan foto produk hanya untuk Super Admin.' };
-    }
-
-    if (!base64Data) {
-      return { success: false, message: 'Data foto base64 wajib disertakan' };
-    }
-
-    var cleanBase64 = base64Data;
-    if (cleanBase64.indexOf(',') > -1) {
-      cleanBase64 = cleanBase64.split(',')[1];
-    }
-
-    mimeType = mimeType || 'image/jpeg';
-    var ext = mimeType.indexOf('png') > -1 ? '.png' : (mimeType.indexOf('webp') > -1 ? '.webp' : '.jpg');
-    var safeColor = (colorLabel || 'main').toLowerCase().replace(/[^a-z0-9]/g, '_');
-    var autoName = (productId || 'PRD') + '_' + safeColor + '_' + new Date().getTime() + ext;
-    fileName = fileName || autoName;
-
-    var decodedBytes;
-    try {
-      decodedBytes = Utilities.base64Decode(cleanBase64);
-    } catch (e) {
-      return { success: false, message: 'Format base64 gambar tidak valid' };
-    }
-
-    var blob = Utilities.newBlob(decodedBytes, mimeType, fileName);
-
-    var settings = loadSettingsDictionary_();
-    var folderName = settings['DRIVE_PRODUCTS_FOLDER_NAME'] || 'CROOSFAITHDEVOTION_PRODUCTS';
-
-    if (typeof DriveApp !== 'undefined') {
-      var targetFolder = getOrCreateStoreDriveFolder_(folderName);
-
-      var driveFile = targetFolder.createFile(blob);
-      driveFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-      var fileId = driveFile.getId();
-
-      var directImageUrl = 'https://lh3.googleusercontent.com/d/' + fileId + '=w1000';
-      var directThumbUrl = 'https://drive.google.com/thumbnail?id=' + fileId + '&sz=w1000';
-
-      logAudit_(role, 'Products', 'Foto produk baru diunggah ke Google Drive: ' + fileName + ' (ID: ' + fileId + ', Warna: ' + (colorLabel || 'Utama') + ')');
-
-      return {
-        success: true,
-        fileId: fileId,
-        imageUrl: directImageUrl,
-        url: directImageUrl,
-        thumbnailUrl: directThumbUrl,
-        driveViewUrl: driveFile.getUrl(),
-        message: 'Foto berhasil diunggah ke Google Drive (' + folderName + ').'
-      };
-    } else {
-      return { success: false, message: 'Google Drive tidak tersedia; foto produk belum disimpan.' };
-    }
-  } catch (err) {
-    return {
-      success: false,
-      message: 'Gagal mengunggah foto produk: ' + err.toString()
-    };
-  }
+  return uploadStoreMedia_('productImages', 'Products', base64Data, mimeType, fileName || String(productId || 'produk') + '_' + String(colorLabel || 'utama'), role, sessionToken);
 }
 
 /**
@@ -2455,6 +2689,25 @@ function submitReturn(payload) {
     var returnsSheet = ss.getSheetByName(SHEET_NAMES.RETURNS);
     if (!returnsSheet) return { success: false, message: 'Sheet Returns tidak ditemukan' };
 
+    if (storeFeatureDisabled_('returns')) {
+      return { success: false, message: 'Pengajuan retur sedang dijeda.' };
+    }
+    var phone = normalizePhoneNumber(payload.whatsapp_no);
+    var order = getSheetDisplayRows_(SHEET_NAMES.ORDERS).find(function (row) {
+      return phone && String(row[COL_ORDERS.INVOICE_NO]).trim().toUpperCase() === cleanInv &&
+        normalizePhoneNumber(row[COL_ORDERS.WHATSAPP_NO]) === phone;
+    });
+    if (!order) return { success: false, message: 'Invoice dan WhatsApp pemesan tidak cocok.' };
+    if (['Dikirim', 'Selesai'].indexOf(order[COL_ORDERS.STATUS]) === -1) {
+      return { success: false, message: 'Retur dapat diajukan setelah pesanan dikirim.' };
+    }
+    if (['Tukar Ukuran', 'Cacat Jahitan atau Bahan', 'Barang Tidak Sesuai'].indexOf(payload.reason) === -1) {
+      return { success: false, message: 'Pilih alasan retur yang tersedia.' };
+    }
+    if (getSheetDisplayRows_(SHEET_NAMES.RETURNS).some(function (row) {
+      return row[COL_RETURNS.INVOICE_NO] === cleanInv && row[COL_RETURNS.STATUS] === 'Diajukan';
+    })) return { success: false, message: 'Pengajuan retur untuk invoice ini masih ditinjau.' };
+
     var nowStr = Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyyMM');
     var targetPrefix = 'RTR-' + nowStr + '-';
     var maxSeq = 0;
@@ -2474,14 +2727,14 @@ function submitReturn(payload) {
     }
 
     var nextSeq = maxSeq + 1;
-    var returnId = targetPrefix + ('000' + nextSeq).slice(-3);
+    var returnId = targetPrefix + String(nextSeq).padStart(3, '0');
 
     returnsSheet.appendRow([
       returnId,
       cleanInv,
-      payload.customer_name || 'Pelanggan',
-      payload.reason || '',
-      payload.requested_size || '-',
+      plainSheetText_(order[COL_ORDERS.CUSTOMER_NAME] || 'Pelanggan'),
+      payload.reason,
+      plainSheetText_(String(payload.requested_size || '-').trim().slice(0, 80)),
       'Diajukan',
       'Menunggu peninjauan admin'
     ]);
@@ -2509,6 +2762,23 @@ function submitReturn(payload) {
  * Logs a storefront telemetry event for the 4-stage conversion funnel and ad attribution.
  */
 function logEvent(eventName, eventData) {
+  var allowed = ['PageView', 'Search', 'ViewContent', 'ClickMarketplace', 'AddToCart',
+    'AddToWishlist', 'InitiateCheckout', 'Purchase'];
+  if (allowed.indexOf(eventName) === -1 || !eventData || typeof eventData !== 'object' || Array.isArray(eventData)) {
+    return { success: false, recorded: false };
+  }
+  var summary = {};
+  ['page', 'category', 'product_id', 'sku', 'bundle_id', 'platform', 'price',
+    'items_count', 'value', 'currency'].forEach(function (key) {
+    var value = eventData[key];
+    if (typeof value === 'string') summary[key] = (key === 'page' ? value.split(/[?#]/)[0] : value).slice(0, 200);
+    else if (typeof value === 'number' && Number.isFinite(value)) summary[key] = value;
+  });
+  return recordStoreEvent_(eventName, summary);
+}
+
+function recordStoreEvent_(eventName, eventData) {
+  if (storeFeatureDisabled_('telemetry')) return { success: true, recorded: false };
   if (CROOSFAITH_CLIENT_TEST_MODE) return { success: true, recorded: false };
   try {
     var ss = getSpreadsheet_();
@@ -2516,7 +2786,7 @@ function logEvent(eventName, eventData) {
     var sheet = ss.getSheetByName(SHEET_NAMES.EVENT_LOGS);
     if (!sheet) return { success: false };
 
-    var payloadStr = typeof eventData === 'string' ? eventData : JSON.stringify(eventData || {});
+    var payloadStr = JSON.stringify(eventData || {});
 
     sheet.appendRow([
       getTimestamp_(),
@@ -2527,7 +2797,8 @@ function logEvent(eventName, eventData) {
     SpreadsheetApp.flush();
     return { success: true };
   } catch (err) {
-    return { success: false, error: err.toString() };
+    console.error('Pencatatan event gagal.', err);
+    return { success: false, recorded: false };
   }
 }
 
@@ -2637,6 +2908,7 @@ function adminLogin(pin, operatorName) {
       operator: finalName,
       actorDisplay: actorDisplay,
       permissions: resolved.permissions,
+      disabledFeatures: getDisabledStoreFeatures_(),
       message: 'Login berhasil sebagai ' + actorDisplay
     };
   } catch (err) {
@@ -2790,7 +3062,8 @@ function resumeAdminSession(sessionToken) {
       role: session.role,
       staff_id: session.staff_id || '',
       operator: session.staff_name || '',
-      actorDisplay: actorDisplay
+      actorDisplay: actorDisplay,
+      disabledFeatures: getDisabledStoreFeatures_()
     };
   } catch (err) {
     return { success: false, message: 'Sesi admin tidak dapat dipulihkan. Silakan masuk kembali.' };
@@ -3217,6 +3490,7 @@ function getOrders(filters, role, sessionToken) {
     for (var i = rows.length - 1; i >= 0; i--) {
       var row = rows[i];
       var rStatus = row[COL_ORDERS.STATUS];
+      if (rStatus === 'Bukti Diupload') rStatus = 'Verifikasi Pembayaran';
       if (isManager && rStatus !== 'Diproses' && rStatus !== 'Dikirim') continue;
       var rInv = row[COL_ORDERS.INVOICE_NO];
       var rCust = row[COL_ORDERS.CUSTOMER_NAME];
@@ -3318,8 +3592,10 @@ function getOrders(filters, role, sessionToken) {
  */
 function updateOrderStatus(invoiceNo, newStatus, manualOngkir, notes, role, sessionToken) {
   var lock = LockService.getScriptLock();
+  var rollback = [];
   try {
     lock.waitLock(10000);
+    if (storeFeatureDisabled_('orderStatus')) return featurePaused_();
 
     if (!verifyRoleAuthorization(role, ['Super Admin', 'Customer Service'], sessionToken)) {
       return { success: false, message: 'Otorisasi ditolak. Peran Anda tidak diizinkan mengubah status pesanan.' };
@@ -3331,7 +3607,7 @@ function updateOrderStatus(invoiceNo, newStatus, manualOngkir, notes, role, sess
         return { success: false, message: 'Otorisasi ditolak. Customer Service tidak berwenang mengubah ongkos kirim manual atau nilai transaksi.' };
       }
       if (newStatus === 'Dibatalkan') {
-        return { success: false, message: 'Otorisasi ditolak. Pembatalan pesanan hanya dapat dilakukan oleh Store Manager atau Super Admin.' };
+        return { success: false, message: 'Otorisasi ditolak. Pembatalan pesanan hanya dapat dilakukan oleh Super Admin.' };
       }
     }
 
@@ -3345,8 +3621,7 @@ function updateOrderStatus(invoiceNo, newStatus, manualOngkir, notes, role, sess
     if (!ss) return { success: false, message: 'Spreadsheet tidak dapat diakses' };
     var ordersSheet = ss.getSheetByName(SHEET_NAMES.ORDERS);
     var variantsSheet = ss.getSheetByName(SHEET_NAMES.VARIANTS);
-    var customersSheet = ss.getSheetByName(SHEET_NAMES.CUSTOMERS);
-
+    if (!ordersSheet) return { success: false, message: 'Sheet Orders tidak ditemukan.' };
     var lastRow = ordersSheet.getLastRow();
     if (lastRow <= 1) return { success: false, message: 'Data pesanan kosong' };
 
@@ -3367,63 +3642,77 @@ function updateOrderStatus(invoiceNo, newStatus, manualOngkir, notes, role, sess
     }
 
     var oldStatus = orderData[COL_ORDERS.STATUS];
-    if (oldStatus === 'Dibatalkan' && newStatus && newStatus !== 'Dibatalkan') {
-      return { success: false, message: 'Pesanan yang sudah dibatalkan tidak dapat diaktifkan kembali. Buat pesanan baru agar stok dan riwayat pelanggan tetap konsisten.' };
+    var transitions = {
+      'Menunggu Pembayaran': ['Verifikasi Pembayaran', 'Diproses', 'Dibatalkan'],
+      'Bukti Diupload': ['Verifikasi Pembayaran', 'Diproses', 'Dibatalkan'],
+      'Verifikasi Pembayaran': ['Diproses', 'Dibatalkan'],
+      'Diproses': ['Dikirim', 'Dibatalkan'],
+      'Dikirim': ['Selesai']
+    };
+    var statusChanged = !!newStatus && newStatus !== oldStatus;
+    if (statusChanged && (transitions[oldStatus] || []).indexOf(newStatus) === -1) {
+      return { success: false, message: 'Perubahan status tidak sesuai dengan tahap pesanan.' };
     }
-    var subtotal = parseFloat(orderData[COL_ORDERS.SUBTOTAL]) || 0;
-    var couponDiscount = parseFloat(orderData[COL_ORDERS.COUPON_DISCOUNT]) || 0;
-    var currentOngkir = parseFloat(orderData[COL_ORDERS.SHIPPING_COST]) || 0;
-    var grandTotal = parseFloat(orderData[COL_ORDERS.GRAND_TOTAL]) || 0;
-
-    var hasOngkirUpdate = false;
-    if (manualOngkir !== undefined && manualOngkir !== null && String(manualOngkir).trim() !== '') {
-      var newOngkirVal = parseFloat(manualOngkir);
-      if (!isNaN(newOngkirVal) && newOngkirVal >= 0) {
-        currentOngkir = newOngkirVal;
-        grandTotal = Math.max(0, subtotal - couponDiscount + currentOngkir);
-        ordersSheet.getRange(targetRowIdx, COL_ORDERS.SHIPPING_COST + 1).setValue(currentOngkir);
-        ordersSheet.getRange(targetRowIdx, COL_ORDERS.GRAND_TOTAL + 1).setValue(grandTotal);
-        hasOngkirUpdate = true;
-      }
+    if (statusChanged && newStatus === 'Dikirim' && !orderData[COL_ORDERS.TRACKING_NUMBER]) {
+      return { success: false, message: 'Simpan nomor resi sebelum menandai pesanan sebagai Dikirim.' };
     }
 
-    var statusChanged = false;
-    if (newStatus && newStatus !== oldStatus) {
-      ordersSheet.getRange(targetRowIdx, COL_ORDERS.STATUS + 1).setValue(newStatus);
-      statusChanged = true;
-
-      if (newStatus === 'Selesai' && oldStatus !== 'Selesai') {
-        logEvent('order_completed', { invoice_no: cleanInv, grand_total: grandTotal });
+    var subtotal = Number(orderData[COL_ORDERS.SUBTOTAL]) || 0;
+    var couponDiscount = Number(orderData[COL_ORDERS.COUPON_DISCOUNT]) || 0;
+    var currentOngkir = Number(orderData[COL_ORDERS.SHIPPING_COST]) || 0;
+    var grandTotal = Number(orderData[COL_ORDERS.GRAND_TOTAL]) || 0;
+    var hasOngkirUpdate = manualOngkir != null && String(manualOngkir).trim() !== '';
+    if (hasOngkirUpdate) {
+      var newOngkir = Number(manualOngkir);
+      if (!Number.isSafeInteger(newOngkir) || newOngkir < 0 ||
+          (transitions[oldStatus] || []).indexOf('Dibatalkan') === -1) {
+        return { success: false, message: 'Ongkir hanya dapat diubah sebelum pengiriman, dalam rupiah bulat.' };
       }
-
-      if (newStatus === 'Dibatalkan' && oldStatus !== 'Dibatalkan') {
-        try {
-          var items = JSON.parse(orderData[COL_ORDERS.ITEMS_JSON]);
-          if (variantsSheet && Array.isArray(items)) {
-            var vLastRow = variantsSheet.getLastRow();
-            if (vLastRow > 1) {
-              var vRows = variantsSheet.getRange(2, 1, vLastRow - 1, variantsSheet.getLastColumn()).getDisplayValues();
-              for (var it = 0; it < items.length; it++) {
-                var itSku = items[it].sku;
-                var itQty = parseInt(items[it].quantity, 10) || 1;
-                for (var v = 0; v < vRows.length; v++) {
-                  if (vRows[v][COL_VARIANTS.SKU] === itSku) {
-                    var vRowIdx = v + 2;
-                    var curStk = parseInt(vRows[v][COL_VARIANTS.STOCK], 10) || 0;
-                    variantsSheet.getRange(vRowIdx, COL_VARIANTS.STOCK + 1).setValue(curStk + itQty);
-                    break;
-                  }
-                }
-              }
-            }
-          }
-        } catch (e) {}
-      }
+      currentOngkir = newOngkir;
+      grandTotal = Math.max(0, subtotal - couponDiscount + currentOngkir);
     }
+
+    function writeCell(range, oldValue, value) {
+      rollback.push(function () { range.setValue(oldValue); });
+      range.setValue(value);
+    }
+
+    if (statusChanged && newStatus === 'Dibatalkan') {
+      var items = storedItemList_(orderData[COL_ORDERS.ITEMS_JSON]);
+      if (!variantsSheet || !items.length) {
+        return { success: false, message: 'Data barang tidak lengkap. Stok tidak dapat dipulihkan.' };
+      }
+      var variantRows = variantsSheet.getDataRange().getDisplayValues();
+      var additions = Object.create(null);
+      for (var i = 0; i < items.length; i++) {
+        var item = items[i];
+        var index = variantRows.findIndex(function (row, rowIndex) {
+          return rowIndex > 0 && (item.variant_id ? row[COL_VARIANTS.VARIANT_ID] === item.variant_id :
+            item.sku && row[COL_VARIANTS.SKU] === item.sku);
+        });
+        var quantity = Number(item.quantity ?? item.qty);
+        if (index < 1 || !Number.isSafeInteger(quantity) || quantity < 1) {
+          return { success: false, message: 'Varian atau jumlah pada invoice belum dapat dipulihkan.' };
+        }
+        additions[index] = (additions[index] || 0) + quantity;
+      }
+      Object.keys(additions).forEach(function (index) {
+        var oldStock = variantRows[index][COL_VARIANTS.STOCK];
+        writeCell(variantsSheet.getRange(Number(index) + 1, COL_VARIANTS.STOCK + 1),
+          oldStock, (Number(oldStock) || 0) + additions[index]);
+      });
+    }
+    if (hasOngkirUpdate) {
+      writeCell(ordersSheet.getRange(targetRowIdx, COL_ORDERS.SHIPPING_COST + 1), orderData[COL_ORDERS.SHIPPING_COST], currentOngkir);
+      writeCell(ordersSheet.getRange(targetRowIdx, COL_ORDERS.GRAND_TOTAL + 1), orderData[COL_ORDERS.GRAND_TOTAL], grandTotal);
+    }
+    if (statusChanged) writeCell(ordersSheet.getRange(targetRowIdx, COL_ORDERS.STATUS + 1), oldStatus, newStatus);
 
     SpreadsheetApp.flush();
+    rollback = [];
     syncCustomerOrderSummary_(orderData[COL_ORDERS.CUSTOMER_ID]);
     SpreadsheetApp.flush();
+    if (statusChanged && newStatus === 'Selesai') recordStoreEvent_('order_completed', { invoice_no: cleanInv, grand_total: grandTotal });
 
     var actionSummary = 'Pesanan ' + cleanInv + ' diperbarui: ';
     if (statusChanged) actionSummary += 'Status ' + oldStatus + ' -> ' + newStatus + '. ';
@@ -3440,6 +3729,14 @@ function updateOrderStatus(invoiceNo, newStatus, manualOngkir, notes, role, sess
       message: 'Pesanan ' + cleanInv + ' berhasil diperbarui'
     };
   } catch (err) {
+    if (rollback.length) {
+      try {
+        rollback.reverse().forEach(function (restore) { restore(); });
+        SpreadsheetApp.flush();
+      } catch (rollbackError) {
+        console.error('Gagal memulihkan perubahan status dan stok.', rollbackError);
+      }
+    }
     return {
       success: false,
       message: 'Gagal memperbarui status pesanan: ' + err.toString()
@@ -3458,6 +3755,7 @@ function updateOrderShipping(invoiceNo, shippingPayload, role, sessionToken) {
   var lock = LockService.getScriptLock();
   try {
     lock.waitLock(10000);
+    if (storeFeatureDisabled_('shippingWrite')) return featurePaused_();
 
     if (!verifyRoleAuthorization(role, ['Super Admin', 'Store Manager', 'Customer Service'], sessionToken)) {
       return { success: false, message: 'Otorisasi ditolak. Peran Anda tidak berwenang memperbarui resi pengiriman.' };
@@ -3522,9 +3820,12 @@ function updateOrderShipping(invoiceNo, shippingPayload, role, sessionToken) {
       return { success: false, message: 'Pesanan ' + cleanInv + ' tidak ditemukan' };
     }
 
+    if (['Diproses', 'Dikirim'].indexOf(currentStatus) === -1) {
+      return { success: false, message: 'Pengiriman hanya dapat diatur setelah pembayaran diverifikasi dan sebelum pesanan selesai.' };
+    }
     if (baseRole === 'Store Manager') {
-      if (currentStatus !== 'Diproses' && currentStatus !== 'Dikirim') {
-        return { success: false, message: 'Akses ditolak. Store Manager hanya dapat mengelola pengiriman pesanan yang sudah diverifikasi.' };
+      if (courierMethod && courierMethod.toLowerCase() !== existingMethod.toLowerCase()) {
+        return { success: false, message: 'Store Manager dapat mengubah resi dan status pengiriman. Metode kirim mengikuti pesanan.' };
       }
       if (shipStatus === 'Terkirim' && currentStatus === 'Diproses') {
         return { success: false, message: 'Pesanan harus memiliki status Dikirim sebelum dapat ditandai Terkirim.' };
@@ -3542,18 +3843,18 @@ function updateOrderShipping(invoiceNo, shippingPayload, role, sessionToken) {
     }
 
     if (courierMethod) {
-      ordersSheet.getRange(targetRowIdx, COL_ORDERS.SHIPPING_METHOD + 1).setValue(courierMethod);
+      ordersSheet.getRange(targetRowIdx, COL_ORDERS.SHIPPING_METHOD + 1).setValue(plainSheetText_(courierMethod));
     }
-    ordersSheet.getRange(targetRowIdx, COL_ORDERS.TRACKING_NUMBER + 1).setValue(trackingNo);
+    ordersSheet.getRange(targetRowIdx, COL_ORDERS.TRACKING_NUMBER + 1).setValue(plainSheetText_(trackingNo));
     ordersSheet.getRange(targetRowIdx, COL_ORDERS.SHIPPING_STATUS + 1).setValue(shipStatus);
     ordersSheet.getRange(targetRowIdx, COL_ORDERS.SHIPPED_AT + 1).setValue(shippedAt);
-    ordersSheet.getRange(targetRowIdx, COL_ORDERS.SHIPPING_NOTES + 1).setValue(shipNotes);
+    ordersSheet.getRange(targetRowIdx, COL_ORDERS.SHIPPING_NOTES + 1).setValue(plainSheetText_(shipNotes));
 
     var nextOrderStatus = currentStatus;
     if (autoUpdateOrderStatus) {
       if (shipStatus === 'Terkirim') {
         nextOrderStatus = 'Selesai';
-      } else if (trackingNo && (currentStatus === 'Diproses' || currentStatus === 'Verifikasi Pembayaran' || currentStatus === 'Menunggu Pembayaran')) {
+      } else if (trackingNo && (currentStatus === 'Diproses')) {
         nextOrderStatus = 'Dikirim';
       }
       if (nextOrderStatus !== currentStatus) {
@@ -3592,6 +3893,7 @@ function addProduct(productData, role, sessionToken) {
   var lock = LockService.getScriptLock();
   try {
     lock.waitLock(10000);
+    if (storeFeatureDisabled_('productWrite')) return featurePaused_();
     if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
       return { success: false, message: 'Otorisasi ditolak. Peran tidak berwenang menambah produk.' };
     }
@@ -3614,7 +3916,7 @@ function addProduct(productData, role, sessionToken) {
         if (idMatch) nextSeq = Math.max(nextSeq, parseInt(idMatch[1], 10) + 1);
       }
     }
-    var newId = 'PRD-' + ('000' + nextSeq).slice(-3);
+    var newId = reserveCatalogId_('PRD', nextSeq, 3);
 
     var timestamp = getTimestamp_();
     var mpJson = typeof productData.marketplace_links === 'object'
@@ -3631,15 +3933,15 @@ function addProduct(productData, role, sessionToken) {
 
     sheet.appendRow([
       newId,
-      productData.name,
-      productData.category,
+      plainSheetText_(productData.name),
+      plainSheetText_(productData.category),
       parseFloat(productData.base_price) || 0,
-      productData.badge || 'None',
-      productData.description || '',
-      productData.image_url || 'https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=800&q=80',
+      plainSheetText_(productData.badge || 'None'),
+      plainSheetText_(productData.description || ''),
+      plainSheetText_(productData.image_url || ''),
       timestamp,
-      productData.name_en || productData.name,
-      productData.description_en || productData.description || '',
+      plainSheetText_(productData.name_en || productData.name),
+      plainSheetText_(productData.description_en || productData.description || ''),
       parseInt(productData.weight_gram, 10) || 0,
       mpJson,
       colorImagesJson,
@@ -3671,7 +3973,10 @@ function addProduct(productData, role, sessionToken) {
  * Modifies an existing fashion catalog product (supports v2.0 fields including color_images_json).
  */
 function updateProduct(productData, role, sessionToken) {
+  var lock = LockService.getScriptLock();
   try {
+    lock.waitLock(10000);
+    if (storeFeatureDisabled_('productWrite')) return featurePaused_();
     if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
       return { success: false, message: 'Otorisasi ditolak. Peran tidak berwenang mengedit produk.' };
     }
@@ -3702,14 +4007,14 @@ function updateProduct(productData, role, sessionToken) {
       return { success: false, message: 'Produk ' + productData.id + ' tidak ditemukan' };
     }
 
-    if (productData.name !== undefined) sheet.getRange(targetRowIdx, COL_PRODUCTS.NAME + 1).setValue(productData.name);
-    if (productData.category !== undefined) sheet.getRange(targetRowIdx, COL_PRODUCTS.CATEGORY + 1).setValue(productData.category);
+    if (productData.name !== undefined) sheet.getRange(targetRowIdx, COL_PRODUCTS.NAME + 1).setValue(plainSheetText_(productData.name));
+    if (productData.category !== undefined) sheet.getRange(targetRowIdx, COL_PRODUCTS.CATEGORY + 1).setValue(plainSheetText_(productData.category));
     if (productData.base_price !== undefined) sheet.getRange(targetRowIdx, COL_PRODUCTS.BASE_PRICE + 1).setValue(parseFloat(productData.base_price) || 0);
-    if (productData.badge !== undefined) sheet.getRange(targetRowIdx, COL_PRODUCTS.BADGE + 1).setValue(productData.badge);
-    if (productData.description !== undefined) sheet.getRange(targetRowIdx, COL_PRODUCTS.DESCRIPTION + 1).setValue(productData.description);
+    if (productData.badge !== undefined) sheet.getRange(targetRowIdx, COL_PRODUCTS.BADGE + 1).setValue(plainSheetText_(productData.badge));
+    if (productData.description !== undefined) sheet.getRange(targetRowIdx, COL_PRODUCTS.DESCRIPTION + 1).setValue(plainSheetText_(productData.description));
     if (productData.image_url !== undefined) sheet.getRange(targetRowIdx, COL_PRODUCTS.IMAGE_URL + 1).setValue(productData.image_url);
-    if (productData.name_en !== undefined) sheet.getRange(targetRowIdx, COL_PRODUCTS.NAME_EN + 1).setValue(productData.name_en);
-    if (productData.description_en !== undefined) sheet.getRange(targetRowIdx, COL_PRODUCTS.DESCRIPTION_EN + 1).setValue(productData.description_en);
+    if (productData.name_en !== undefined) sheet.getRange(targetRowIdx, COL_PRODUCTS.NAME_EN + 1).setValue(plainSheetText_(productData.name_en));
+    if (productData.description_en !== undefined) sheet.getRange(targetRowIdx, COL_PRODUCTS.DESCRIPTION_EN + 1).setValue(plainSheetText_(productData.description_en));
     if (productData.weight_gram !== undefined) sheet.getRange(targetRowIdx, COL_PRODUCTS.WEIGHT_GRAM + 1).setValue(parseInt(productData.weight_gram, 10) || 0);
     if (productData.marketplace_links !== undefined || productData.marketplace_links_json !== undefined) {
       var mpJson = typeof productData.marketplace_links === 'object'
@@ -3748,6 +4053,8 @@ function updateProduct(productData, role, sessionToken) {
       success: false,
       message: 'Gagal mengedit produk: ' + err.toString()
     };
+  } finally {
+    lock.releaseLock();
   }
 }
 
@@ -3755,7 +4062,10 @@ function updateProduct(productData, role, sessionToken) {
  * Creates a new variant SKU record for a product (full 7 columns including image_url).
  */
 function addVariant(variantData, role, sessionToken) {
+  var lock = LockService.getScriptLock();
   try {
+    lock.waitLock(10000);
+    if (storeFeatureDisabled_('variantWrite')) return featurePaused_();
     if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
       return { success: false, message: 'Otorisasi ditolak. Peran tidak berwenang menambah varian.' };
     }
@@ -3769,17 +4079,32 @@ function addVariant(variantData, role, sessionToken) {
     var sheet = ss.getSheetByName(SHEET_NAMES.VARIANTS);
     if (!sheet) return { success: false, message: 'Sheet ProductVariants tidak ditemukan' };
 
-    var lastRow = sheet.getLastRow();
-    var nextSeq = Math.max(1, lastRow);
-    var newVariantId = 'VAR-' + ('0000' + nextSeq).slice(-4);
+    var sku = String(variantData.sku).trim();
+    if (!/^[a-z0-9][a-z0-9._-]{0,79}$/i.test(sku)) {
+      return { success: false, message: 'SKU hanya boleh berisi huruf, angka, titik, garis bawah, dan tanda hubung.' };
+    }
+    if (!getSheetDisplayRows_(SHEET_NAMES.PRODUCTS).some(function (row) { return row[COL_PRODUCTS.ID] === variantData.product_id; })) {
+      return { success: false, message: 'Produk untuk varian ini tidak ditemukan.' };
+    }
+    var rows = getSheetDisplayRows_(SHEET_NAMES.VARIANTS);
+    if (rows.some(function (row) { return String(row[COL_VARIANTS.SKU]).toUpperCase() === sku.toUpperCase(); })) {
+      return { success: false, message: 'SKU sudah digunakan oleh varian lain.' };
+    }
+    var nextSeq = rows.reduce(function (max, row) {
+      var match = String(row[COL_VARIANTS.VARIANT_ID]).match(/^VAR-(\d+)$/i);
+      return match ? Math.max(max, Number(match[1]) + 1) : max;
+    }, 1);
+    var stock = Number(variantData.stock ?? 0);
+    if (!Number.isSafeInteger(stock) || stock < 0) return { success: false, message: 'Stok harus bilangan bulat nonnegatif.' };
+    var newVariantId = reserveCatalogId_('VAR', nextSeq, 4);
 
     sheet.appendRow([
       newVariantId,
       variantData.product_id,
-      variantData.sku,
-      variantData.color || 'Standar',
-      variantData.size || 'M',
-      parseInt(variantData.stock, 10) || 0,
+      sku,
+      plainSheetText_(variantData.color || 'Standar'),
+      plainSheetText_(variantData.size || 'M'),
+      stock,
       variantData.image_url || ''
     ]);
 
@@ -3796,6 +4121,8 @@ function addVariant(variantData, role, sessionToken) {
       success: false,
       message: 'Gagal menambah varian: ' + err.toString()
     };
+  } finally {
+    lock.releaseLock();
   }
 }
 
@@ -3803,7 +4130,10 @@ function addVariant(variantData, role, sessionToken) {
  * Updates stock quantity, color, size, or image_url of an existing variant.
  */
 function updateVariant(variantData, role, sessionToken) {
+  var lock = LockService.getScriptLock();
   try {
+    lock.waitLock(10000);
+    if (storeFeatureDisabled_('variantWrite')) return featurePaused_();
     if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
       return { success: false, message: 'Otorisasi ditolak. Peran tidak berwenang mengedit varian.' };
     }
@@ -3837,9 +4167,17 @@ function updateVariant(variantData, role, sessionToken) {
       return { success: false, message: 'Varian SKU tidak ditemukan' };
     }
 
-    if (variantData.color !== undefined) sheet.getRange(targetRowIdx, COL_VARIANTS.COLOR + 1).setValue(variantData.color);
-    if (variantData.size !== undefined) sheet.getRange(targetRowIdx, COL_VARIANTS.SIZE + 1).setValue(variantData.size);
-    if (variantData.stock !== undefined) sheet.getRange(targetRowIdx, COL_VARIANTS.STOCK + 1).setValue(parseInt(variantData.stock, 10) || 0);
+    var stock = Number(variantData.stock);
+    if (variantData.stock !== undefined && (!Number.isSafeInteger(stock) || stock < 0)) {
+      return { success: false, message: 'Stok harus bilangan bulat nonnegatif.' };
+    }
+    if (variantData.stock !== undefined && variantData.expected_stock !== undefined &&
+        Number(rows[targetRowIdx - 2][COL_VARIANTS.STOCK]) !== Number(variantData.expected_stock)) {
+      return { success: false, code: 'STOCK_CHANGED', message: 'Stok berubah. Muat ulang produk sebelum menyesuaikan stok.' };
+    }
+    if (variantData.color !== undefined) sheet.getRange(targetRowIdx, COL_VARIANTS.COLOR + 1).setValue(plainSheetText_(variantData.color));
+    if (variantData.size !== undefined) sheet.getRange(targetRowIdx, COL_VARIANTS.SIZE + 1).setValue(plainSheetText_(variantData.size));
+    if (variantData.stock !== undefined) sheet.getRange(targetRowIdx, COL_VARIANTS.STOCK + 1).setValue(stock);
     if (variantData.image_url !== undefined) sheet.getRange(targetRowIdx, COL_VARIANTS.IMAGE_URL + 1).setValue(variantData.image_url);
 
     SpreadsheetApp.flush();
@@ -3854,14 +4192,38 @@ function updateVariant(variantData, role, sessionToken) {
       success: false,
       message: 'Gagal mengedit varian: ' + err.toString()
     };
+  } finally {
+    lock.releaseLock();
   }
 }
 
 /**
  * Deletes a product and its associated variants from the database.
  */
-function deleteProduct(productId, role, sessionToken) {
+function storedItemList_(value) {
   try {
+    var parsed = JSON.parse(value || '[]');
+    return Array.isArray(parsed) ? parsed.filter(function (item) { return item && typeof item === 'object'; }) : [];
+  } catch (err) {
+    return [];
+  }
+}
+
+function openOrderUsesCatalogItem_(productId, variantId, sku) {
+  return getSheetDisplayRows_(SHEET_NAMES.ORDERS).some(function (row) {
+    if (['Selesai', 'Dibatalkan'].indexOf(row[COL_ORDERS.STATUS]) !== -1) return false;
+    return storedItemList_(row[COL_ORDERS.ITEMS_JSON]).some(function (item) {
+      return (productId && item.product_id === productId) || (variantId && item.variant_id === variantId) ||
+        (sku && item.sku === sku);
+    });
+  });
+}
+
+function deleteProduct(productId, role, sessionToken) {
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+    if (storeFeatureDisabled_('productDelete')) return featurePaused_();
     if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
       return { success: false, message: 'Otorisasi ditolak. Peran tidak berwenang menghapus produk.' };
     }
@@ -3876,18 +4238,6 @@ function deleteProduct(productId, role, sessionToken) {
     var varSheet = ss.getSheetByName(SHEET_NAMES.VARIANTS);
     if (!prodSheet || !varSheet) return { success: false, message: 'Sheet Products atau ProductVariants tidak ditemukan' };
 
-    // 1. Delete associated variants from bottom up
-    var varLastRow = varSheet.getLastRow();
-    if (varLastRow > 1) {
-      var varRows = varSheet.getRange(2, 1, varLastRow - 1, varSheet.getLastColumn()).getDisplayValues();
-      for (var v = varRows.length - 1; v >= 0; v--) {
-        if (varRows[v][COL_VARIANTS.PRODUCT_ID] === productId) {
-          varSheet.deleteRow(v + 2);
-        }
-      }
-    }
-
-    // 2. Delete product row
     var prodLastRow = prodSheet.getLastRow();
     if (prodLastRow <= 1) return { success: false, message: 'Katalog kosong' };
 
@@ -3907,6 +4257,28 @@ function deleteProduct(productId, role, sessionToken) {
       return { success: false, message: 'Produk ' + productId + ' tidak ditemukan' };
     }
 
+    if (openOrderUsesCatalogItem_(productId, '', '')) {
+      return { success: false, message: 'Produk masih digunakan dalam pesanan yang belum selesai.' };
+    }
+    if (getSheetDisplayRows_(SHEET_NAMES.CAMPAIGNS).some(function (row) {
+      return campaignItems_(row[COL_CAMPAIGNS.BUNDLE_ITEMS_JSON]).some(function (item) {
+        return item.product_id === productId;
+      });
+    })) return { success: false, message: 'Keluarkan produk dari bundle sebelum menghapusnya.' };
+
+    // 1. Delete associated variants from bottom up
+    var varLastRow = varSheet.getLastRow();
+    if (varLastRow > 1) {
+      var varRows = varSheet.getRange(2, 1, varLastRow - 1, varSheet.getLastColumn()).getDisplayValues();
+      for (var v = varRows.length - 1; v >= 0; v--) {
+        if (varRows[v][COL_VARIANTS.PRODUCT_ID] === productId) {
+          keepCatalogId_('VAR', varRows[v][COL_VARIANTS.VARIANT_ID]);
+          varSheet.deleteRow(v + 2);
+        }
+      }
+    }
+
+    keepCatalogId_('PRD', productId);
     prodSheet.deleteRow(targetRowIdx);
     SpreadsheetApp.flush();
     logAudit_(role, 'Products', 'Produk dihapus: ' + productId + ' (' + targetName + ') beserta variannya');
@@ -3920,6 +4292,8 @@ function deleteProduct(productId, role, sessionToken) {
       success: false,
       message: 'Gagal menghapus produk: ' + err.toString()
     };
+  } finally {
+    lock.releaseLock();
   }
 }
 
@@ -3927,7 +4301,10 @@ function deleteProduct(productId, role, sessionToken) {
  * Deletes a single SKU variant record from the database.
  */
 function deleteVariant(variantId, role, sessionToken) {
+  var lock = LockService.getScriptLock();
   try {
+    lock.waitLock(10000);
+    if (storeFeatureDisabled_('variantDelete')) return featurePaused_();
     if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
       return { success: false, message: 'Otorisasi ditolak. Peran tidak berwenang menghapus varian.' };
     }
@@ -3960,6 +4337,11 @@ function deleteVariant(variantId, role, sessionToken) {
       return { success: false, message: 'Varian SKU ' + variantId + ' tidak ditemukan' };
     }
 
+    var targetId = rows[targetRowIdx - 2][COL_VARIANTS.VARIANT_ID];
+    if (openOrderUsesCatalogItem_('', targetId, targetSku)) {
+      return { success: false, message: 'Varian masih digunakan dalam pesanan yang belum selesai.' };
+    }
+    keepCatalogId_('VAR', targetId);
     sheet.deleteRow(targetRowIdx);
     SpreadsheetApp.flush();
     logAudit_(role, 'ProductVariants', 'Varian SKU ' + (targetSku || variantId) + ' dihapus');
@@ -3973,6 +4355,8 @@ function deleteVariant(variantId, role, sessionToken) {
       success: false,
       message: 'Gagal menghapus varian: ' + err.toString()
     };
+  } finally {
+    lock.releaseLock();
   }
 }
 
@@ -3980,7 +4364,10 @@ function deleteVariant(variantId, role, sessionToken) {
  * Quick inline stock updater for SKU variant.
  */
 function updateVariantStock(variantId, newStock, role, sessionToken) {
+  var lock = LockService.getScriptLock();
   try {
+    lock.waitLock(10000);
+    if (storeFeatureDisabled_('stockWrite')) return featurePaused_();
     if (!verifyRoleAuthorization(role, ['Super Admin', 'Store Manager'], sessionToken)) {
       return { success: false, message: 'Otorisasi ditolak. Peran tidak berwenang memperbarui stok.' };
     }
@@ -3989,8 +4376,9 @@ function updateVariantStock(variantId, newStock, role, sessionToken) {
       return { success: false, message: 'ID Varian wajib disertakan' };
     }
 
-    var stockNum = parseInt(newStock, 10);
-    if (isNaN(stockNum) || stockNum < 0) {
+    var request = newStock && typeof newStock === 'object' ? newStock : { value: newStock };
+    var stockNum = Number(request.value);
+    if (request.value == null || String(request.value).trim() === '' || !Number.isSafeInteger(stockNum) || stockNum < 0) {
       return { success: false, message: 'Jumlah stok harus berupa angka non-negatif (>= 0)' };
     }
 
@@ -4018,6 +4406,10 @@ function updateVariantStock(variantId, newStock, role, sessionToken) {
       return { success: false, message: 'Varian SKU tidak ditemukan' };
     }
 
+    var current = Number(rows[targetRowIdx - 2][COL_VARIANTS.STOCK]) || 0;
+    if (request.expected !== undefined && Number(request.expected) !== current) {
+      return { success: false, code: 'STOCK_CHANGED', new_stock: current, message: 'Stok berubah. Periksa jumlah terbaru sebelum menyimpan.' };
+    }
     sheet.getRange(targetRowIdx, COL_VARIANTS.STOCK + 1).setValue(stockNum);
     SpreadsheetApp.flush();
     logAudit_(role, 'ProductVariants', 'Stok varian ' + (targetSku || variantId) + ' diubah menjadi: ' + stockNum);
@@ -4034,6 +4426,8 @@ function updateVariantStock(variantId, newStock, role, sessionToken) {
       success: false,
       message: 'Gagal memperbarui stok varian: ' + err.toString()
     };
+  } finally {
+    lock.releaseLock();
   }
 }
 
@@ -4079,6 +4473,7 @@ function getCoupons(role, sessionToken) {
  * Returns only active promo coupons safe for public storefront quick-apply chips.
  */
 function getPublicCoupons() {
+  if (storeFeatureDisabled_('coupons')) return { success: true, coupons: [] };
   try {
     var rows = getSheetDisplayRows_(SHEET_NAMES.COUPONS);
     var active = [];
@@ -4131,6 +4526,7 @@ function addCoupon(couponData, role, sessionToken) {
       return { success: false, message: 'Gunakan 1 sampai 32 huruf, angka, tanda hubung, atau garis bawah untuk kode kupon.' };
     }
     lock.waitLock(10000);
+    if (storeFeatureDisabled_('couponWrite')) return featurePaused_();
     var ss = getSpreadsheet_();
     if (!ss) return { success: false, message: 'Spreadsheet tidak dapat diakses' };
     var sheet = ss.getSheetByName(SHEET_NAMES.COUPONS);
@@ -4155,7 +4551,7 @@ function addCoupon(couponData, role, sessionToken) {
       String(couponData.discount_type || 'PERCENT').toUpperCase(),
       parseFloat(couponData.discount_value) || 0,
       parseFloat(couponData.min_spend) || 0,
-      couponData.description || '',
+      plainSheetText_(couponData.description || ''),
       couponData.is_active === false ? 'FALSE' : 'TRUE',
       rulesJson
     ]);
@@ -4188,6 +4584,7 @@ function updateCoupon(couponData, role, sessionToken) {
     var cleanCode = String(couponData.code).trim().toUpperCase();
 
     lock.waitLock(10000);
+    if (storeFeatureDisabled_('couponWrite')) return featurePaused_();
     var ss = getSpreadsheet_();
     if (!ss) return { success: false, message: 'Spreadsheet tidak dapat diakses' };
     var sheet = ss.getSheetByName(SHEET_NAMES.COUPONS);
@@ -4213,7 +4610,7 @@ function updateCoupon(couponData, role, sessionToken) {
     if (couponData.discount_type !== undefined) sheet.getRange(targetRowIdx, COL_COUPONS.DISCOUNT_TYPE + 1).setValue(String(couponData.discount_type).toUpperCase());
     if (couponData.discount_value !== undefined) sheet.getRange(targetRowIdx, COL_COUPONS.DISCOUNT_VALUE + 1).setValue(parseFloat(couponData.discount_value) || 0);
     if (couponData.min_spend !== undefined) sheet.getRange(targetRowIdx, COL_COUPONS.MIN_SPEND + 1).setValue(parseFloat(couponData.min_spend) || 0);
-    if (couponData.description !== undefined) sheet.getRange(targetRowIdx, COL_COUPONS.DESCRIPTION + 1).setValue(couponData.description);
+    if (couponData.description !== undefined) sheet.getRange(targetRowIdx, COL_COUPONS.DESCRIPTION + 1).setValue(plainSheetText_(couponData.description));
     if (couponData.is_active !== undefined) sheet.getRange(targetRowIdx, COL_COUPONS.IS_ACTIVE + 1).setValue(couponData.is_active ? 'TRUE' : 'FALSE');
     if (couponData.rules !== undefined || couponData.rules_json !== undefined) {
       var updRulesJson = typeof couponData.rules === 'object' && couponData.rules !== null
@@ -4243,6 +4640,7 @@ function deleteCoupon(code, role, sessionToken) {
   var lock = LockService.getScriptLock();
   try {
     lock.waitLock(10000);
+    if (storeFeatureDisabled_('couponDelete')) return featurePaused_();
     var ss = getSpreadsheet_();
     var sheet = ss && ss.getSheetByName(SHEET_NAMES.COUPONS);
     if (!sheet) return { success: false, message: 'Daftar kupon tidak tersedia.' };
@@ -4268,6 +4666,7 @@ function deleteCoupon(code, role, sessionToken) {
  */
 function getCustomers(role, sessionToken) {
   try {
+    if (storeFeatureDisabled_('customerDirectory')) return featurePaused_();
     if (!verifyRoleAuthorization(role, ['Super Admin', 'Customer Service'], sessionToken)) {
       return {
         success: false,
@@ -4311,10 +4710,7 @@ function getCampaigns(role, sessionToken) {
 
     for (var i = 0; i < rows.length; i++) {
       var row = rows[i];
-      var items = [];
-      try {
-        items = JSON.parse(row[COL_CAMPAIGNS.BUNDLE_ITEMS_JSON]);
-      } catch (e) {}
+      var items = campaignItems_(row[COL_CAMPAIGNS.BUNDLE_ITEMS_JSON]);
 
       list.push({
         campaign_id: row[COL_CAMPAIGNS.CAMPAIGN_ID],
@@ -4323,6 +4719,7 @@ function getCampaigns(role, sessionToken) {
         ends_at: row[COL_CAMPAIGNS.ENDS_AT],
         is_active: String(row[COL_CAMPAIGNS.IS_ACTIVE]).toUpperCase() === 'TRUE',
         bundle_items: items,
+        image_url: items[0] ? items[0].bundle_image_url || '' : '',
         normal_price: parseFloat(row[COL_CAMPAIGNS.NORMAL_PRICE]) || 0,
         bundle_price: parseFloat(row[COL_CAMPAIGNS.BUNDLE_PRICE]) || 0
       });
@@ -4338,7 +4735,10 @@ function getCampaigns(role, sessionToken) {
  * Creates a new flash sale banner or outfit bundle set.
  */
 function addCampaign(campaignData, role, sessionToken) {
+  var lock = LockService.getScriptLock();
   try {
+    lock.waitLock(10000);
+    if (storeFeatureDisabled_('bundleWrite')) return featurePaused_();
     if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
       return { success: false, message: 'Otorisasi ditolak. Peran tidak berwenang menambah kampanye.' };
     }
@@ -4352,18 +4752,17 @@ function addCampaign(campaignData, role, sessionToken) {
     var sheet = ss.getSheetByName(SHEET_NAMES.CAMPAIGNS);
     if (!sheet) return { success: false, message: 'Sheet CampaignsAndBundles tidak ditemukan' };
 
-    var lastRow = sheet.getLastRow();
-    var nextSeq = Math.max(1, lastRow);
-    var newId = 'CMP-' + ('000' + nextSeq).slice(-3);
-
-    var itemsJson = typeof campaignData.bundle_items === 'string'
-      ? campaignData.bundle_items
-      : JSON.stringify(campaignData.bundle_items || []);
+    var nextSeq = getSheetDisplayRows_(SHEET_NAMES.CAMPAIGNS).reduce(function (max, row) {
+      var match = String(row[COL_CAMPAIGNS.CAMPAIGN_ID]).match(/^CMP-(\d+)$/i);
+      return match ? Math.max(max, Number(match[1]) + 1) : max;
+    }, 1);
+    var newId = reserveCatalogId_('CMP', nextSeq, 3);
+    var itemsJson = saveCampaignItems_(campaignData.bundle_items, campaignData.image_url, '');
 
     sheet.appendRow([
       newId,
-      campaignData.banner_title,
-      campaignData.banner_desc || '',
+      plainSheetText_(campaignData.banner_title),
+      plainSheetText_(campaignData.banner_desc || ''),
       campaignData.ends_at || '2026-12-31 23:59:59',
       campaignData.is_active === false ? 'FALSE' : 'TRUE',
       itemsJson,
@@ -4377,6 +4776,8 @@ function addCampaign(campaignData, role, sessionToken) {
     return { success: true, campaign_id: newId, message: 'Kampanye berhasil dibuat' };
   } catch (err) {
     return { success: false, message: 'Gagal membuat kampanye: ' + err.toString() };
+  } finally {
+    lock.releaseLock();
   }
 }
 
@@ -4384,7 +4785,10 @@ function addCampaign(campaignData, role, sessionToken) {
  * Modifies an existing flash sale banner or outfit bundle set.
  */
 function updateCampaign(campaignData, role, sessionToken) {
+  var lock = LockService.getScriptLock();
   try {
+    lock.waitLock(10000);
+    if (storeFeatureDisabled_('bundleWrite')) return featurePaused_();
     if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
       return { success: false, message: 'Otorisasi ditolak. Peran tidak berwenang mengedit kampanye.' };
     }
@@ -4415,14 +4819,17 @@ function updateCampaign(campaignData, role, sessionToken) {
       return { success: false, message: 'Kampanye ' + campaignData.campaign_id + ' tidak ditemukan' };
     }
 
-    if (campaignData.banner_title !== undefined) sheet.getRange(targetRowIdx, COL_CAMPAIGNS.BANNER_TITLE + 1).setValue(campaignData.banner_title);
-    if (campaignData.banner_desc !== undefined) sheet.getRange(targetRowIdx, COL_CAMPAIGNS.BANNER_DESC + 1).setValue(campaignData.banner_desc);
+    var itemsStr;
+    if (campaignData.bundle_items !== undefined || campaignData.image_url !== undefined) {
+      var previous = campaignItems_(rows[targetRowIdx - 2][COL_CAMPAIGNS.BUNDLE_ITEMS_JSON]);
+      itemsStr = saveCampaignItems_(campaignData.bundle_items === undefined ? previous : campaignData.bundle_items,
+        campaignData.image_url, previous[0] && previous[0].bundle_image_url);
+    }
+    if (campaignData.banner_title !== undefined) sheet.getRange(targetRowIdx, COL_CAMPAIGNS.BANNER_TITLE + 1).setValue(plainSheetText_(campaignData.banner_title));
+    if (campaignData.banner_desc !== undefined) sheet.getRange(targetRowIdx, COL_CAMPAIGNS.BANNER_DESC + 1).setValue(plainSheetText_(campaignData.banner_desc));
     if (campaignData.ends_at !== undefined) sheet.getRange(targetRowIdx, COL_CAMPAIGNS.ENDS_AT + 1).setValue(campaignData.ends_at);
     if (campaignData.is_active !== undefined) sheet.getRange(targetRowIdx, COL_CAMPAIGNS.IS_ACTIVE + 1).setValue(campaignData.is_active ? 'TRUE' : 'FALSE');
-    if (campaignData.bundle_items !== undefined) {
-      var itemsStr = typeof campaignData.bundle_items === 'string' ? campaignData.bundle_items : JSON.stringify(campaignData.bundle_items);
-      sheet.getRange(targetRowIdx, COL_CAMPAIGNS.BUNDLE_ITEMS_JSON + 1).setValue(itemsStr);
-    }
+    if (itemsStr !== undefined) sheet.getRange(targetRowIdx, COL_CAMPAIGNS.BUNDLE_ITEMS_JSON + 1).setValue(itemsStr);
     if (campaignData.normal_price !== undefined) sheet.getRange(targetRowIdx, COL_CAMPAIGNS.NORMAL_PRICE + 1).setValue(parseFloat(campaignData.normal_price) || 0);
     if (campaignData.bundle_price !== undefined) sheet.getRange(targetRowIdx, COL_CAMPAIGNS.BUNDLE_PRICE + 1).setValue(parseFloat(campaignData.bundle_price) || 0);
 
@@ -4432,6 +4839,8 @@ function updateCampaign(campaignData, role, sessionToken) {
     return { success: true, message: 'Kampanye berhasil diperbarui' };
   } catch (err) {
     return { success: false, message: 'Gagal memperbarui kampanye: ' + err.toString() };
+  } finally {
+    lock.releaseLock();
   }
 }
 
@@ -4439,7 +4848,10 @@ function updateCampaign(campaignData, role, sessionToken) {
  * Deletes a flash sale banner or outfit bundle campaign from the database.
  */
 function deleteCampaign(campaignId, role, sessionToken) {
+  var lock = LockService.getScriptLock();
   try {
+    lock.waitLock(10000);
+    if (storeFeatureDisabled_('bundleDelete')) return featurePaused_();
     if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
       return { success: false, message: 'Otorisasi ditolak. Peran tidak berwenang menghapus kampanye.' };
     }
@@ -4472,6 +4884,7 @@ function deleteCampaign(campaignId, role, sessionToken) {
       return { success: false, message: 'Kampanye ' + campaignId + ' tidak ditemukan' };
     }
 
+    keepCatalogId_('CMP', campaignId);
     sheet.deleteRow(targetRowIdx);
     SpreadsheetApp.flush();
     logAudit_(role, 'Campaigns', 'Kampanye ' + campaignId + ' (' + targetTitle + ') dihapus');
@@ -4485,6 +4898,8 @@ function deleteCampaign(campaignId, role, sessionToken) {
       success: false,
       message: 'Gagal menghapus kampanye: ' + err.toString()
     };
+  } finally {
+    lock.releaseLock();
   }
 }
 
@@ -4502,67 +4917,7 @@ function deleteCampaign(campaignId, role, sessionToken) {
  * @return {Object}
  */
 function uploadBundleImage(base64Data, mimeType, fileName, campaignId, role, sessionToken) {
-  try {
-    if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
-      return { success: false, message: 'Otorisasi ditolak. Pengunggahan foto bundle hanya untuk Super Admin.' };
-    }
-
-    if (!base64Data) {
-      return { success: false, message: 'Data foto base64 wajib disertakan' };
-    }
-
-    var cleanBase64 = base64Data;
-    if (cleanBase64.indexOf(',') > -1) {
-      cleanBase64 = cleanBase64.split(',')[1];
-    }
-
-    mimeType = mimeType || 'image/jpeg';
-    var ext = mimeType.indexOf('png') > -1 ? '.png' : (mimeType.indexOf('webp') > -1 ? '.webp' : '.jpg');
-    var autoName = 'BUNDLE_' + (campaignId || 'PROMO') + '_' + new Date().getTime() + ext;
-    fileName = fileName || autoName;
-
-    var decodedBytes;
-    try {
-      decodedBytes = Utilities.base64Decode(cleanBase64);
-    } catch (e) {
-      return { success: false, message: 'Format base64 gambar tidak valid' };
-    }
-
-    var blob = Utilities.newBlob(decodedBytes, mimeType, fileName);
-
-    var settings = loadSettingsDictionary_();
-    var folderName = settings['DRIVE_PRODUCTS_FOLDER_NAME'] || 'CROOSFAITHDEVOTION_PRODUCTS';
-
-    var directImageUrl = '';
-    var directThumbUrl = '';
-    var fileId = '';
-
-    if (typeof DriveApp !== 'undefined') {
-      var targetFolder = getOrCreateStoreDriveFolder_(folderName);
-
-      var driveFile = targetFolder.createFile(blob);
-      driveFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-      fileId = driveFile.getId();
-
-      directImageUrl = 'https://lh3.googleusercontent.com/d/' + fileId + '=w1000';
-      directThumbUrl = 'https://drive.google.com/thumbnail?id=' + fileId + '&sz=w1000';
-
-      logAudit_(role, 'Bundles', 'Foto sampul bundle diunggah ke Google Drive: ' + fileName + ' (ID: ' + fileId + ', Kampanye: ' + (campaignId || 'Baru') + ')');
-
-      return {
-        success: true,
-        fileId: fileId,
-        imageUrl: directImageUrl,
-        thumbnailUrl: directThumbUrl,
-        driveViewUrl: driveFile.getUrl(),
-        message: 'Foto sampul paket bundle berhasil diunggah ke Google Drive.'
-      };
-    } else {
-      return { success: false, message: 'Google Drive tidak tersedia; foto bundle belum disimpan.' };
-    }
-  } catch (err) {
-    return { success: false, message: 'Gagal mengunggah foto bundle: ' + err.toString() };
-  }
+  return uploadStoreMedia_('bundleImages', 'Bundles', base64Data, mimeType, fileName || 'bundle_' + String(campaignId || 'baru'), role, sessionToken);
 }
 
 function getReturns(role, sessionToken) {
@@ -4601,7 +4956,10 @@ function getReturns(role, sessionToken) {
  * Updates status and administrative decision notes for a return request.
  */
 function updateReturn(returnId, newStatus, adminNotes, role, sessionToken) {
+  var lock = LockService.getScriptLock();
   try {
+    lock.waitLock(10000);
+    if (storeFeatureDisabled_('returnReview')) return featurePaused_();
     if (!verifyRoleAuthorization(role, ['Super Admin', 'Store Manager', 'Customer Service'], sessionToken)) {
       return { success: false, message: 'Otorisasi ditolak. Peran tidak berwenang memperbarui retur.' };
     }
@@ -4638,8 +4996,14 @@ function updateReturn(returnId, newStatus, adminNotes, role, sessionToken) {
       return { success: false, message: 'Pengajuan retur ' + cleanId + ' tidak ditemukan' };
     }
 
+    var currentStatus = rows[targetRowIdx - 2][COL_RETURNS.STATUS];
+    if (newStatus && newStatus !== currentStatus &&
+        !((currentStatus === 'Diajukan' && ['Disetujui', 'Ditolak'].indexOf(newStatus) !== -1) ||
+          (currentStatus === 'Disetujui' && newStatus === 'Selesai'))) {
+      return { success: false, message: 'Keputusan retur telah berubah. Muat ulang daftar sebelum memperbarui.' };
+    }
     if (newStatus) sheet.getRange(targetRowIdx, COL_RETURNS.STATUS + 1).setValue(newStatus);
-    if (adminNotes !== undefined) sheet.getRange(targetRowIdx, COL_RETURNS.ADMIN_NOTES + 1).setValue(adminNotes);
+    if (adminNotes !== undefined) sheet.getRange(targetRowIdx, COL_RETURNS.ADMIN_NOTES + 1).setValue(plainSheetText_(adminNotes));
 
     SpreadsheetApp.flush();
     logAudit_(role, 'Returns', 'Retur ' + cleanId + ' diubah ke status ' + newStatus + ' (' + (adminNotes || '') + ')');
@@ -4647,6 +5011,8 @@ function updateReturn(returnId, newStatus, adminNotes, role, sessionToken) {
     return { success: true, message: 'Status retur ' + cleanId + ' berhasil diperbarui' };
   } catch (err) {
     return { success: false, message: 'Gagal memperbarui retur: ' + err.toString() };
+  } finally {
+    lock.releaseLock();
   }
 }
 
@@ -4656,6 +5022,7 @@ function updateReturn(returnId, newStatus, adminNotes, role, sessionToken) {
  */
 function getAuditLogs(role, sessionToken) {
   try {
+    if (storeFeatureDisabled_('auditViewer')) return featurePaused_();
     if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
       return {
         success: false,
@@ -4759,6 +5126,7 @@ function getConversionFunnel(role, sessionToken) {
  */
 function exportOrdersCSV(role, sessionToken) {
   try {
+    if (storeFeatureDisabled_('exports')) return featurePaused_();
     if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
       return {
         success: false,
@@ -4843,8 +5211,9 @@ function exportOrdersCSV(role, sessionToken) {
       ];
 
       var escapedFields = fields.map(function(val) {
-        var str = String(val || '');
-        if (str.indexOf(',') > -1 || str.indexOf('"') > -1 || str.indexOf('\n') > -1) {
+        var str = String(val == null ? '' : val);
+        if (/^[\s\uFEFF]*[=+@-]/.test(str)) str = "'" + str;
+        if (str.indexOf(',') > -1 || str.indexOf('"') > -1 || /[\r\n]/.test(str)) {
           str = '"' + str.replace(/"/g, '""') + '"';
         }
         return str;
@@ -4876,6 +5245,7 @@ function exportOrdersCSV(role, sessionToken) {
  */
 function exportDashboardToGoogleSheet(exportPayload, role, sessionToken) {
   try {
+    if (storeFeatureDisabled_('exports')) return featurePaused_();
     if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
       return {
         success: false,
@@ -5143,7 +5513,9 @@ function getSettings(role, sessionToken) {
 
     return {
       success: true,
-      settings: settingsForAdmin
+      settings: settingsForAdmin,
+      features: STORE_FEATURES,
+      disabledFeatures: getDisabledStoreFeatures_(dict)
     };
   } catch (err) {
     return {
@@ -5244,6 +5616,7 @@ function updateSettings(newSettings, role, sessionToken) {
     settingsLock.waitLock(10000);
     var currentDict = loadSettingsDictionary_();
     delete newSettings.SHIPPING_RATES_JSON;
+    delete newSettings.DISABLED_STORE_FEATURES_JSON;
     if (newSettings.PIN_SUPER_ADMIN !== undefined && !/^.{4,32}$/.test(String(newSettings.PIN_SUPER_ADMIN).trim())) {
       return {success:false, message:'Gunakan PIN 4 sampai 32 karakter.'};
     }
@@ -5337,12 +5710,12 @@ function updateSettings(newSettings, role, sessionToken) {
       if (foundIdx > 0) {
         var cell = sheet.getRange(foundIdx, COL_SETTINGS.VALUE + 1);
         if (isPlainTextSetting) cell.setNumberFormat('@');
-        cell.setValue(newVal);
+        cell.setValue(plainSheetText_(newVal));
         updatedCount++;
       } else {
-        sheet.appendRow([key, newVal, 'Parameter konfigurasi kustom']);
+        sheet.appendRow([key, plainSheetText_(newVal), 'Parameter konfigurasi kustom']);
         if (isPlainTextSetting) {
-          sheet.getRange(sheet.getLastRow(), COL_SETTINGS.VALUE + 1).setNumberFormat('@').setValue(newVal);
+          sheet.getRange(sheet.getLastRow(), COL_SETTINGS.VALUE + 1).setNumberFormat('@').setValue(plainSheetText_(newVal));
         }
         updatedCount++;
       }
@@ -5380,8 +5753,53 @@ function updateSettings(newSettings, role, sessionToken) {
  * Updates storefront CMS content parameters (Hero, Announcement, Values, Atelier Info, WA CS Templates, Collab Events).
  * Accessible only to Super Admin.
  */
-function updateStorefrontContent(contentSettings, role, sessionToken) {
+function getAdminCollabEvents(role, sessionToken) {
+  if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
+    return { success: false, message: 'Akses kolaborasi hanya tersedia untuk Super Admin.' };
+  }
+  return { success: true, snapshot: loadSettingsDictionary_().COLLAB_EVENTS_JSON || '[]' };
+}
+
+function saveAdminCollabEvents(events, expected, role, sessionToken) {
+  var lock = LockService.getScriptLock();
   try {
+    lock.waitLock(10000);
+    if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
+      return { success: false, message: 'Akses kolaborasi hanya tersedia untuk Super Admin.' };
+    }
+    if (storeFeatureDisabled_('contentWrite')) return featurePaused_();
+    if (!Array.isArray(events)) return { success: false, message: 'Daftar acara kolaborasi tidak valid.' };
+    var ids = Object.create(null);
+    for (var i = 0; i < events.length; i++) {
+      var id = events[i] && (events[i].event_id || events[i].id);
+      if (typeof id !== 'string' || !id || ids[id]) return { success: false, message: 'ID acara harus unik.' };
+      ids[id] = true;
+    }
+    var next = JSON.stringify(events);
+    if (next.length > 49000) return { success: false, message: 'Data acara terlalu panjang untuk disimpan.' };
+    var sheet = getSpreadsheet_().getSheetByName(SHEET_NAMES.SETTINGS);
+    var rows = sheet.getDataRange().getDisplayValues();
+    var index = rows.findIndex(function (row) { return row[COL_SETTINGS.KEY] === 'COLLAB_EVENTS_JSON'; });
+    var current = index < 0 ? '[]' : rows[index][COL_SETTINGS.VALUE] || '[]';
+    if (current !== expected) return { success: false, message: 'Daftar acara sudah berubah. Muat ulang sebelum menyimpan.' };
+    if (index < 0) sheet.appendRow(['COLLAB_EVENTS_JSON', next, 'Acara kolaborasi toko']);
+    else sheet.getRange(index + 1, COL_SETTINGS.VALUE + 1).setValue(next);
+    logAudit_(role, 'CMS', 'Daftar acara kolaborasi disimpan');
+    SpreadsheetApp.flush();
+    return { success: true, snapshot: next };
+  } catch (err) {
+    console.error('Gagal menyimpan kolaborasi.', err);
+    return { success: false, message: 'Daftar acara gagal disimpan.' };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function updateStorefrontContent(contentSettings, role, sessionToken) {
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+    if (storeFeatureDisabled_('contentWrite')) return featurePaused_();
     if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
       return { success: false, message: 'Otorisasi ditolak. Pengaturan konten etalase hanya untuk Super Admin.' };
     }
@@ -5455,10 +5873,10 @@ function updateStorefrontContent(contentSettings, role, sessionToken) {
         }
 
         if (foundIdx > 0) {
-          sheet.getRange(foundIdx, COL_SETTINGS.VALUE + 1).setValue(newVal);
+          sheet.getRange(foundIdx, COL_SETTINGS.VALUE + 1).setValue(plainSheetText_(newVal));
           updatedCount++;
         } else {
-          sheet.appendRow([key, newVal, 'Parameter konten etalase']);
+          sheet.appendRow([key, plainSheetText_(newVal), 'Parameter konten etalase']);
           updatedCount++;
         }
       }
@@ -5477,78 +5895,17 @@ function updateStorefrontContent(contentSettings, role, sessionToken) {
       success: false,
       message: 'Gagal memperbarui konten storefront: ' + err.toString()
     };
+  } finally {
+    lock.releaseLock();
   }
 }
 
 /**
- * Uploads a storefront content image to Google Drive.
- * Accessible to Super Admin and Store Manager.
+ * Uploads a storefront content image to Google Drive for the Super Admin.
+ * The content form publishes its reference after upload.
  */
 function uploadHeroImage(base64Data, mimeType, fileName, role, skipOverwriteMain, sessionToken) {
-  try {
-    if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
-      return { success: false, message: 'Unggah foto hanya tersedia untuk Super Admin.' };
-    }
-
-    if (!base64Data) {
-      return { success: false, message: 'Data foto base64 wajib disertakan' };
-    }
-
-    var cleanBase64 = base64Data;
-    if (cleanBase64.indexOf(',') > -1) {
-      cleanBase64 = cleanBase64.split(',')[1];
-    }
-
-    mimeType = mimeType || 'image/jpeg';
-    var ext = mimeType.indexOf('png') > -1 ? '.png' : (mimeType.indexOf('webp') > -1 ? '.webp' : '.jpg');
-    var autoName = 'LOOKBOOK_HERO_' + new Date().getTime() + ext;
-    fileName = fileName || autoName;
-
-    var decodedBytes;
-    try {
-      decodedBytes = Utilities.base64Decode(cleanBase64);
-    } catch (e) {
-      return { success: false, message: 'Format base64 gambar tidak valid' };
-    }
-
-    var blob = Utilities.newBlob(decodedBytes, mimeType, fileName);
-
-    var settings = loadSettingsDictionary_();
-    var folderName = settings['DRIVE_PRODUCTS_FOLDER_NAME'] || 'CROOSFAITHDEVOTION_PRODUCTS';
-
-    var directImageUrl = '';
-    var directThumbUrl = '';
-    var fileId = '';
-
-    if (typeof DriveApp !== 'undefined') {
-      var targetFolder = getOrCreateStoreDriveFolder_(folderName);
-
-      var driveFile = targetFolder.createFile(blob);
-      driveFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-      fileId = driveFile.getId();
-
-      directImageUrl = 'https://lh3.googleusercontent.com/d/' + fileId + '=w1000';
-      directThumbUrl = 'https://drive.google.com/thumbnail?id=' + fileId + '&sz=w1000';
-    } else {
-      fileId = 'sim_hero_' + new Date().getTime();
-      directImageUrl = 'https://lh3.googleusercontent.com/d/' + fileId + '=w1000';
-      directThumbUrl = directImageUrl;
-    }
-
-    logAudit_(role, 'CMS', 'Foto konten toko diunggah: ' + fileName + ' (ID: ' + fileId + ')');
-    return {
-      success: true,
-      fileId: fileId,
-      imageUrl: directImageUrl,
-      thumbnailUrl: directThumbUrl,
-      message: 'Foto berhasil diunggah.'
-    };
-  } catch (err) {
-    return {
-      success: false,
-      message: 'Gagal mengunggah foto hero ke Google Drive: ' + err.toString()
-    };
-  }
+  return uploadStoreMedia_('contentImages', 'CMS', base64Data, mimeType, fileName || 'konten_toko', role, sessionToken);
 }
 
 // ================================================================================
@@ -5638,6 +5995,7 @@ function seedDatabase_() {
   var existingKeys = getExistingColumnValues_(settingsSheet, 0);
   var neutralSettings = [
     ['BRAND_NAME', 'Croosfaith Devotion', 'Nama brand'],
+    ['DISABLED_STORE_FEATURES_JSON', '[]', 'Fitur toko yang dijeda'],
     ['PREPRODUCTION_MODE', 'FALSE', 'Mode produksi aktif; transaksi dan analitik dicatat'],
     ['WA_NUMBER', '', 'Nomor WhatsApp resmi; isi sebelum checkout diaktifkan'],
     ['CURRENCY_PREFIX', 'Rp ', 'Prefiks mata uang'],
@@ -5777,6 +6135,7 @@ function saveShippingAreas(input, role, token) {
   if (!Object.keys(seenProvince).length && !Object.keys(seenCountry).length) return {success:false, message:'Pilih setidaknya satu tujuan pengiriman.'};
   var lock = LockService.getScriptLock();
   lock.waitLock(10000);
+  if (storeFeatureDisabled_('shippingAreas')) return featurePaused_();
   try {
     var sheet = getSpreadsheet_().getSheetByName(SHEET_NAMES.SETTINGS);
     var rows = sheet.getDataRange().getDisplayValues();
@@ -5836,6 +6195,10 @@ function storefrontRpc(method, args) {
     exportDashboardToGoogleSheet: exportDashboardToGoogleSheet,
     getSettings: getSettings,
     saveShippingAreas: saveShippingAreas,
+    saveStoreFeatures: saveStoreFeatures,
+    auditStoreMedia: auditStoreMedia,
+    getAdminCollabEvents: getAdminCollabEvents,
+    saveAdminCollabEvents: saveAdminCollabEvents,
     updateSettings: updateSettings,
     updateStorefrontContent: updateStorefrontContent,
     uploadHeroImage: uploadHeroImage,

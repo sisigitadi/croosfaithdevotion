@@ -23,8 +23,16 @@ Mode produksi aktif. Linktree tersedia di https://croosfaithdevotion.com/ dan et
 
 ## Publikasi
 
-Push source runtime dengan clasp, perbarui deployment Web App yang sama, lalu push source ke `main` agar GitHub Pages diterbitkan. `bridge.html` harus disertakan dalam `.claspignore`. Jaga paritas `index.html` dan `storefront.html` ketika mengubah UI.
+1. Dari root proyek, jalankan `node --test tests/store-integrity.test.cjs` dan `git diff --check`. Tes memeriksa paritas `index.html` dan `storefront.html`, kontrak API, serta jalur regresi tanpa memakai database produksi.
+2. Periksa `npx --yes @google/clasp status` dan `npx --yes @google/clasp deployments`. `.claspignore` memilih `appsscript.json`, `code.gs`, `setup.gs`, `storefront.html`, dan `bridge.html`. Catat versi backend aktif sebelum menggantinya.
+3. Push berkas runtime dengan `clasp push`, buat versi, lalu arahkan deployment Web App yang sama ke versi baru. Dengan begitu URL `/exec` yang dipakai storefront tetap berlaku. Inisialisasi database tidak diperlukan untuk kontrol fitur. Kunci `DISABLED_STORE_FEATURES_JSON` dibuat saat kontrol disimpan pertama kali. [Panduan deployment Apps Script](https://developers.google.com/apps-script/concepts/deployments)
+4. Push commit rilis ke `main`. GitHub Pages menerbitkan root branch tersebut. Tunggu run `pages-build-deployment` selesai, lalu periksa halaman Bio, etalase, halaman pemasangan staf, dan pembacaan katalog melalui bridge. [Panduan publikasi GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+5. Jika perlu rollback, arahkan deployment Apps Script ke versi sebelumnya dan buat commit revert untuk GitHub Pages. Verifikasi ulang kedua runtime setelah publikasi. Perubahan data operasional yang terjadi selama rilis ditinjau secara terpisah.
 
-# Akses Console Staf
+## Operasional staf
 
-Console staf dibuka melalui [`https://croosfaithdevotion.com/staff/`](https://croosfaithdevotion.com/staff/). Jalur ini memuat antarmuka statis dari domain yang sama dan membuka modal login staf; operasi backend tetap memakai koneksi API tersembunyi ke Apps Script. Tidak ada tombol login admin pada storefront publik. Akses tetap memerlukan PIN dan pemeriksaan peran server-side; URL staf sendiri bukan pengganti autentikasi.
+- Buka [halaman pemasangan konsol staf](https://croosfaithdevotion.com/staff/) dan pasang PWA dari menu browser. Buka PWA dari ikonnya, lalu masuk dengan nama terdaftar dan PIN. Apps Script memeriksa sesi dan otorisasi untuk operasi staf.
+- Super Admin mengatur sakelar di **Pengaturan Toko → Kontrol fitur**. Centang fitur yang ingin digunakan, lalu simpan. Menjeda fitur mempertahankan konfigurasi dan riwayatnya. Login, otorisasi, audit, dan akses pengaturan inti tetap aktif. Muat ulang konsol atau etalase untuk mengambil konfigurasi tampilan terbaru.
+- Unggah gambar JPG, PNG, atau WebP ke Drive, lalu simpan formulir produk atau konten untuk menerbitkan referensinya di Sheets. Teks, harga, dan SKU tetap dikelola di Sheets. Saat mengisi item bundle, tulis SKU diikuti `*jumlah` untuk beberapa unit, misalnya `KAOS-M*2`, dan pisahkan item dengan koma.
+- Pilih **Pengaturan Toko → Periksa referensi media Drive** untuk melihat gambar tanpa rujukan di data yang dipindai dan rujukan di luar folder media. Pemeriksaan membaca hingga 2.000 file dan menampilkan sampai 40 contoh per kelompok. Tinjau pemakaian file sebelum memindahkannya, termasuk di dokumen atau kanal luar toko.
+- Pelanggan memakai invoice dan WhatsApp pemesan untuk unggah bukti bayar dan pengajuan retur. Retur tersedia setelah pengiriman. Staf dapat melihat antrean bukti yang masuk di filter **Verifikasi Pembayaran**.
