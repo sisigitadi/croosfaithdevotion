@@ -1,5 +1,9 @@
 # Revisi Produksi Domain Utama
 
+## Jeda PWA staf (13 Desember 2026)
+
+`/staff/` membuka login staf di tab browser. Aplikasi yang sudah terpasang menampilkan tautan **Buka di browser**. PWA menunggu instruksi pemilik sebelum diaktifkan kembali.
+
 ## Audit alur transaksi, Drive, tombol, dan kontrol fitur (13 Desember 2026)
 
 Disetujui dengan **OKE TERAPKAN**. Rilis produksi `6c73063` terbit pada 13 Desember 2026, dengan Apps Script versi **35** pada deployment `/exec` yang sama. Versi sebelumnya adalah Apps Script **34** dan commit storefront `661579f`. [Build GitHub Pages](https://github.com/sisigitadi/croosfaithdevotion/actions/runs/49009896655)

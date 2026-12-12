@@ -12193,7 +12193,8 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
     function isStaffConsoleRoute() {
       try {
         return window.parent !== window && window.parent.location.pathname === '/staff/' &&
-          (window.parent.matchMedia('(display-mode: standalone)').matches || window.parent.navigator.standalone === true);
+          window.frameElement?.id === 'staff-console-frame' &&
+          new URLSearchParams(window.location.search).get('staff') === '1';
       } catch { return false; }
     }
     function clearStoredAdminSession() {

@@ -221,7 +221,7 @@ Dokumen blueprint fitur di bawah dipertahankan sebagai referensi; status runtime
 |---|---|---|
 | Halaman publik | `index.html` | Menyajikan Bio di `/` dan etalase di `/?view=home` langsung pada domain. |
 | Koneksi Apps Script | `bridge.html`, `storefront.html` | Halaman domain memakai iframe `bridge.html` untuk mengirim operasi ke `storefrontRpc` di Apps Script. Runtime GAS memakai `google.script.run` langsung. `storefront.html` identik dengan `index.html`. |
-| Konsol staf | `staff/index.html`, `index.html` | `/staff/` memberi panduan instalasi di tab browser. PWA standalone memuat `/?view=home&staff=1` dalam iframe satu origin dan membuka sesi staf melalui bridge. |
+| Konsol staf | `staff/index.html`, `index.html` | `/staff/` memuat login staf di tab browser melalui iframe satu origin dan memakai bridge untuk sesi. Mode PWA dijeda. Aplikasi staf yang sudah terpasang mengarahkan pengguna untuk membuka konsol di browser. |
 | API toko | `code.gs` | Menyediakan konfigurasi dan katalog publik, menerima order, mengunci stok, memvalidasi promo/ongkir, mengelola media, autentikasi admin, otorisasi, audit, dan analitik. |
 | Database toko | Google Sheets yang disiapkan oleh `setup.gs` | Menyimpan 10 entitas: produk, varian, kampanye, pesanan, pelanggan, kupon, retur, audit, event, dan pengaturan. Migrasi skema menambahkan kolom di sisi kanan. |
 | Portal klien | `docs/portal-klien.html`, `docs/portal-backend.gs` | Mengelola onboarding proyek, proposal, revisi, data klien, invoice, UAT, go-live, BAST, unggahan aset, dan peninjauan dokumen oleh pengembang. |
@@ -234,7 +234,7 @@ flowchart TD
     Buyer --> Store[Storefront ?view=home]
     Linktree --> Store
     Store --> Bridge[bridge.html]
-    Admin[Staf toko: PWA Admin] --> Console[Konsol staf dalam iframe]
+    Admin[Staf toko: tab browser] --> Console[Konsol staf dalam iframe]
     Console --> Bridge
     Bridge -->|storefrontRpc| API[Google Apps Script: code.gs]
     API --> Sheets[(Google Sheets: 10 tab)]

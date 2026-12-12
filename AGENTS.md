@@ -13,6 +13,7 @@ Ketentuan di bawah ini mengesampingkan rincian fitur lama yang masih tersisa dal
 
 ### Otorisasi staf aktif
 
+- PWA staf dijeda sampai pemilik meminta pengaktifan kembali. Selama jeda, `/staff/` membuka konsol di tab browser tanpa syarat instalasi. Aplikasi staf yang sudah terpasang menampilkan tautan untuk membuka konsol di browser.
 - Semua login harus mencocokkan pasangan nama ternormalisasi dan PIN dari satu kredensial terdaftar. Super Admin memakai `SUPER_ADMIN_NAME` + `PIN_SUPER_ADMIN`; Store Manager dan Customer Service memakai akun aktif di `STAFF_ACCOUNTS_JSON`. Nama tidak terdaftar, pasangan salah, PIN duplikat, atau nama ambigu harus ditolak dengan pesan generik.
 - Nama Super Admin wajib tersedia, unik, dan berbeda dari seluruh nama staf, termasuk akun nonaktif. Nama akun staf juga harus unik setelah normalisasi. Nama Super Admin tidak boleh dikirim ke konfigurasi publik.
 - Sesi staf dan Super Admin berlaku paling lama 30 menit tanpa aktivitas dan langsung tidak berlaku saat nama, PIN, peran, status aktif, atau ID akun berubah.
