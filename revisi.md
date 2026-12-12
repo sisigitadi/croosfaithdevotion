@@ -2,7 +2,11 @@
 
 ## Jeda PWA staf (13 Desember 2026)
 
-`/staff/` membuka login staf di tab browser. Aplikasi yang sudah terpasang menampilkan tautan **Buka di browser**. PWA menunggu instruksi pemilik sebelum diaktifkan kembali.
+Rilis `d1a64b4` menjeda PWA staf di produksi. Apps Script memakai versi **36** pada deployment `/exec` yang sama. [Build GitHub Pages](https://github.com/sisigitadi/croosfaithdevotion/actions/runs/49011744051)
+
+- Buka [`/staff/`](https://croosfaithdevotion.com/staff/) di tab browser untuk masuk dengan nama terdaftar dan PIN. Super Admin dapat membuka **Pengaturan → Kontrol fitur** setelah masuk.
+- Halaman staf melepas manifest dan tombol pemasangan. Jika aplikasi lama sudah terpasang, halaman pembukanya menampilkan tautan **Buka di browser**. Aktifkan kembali PWA setelah pemilik memberi instruksi go live.
+- Delapan tes regresi lulus. Uji Chrome lokal mencakup masuk dengan data uji dari tab biasa dan pemeriksaan tampilan aplikasi terpasang. Uji baca-saja di produksi mengonfirmasi form login tampil di tab biasa serta bridge berhasil membaca konfigurasi publik dan katalog. Uji produksi berhenti di form login dan tidak memakai kredensial staf.
 
 ## Audit alur transaksi, Drive, tombol, dan kontrol fitur (13 Desember 2026)
 
