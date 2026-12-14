@@ -1,5 +1,19 @@
 # Revisi Produksi Domain Utama
 
+## Favicon Admin & Penataan Ulang Pengaturan Toko (14 Desember 2026)
+
+Disetujui dengan **OKE TERAPKAN** dan dipublikasikan ke produksi pada 14 Desember 2026 (**Opsi A**): Apps Script Web App diperbarui dari versi `37` ke versi `38` pada deployment `AKfycbxXmX6kufouOelu5TMIRqCwFKA3Bfrq0YccngKBoCixLVUDZSNkXBU7PQiWEE0PQ94C`, serta GitHub Pages branch `main` dipublikasikan.
+
+- **Favicon Admin & Runtime GAS:**
+  - `staff/index.html`: ditambahkan `<link rel="icon">` untuk `/logo.webp?v=20261214`, `/favicon.png?v=20261214`, `<link rel="apple-touch-icon">`, dan cache-busting `?v=20261214` pada ikon halaman notice.
+  - `code.gs` (`doGet(e)`): ditambahkan `.setFaviconUrl(...)` mengarah ke `favicon.png?v=20261214` serta judul khusus `Konsol staf | Croosfaith Devotion` untuk `?staff=1`.
+  - `index.html` & `storefront.html`: ditambahkan fallback `<link rel="icon" type="image/png" sizes="64x64" href="https://croosfaithdevotion.com/favicon.png?v=20261214">`.
+- **Layout 5 Sub-Tab `#admin-panel-settings` & Aksesibilitas WCAG AA:**
+  - Mengubah 9 blok memanjang di Pengaturan Toko menjadi 5 sub-tab ARIA (`1. Umum & Akses`, `2. Pengiriman & Valas`, `3. Bio & Tautan`, `4. SEO & Pratinjau`, `5. Kontrol Fitur`) dengan navigasi keyboard `ArrowLeft`/`ArrowRight`/`Home`/`End`, blok lipat `<details>` untuk Drive/Audit Media, Jastip, dan Valas, serta sticky action bar `#admin-settings-save-bar`.
+  - Menambahkan field `cfg-seo-desc` (`SEO_DESCRIPTION`) dan `cfg-seo-keywords` (`SEO_KEYWORDS`) beserta simulator OG menempel di desktop pada tab `SEO & Pratinjau`.
+  - Memperbaiki keterhubungan `<label for>`, `aria-label` pada editor baris dinamis staf & Bio Links, base CSS `cursor: pointer`, target sentuh `min-h-[44px]`, kontras border `#737373` & teks `#525252`, auto-switch tab saat validasi gagal, serta menghapus karakter em dash pada `renderShippingAreaCard()`.
+- **Verifikasi:** `node --test tests/store-integrity.test.cjs` lulus 10/10 (`pass 10, fail 0`) dan `git diff --check` bersih.
+
 ## Paket A: Revisi Logo & Identitas Dark Art Bali (14 Desember 2026)
 
 Disetujui dengan **OKE TERAPKAN** dan dipublikasikan pada 14 Desember 2026. Apps Script memakai versi **37** pada deployment `/exec` yang sama (`AKfycbxXmX6kufouOelu5TMIRqCwFKA3Bfrq0YccngKBoCixLVUDZSNkXBU7PQiWEE0PQ94C`, sebelumnya versi **36**), bersama rilis GitHub Pages cabang `main`.

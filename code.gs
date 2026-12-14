@@ -448,8 +448,10 @@ function doGet(e) {
     );
   }
 
+  var faviconBase = String(ogMeta.url || 'https://croosfaithdevotion.com').split('?')[0].replace(/\/+$/, '');
   return htmlOutput
-    .setTitle(ogMeta.title)
+    .setTitle(params.staff === '1' ? 'Konsol staf | Croosfaith Devotion' : ogMeta.title)
+    .setFaviconUrl(faviconBase + '/favicon.png?v=20261214')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1.0')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }

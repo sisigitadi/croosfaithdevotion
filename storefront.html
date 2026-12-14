@@ -20,6 +20,7 @@
 
   <!-- Brand assets are hosted on the public domain; the GAS app is not a PWA origin. -->
   <link rel="icon" type="image/webp" href="https://croosfaithdevotion.com/logo.webp?v=20261214">
+  <link rel="icon" type="image/png" sizes="64x64" href="https://croosfaithdevotion.com/favicon.png?v=20261214">
   <link rel="apple-touch-icon" href="https://croosfaithdevotion.com/logo.webp?v=20261214">
   <meta name="theme-color" content="#1C1C1C">
 
@@ -375,6 +376,18 @@
     summary:focus-visible {
       outline: 2px solid #000000;
       outline-offset: 2px;
+    }
+
+    a[href], button, summary, select, label[for],
+    label:has(> input[type="checkbox"], > input[type="radio"]),
+    [role="button"], [role="link"], [role="tab"], [role="menuitem"], [role="option"], [role="switch"],
+    input[type="checkbox"], input[type="radio"], input[type="file"],
+    input[type="submit"], input[type="button"], input[type="reset"], input[type="range"], input[type="color"] {
+      cursor: pointer;
+    }
+
+    :disabled, [aria-disabled="true"] {
+      cursor: not-allowed;
     }
 
     [hidden] { display:none !important }
@@ -3664,352 +3677,461 @@
           </div>
         </div>
 
-        <!-- TAB 10: PENGATURAN TOKO & PIXEL DIAGNOSTICS -->
-        <div id="admin-panel-settings" class="admin-panel hidden space-y-6">
-          <div class="border-b border-[#E5E5E5] pb-4">
-            <h2 class="font-display uppercase tracking-tight text-xl font-bold text-[#1C1C1C]">Pengaturan Toko</h2>
-            <p class="text-xs text-[#525252]">Kelola identitas toko, tautan, area pengiriman, dan tarif manual.</p>
+        <!-- TAB 10: PENGATURAN TOKO (5 SUB-TAB TERSTRUKTUR) -->
+        <div id="admin-panel-settings" class="admin-panel hidden space-y-5">
+          <div class="border-b border-[#E5E5E5] pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div>
+              <h2 class="font-display uppercase tracking-tight text-xl font-bold text-[#1C1C1C]">Pengaturan Toko</h2>
+              <p class="text-xs text-[#525252] mt-0.5">Kelola identitas toko, pengiriman, tautan bio, SEO, dan kontrol fitur secara ringkas per kategori.</p>
+            </div>
+            <span class="self-start sm:self-auto px-2.5 py-1 bg-[#1C1C1C] text-[#FFFFFF] text-[11px] font-mono font-semibold">Super Admin</span>
           </div>
 
-          <section class="border border-[#737373] p-4 space-y-4" aria-labelledby="store-feature-heading">
-            <h3 id="store-feature-heading" class="font-display text-base font-bold">Kontrol fitur</h3>
-            <p class="text-sm text-[#525252]">Centang fitur yang ingin digunakan. Menjeda fitur menyimpan konfigurasi dan riwayatnya.</p>
-            <form id="store-feature-form" onsubmit="saveStoreFeatureControls(event)" class="space-y-3">
-              <div id="store-feature-controls" class="grid gap-4 md:grid-cols-2"></div>
-              <button id="store-feature-save" type="submit" disabled class="min-h-[44px] px-4 bg-[#5E5D5D] text-white font-semibold hover:bg-[#404040] disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">Simpan kontrol fitur</button>
-            </form>
-          </section>
+          <!-- Navigasi Sub-Tab Pengaturan (ARIA Tablist + Keyboard Arrow/Home/End) -->
+          <div role="tablist" aria-label="Kategori Pengaturan Toko" onkeydown="handleSettingsTabKeydown(event)"
+            class="flex flex-nowrap sm:flex-wrap gap-2 overflow-x-auto pb-1 border-b border-[#E5E5E5]">
+            <button type="button" role="tab" id="settings-tab-general" aria-selected="true" aria-controls="settings-panel-general" tabindex="0"
+              onclick="switchAdminSettingsTab('general')"
+              class="settings-subtab-btn shrink-0 min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-lg border border-[#1C1C1C] bg-[#1C1C1C] text-[#FFFFFF] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#000000]">
+              1. Umum &amp; Akses
+            </button>
+            <button type="button" role="tab" id="settings-tab-shipping" aria-selected="false" aria-controls="settings-panel-shipping" tabindex="-1"
+              onclick="switchAdminSettingsTab('shipping')"
+              class="settings-subtab-btn shrink-0 min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-lg border border-[#737373] bg-[#F5F5F5] text-[#1C1C1C] hover:bg-[#E5E5E5] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#000000]">
+              2. Pengiriman &amp; Valas
+            </button>
+            <button type="button" role="tab" id="settings-tab-links" aria-selected="false" aria-controls="settings-panel-links" tabindex="-1"
+              onclick="switchAdminSettingsTab('links')"
+              class="settings-subtab-btn shrink-0 min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-lg border border-[#737373] bg-[#F5F5F5] text-[#1C1C1C] hover:bg-[#E5E5E5] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#000000]">
+              3. Bio &amp; Tautan
+            </button>
+            <button type="button" role="tab" id="settings-tab-seo" aria-selected="false" aria-controls="settings-panel-seo" tabindex="-1"
+              onclick="switchAdminSettingsTab('seo')"
+              class="settings-subtab-btn shrink-0 min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-lg border border-[#737373] bg-[#F5F5F5] text-[#1C1C1C] hover:bg-[#E5E5E5] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#000000]">
+              4. SEO &amp; Pratinjau
+            </button>
+            <button type="button" role="tab" id="settings-tab-features" aria-selected="false" aria-controls="settings-panel-features" tabindex="-1"
+              onclick="switchAdminSettingsTab('features')"
+              class="settings-subtab-btn shrink-0 min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-lg border border-[#737373] bg-[#F5F5F5] text-[#1C1C1C] hover:bg-[#E5E5E5] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#000000]">
+              5. Kontrol Fitur
+            </button>
+          </div>
 
-          <section id="store-media-section" class="border border-[#737373] p-4 space-y-3" aria-labelledby="store-media-heading">
-            <h3 id="store-media-heading" class="font-display text-base font-bold">Periksa referensi media Drive</h3>
-            <p class="text-sm text-[#525252]">Periksa foto di folder media dan rujukannya di produk, varian, bundle, dan konten toko.</p>
-            <button id="store-media-audit" type="button" onclick="runStoreMediaAudit(this)" class="min-h-[44px] px-4 border border-[#1C1C1C] font-semibold hover:bg-[#F5F5F5] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">Periksa media</button>
-            <div id="store-media-audit-result" aria-live="polite" class="text-sm space-y-2 break-words"></div>
-          </section>
+          <!-- Form Pengaturan Inti (Sub-Tab 1 sampai 4) -->
+          <form id="admin-settings-form" onsubmit="saveStoreSettings(event, this)" novalidate class="space-y-5 text-xs pb-24">
 
-          <!-- Structured Form Settings -->
-          <form id="admin-settings-form" onsubmit="saveStoreSettings(event, this)" class="space-y-6 text-xs">
-
-            <!-- Seksi 1: Toko, PIN Super Admin (Terkunci 1 Akun) & Multi-Akun Staff -->
-            <div class="p-4 bg-[#F5F5F5] border border-[#E5E5E5] space-y-4">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <h3 class="font-bold uppercase tracking-wider text-[#1C1C1C] text-xs">1. Identitas Brand &amp; Otorisasi Akun Staff</h3>
-                <span class="px-2 py-0.5 bg-[#1C1C1C] text-[#FFFFFF] text-[10px] font-mono font-bold">Super Admin Terkunci 1 Akun</span>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1">Nama Brand Toko</label>
-                  <input type="text" id="cfg-brand-name" value="Croosfaith Devotion" class="w-full p-2 bg-white border border-[#E5E5E5]">
-                </div>
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1">Nomor WhatsApp Utama Toko (62...)</label>
-                  <input type="text" id="cfg-wa-number" class="w-full p-2 bg-white border border-[#E5E5E5] font-mono">
-                </div>
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1">Nama Login Super Admin</label>
-                  <input type="text" id="cfg-super-admin-name" maxlength="80" autocomplete="off" required
-                    placeholder="Nama yang digunakan bersama PIN Super Admin"
-                    class="w-full p-2 bg-white border border-[#E5E5E5]">
-                  <p class="mt-1 text-[10px] text-[#525252]">Nama ini harus berbeda dari semua nama akun staf. Perubahan akan mengakhiri sesi Super Admin.</p>
-                </div>
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1">PIN Super Admin (Terkunci 1 Akun Utama)</label>
-                  <input type="password" id="cfg-pin-super" maxlength="32" autocomplete="new-password" placeholder="Isi untuk mengganti PIN"
-                    class="w-full p-2 bg-white border border-[#E5E5E5] font-mono">
-                </div>
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1">URL Basis Toko (STORE_BASE_URL)</label>
-                  <input type="url" id="cfg-store-base-url" placeholder="https://croosfaithdevotion.com/"
-                    class="w-full p-2 bg-white border border-[#E5E5E5] font-mono">
-                </div>
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1">Nama Folder Drive Bukti Bayar</label>
-                  <input type="text" id="cfg-drive-folder"
-                    class="w-full p-2 bg-white border border-[#E5E5E5] font-mono">
-                </div>
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1">Folder Drive Foto Produk
-                    (DRIVE_PRODUCTS_FOLDER_NAME)</label>
-                  <input type="text" id="cfg-drive-products-folder" placeholder="CROOSFAITHDEVOTION_PRODUCTS"
-                    class="w-full p-2 bg-white border border-[#E5E5E5] font-mono">
-                </div>
-              </div>
-
-              <!-- Multi-Account Store Manager & Customer Service Manager -->
-              <div class="pt-3 border-t border-[#E5E5E5] space-y-2.5">
-                <div class="flex flex-wrap items-center justify-between gap-2">
+            <!-- SUB-TAB 1: UMUM & AKSES -->
+            <div id="settings-panel-general" role="tabpanel" aria-labelledby="settings-tab-general" class="settings-tabpanel space-y-4">
+              <div class="p-4 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E5E5] pb-2">
                   <div>
-                    <p class="font-bold text-[#1C1C1C] text-xs uppercase tracking-wider">Daftar Akun Staff (Store Manager &amp; Customer Service)</p>
-                    <p class="text-[11px] text-[#525252]">Setiap akun memiliki PIN unik. Akun CS aktif digunakan untuk membuka WhatsApp langsung dengan pesan yang sudah disiapkan.</p>
+                    <h3 class="font-bold uppercase tracking-wider text-[#1C1C1C] text-xs">Identitas Toko &amp; Akses Super Admin</h3>
+                    <p class="text-[11px] text-[#525252] mt-0.5">Pengaturan dasar identitas toko, domain utama, dan kredensial Super Admin.</p>
+                  </div>
+                  <span class="px-2 py-0.5 bg-[#1C1C1C] text-[#FFFFFF] text-[10px] font-mono font-semibold">Super Admin Terkunci 1 Akun</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  <div>
+                    <label for="cfg-brand-name" class="block font-semibold text-[#1C1C1C] mb-1">Nama Brand Toko</label>
+                    <input type="text" id="cfg-brand-name" value="Croosfaith Devotion" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg">
+                  </div>
+                  <div>
+                    <label for="cfg-wa-number" class="block font-semibold text-[#1C1C1C] mb-1">Nomor WhatsApp Utama (62...)</label>
+                    <input type="text" id="cfg-wa-number" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono">
+                  </div>
+                  <div class="sm:col-span-2 lg:col-span-1">
+                    <label for="cfg-store-base-url" class="block font-semibold text-[#1C1C1C] mb-1">URL Basis Toko (STORE_BASE_URL)</label>
+                    <input type="url" id="cfg-store-base-url" placeholder="https://croosfaithdevotion.com/"
+                      class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono">
+                  </div>
+                  <div class="sm:col-span-1 lg:col-span-2">
+                    <label for="cfg-super-admin-name" class="block font-semibold text-[#1C1C1C] mb-1">Nama Login Super Admin</label>
+                    <input type="text" id="cfg-super-admin-name" maxlength="80" autocomplete="off"
+                      placeholder="Nama yang digunakan bersama PIN Super Admin"
+                      class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg">
+                    <p class="mt-1 text-[11px] text-[#525252]">Nama ini harus berbeda dari semua nama akun staf. Mengubahnya mengakhiri sesi saat ini.</p>
+                  </div>
+                  <div>
+                    <label for="cfg-pin-super" class="block font-semibold text-[#1C1C1C] mb-1">PIN Super Admin (Opsional Ganti)</label>
+                    <input type="password" id="cfg-pin-super" maxlength="32" autocomplete="new-password" placeholder="Isi 4-32 karakter untuk mengganti"
+                      class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Daftar Akun Staff -->
+              <div class="p-4 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E5E5] pb-2">
+                  <div>
+                    <h3 class="font-bold text-[#1C1C1C] text-xs uppercase tracking-wider">Daftar Akun Staf (Store Manager &amp; Customer Service)</h3>
+                    <p class="text-[11px] text-[#525252] mt-0.5">Setiap akun memiliki nama dan PIN unik. Nomor WA CS aktif dipakai sebagai kontak layanan pelanggan.</p>
                   </div>
                   <button type="button" onclick="addStaffAccountRow()"
-                    class="px-3 py-1.5 bg-[#1C1C1C] hover:bg-[#404040] text-white text-[11px] font-semibold uppercase rounded">
-                    + Tambah Akun Staff
+                    class="min-h-[44px] px-3.5 py-2 bg-[#1C1C1C] hover:bg-[#404040] text-[#FFFFFF] text-xs font-semibold rounded-lg">
+                    + Tambah Akun Staf
                   </button>
                 </div>
                 <div id="cfg-staff-accounts-list" class="space-y-2"></div>
               </div>
+
+              <!-- Penyimpanan & Audit Media Google Drive (Collapsible) -->
+              <details class="p-4 bg-[#F5F5F5] border border-[#737373] rounded-lg group">
+                <summary class="min-h-[44px] flex items-center justify-between gap-2 font-bold uppercase tracking-wider text-[#1C1C1C] text-xs">
+                  <span>Penyimpanan Google Drive &amp; Pemeriksaan Media</span>
+                  <span class="text-[11px] font-normal text-[#525252]">Folder Drive &amp; Audit</span>
+                </summary>
+                <div class="pt-3 mt-2 border-t border-[#E5E5E5] space-y-4">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label for="cfg-drive-folder" class="block font-semibold text-[#1C1C1C] mb-1">Folder Drive Bukti Pembayaran</label>
+                      <input type="text" id="cfg-drive-folder"
+                        class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono">
+                    </div>
+                    <div>
+                      <label for="cfg-drive-products-folder" class="block font-semibold text-[#1C1C1C] mb-1">Folder Drive Foto Produk (DRIVE_PRODUCTS_FOLDER_NAME)</label>
+                      <input type="text" id="cfg-drive-products-folder" placeholder="CROOSFAITHDEVOTION_PRODUCTS"
+                        class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono">
+                    </div>
+                  </div>
+                  <section id="store-media-section" class="p-3.5 bg-white border border-[#737373] rounded-lg space-y-2.5" aria-labelledby="store-media-heading">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h4 id="store-media-heading" class="font-display text-sm font-bold text-[#1C1C1C]">Periksa Referensi Media Drive</h4>
+                        <p class="text-xs text-[#525252]">Memeriksa file pada folder media dan rujukannya di produk, varian, bundle, dan konten toko.</p>
+                      </div>
+                      <button id="store-media-audit" type="button" onclick="runStoreMediaAudit(this)"
+                        class="min-h-[44px] px-4 border border-[#1C1C1C] bg-white text-[#1C1C1C] font-semibold rounded-lg hover:bg-[#F5F5F5] focus-visible:outline-2 focus-visible:outline-[#000000]">
+                        Periksa media
+                      </button>
+                    </div>
+                    <div id="store-media-audit-result" aria-live="polite" class="text-xs text-[#1C1C1C] space-y-2 break-words"></div>
+                  </section>
+                </div>
+              </details>
             </div>
 
-            <!-- Seksi 2: Valuta & Sinkronisasi Kurs -->
-            <div class="p-4 bg-[#F5F5F5] border border-[#E5E5E5] space-y-3">
-              <h3 class="font-bold uppercase tracking-wider text-[#1C1C1C] text-xs">2. Pengaturan Mata Uang & Valas</h3>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1">Mata Uang Default</label>
-                  <select id="cfg-default-currency" class="w-full p-2 bg-white border border-[#E5E5E5]">
-                    <option value="IDR">IDR (Indonesian Rupiah)</option>
-                    <option value="USD">USD (US Dollar)</option>
-                    <option value="SGD">SGD (Singapore Dollar)</option>
-                  </select>
+            <!-- SUB-TAB 2: PENGIRIMAN & VALAS -->
+            <div id="settings-panel-shipping" role="tabpanel" aria-labelledby="settings-tab-shipping" hidden class="settings-tabpanel space-y-4">
+              <!-- Area & Tarif Pengiriman Manual -->
+              <section class="p-4 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg space-y-3" aria-labelledby="shipping-areas-title">
+                <div class="border-b border-[#E5E5E5] pb-2">
+                  <h3 id="shipping-areas-title" class="font-bold uppercase tracking-wider text-[#1C1C1C] text-xs">Area Pengiriman &amp; Ongkir Manual</h3>
+                  <p class="text-[11px] text-[#525252] mt-1">Atur area dari provinsi Indonesia atau negara/wilayah tujuan. Tarif dihitung dari berat kiriman; tombol simpan area menyimpan tarif secara langsung.</p>
+                  <p id="shipping-rates-status" role="status" class="text-xs text-[#1C1C1C] mt-1"></p>
                 </div>
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1">Auto-Sync Kurs Harian (open.er-api.com)</label>
-                  <select id="cfg-auto-sync-rates" class="w-full p-2 bg-white border border-[#E5E5E5]">
-                    <option value="TRUE">TRUE (Aktif Sinkron 24 Jam)</option>
-                    <option value="FALSE">FALSE (Manual Saja)</option>
-                  </select>
+                <div id="shipping-areas-editor" class="grid gap-3 md:grid-cols-2"></div>
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                  <button type="button" onclick="addShippingArea()"
+                    class="min-h-[44px] px-4 border border-[#1C1C1C] bg-white text-[#1C1C1C] font-semibold rounded-lg hover:bg-[#E5E5E5]">
+                    Tambah area tarif
+                  </button>
+                  <button type="button" onclick="saveShippingAreas(this)"
+                    class="min-h-[44px] px-4 bg-[#1C1C1C] hover:bg-[#404040] text-[#FFFFFF] font-semibold rounded-lg">
+                    Simpan area &amp; tarif
+                  </button>
                 </div>
-                <div class="sm:col-span-2">
-                  <label class="block font-semibold text-[#525252] mb-1">Nilai Tukar Valas JSON (Basis IDR = 1)</label>
-                  <textarea id="cfg-currency-rates-json" rows="2"
-                    class="w-full p-2 bg-white border border-[#E5E5E5] font-mono text-[11px]"></textarea>
+                <div class="pt-2 border-t border-[#E5E5E5]">
+                  <label for="cfg-free-ship-threshold" class="block font-semibold text-[#1C1C1C] mb-1 text-xs">Ambang Bebas Ongkir Domestik (Rp, opsional)</label>
+                  <input type="number" min="0" id="cfg-free-ship-threshold" placeholder="Kosongkan jika tidak digunakan"
+                    class="w-full sm:max-w-xs min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono text-xs">
+                  <p class="mt-1 text-[11px] text-[#525252]">Ambang ini disimpan bersama tombol Simpan Pengaturan di bawah.</p>
+                </div>
+              </section>
+
+              <!-- Konfigurasi Layanan Jastip (Collapsible) -->
+              <details id="cfg-jastip-details" class="p-4 bg-[#F5F5F5] border border-[#737373] rounded-lg">
+                <summary class="min-h-[44px] flex items-center justify-between gap-2 font-bold uppercase tracking-wider text-[#1C1C1C] text-xs">
+                  <span>Konfigurasi Layanan Jastip (Personal Shopper &amp; Runner)</span>
+                  <span id="cfg-jastip-summary-badge" class="px-2 py-0.5 bg-white border border-[#737373] rounded text-[11px] font-semibold text-[#1C1C1C]">Nonaktif</span>
+                </summary>
+                <div id="cfg-jastip-section" class="pt-3 mt-2 border-t border-[#E5E5E5] space-y-3">
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <label for="cfg-jastip-dom-enabled" class="flex items-center gap-2.5 min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg">
+                      <input type="checkbox" id="cfg-jastip-dom-enabled" onchange="updateJastipSummaryBadge()" class="size-4 accent-[#1C1C1C]">
+                      <span class="font-semibold text-[#1C1C1C]">Aktifkan Jastip Domestik</span>
+                    </label>
+                    <label for="cfg-jastip-intl-enabled" class="flex items-center gap-2.5 min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg">
+                      <input type="checkbox" id="cfg-jastip-intl-enabled" onchange="updateJastipSummaryBadge()" class="size-4 accent-[#1C1C1C]">
+                      <span class="font-semibold text-[#1C1C1C]">Aktifkan Jastip Internasional</span>
+                    </label>
+                    <div>
+                      <label for="cfg-jastip-base-dom" class="block font-semibold text-[#1C1C1C] mb-1">Biaya Dasar Domestik (Rp)</label>
+                      <input type="number" id="cfg-jastip-base-dom" min="0" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono">
+                    </div>
+                    <div>
+                      <label for="cfg-jastip-base-intl" class="block font-semibold text-[#1C1C1C] mb-1">Biaya Dasar Internasional (Rp)</label>
+                      <input type="number" id="cfg-jastip-base-intl" min="0" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono">
+                    </div>
+                    <div>
+                      <label for="cfg-jastip-pct" class="block font-semibold text-[#1C1C1C] mb-1">Persentase Jasa Jastip (%)</label>
+                      <input type="number" id="cfg-jastip-pct" min="0" step="0.5" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono">
+                    </div>
+                    <div>
+                      <label for="cfg-jastip-per-kg" class="block font-semibold text-[#1C1C1C] mb-1">Tarif per Kg Domestik (Rp)</label>
+                      <input type="number" id="cfg-jastip-per-kg" min="0" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono">
+                    </div>
+                    <div>
+                      <label for="cfg-jastip-intl-per-kg" class="block font-semibold text-[#1C1C1C] mb-1">Tarif per Kg Internasional (Rp)</label>
+                      <input type="number" id="cfg-jastip-intl-per-kg" min="0" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono">
+                    </div>
+                    <div>
+                      <label for="cfg-jastip-min-fee" class="block font-semibold text-[#1C1C1C] mb-1">Minimal Biaya % (Rp)</label>
+                      <input type="number" id="cfg-jastip-min-fee" min="0" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono">
+                    </div>
+                    <div>
+                      <label for="cfg-jastip-max-fee" class="block font-semibold text-[#1C1C1C] mb-1">Maksimal Biaya % (Rp)</label>
+                      <input type="number" id="cfg-jastip-max-fee" min="0" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono">
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap gap-3 pt-1">
+                    <label for="cfg-jastip-mode-full" class="inline-flex items-center gap-2 min-h-[44px] px-2 text-xs font-semibold text-[#1C1C1C]">
+                      <input type="checkbox" id="cfg-jastip-mode-full" class="size-4 accent-[#1C1C1C]"> Full Prepaid (100%)
+                    </label>
+                    <label for="cfg-jastip-mode-dp50" class="inline-flex items-center gap-2 min-h-[44px] px-2 text-xs font-semibold text-[#1C1C1C]">
+                      <input type="checkbox" id="cfg-jastip-mode-dp50" class="size-4 accent-[#1C1C1C]"> DP 50%
+                    </label>
+                    <label for="cfg-jastip-mode-split" class="inline-flex items-center gap-2 min-h-[44px] px-2 text-xs font-semibold text-[#1C1C1C]">
+                      <input type="checkbox" id="cfg-jastip-mode-split" class="size-4 accent-[#1C1C1C]"> Split ke Runner
+                    </label>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label for="cfg-jastip-note-id" class="block font-semibold text-[#1C1C1C] mb-1">Catatan Jadwal Batch (ID)</label>
+                      <input type="text" id="cfg-jastip-note-id" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg">
+                    </div>
+                    <div>
+                      <label for="cfg-jastip-note-en" class="block font-semibold text-[#1C1C1C] mb-1">Batch Schedule Note (EN)</label>
+                      <input type="text" id="cfg-jastip-note-en" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg">
+                    </div>
+                  </div>
+                </div>
+              </details>
+
+              <!-- Mata Uang & Kurs Valas (Collapsible) -->
+              <details class="p-4 bg-[#F5F5F5] border border-[#737373] rounded-lg">
+                <summary class="min-h-[44px] flex items-center justify-between gap-2 font-bold uppercase tracking-wider text-[#1C1C1C] text-xs">
+                  <span>Pengaturan Mata Uang &amp; Kurs Valas</span>
+                  <span class="text-[11px] font-normal text-[#525252]">Default &amp; Auto-Sync</span>
+                </summary>
+                <div class="pt-3 mt-2 border-t border-[#E5E5E5] grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="cfg-default-currency" class="block font-semibold text-[#1C1C1C] mb-1">Mata Uang Default</label>
+                    <select id="cfg-default-currency" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg">
+                      <option value="IDR">IDR (Indonesian Rupiah)</option>
+                      <option value="USD">USD (US Dollar)</option>
+                      <option value="SGD">SGD (Singapore Dollar)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="cfg-auto-sync-rates" class="block font-semibold text-[#1C1C1C] mb-1">Auto-Sync Kurs Harian (open.er-api.com)</label>
+                    <select id="cfg-auto-sync-rates" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg">
+                      <option value="TRUE">TRUE (Aktif Sinkron 24 Jam)</option>
+                      <option value="FALSE">FALSE (Manual Saja)</option>
+                    </select>
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label for="cfg-currency-rates-json" class="block font-semibold text-[#1C1C1C] mb-1">Nilai Tukar Valas JSON (Basis IDR = 1)</label>
+                    <textarea id="cfg-currency-rates-json" rows="2"
+                      class="w-full p-2.5 bg-white border border-[#737373] rounded-lg font-mono text-[11px]"></textarea>
+                  </div>
+                </div>
+              </details>
+            </div>
+
+            <!-- SUB-TAB 3: BIO & TAUTAN -->
+            <div id="settings-panel-links" role="tabpanel" aria-labelledby="settings-tab-links" hidden class="settings-tabpanel space-y-4">
+              <div id="cfg-linktree-section" class="p-4 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E5E5] pb-2">
+                  <div>
+                    <h3 class="font-bold uppercase tracking-wider text-[#1C1C1C] text-xs">Pengelola Halaman Bio Links (/)</h3>
+                    <p class="text-[11px] text-[#525252] mt-0.5">Atur foto profil, bio dwibahasa, video YouTube opsional, dan tombol tautan pada halaman depan.</p>
+                  </div>
+                  <button type="button" onclick="addLinktreeButtonRow()"
+                    class="min-h-[44px] px-3.5 py-2 bg-[#1C1C1C] hover:bg-[#404040] text-[#FFFFFF] text-xs font-semibold rounded-lg">
+                    + Tambah Tombol Bio
+                  </button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="cfg-lt-title" class="block font-semibold text-[#1C1C1C] mb-1">Judul Bio Links</label>
+                    <input type="text" id="cfg-lt-title" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg">
+                  </div>
+                  <div>
+                    <label for="cfg-lt-youtube" class="block font-semibold text-[#1C1C1C] mb-1">URL Video YouTube (Opsional)</label>
+                    <input type="url" id="cfg-lt-youtube" placeholder="https://www.youtube.com/embed/..."
+                      class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono text-[11px]">
+                  </div>
+                  <div>
+                    <label for="cfg-lt-bio-id" class="block font-semibold text-[#1C1C1C] mb-1">Bio Singkat (Indonesia)</label>
+                    <input type="text" id="cfg-lt-bio-id" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg">
+                  </div>
+                  <div>
+                    <label for="cfg-lt-bio-en" class="block font-semibold text-[#1C1C1C] mb-1">Short Bio (English)</label>
+                    <input type="text" id="cfg-lt-bio-en" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg">
+                  </div>
+                  <div class="sm:col-span-2 flex flex-col sm:flex-row items-stretch sm:items-end gap-2">
+                    <div class="flex-1">
+                      <label for="cfg-lt-avatar" class="block font-semibold text-[#1C1C1C] mb-1">URL Foto Profil Bio Links</label>
+                      <input type="text" id="cfg-lt-avatar" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono text-[11px]">
+                    </div>
+                    <label for="cfg-lt-avatar-file" class="min-h-[44px] px-4 py-2 bg-[#1C1C1C] hover:bg-[#404040] text-[#FFFFFF] text-xs font-semibold inline-flex items-center justify-center rounded-lg">
+                      <span>Unggah Foto Profil</span>
+                      <input id="cfg-lt-avatar-file" type="file" accept="image/jpeg,image/png,image/webp" onchange="uploadLinktreeAvatarImage(this)" class="sr-only">
+                    </label>
+                  </div>
+                </div>
+                <div id="cfg-linktree-buttons-list" class="space-y-2"></div>
+              </div>
+
+              <div class="p-4 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg space-y-4">
+                <div class="border-b border-[#E5E5E5] pb-2">
+                  <h3 class="font-bold uppercase tracking-wider text-[#1C1C1C] text-xs">Tautan Marketplace &amp; Media Sosial</h3>
+                  <p class="text-[11px] text-[#525252] mt-0.5">Hanya platform dengan URL valid yang tampil sebagai ikon di halaman Bio Links dan footer.</p>
+                </div>
+                <div class="space-y-2">
+                  <p class="font-semibold text-[#1C1C1C] text-[11px] uppercase tracking-wider">Marketplace</p>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    <div>
+                      <label for="cfg-mp-shopee" class="block font-semibold text-[#1C1C1C] mb-1">Shopee URL</label>
+                      <input type="url" id="cfg-mp-shopee" placeholder="https://shopee.co.id/..." class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono text-[11px]">
+                    </div>
+                    <div>
+                      <label for="cfg-mp-tokopedia" class="block font-semibold text-[#1C1C1C] mb-1">Tokopedia URL</label>
+                      <input type="url" id="cfg-mp-tokopedia" placeholder="https://tokopedia.com/..." class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono text-[11px]">
+                    </div>
+                    <div>
+                      <label for="cfg-mp-tiktokshop" class="block font-semibold text-[#1C1C1C] mb-1">TikTok Shop URL</label>
+                      <input type="url" id="cfg-mp-tiktokshop" placeholder="https://tiktok.com/@..." class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono text-[11px]">
+                    </div>
+                    <div>
+                      <label for="cfg-mp-lazada" class="block font-semibold text-[#1C1C1C] mb-1">Lazada URL (Opsional)</label>
+                      <input type="url" id="cfg-mp-lazada" placeholder="https://lazada.co.id/..." class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono text-[11px]">
+                    </div>
+                    <div>
+                      <label for="cfg-mp-zalora" class="block font-semibold text-[#1C1C1C] mb-1">Zalora URL (Opsional)</label>
+                      <input type="url" id="cfg-mp-zalora" placeholder="https://zalora.co.id/..." class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono text-[11px]">
+                    </div>
+                  </div>
+                </div>
+                <div class="pt-3 border-t border-[#E5E5E5] space-y-2">
+                  <p class="font-semibold text-[#1C1C1C] text-[11px] uppercase tracking-wider">Media Sosial</p>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    <div>
+                      <label for="cfg-soc-instagram" class="block font-semibold text-[#1C1C1C] mb-1">Instagram URL</label>
+                      <input type="url" id="cfg-soc-instagram" placeholder="https://instagram.com/..." class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono text-[11px]">
+                    </div>
+                    <div>
+                      <label for="cfg-soc-tiktok" class="block font-semibold text-[#1C1C1C] mb-1">TikTok URL</label>
+                      <input type="url" id="cfg-soc-tiktok" placeholder="https://tiktok.com/@..." class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono text-[11px]">
+                    </div>
+                    <div>
+                      <label for="cfg-soc-facebook" class="block font-semibold text-[#1C1C1C] mb-1">Facebook URL</label>
+                      <input type="url" id="cfg-soc-facebook" placeholder="https://facebook.com/..." class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono text-[11px]">
+                    </div>
+                    <div>
+                      <label for="cfg-soc-youtube" class="block font-semibold text-[#1C1C1C] mb-1">YouTube URL</label>
+                      <input type="url" id="cfg-soc-youtube" placeholder="https://youtube.com/@..." class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono text-[11px]">
+                    </div>
+                    <div>
+                      <label for="cfg-soc-pinterest" class="block font-semibold text-[#1C1C1C] mb-1">Pinterest URL</label>
+                      <input type="url" id="cfg-soc-pinterest" placeholder="https://pinterest.com/..." class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono text-[11px]">
+                    </div>
+                    <div>
+                      <label for="cfg-soc-whatsapp" class="block font-semibold text-[#1C1C1C] mb-1">WhatsApp Link (wa.me)</label>
+                      <input type="url" id="cfg-soc-whatsapp" placeholder="https://wa.me/62..." class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono text-[11px]">
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <!-- Seksi 3: Area dan ongkir manual -->
-            <section class="p-4 bg-[#F5F5F5] border border-[#E5E5E5] space-y-3" aria-labelledby="shipping-areas-title">
-              <div class="border-b border-[#E5E5E5] pb-2">
-                <h3 id="shipping-areas-title" class="font-bold uppercase tracking-wider text-[#1C1C1C] text-xs">3. Area Pengiriman &amp; Ongkir</h3>
-                <p class="text-[11px] text-[#525252] mt-1">Buat area tarif dari provinsi Indonesia atau negara/wilayah tujuan. Tarif dihitung dari berat kiriman; pembagian awal hanya saran geografis.</p>
-                <p id="shipping-rates-status" role="status" class="text-sm mt-1"></p>
-              </div>
-              <div id="shipping-areas-editor" class="grid gap-3 md:grid-cols-2"></div>
-              <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="addShippingArea()" class="min-h-[44px] px-4 border border-[#1C1C1C] rounded-lg">Tambah area tarif</button>
-                <button type="button" onclick="saveShippingAreas(this)" class="min-h-[44px] px-4 bg-[#1C1C1C] text-white rounded-lg">Simpan area &amp; tarif</button>
-              </div>
-              <div>
-                <label class="block font-semibold text-[#525252] mb-1 text-xs">Ambang bebas ongkir domestik (opsional)</label>
-                <input type="number" min="0" id="cfg-free-ship-threshold" placeholder="Kosongkan jika tidak digunakan" class="w-full sm:max-w-xs p-2 bg-white border border-[#E5E5E5] font-mono text-xs">
-              </div>
-            </section>
+            <!-- SUB-TAB 4: SEO & PRATINJAU -->
+            <div id="settings-panel-seo" role="tabpanel" aria-labelledby="settings-tab-seo" hidden class="settings-tabpanel">
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                <div class="lg:col-span-7 p-4 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg space-y-3">
+                  <h3 class="font-bold uppercase tracking-wider text-[#1C1C1C] text-xs border-b border-[#E5E5E5] pb-2">Metadata SEO &amp; OpenGraph Share</h3>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label for="cfg-seo-title" class="block font-semibold text-[#1C1C1C] mb-1">Judul Global SEO Toko</label>
+                      <input type="text" id="cfg-seo-title" oninput="updateMainOgLivePreview()" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg">
+                    </div>
+                    <div>
+                      <label for="cfg-og-title" class="block font-semibold text-[#1C1C1C] mb-1">Judul Share Media Sosial (OG Title)</label>
+                      <input type="text" id="cfg-og-title" oninput="updateMainOgLivePreview()" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg">
+                    </div>
+                    <div class="sm:col-span-2">
+                      <label for="cfg-seo-desc" class="block font-semibold text-[#1C1C1C] mb-1">Deskripsi Meta SEO (SEO_DESCRIPTION)</label>
+                      <textarea id="cfg-seo-desc" rows="2" class="w-full p-2.5 bg-white border border-[#737373] rounded-lg"></textarea>
+                    </div>
+                    <div class="sm:col-span-2">
+                      <label for="cfg-seo-keywords" class="block font-semibold text-[#1C1C1C] mb-1">Kata Kunci SEO (SEO_KEYWORDS, pisahkan koma)</label>
+                      <input type="text" id="cfg-seo-keywords" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg">
+                    </div>
+                    <div class="sm:col-span-2">
+                      <label for="cfg-og-desc" class="block font-semibold text-[#1C1C1C] mb-1">Deskripsi Share Media Sosial (OG Description)</label>
+                      <textarea id="cfg-og-desc" rows="2" oninput="updateMainOgLivePreview()" class="w-full p-2.5 bg-white border border-[#737373] rounded-lg"></textarea>
+                    </div>
+                    <div class="sm:col-span-2 flex flex-col sm:flex-row gap-2 items-stretch sm:items-end">
+                      <div class="flex-1">
+                        <label for="cfg-og-image" class="block font-semibold text-[#1C1C1C] mb-1">URL Gambar Banner Share (OG Image)</label>
+                        <input type="text" id="cfg-og-image" oninput="updateMainOgLivePreview()" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono text-[11px]">
+                      </div>
+                      <label for="cfg-og-image-file" class="min-h-[44px] px-4 py-2 bg-[#1C1C1C] hover:bg-[#404040] text-[#FFFFFF] text-xs font-semibold inline-flex items-center justify-center rounded-lg">
+                        <span>Unggah OG Banner</span>
+                        <input id="cfg-og-image-file" type="file" accept="image/jpeg,image/png,image/webp" onchange="uploadMainOgImage(this)" class="sr-only">
+                      </label>
+                    </div>
+                  </div>
+                </div>
 
-            <!-- Seksi 4: Pengaturan Jastip Personal Shopper / Runner -->
-            <div id="cfg-jastip-section" class="p-4 bg-[#F5F5F5] border border-[#E5E5E5] space-y-3">
-              <h3 class="font-bold uppercase tracking-wider text-[#1C1C1C] text-xs">4. Konfigurasi Layanan Jastip (Personal Shopper &amp; Runner)</h3>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <label class="flex items-center gap-2 p-2.5 bg-white border border-[#E5E5E5] cursor-pointer">
-                  <input type="checkbox" id="cfg-jastip-dom-enabled" class="accent-[#1C1C1C]">
-                  <span class="font-semibold text-[#1C1C1C]">Aktifkan Jastip Domestik</span>
-                </label>
-                <label class="flex items-center gap-2 p-2.5 bg-white border border-[#E5E5E5] cursor-pointer">
-                  <input type="checkbox" id="cfg-jastip-intl-enabled" class="accent-[#1C1C1C]">
-                  <span class="font-semibold text-[#1C1C1C]">Aktifkan Jastip Internasional</span>
-                </label>
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1">Biaya Dasar Domestik (Rp)</label>
-                  <input type="number" id="cfg-jastip-base-dom" min="0" class="w-full p-2 bg-white border border-[#E5E5E5] font-mono">
-                </div>
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1">Biaya Dasar Internasional (Rp)</label>
-                  <input type="number" id="cfg-jastip-base-intl" min="0" class="w-full p-2 bg-white border border-[#E5E5E5] font-mono">
-                </div>
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1">Persentase Jasa Jastip (%)</label>
-                  <input type="number" id="cfg-jastip-pct" min="0" step="0.5" class="w-full p-2 bg-white border border-[#E5E5E5] font-mono">
-                </div>
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1">Tarif per Kg (Rp)</label>
-                  <input type="number" id="cfg-jastip-per-kg" min="0" class="w-full p-2 bg-white border border-[#E5E5E5] font-mono">
-                </div>
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1">Tarif per Kg Internasional (Rp)</label>
-                  <input type="number" id="cfg-jastip-intl-per-kg" min="0" class="w-full p-2 bg-white border border-[#E5E5E5] font-mono">
-                </div>
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1">Minimal Biaya % (Rp)</label>
-                  <input type="number" id="cfg-jastip-min-fee" min="0" class="w-full p-2 bg-white border border-[#E5E5E5] font-mono">
-                </div>
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1">Maksimal Biaya % (Rp)</label>
-                  <input type="number" id="cfg-jastip-max-fee" min="0" class="w-full p-2 bg-white border border-[#E5E5E5] font-mono">
-                </div>
-              </div>
-              <div class="flex flex-wrap gap-3 pt-1">
-                <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold">
-                  <input type="checkbox" id="cfg-jastip-mode-full" class="accent-[#1C1C1C]"> Full Prepaid (100%)
-                </label>
-                <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold">
-                  <input type="checkbox" id="cfg-jastip-mode-dp50" class="accent-[#1C1C1C]"> DP 50%
-                </label>
-                <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold">
-                  <input type="checkbox" id="cfg-jastip-mode-split" class="accent-[#1C1C1C]"> Split ke Runner
-                </label>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1">Catatan Jadwal Batch (ID)</label>
-                  <input type="text" id="cfg-jastip-note-id" class="w-full p-2 bg-white border border-[#E5E5E5]">
-                </div>
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1">Batch Schedule Note (EN)</label>
-                  <input type="text" id="cfg-jastip-note-en" class="w-full p-2 bg-white border border-[#E5E5E5]">
+                <!-- Live Main OG Card Simulator -->
+                <div class="lg:col-span-5 lg:sticky lg:top-24 p-4 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg space-y-2.5">
+                  <p class="text-[11px] font-mono uppercase tracking-wider text-[#1C1C1C] font-bold">Pratinjau Tautan (WhatsApp / X / FB)</p>
+                  <div class="border border-[#737373] rounded-lg overflow-hidden bg-white">
+                    <div class="aspect-[1200/630] bg-[#1C1C1C] overflow-hidden">
+                      <img id="cfg-og-preview-img" src="https://croosfaithdevotion.com/logo.webp?v=20261214" alt="Pratinjau logo Croosfaith Devotion" width="1200" height="630" class="w-full h-full object-cover" onerror="this.src='https://croosfaithdevotion.com/logo.webp?v=20261214'">
+                    </div>
+                    <div class="p-3 bg-white space-y-1">
+                      <p id="cfg-og-preview-domain" class="text-[11px] font-mono text-[#525252] uppercase">croosfaithdevotion.com</p>
+                      <p id="cfg-og-preview-title" class="font-display text-xs font-bold text-[#000000] line-clamp-1">Croosfaith Devotion. Brand Pakaian</p>
+                      <p id="cfg-og-preview-desc" class="text-xs text-[#525252] line-clamp-2">Brand apparel Dark Art asal Bali dengan desain gahar, berani, dan tetap elegan.</p>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <!-- Seksi 5: Linktree Bio-Link Manager (Super Admin Only) -->
-            <div id="cfg-linktree-section" class="p-4 bg-[#F5F5F5] border border-[#E5E5E5] space-y-4">
+            <!-- Sticky Action Bar untuk Sub-Tab 1..4 -->
+            <div id="admin-settings-save-bar" class="sticky bottom-0 z-10 bg-white/95 backdrop-blur-sm border-t border-[#E5E5E5] py-3 flex flex-wrap items-center justify-between gap-3">
+              <p class="text-[11px] text-[#525252]">Menyimpan seluruh perubahan pada Umum &amp; Akses, Jastip/Valas, Bio &amp; Tautan, dan SEO.</p>
+              <button type="submit" id="admin-settings-save-btn"
+                class="w-full sm:w-auto min-h-[44px] px-6 py-2.5 bg-[#1C1C1C] hover:bg-[#404040] text-[#FFFFFF] text-xs font-semibold uppercase tracking-wider rounded-lg focus-visible:outline-2 focus-visible:outline-[#000000]">
+                Simpan Pengaturan
+              </button>
+            </div>
+          </form>
+
+          <!-- SUB-TAB 5: KONTROL FITUR (Form Terpisah agar bebas nested form) -->
+          <div id="settings-panel-features" role="tabpanel" aria-labelledby="settings-tab-features" hidden class="settings-tabpanel">
+            <section class="p-4 bg-[#F5F5F5] border border-[#737373] rounded-lg space-y-4" aria-labelledby="store-feature-heading">
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E5E5] pb-2">
                 <div>
-                  <h3 class="font-bold uppercase tracking-wider text-[#1C1C1C] text-xs">5. Pengelola Halaman Bio Links (Halaman Depan /)</h3>
-                  <p class="text-[11px] text-[#525252]">Atur foto profil, bio, video YouTube opsional, dan tombol-tombol tautan bio (khusus Super Admin).</p>
+                  <h3 id="store-feature-heading" class="font-display text-base font-bold text-[#1C1C1C]">Kontrol Fitur Toko</h3>
+                  <p class="text-xs text-[#525252]">Centang fitur yang ingin diaktifkan. Menjeda fitur tetap menyimpan konfigurasi dan riwayatnya.</p>
                 </div>
-                <button type="button" onclick="addLinktreeButtonRow()"
-                  class="px-3 py-1.5 bg-[#1C1C1C] hover:bg-[#404040] text-white text-[11px] font-semibold uppercase rounded">
-                  + Tambah Tombol Bio
-                </button>
+                <p id="store-feature-summary" class="text-xs font-mono font-semibold text-[#1C1C1C] bg-white border border-[#737373] px-2.5 py-1 rounded">Memuat status...</p>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1">Judul Bio Links</label>
-                  <input type="text" id="cfg-lt-title" class="w-full p-2 bg-white border border-[#E5E5E5]">
+              <form id="store-feature-form" onsubmit="saveStoreFeatureControls(event)" class="space-y-4">
+                <div id="store-feature-controls" class="grid gap-4 md:grid-cols-2"></div>
+                <div class="pt-2 border-t border-[#E5E5E5]">
+                  <button id="store-feature-save" type="submit" disabled
+                    class="w-full sm:w-auto min-h-[44px] px-5 py-2.5 bg-[#5E5D5D] text-[#FFFFFF] text-xs font-semibold uppercase tracking-wider rounded-lg hover:bg-[#404040] disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+                    Simpan Kontrol Fitur
+                  </button>
                 </div>
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1">URL Video YouTube (Opsional)</label>
-                  <input type="url" id="cfg-lt-youtube" placeholder="https://www.youtube.com/embed/..." class="w-full p-2 bg-white border border-[#E5E5E5] font-mono text-[11px]">
-                </div>
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1">Bio Singkat (ID)</label>
-                  <input type="text" id="cfg-lt-bio-id" class="w-full p-2 bg-white border border-[#E5E5E5]">
-                </div>
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1">Short Bio (EN)</label>
-                  <input type="text" id="cfg-lt-bio-en" class="w-full p-2 bg-white border border-[#E5E5E5]">
-                </div>
-                <div class="sm:col-span-2 flex flex-col sm:flex-row items-stretch sm:items-end gap-2">
-                  <div class="flex-1">
-                    <label class="block font-semibold text-[#525252] mb-1">URL Foto Profil Bio Links</label>
-                    <input type="text" id="cfg-lt-avatar" class="w-full p-2 bg-white border border-[#E5E5E5] font-mono text-[11px]">
-                  </div>
-                  <label class="px-3 py-2 bg-[#1C1C1C] hover:bg-[#404040] text-white text-[11px] font-semibold cursor-pointer inline-flex items-center justify-center rounded">
-                    <span>Unggah Foto Profil</span>
-                    <input type="file" accept="image/jpeg,image/png,image/webp" onchange="uploadLinktreeAvatarImage(this)" class="hidden">
-                  </label>
-                </div>
-              </div>
-              <div id="cfg-linktree-buttons-list" class="space-y-2"></div>
-            </div>
-
-            <!-- Seksi 6: Tautan Marketplace & Media Sosial -->
-            <div class="p-4 bg-[#F5F5F5] border border-[#E5E5E5] space-y-4">
-              <div class="border-b border-[#E5E5E5] pb-2">
-                <h3 class="font-bold uppercase tracking-wider text-[#1C1C1C] text-xs">6. Tautan Marketplace &amp; Media Sosial</h3>
-                <p class="text-[11px] text-[#525252] mt-1">Tautan aktif akan tampil sebagai ikon pada halaman Bio Links.</p>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1">Shopee URL</label>
-                  <input type="url" id="cfg-mp-shopee" placeholder="https://shopee.co.id/..." class="w-full p-2 bg-white border border-[#E5E5E5] font-mono text-[11px]">
-                </div>
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1">Tokopedia URL</label>
-                  <input type="url" id="cfg-mp-tokopedia" placeholder="https://tokopedia.com/..." class="w-full p-2 bg-white border border-[#E5E5E5] font-mono text-[11px]">
-                </div>
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1">TikTok Shop URL</label>
-                  <input type="url" id="cfg-mp-tiktokshop" placeholder="https://tiktok.com/@..." class="w-full p-2 bg-white border border-[#E5E5E5] font-mono text-[11px]">
-                </div>
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1">Lazada URL (Opsional)</label>
-                  <input type="url" id="cfg-mp-lazada" placeholder="https://lazada.co.id/..." class="w-full p-2 bg-white border border-[#E5E5E5] font-mono text-[11px]">
-                </div>
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1">Zalora URL (Opsional)</label>
-                  <input type="url" id="cfg-mp-zalora" placeholder="https://zalora.co.id/..." class="w-full p-2 bg-white border border-[#E5E5E5] font-mono text-[11px]">
-                </div>
-              </div>
-              <div class="pt-3 border-t border-[#E5E5E5] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1">Instagram URL</label>
-                  <input type="url" id="cfg-soc-instagram" placeholder="https://instagram.com/..." class="w-full p-2 bg-white border border-[#E5E5E5] font-mono text-[11px]">
-                </div>
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1">TikTok URL</label>
-                  <input type="url" id="cfg-soc-tiktok" placeholder="https://tiktok.com/@..." class="w-full p-2 bg-white border border-[#E5E5E5] font-mono text-[11px]">
-                </div>
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1">Facebook URL</label>
-                  <input type="url" id="cfg-soc-facebook" placeholder="https://facebook.com/..." class="w-full p-2 bg-white border border-[#E5E5E5] font-mono text-[11px]">
-                </div>
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1">YouTube URL</label>
-                  <input type="url" id="cfg-soc-youtube" placeholder="https://youtube.com/@..." class="w-full p-2 bg-white border border-[#E5E5E5] font-mono text-[11px]">
-                </div>
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1">Pinterest URL</label>
-                  <input type="url" id="cfg-soc-pinterest" placeholder="https://pinterest.com/..." class="w-full p-2 bg-white border border-[#E5E5E5] font-mono text-[11px]">
-                </div>
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1">WhatsApp Link (wa.me)</label>
-                  <input type="url" id="cfg-soc-whatsapp" placeholder="https://wa.me/62..." class="w-full p-2 bg-white border border-[#E5E5E5] font-mono text-[11px]">
-                </div>
-              </div>
-            </div>
-
-            <!-- Seksi 7: SEO Global & Pratinjau OG -->
-            <div class="p-4 bg-[#F5F5F5] border border-[#E5E5E5] space-y-4">
-              <h3 class="font-bold uppercase tracking-wider text-[#1C1C1C] text-xs">5. SEO &amp; Pratinjau Tautan</h3>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1">Judul Global SEO Toko</label>
-                  <input type="text" id="cfg-seo-title" class="w-full p-2 bg-white border border-[#E5E5E5]">
-                </div>
-                <div>
-                  <label class="block font-semibold text-[#525252] mb-1">Judul Share Media Sosial (OG Title)</label>
-                  <input type="text" id="cfg-og-title" oninput="updateMainOgLivePreview()" class="w-full p-2 bg-white border border-[#E5E5E5]">
-                </div>
-                <div class="sm:col-span-2">
-                  <label class="block font-semibold text-[#525252] mb-1">Deskripsi Share Media Sosial (OG Description)</label>
-                  <textarea id="cfg-og-desc" rows="2" oninput="updateMainOgLivePreview()" class="w-full p-2 bg-white border border-[#E5E5E5]"></textarea>
-                </div>
-                <div class="sm:col-span-2 flex flex-col sm:flex-row gap-2 items-stretch sm:items-end">
-                  <div class="flex-1">
-                    <label class="block font-semibold text-[#525252] mb-1">URL Gambar Banner Share (OG Image 1200x630)</label>
-                    <input type="text" id="cfg-og-image" oninput="updateMainOgLivePreview()" class="w-full p-2 bg-white border border-[#E5E5E5] font-mono text-[11px]">
-                  </div>
-                  <label class="px-3 py-2 bg-[#1C1C1C] hover:bg-[#404040] text-white text-[11px] font-semibold cursor-pointer inline-flex items-center justify-center rounded">
-                    <span>Unggah OG Banner</span>
-                    <input type="file" accept="image/jpeg,image/png,image/webp" onchange="uploadMainOgImage(this)" class="hidden">
-                  </label>
-                </div>
-              </div>
-
-              <!-- Live Main OG Card Simulator -->
-              <div class="p-3 bg-white border border-[#E5E5E5] rounded-lg space-y-2">
-                <p class="text-[10px] font-mono uppercase tracking-wider text-[#525252] font-bold">Simulasi Tampilan Tautan saat Dibagikan (WhatsApp / Facebook / X):</p>
-                <div class="max-w-md border border-[#E5E5E5] rounded-lg overflow-hidden bg-[#F5F5F5]">
-                  <div class="aspect-[1200/630] bg-[#1C1C1C] overflow-hidden">
-                  <img id="cfg-og-preview-img" src="https://croosfaithdevotion.com/logo.webp?v=20261214" alt="Pratinjau logo Croosfaith Devotion" class="w-full h-full object-cover" onerror="this.src='https://croosfaithdevotion.com/logo.webp?v=20261214'">
-                  </div>
-                  <div class="p-3 bg-white space-y-1">
-                    <p id="cfg-og-preview-domain" class="text-[10px] font-mono text-[#737373] uppercase">croosfaithdevotion.com</p>
-                    <p id="cfg-og-preview-title" class="font-display text-xs font-bold text-[#000000] line-clamp-1">Croosfaith Devotion. Brand Pakaian</p>
-                    <p id="cfg-og-preview-desc" class="text-[11px] text-[#525252] line-clamp-2">Brand apparel Dark Art asal Bali dengan desain gahar, berani, dan tetap elegan.</p>
-                  </div>
-                </div>
-              </div>
-
-
-            </div>
-
-            <button type="submit"
-              class="px-6 py-3 bg-[#1C1C1C] hover:bg-[#404040] text-white font-semibold uppercase tracking-wider">
-              Simpan Seluruh Pengaturan
-            </button>
-          </form>
+              </form>
+            </section>
+          </div>
         </div>
 
       </main>
@@ -6042,27 +6164,34 @@
       AppState.storeFeatureBaseline = disabled.slice();
       AppState.adminUser.disabledFeatures = disabled;
       controls.replaceChildren();
+      let totalCount = 0;
+      let pausedCount = 0;
       for (const group of [true, false]) {
         const fieldset = document.createElement('fieldset');
-        fieldset.className = 'min-w-0 border border-[#737373] p-3';
+        fieldset.className = 'min-w-0 bg-white border border-[#737373] rounded-lg p-3';
         const legend = document.createElement('legend');
-        legend.className = 'px-1 font-semibold text-sm';
+        legend.className = 'px-1.5 font-semibold text-sm text-[#1C1C1C]';
         legend.textContent = group ? 'Pelanggan' : 'Operasional staf';
         fieldset.appendChild(legend);
         for (const [key, feature] of Object.entries(features)) {
           if (feature.public !== group) continue;
+          totalCount++;
+          const isEnabled = !disabled.includes(key);
+          if (!isEnabled) pausedCount++;
           const label = document.createElement('label');
-          label.className = 'flex items-center gap-3 min-h-[44px] px-2 text-sm cursor-pointer hover:bg-[#F5F5F5]';
+          label.className = 'flex items-center gap-3 min-h-[44px] px-2 text-sm text-[#1C1C1C] rounded hover:bg-[#F5F5F5]';
           const input = document.createElement('input');
           input.type = 'checkbox';
           input.name = key;
           input.className = 'size-4 shrink-0 accent-[#1C1C1C] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
-          input.checked = !disabled.includes(key);
+          input.checked = isEnabled;
           label.append(input, document.createTextNode(feature.label));
           fieldset.appendChild(label);
         }
         controls.appendChild(fieldset);
       }
+      const summary = document.getElementById('store-feature-summary');
+      if (summary) summary.textContent = 'Aktif: ' + (totalCount - pausedCount) + ' | Dijeda: ' + pausedCount;
       document.getElementById('store-feature-save').disabled = false;
       syncStoreFeatureControls();
     }
@@ -7992,7 +8121,7 @@
         </summary>
         <div class="p-3 border-t border-[#E5E5E5] space-y-3">
           <div class="flex items-start gap-2"><label class="flex-1 block text-xs font-semibold">Nama area<input data-area-field="name" oninput="updateShippingAreaSummary(${index})" type="text" maxlength="60" value="${escapeHtml(area.label_id)}" class="mt-1 block w-full min-h-[44px] px-3 border border-[#767676] rounded-lg text-base sm:text-sm" placeholder="Contoh: Jabodetabek"></label><button type="button" onclick="removeShippingArea(${index})" aria-label="Hapus area ${escapeHtml(area.label_id)}" class="min-h-[44px] min-w-[44px] mt-4 border border-[#767676] rounded-lg">Hapus</button></div>
-          <label class="block text-xs font-semibold">Jenis area<select data-area-field="group" onchange="changeShippingAreaGroup(${index},this.value)" class="mt-1 block w-full min-h-[44px] px-3 border border-[#767676] rounded-lg text-base sm:text-sm"><option value="DOMESTIC" ${isDomestic ? 'selected' : ''}>Dalam negeri — provinsi</option><option value="INTERNATIONAL" ${!isDomestic ? 'selected' : ''}>Internasional — negara/wilayah</option></select></label>
+          <label class="block text-xs font-semibold">Jenis area<select data-area-field="group" onchange="changeShippingAreaGroup(${index},this.value)" class="mt-1 block w-full min-h-[44px] px-3 border border-[#767676] rounded-lg text-base sm:text-sm"><option value="DOMESTIC" ${isDomestic ? 'selected' : ''}>Dalam negeri (provinsi)</option><option value="INTERNATIONAL" ${!isDomestic ? 'selected' : ''}>Internasional (negara/wilayah)</option></select></label>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><label class="block text-xs font-semibold">Tarif 1 kg pertama (Rp)<input data-area-field="flat" type="number" min="0" max="1000000000" step="1" value="${Number.isSafeInteger(area.flat) ? area.flat : ''}" class="mt-1 block w-full min-h-[44px] px-3 border border-[#767676] rounded-lg text-base sm:text-sm" placeholder="Masukkan tarif"></label><label class="block text-xs font-semibold">Tarif per kg tambahan (Rp)<input data-area-field="perKg" type="number" min="0" max="1000000000" step="1" value="${Number.isSafeInteger(area.perKg) ? area.perKg : ''}" class="mt-1 block w-full min-h-[44px] px-3 border border-[#767676] rounded-lg text-base sm:text-sm" placeholder="Masukkan tarif"></label></div>
           <details class="border-t border-[#E5E5E5] pt-2"><summary class="min-h-[44px] flex items-center cursor-pointer text-sm font-semibold">Pilih tujuan: <span data-area-count class="ml-1 font-normal text-[#525252]"></span></summary><div class="space-y-2 pt-2"><div data-area-selected class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto p-1"></div><label class="block text-xs font-semibold">Cari ${isDomestic ? 'provinsi' : 'negara atau wilayah'}<input data-area-search type="search" oninput="renderShippingAreaChoices(${index})" class="mt-1 block w-full min-h-[44px] px-3 border border-[#767676] rounded-lg text-base sm:text-sm" placeholder="Ketik nama tujuan"></label><div data-area-results class="max-h-56 overflow-y-auto border border-[#767676] rounded-lg" aria-live="polite"><p class="text-xs text-[#525252] p-2">Ketik minimal 2 huruf untuk mencari tujuan.</p></div></div></details>
         </div>
@@ -12476,6 +12605,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       document.querySelectorAll('.admin-panel').forEach(panel => panel.classList.add('hidden'));
       const panel = document.getElementById('admin-panel-' + safeTab);
       if (panel) panel.classList.remove('hidden');
+      if (safeTab === 'settings') switchAdminSettingsTab(AppState.adminSettingsTab || 'general', false);
       loadAdminTabContent(safeTab);
     }
 
@@ -15776,29 +15906,82 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       });
     }
 
+    const ADMIN_SETTINGS_TAB_KEYS = ['general', 'shipping', 'links', 'seo', 'features'];
+
+    function switchAdminSettingsTab(tabKey, focusTab) {
+      const activeKey = ADMIN_SETTINGS_TAB_KEYS.includes(tabKey) ? tabKey : 'general';
+      AppState.adminSettingsTab = activeKey;
+      ADMIN_SETTINGS_TAB_KEYS.forEach(key => {
+        const btn = document.getElementById('settings-tab-' + key);
+        const panel = document.getElementById('settings-panel-' + key);
+        const selected = key === activeKey;
+        if (btn) {
+          btn.setAttribute('aria-selected', selected ? 'true' : 'false');
+          btn.tabIndex = selected ? 0 : -1;
+          btn.classList.toggle('bg-[#1C1C1C]', selected);
+          btn.classList.toggle('text-[#FFFFFF]', selected);
+          btn.classList.toggle('border-[#1C1C1C]', selected);
+          btn.classList.toggle('bg-[#F5F5F5]', !selected);
+          btn.classList.toggle('text-[#1C1C1C]', !selected);
+          btn.classList.toggle('border-[#737373]', !selected);
+          btn.classList.toggle('hover:bg-[#E5E5E5]', !selected);
+          if (selected && focusTab) btn.focus();
+        }
+        if (panel) panel.hidden = !selected;
+      });
+      const saveBar = document.getElementById('admin-settings-save-bar');
+      if (saveBar) saveBar.hidden = activeKey === 'features';
+    }
+
+    function handleSettingsTabKeydown(evt) {
+      const currentKey = ADMIN_SETTINGS_TAB_KEYS.find(key => document.activeElement && document.activeElement.id === 'settings-tab-' + key);
+      if (!currentKey) return;
+      const idx = ADMIN_SETTINGS_TAB_KEYS.indexOf(currentKey);
+      let nextIdx = -1;
+      if (evt.key === 'ArrowRight') nextIdx = (idx + 1) % ADMIN_SETTINGS_TAB_KEYS.length;
+      else if (evt.key === 'ArrowLeft') nextIdx = (idx - 1 + ADMIN_SETTINGS_TAB_KEYS.length) % ADMIN_SETTINGS_TAB_KEYS.length;
+      else if (evt.key === 'Home') nextIdx = 0;
+      else if (evt.key === 'End') nextIdx = ADMIN_SETTINGS_TAB_KEYS.length - 1;
+      if (nextIdx >= 0) {
+        evt.preventDefault();
+        switchAdminSettingsTab(ADMIN_SETTINGS_TAB_KEYS[nextIdx], true);
+      }
+    }
+
+    function updateJastipSummaryBadge() {
+      const badge = document.getElementById('cfg-jastip-summary-badge');
+      if (!badge) return;
+      const dom = Boolean(document.getElementById('cfg-jastip-dom-enabled')?.checked);
+      const intl = Boolean(document.getElementById('cfg-jastip-intl-enabled')?.checked);
+      if (dom && intl) badge.textContent = 'Aktif (Domestik & Intl)';
+      else if (dom) badge.textContent = 'Aktif (Domestik)';
+      else if (intl) badge.textContent = 'Aktif (Internasional)';
+      else badge.textContent = 'Nonaktif';
+    }
+
     function renderAdminStaffEditor() {
       const wrap = document.getElementById('cfg-staff-accounts-list');
       if (!wrap) return;
       const list = Array.isArray(AppState.adminStaffDraft) ? AppState.adminStaffDraft : [];
       if (list.length === 0) {
-        wrap.innerHTML = '<p class="text-[11px] text-[#525252] p-2 bg-white border border-dashed border-[#E5E5E5]">Belum ada akun staf tambahan. Klik "+ Tambah Akun Staff".</p>';
+        wrap.innerHTML = '<p class="text-xs text-[#525252] p-3 bg-white border border-dashed border-[#737373] rounded-lg">Belum ada akun staf tambahan. Klik "+ Tambah Akun Staf".</p>';
         return;
       }
       wrap.innerHTML = list.map((st, idx) => `
-        <div class="p-2.5 bg-white border border-[#E5E5E5] grid grid-cols-1 sm:grid-cols-12 gap-2 items-center text-[11px]">
-          <input type="text" value="${escapeHtml(st.name || '')}" onchange="updateStaffField(${idx}, 'name', this.value)" placeholder="Nama Lengkap Staff" class="sm:col-span-3 p-1.5 bg-[#F5F5F5] border border-[#E5E5E5]">
-          <select onchange="updateStaffField(${idx}, 'role', this.value)" class="sm:col-span-3 p-1.5 bg-[#F5F5F5] border border-[#E5E5E5] font-semibold">
+        <div class="p-3 bg-white border border-[#737373] rounded-lg grid grid-cols-1 sm:grid-cols-12 gap-2 items-center text-xs">
+          <input type="text" aria-label="Nama lengkap staf ${idx + 1}" value="${escapeHtml(st.name || '')}" onchange="updateStaffField(${idx}, 'name', this.value)" placeholder="Nama Lengkap Staf" class="sm:col-span-3 min-h-[44px] px-2.5 py-2 bg-[#F5F5F5] border border-[#737373] rounded-lg">
+          <select aria-label="Peran staf ${idx + 1}" onchange="updateStaffField(${idx}, 'role', this.value)" class="sm:col-span-3 min-h-[44px] px-2.5 py-2 bg-[#F5F5F5] border border-[#737373] rounded-lg font-semibold">
             <option value="Store Manager" ${st.role === 'Store Manager' ? 'selected' : ''}>Store Manager</option>
             <option value="Customer Service" ${st.role === 'Customer Service' ? 'selected' : ''}>Customer Service</option>
           </select>
-          <input type="password" autocomplete="new-password" maxlength="32" aria-label="PIN staf baru" value="${escapeHtml(st.pin || '')}" onchange="updateStaffField(${idx}, 'pin', this.value)" placeholder="${st.existing ? 'Isi untuk mengganti' : 'PIN baru'}" class="sm:col-span-2 p-1.5 bg-[#F5F5F5] border border-[#E5E5E5] font-mono">
-          <input type="text" value="${escapeHtml(st.whatsapp_no || '')}" onchange="updateStaffField(${idx}, 'whatsapp_no', this.value)" placeholder="WA CS (62...)" class="sm:col-span-2 p-1.5 bg-[#F5F5F5] border border-[#E5E5E5] font-mono">
+          <input type="password" autocomplete="new-password" maxlength="32" aria-label="PIN staf ${idx + 1}" value="${escapeHtml(st.pin || '')}" onchange="updateStaffField(${idx}, 'pin', this.value)" placeholder="${st.existing ? 'Isi untuk mengganti' : 'PIN baru'}" class="sm:col-span-2 min-h-[44px] px-2.5 py-2 bg-[#F5F5F5] border border-[#737373] rounded-lg font-mono">
+          <input type="text" aria-label="WhatsApp staf ${idx + 1}" value="${escapeHtml(st.whatsapp_no || '')}" onchange="updateStaffField(${idx}, 'whatsapp_no', this.value)" placeholder="WA CS (62...)" class="sm:col-span-2 min-h-[44px] px-2.5 py-2 bg-[#F5F5F5] border border-[#737373] rounded-lg font-mono">
           <div class="sm:col-span-2 flex items-center justify-between gap-2">
-            <label class="inline-flex items-center gap-1 cursor-pointer">
-              <input type="checkbox" ${entryIsActive(st) ? 'checked' : ''} onchange="updateStaffField(${idx}, 'is_active', this.checked)" class="accent-[#1C1C1C]">
+            <label for="cfg-staff-active-${idx}" class="inline-flex items-center gap-1.5 min-h-[44px] px-1">
+              <input id="cfg-staff-active-${idx}" type="checkbox" ${entryIsActive(st) ? 'checked' : ''} onchange="updateStaffField(${idx}, 'is_active', this.checked)" class="size-4 accent-[#1C1C1C]">
               <span>Aktif</span>
             </label>
-            <button type="button" onclick="removeStaffAccountRow(${idx})" class="px-2 py-1 text-red-700 bg-red-50 border border-red-200 font-semibold">Hapus</button>
+            <button type="button" onclick="removeStaffAccountRow(${idx})" aria-label="Hapus staf ${escapeHtml(st.name || String(idx + 1))}" class="min-h-[44px] px-3 py-1.5 text-[#991B1B] bg-[#FEE2E2] border border-[#991B1B] rounded-lg font-semibold">Hapus</button>
           </div>
         </div>
       `).join('');
@@ -15834,17 +16017,17 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       const lt = AppState.adminLinktreeDraft || {};
       const buttons = Array.isArray(lt.buttons) ? lt.buttons : [];
       wrap.innerHTML = buttons.map((b, idx) => `
-        <div class="p-2.5 bg-white border border-[#E5E5E5] grid grid-cols-1 sm:grid-cols-12 gap-2 items-center text-[11px]">
-          <input type="text" value="${escapeHtml(b.title || '')}" onchange="updateLinktreeButtonField(${idx}, 'title', this.value)" placeholder="Label ID" class="sm:col-span-3 p-1.5 bg-[#F5F5F5] border border-[#E5E5E5]">
-          <input type="text" value="${escapeHtml(b.title_en || '')}" onchange="updateLinktreeButtonField(${idx}, 'title_en', this.value)" placeholder="Label EN" class="sm:col-span-2 p-1.5 bg-[#F5F5F5] border border-[#E5E5E5]">
-          <input type="text" value="${escapeHtml(b.subtitle || '')}" onchange="updateLinktreeButtonField(${idx}, 'subtitle', this.value)" placeholder="Subjudul (Opsional)" class="sm:col-span-2 p-1.5 bg-[#F5F5F5] border border-[#E5E5E5]">
-          <input type="text" value="${escapeHtml(b.url || '')}" onchange="updateLinktreeButtonField(${idx}, 'url', this.value)" placeholder="URL / ?view=home" class="sm:col-span-3 p-1.5 bg-[#F5F5F5] border border-[#E5E5E5] font-mono">
-          <div class="sm:col-span-2 flex items-center justify-between gap-1">
-            <label class="inline-flex items-center gap-1 cursor-pointer">
-              <input type="checkbox" ${entryIsActive(b) ? 'checked' : ''} onchange="updateLinktreeButtonField(${idx}, 'is_active', this.checked)" class="accent-[#1C1C1C]">
+        <div class="p-3 bg-white border border-[#737373] rounded-lg grid grid-cols-1 sm:grid-cols-12 gap-2 items-center text-xs">
+          <input type="text" aria-label="Label ID tombol bio ${idx + 1}" value="${escapeHtml(b.title || '')}" onchange="updateLinktreeButtonField(${idx}, 'title', this.value)" placeholder="Label ID" class="sm:col-span-3 min-h-[44px] px-2.5 py-2 bg-[#F5F5F5] border border-[#737373] rounded-lg">
+          <input type="text" aria-label="Label EN tombol bio ${idx + 1}" value="${escapeHtml(b.title_en || '')}" onchange="updateLinktreeButtonField(${idx}, 'title_en', this.value)" placeholder="Label EN" class="sm:col-span-2 min-h-[44px] px-2.5 py-2 bg-[#F5F5F5] border border-[#737373] rounded-lg">
+          <input type="text" aria-label="Subjudul tombol bio ${idx + 1}" value="${escapeHtml(b.subtitle || '')}" onchange="updateLinktreeButtonField(${idx}, 'subtitle', this.value)" placeholder="Subjudul (Opsional)" class="sm:col-span-2 min-h-[44px] px-2.5 py-2 bg-[#F5F5F5] border border-[#737373] rounded-lg">
+          <input type="text" aria-label="URL tombol bio ${idx + 1}" value="${escapeHtml(b.url || '')}" onchange="updateLinktreeButtonField(${idx}, 'url', this.value)" placeholder="URL / ?view=home" class="sm:col-span-3 min-h-[44px] px-2.5 py-2 bg-[#F5F5F5] border border-[#737373] rounded-lg font-mono">
+          <div class="sm:col-span-2 flex items-center justify-between gap-2">
+            <label for="cfg-lt-btn-active-${idx}" class="inline-flex items-center gap-1.5 min-h-[44px] px-1">
+              <input id="cfg-lt-btn-active-${idx}" type="checkbox" ${entryIsActive(b) ? 'checked' : ''} onchange="updateLinktreeButtonField(${idx}, 'is_active', this.checked)" class="size-4 accent-[#1C1C1C]">
               <span>Aktif</span>
             </label>
-            <button type="button" onclick="removeLinktreeButtonRow(${idx})" class="px-2 py-1 text-red-700 bg-red-50 border border-red-200 font-semibold">Hapus</button>
+            <button type="button" onclick="removeLinktreeButtonRow(${idx})" aria-label="Hapus tombol bio ${escapeHtml(b.title || String(idx + 1))}" class="min-h-[44px] px-3 py-1.5 text-[#991B1B] bg-[#FEE2E2] border border-[#991B1B] rounded-lg font-semibold">Hapus</button>
           </div>
         </div>
       `).join('');
@@ -15967,6 +16150,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
           setChk('cfg-jastip-mode-split', pModes.includes('SPLIT_RUNNER'));
           setV('cfg-jastip-note-id', jasObj.batch_note || '');
           setV('cfg-jastip-note-en', jasObj.batch_note_en || '');
+          updateJastipSummaryBadge();
 
           // Linktree Manager (Super Admin Only)
           let ltObj = {};
@@ -15979,8 +16163,10 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
           setV('cfg-lt-avatar', ltObj.profile_image_url || 'https://croosfaithdevotion.com/logo.webp');
           renderAdminLinktreeEditor();
 
-          // SEO, OG Preview & Pixels
+          // SEO & OG Preview
           setV('cfg-seo-title', s.SEO_TITLE || '');
+          setV('cfg-seo-desc', s.SEO_DESCRIPTION || '');
+          setV('cfg-seo-keywords', s.SEO_KEYWORDS || '');
           setV('cfg-og-title', s.OG_TITLE || s.SEO_TITLE || '');
           setV('cfg-og-desc', s.OG_DESCRIPTION || s.SEO_DESCRIPTION || '');
           setV('cfg-og-image', s.OG_IMAGE_URL || 'https://croosfaithdevotion.com/logo.webp');
@@ -15998,10 +16184,14 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       const superPin = getV('cfg-pin-super');
       const superAdminName = getV('cfg-super-admin-name');
       if (!superAdminName) {
+        switchAdminSettingsTab('general', false);
+        document.getElementById('cfg-super-admin-name')?.focus();
         showToast('Isi nama login Super Admin sebelum menyimpan pengaturan.', 'error');
         return;
       }
       if (superPin && superPin.length < 4) {
+        switchAdminSettingsTab('general', false);
+        document.getElementById('cfg-pin-super')?.focus();
         showToast('PIN Super Admin minimal 4 karakter.', 'error');
         return;
       }
@@ -16011,11 +16201,13 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       const seenNames = new Set([normalizeAccountName(superAdminName)]);
       for (const st of staffDraft) {
         if (st.role === 'Super Admin') {
+          switchAdminSettingsTab('general', false);
           showToast('Super Admin terkunci 1 akun utama dan tidak boleh ditambahkan pada daftar staff.', 'error');
           return;
         }
         const staffName = normalizeAccountName(st.name);
         if (!staffName || seenNames.has(staffName)) {
+          switchAdminSettingsTab('general', false);
           showToast('Setiap akun harus memakai nama yang terdaftar dan berbeda.', 'error');
           return;
         }
@@ -16023,10 +16215,12 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         const sPin = String(st.pin || '').trim();
         if (!sPin && st.existing) continue;
         if (sPin.length < 4) {
+          switchAdminSettingsTab('general', false);
           showToast('PIN staff "' + (st.name || st.role) + '" minimal 4 karakter.', 'error');
           return;
         }
         if (seenPins.has(sPin)) {
+          switchAdminSettingsTab('general', false);
           showToast('Setiap akun harus memiliki PIN yang berbeda.', 'error');
           return;
         }
@@ -16065,6 +16259,9 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       const enabledFeesMissing = !Number.isFinite(pctVal) || !Number.isFinite(minFee) || !Number.isFinite(maxFee) ||
         (domEnabled && (!Number.isFinite(perKg) || !Number.isFinite(domBaseFee))) || (intlEnabled && (!Number.isFinite(intlBaseFee) || !Number.isFinite(intlPerKg)));
       if ((domEnabled || intlEnabled) && (enabledFeesMissing || payModes.length === 0)) {
+        switchAdminSettingsTab('shipping', false);
+        const jasDetails = document.getElementById('cfg-jastip-details');
+        if (jasDetails) jasDetails.open = true;
         showToast('Lengkapi semua komponen biaya Jastip sebelum mengaktifkannya.', 'error');
         return;
       }
@@ -16110,12 +16307,14 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         JASTIP_CONFIG_JSON: jastipJson,
         LINKS_PAGE_CONFIG_JSON: JSON.stringify(ltObj),
         SEO_TITLE: getV('cfg-seo-title'),
+        SEO_DESCRIPTION: getV('cfg-seo-desc'),
+        SEO_KEYWORDS: getV('cfg-seo-keywords'),
         OG_TITLE: getV('cfg-og-title'),
         OG_DESCRIPTION: getV('cfg-og-desc'),
         OG_IMAGE_URL: getV('cfg-og-image') || 'https://croosfaithdevotion.com/logo.webp'
       };
 
-      const btn = form.querySelector('button[type="submit"]');
+      const btn = document.getElementById('admin-settings-save-btn') || form.querySelector('button[type="submit"]');
       const role = AppState.adminUser ? AppState.adminUser.role : 'Super Admin';
       withButtonLoading(btn, () => {
         return callApi('updateSettings', payload, role).then(async res => {

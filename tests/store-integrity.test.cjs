@@ -234,3 +234,31 @@ test('getPublicConfig sanitizes CS_WHATSAPP_CONTACTS and code.gs exposes no non-
     assert.ok(name === 'doGet' || name === 'storefrontRpc' || rpcAllowed.has(name), 'Unexpected public GAS function: ' + name);
   }
 });
+
+test('admin console has favicon links and accessible 5-tab settings layout', () => {
+  const staffHtml = fs.readFileSync(path.join(root, 'staff', 'index.html'), 'utf8');
+  assert.match(staffHtml, /<link\s+rel="icon"[^>]*logo\.webp\?v=20261214/i);
+  assert.match(staffHtml, /<link\s+rel="icon"[^>]*favicon\.png\?v=20261214/i);
+  assert.match(server, /\.setFaviconUrl\(/);
+
+  const settingsStart = html.indexOf('id="admin-panel-settings"');
+  const settingsEnd = html.indexOf('<!-- ADMIN ADD/EDIT PRODUCT MODAL -->');
+  assert.ok(settingsStart > 0 && settingsEnd > settingsStart);
+  const settingsBlock = html.slice(settingsStart, settingsEnd);
+
+  assert.match(settingsBlock, /role="tablist"/);
+  for (const key of ['general', 'shipping', 'links', 'seo', 'features']) {
+    assert.match(settingsBlock, new RegExp(`<button[^>]*role="tab"[^>]*id="settings-tab-${key}"`));
+    assert.match(settingsBlock, new RegExp(`id="settings-panel-${key}"[^>]*role="tabpanel"`));
+  }
+  assert.match(settingsBlock, /id="cfg-seo-desc"/);
+  assert.match(settingsBlock, /id="cfg-seo-keywords"/);
+  assert.match(settingsBlock, /id="admin-settings-save-bar"/);
+
+  const formMatch = settingsBlock.match(/<form\s+id="admin-settings-form"[\s\S]*?<\/form>/);
+  assert.ok(formMatch, 'admin-settings-form block must exist');
+  assert.equal((formMatch[0].match(/<form\b/g) || []).length, 1, 'admin-settings-form must not contain nested forms');
+
+  const areaCardFn = html.slice(html.indexOf('function renderShippingAreaCard('), html.indexOf('function updateShippingAreaSummary('));
+  assert.equal(areaCardFn.includes('\u2014'), false, 'renderShippingAreaCard must not contain em dash');
+});
