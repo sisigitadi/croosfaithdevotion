@@ -32,7 +32,7 @@ function appsScript() {
   vm.runInContext(server, context);
   context.loadSettingsDictionary_ = () => state.settings;
   context.logAudit_ = () => {};
-  context.verifyRoleAuthorization = (role, roles, token) => token === 'session' && roles.includes(role);
+  context.verifyRoleAuthorization_ = (role, roles, token) => token === 'session' && roles.includes(role);
   context.getOrCreateStoreDriveFolder_ = () => ({ createFile(blob) { state.uploads++; state.blob = blob; return file; } });
   return { context, state };
 }
@@ -98,7 +98,7 @@ test('proof upload checks ownership and status, and rolls back a failed Sheets c
   const columns = vm.runInContext('COL_ORDERS', context);
   const row = [];
   row[columns.INVOICE_NO] = 'INV-202612-001';
-  row[columns.WHATSAPP_NO] = context.normalizePhoneNumber('081111111111');
+  row[columns.WHATSAPP_NO] = context.normalizePhoneNumber_('081111111111');
   row[columns.STATUS] = 'Diproses';
   row[columns.PAYMENT_PROOF_URL] = '';
   const sheet = {
@@ -149,7 +149,7 @@ test('return requests require invoice ownership and use the order ledger for the
   const order = [];
   order[cols.INVOICE_NO] = 'INV-202612-008';
   order[cols.CUSTOMER_NAME] = 'Pemesan dalam ledger';
-  order[cols.WHATSAPP_NO] = context.normalizePhoneNumber('081111111111');
+  order[cols.WHATSAPP_NO] = context.normalizePhoneNumber_('081111111111');
   order[cols.STATUS] = 'Diproses';
   const written = [];
   const returns = { getLastRow: () => 1, appendRow: row => written.push(Array.from(row)) };
@@ -199,4 +199,38 @@ test('cancelling a pending order restores repeated SKU quantities once', () => {
   assert.equal(variant[variantCols.STOCK], 8);
   assert.equal(cancel('Super Admin').success, true);
   assert.equal(variant[variantCols.STOCK], 8);
+});
+
+test('getPublicConfig sanitizes CS_WHATSAPP_CONTACTS and code.gs exposes no non-underscore helpers', () => {
+  const { context, state } = appsScript();
+  state.settings.BRAND_NAME = 'Croosfaith Devotion';
+  state.settings.WA_NUMBER = '081200009999';
+  state.settings.STAFF_ACCOUNTS_JSON = JSON.stringify([
+    { id: 'CS-01', role: 'Customer Service', name: 'rahma.login', pin: '1234', is_active: true, whatsapp_no: '081111112222' },
+    { id: 'CS-02', role: 'Customer Service', name: 'budi.login', pin: '5678', is_active: true, whatsapp_no: '081333334444' }
+  ]);
+  const res = context.getPublicConfig();
+  assert.equal(res.success, true);
+  assert.equal(res.config.CS_WHATSAPP_CONTACTS.length, 1);
+  assert.deepEqual(JSON.parse(JSON.stringify(res.config.CS_WHATSAPP_CONTACTS[0])), {
+    id: 'CS-DEFAULT',
+    name: 'Layanan pelanggan Croosfaith Devotion',
+    whatsapp_no: '6281111112222'
+  });
+
+  state.settings.STAFF_ACCOUNTS_JSON = JSON.stringify([
+    { id: 'CS-03', role: 'Customer Service', name: 'nonaktif', pin: '9999', is_active: false, whatsapp_no: '081555556666' }
+  ]);
+  const fallback = context.getPublicConfig();
+  assert.equal(fallback.config.CS_WHATSAPP_CONTACTS.length, 1);
+  assert.equal(fallback.config.CS_WHATSAPP_CONTACTS[0].whatsapp_no, '6281200009999');
+
+  const methodsBlock = server.slice(server.indexOf('function storefrontRpc('));
+  const rpcAllowed = new Set([...methodsBlock.matchAll(/^\s+([A-Za-z0-9_$]+)\s*:\s*\1\b/gm)].map(m => m[1]));
+  const topLevelPublic = [...server.matchAll(/^function\s+([A-Za-z0-9_$]+)\s*\(/gm)]
+    .map(m => m[1])
+    .filter(name => !name.endsWith('_'));
+  for (const name of topLevelPublic) {
+    assert.ok(name === 'doGet' || name === 'storefrontRpc' || rpcAllowed.has(name), 'Unexpected public GAS function: ' + name);
+  }
 });

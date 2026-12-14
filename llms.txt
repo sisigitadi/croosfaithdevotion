@@ -1,8 +1,15 @@
-# Croosfaith Devotion
+# Croosfaith Devotion (C. F. D Bali)
 
-> Storefront produksi Croosfaith Devotion untuk katalog, keranjang, pemesanan, dan layanan pelanggan.
+> Brand apparel Dark Art asal Bali dengan desain gahar, berani, dan elegan, menggunakan bahan terkurasi untuk kenyamanan dan ketahanan.
 
 - [Storefront](https://croosfaithdevotion.com/): Bio links dan navigasi katalog.
 - [Katalog](https://croosfaithdevotion.com/?view=home): Produk dan paket yang dikonfigurasi dalam database toko.
 
-Status produksi diaktifkan pemilik pada 10 Desember 2026. Isi katalog, kebijakan, dan kontak dapat direvisi melalui audit berkelanjutan.
+## Lini Produk Utama
+- T-shirt CROOSFAITH DEVOTION "Demons VS Angels"
+- T-shirt CROOSFAITH DEVOTION "FALLIN"
+
+## Alamat & Kontak Resmi
+- Alamat: Jln Suradipa I gg Dewi Fortuna No A2, Bali
+- Email Layanan Pelanggan: croosfaithdevotion666@gmail.com
+- WhatsApp: 6281239758591

@@ -264,9 +264,9 @@ function resolveDynamicOgMetadata_(params) {
       type: 'website'
     };
   }
-  var ogTitle = settings['OG_TITLE'] || settings['SEO_TITLE'] || (brandName + ' | Modern Minimalist Fashion & Curated Apparel');
-  var ogDesc = settings['OG_DESCRIPTION'] || settings['SEO_DESCRIPTION'] || 'Koleksi busana minimalis kontemporer bergaya galeri monokrom dengan material serat alami pilihan.';
-  var ogImage = settings['OG_IMAGE_URL'] || (baseUrl + '/og-image.jpg');
+  var ogTitle = settings['OG_TITLE'] || settings['SEO_TITLE'] || (brandName + '. Brand Pakaian');
+  var ogDesc = settings['OG_DESCRIPTION'] || settings['SEO_DESCRIPTION'] || 'Croosfaith Devotion. Brand Apparel Asal Bali yang mengusung konsep Dark Art dengan desain yang gahar dan berani tapi tetap tampil elegan.';
+  var ogImage = settings['OG_IMAGE_URL'] || (baseUrl + '/logo.webp?v=20261214');
   var ogUrl = baseUrl + '/';
   var ogType = 'website';
 
@@ -576,7 +576,7 @@ function loadSettingsDictionary_() {
 /**
  * Normalizes Indonesian WhatsApp phone numbers to standard international format (628...).
  */
-function normalizePhoneNumber(phone) {
+function normalizePhoneNumber_(phone) {
   if (!phone) return '';
   var cleaned = String(phone).replace(/[^0-9]/g, '');
   if (cleaned.indexOf('08') === 0) {
@@ -676,7 +676,7 @@ function parseStaffAccounts_(rawJson) {
           role: rName,
           name: String(acc.name || '').trim(),
           pin: String(acc.pin || '').trim(),
-          whatsapp_no: normalizePhoneNumber(acc.whatsapp_no || ''),
+          whatsapp_no: normalizePhoneNumber_(acc.whatsapp_no || ''),
           is_active: acc.is_active !== false && String(acc.is_active).toUpperCase() !== 'FALSE'
         });
       }
@@ -688,32 +688,30 @@ function parseStaffAccounts_(rawJson) {
 }
 
 /**
- * Builds sanitized public CS WhatsApp contact list (zero PIN exposure).
+ * Builds sanitized public CS WhatsApp contact list (zero PIN or staff login identity exposure).
  */
 function buildPublicCsContacts_(dict) {
-  var contacts = [];
+  var primaryWa = '';
   try {
     var staff = parseStaffAccounts_(dict['STAFF_ACCOUNTS_JSON'] || '[]');
     for (var i = 0; i < staff.length; i++) {
       if (staff[i].is_active && staff[i].role === 'Customer Service' && staff[i].whatsapp_no) {
-        contacts.push({
-          id: staff[i].id,
-          name: staff[i].name || 'Customer Service',
-          whatsapp_no: staff[i].whatsapp_no
-        });
+        primaryWa = normalizePhoneNumber_(staff[i].whatsapp_no);
+        if (primaryWa) break;
       }
     }
   } catch (e) {}
 
-  if (contacts.length === 0 && normalizePhoneNumber(dict['WA_NUMBER'] || '')) {
-    var fallbackWa = normalizePhoneNumber(dict['WA_NUMBER'] || '');
-    contacts.push({
-      id: 'CS-DEFAULT',
-      name: 'Layanan pelanggan ' + (dict['BRAND_NAME'] || 'Croosfaith Devotion'),
-      whatsapp_no: fallbackWa
-    });
+  if (!primaryWa) {
+    primaryWa = normalizePhoneNumber_(dict['WA_NUMBER'] || '');
   }
-  return contacts;
+  if (!primaryWa) return [];
+
+  return [{
+    id: 'CS-DEFAULT',
+    name: 'Layanan pelanggan ' + (dict['BRAND_NAME'] || 'Croosfaith Devotion'),
+    whatsapp_no: primaryWa
+  }];
 }
 
 // ================================================================================
@@ -798,7 +796,7 @@ function publicDisabledStoreFeatures_(settings) {
 }
 
 function saveStoreFeatures(disabled, expected, role, sessionToken) {
-  if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
+  if (!verifyRoleAuthorization_(role, ['Super Admin'], sessionToken)) {
     return { success: false, message: 'Pengaturan fitur hanya tersedia untuk Super Admin.' };
   }
   if (!Array.isArray(disabled) || !Array.isArray(expected) || disabled.length > Object.keys(STORE_FEATURES).length ||
@@ -810,7 +808,7 @@ function saveStoreFeatures(disabled, expected, role, sessionToken) {
   var lock = LockService.getScriptLock();
   try {
     lock.waitLock(10000);
-    if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
+    if (!verifyRoleAuthorization_(role, ['Super Admin'], sessionToken)) {
       return { success: false, message: 'Sesi berakhir. Silakan masuk kembali.' };
     }
     if (JSON.stringify(getDisabledStoreFeatures_()) !== JSON.stringify(expected)) {
@@ -1757,7 +1755,7 @@ function createOrder(payload) {
 
     var customerName = (payload.customer_name || '').trim();
     var rawPhone = (payload.whatsapp_no || '').trim();
-    var cleanPhone = normalizePhoneNumber(rawPhone);
+    var cleanPhone = normalizePhoneNumber_(rawPhone);
 
     if (!customerName || !cleanPhone) {
       return { success: false, message: 'Nama pelanggan dan nomor WhatsApp wajib diisi' };
@@ -2165,7 +2163,7 @@ function createOrder(payload) {
     if (customerLastRow > 1) {
       var custValues = customersSheet.getRange(2, 1, customerLastRow - 1, customersSheet.getLastColumn()).getDisplayValues();
       for (var c = 0; c < custValues.length; c++) {
-        var storedPhone = normalizePhoneNumber(custValues[c][COL_CUSTOMERS.WHATSAPP_NO]);
+        var storedPhone = normalizePhoneNumber_(custValues[c][COL_CUSTOMERS.WHATSAPP_NO]);
         if (storedPhone === cleanPhone) {
           customerId = custValues[c][COL_CUSTOMERS.CUSTOMER_ID];
           existingCustomerRowIdx = c + 2;
@@ -2328,7 +2326,7 @@ function lookupOrder(invoiceNo, whatsappNo) {
     }
 
     var cleanInv = String(invoiceNo).trim().toUpperCase();
-    var cleanPhone = normalizePhoneNumber(whatsappNo);
+    var cleanPhone = normalizePhoneNumber_(whatsappNo);
 
     var orderRows = getSheetDisplayRows_(SHEET_NAMES.ORDERS);
     var foundOrder = null;
@@ -2336,7 +2334,7 @@ function lookupOrder(invoiceNo, whatsappNo) {
     for (var i = 0; i < orderRows.length; i++) {
       var row = orderRows[i];
       var rInv = String(row[COL_ORDERS.INVOICE_NO]).trim().toUpperCase();
-      var rPhone = normalizePhoneNumber(row[COL_ORDERS.WHATSAPP_NO]);
+      var rPhone = normalizePhoneNumber_(row[COL_ORDERS.WHATSAPP_NO]);
 
       if (rInv === cleanInv) {
         if (rPhone !== cleanPhone) {
@@ -2460,7 +2458,7 @@ function getOrCreateStoreDriveFolder_(folderName) {
 }
 
 function auditStoreMedia(role, sessionToken) {
-  if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
+  if (!verifyRoleAuthorization_(role, ['Super Admin'], sessionToken)) {
     return { success: false, message: 'Audit media hanya tersedia untuk Super Admin.' };
   }
   try {
@@ -2574,7 +2572,7 @@ function trashUncommittedStoreImage_(file) {
 }
 
 function uploadStoreMedia_(feature, module, data, mime, name, role, token) {
-  if (!verifyRoleAuthorization(role, ['Super Admin'], token)) {
+  if (!verifyRoleAuthorization_(role, ['Super Admin'], token)) {
     return { success: false, message: 'Unggah foto hanya tersedia untuk Super Admin.' };
   }
   var lock = LockService.getScriptLock();
@@ -2604,7 +2602,7 @@ function uploadPaymentProof(invoiceNo, base64Data, mimeType, fileName, whatsappN
   try {
     lock.waitLock(10000);
     var invoice = String(invoiceNo || '').trim().toUpperCase();
-    var phone = normalizePhoneNumber(whatsappNo);
+    var phone = normalizePhoneNumber_(whatsappNo);
     if (!invoice || !phone) return { success: false, message: 'Isi invoice dan WhatsApp pemesan.' };
     var settings = loadSettingsDictionary_();
     if (storeFeatureDisabled_('paymentProof', settings) || storeFeatureDisabled_('tracking', settings)) {
@@ -2616,7 +2614,7 @@ function uploadPaymentProof(invoiceNo, base64Data, mimeType, fileName, whatsappN
     var rows = sheet.getDataRange().getDisplayValues();
     var index = rows.findIndex(function (row, i) {
       return i > 0 && String(row[COL_ORDERS.INVOICE_NO]).trim().toUpperCase() === invoice &&
-        normalizePhoneNumber(row[COL_ORDERS.WHATSAPP_NO]) === phone;
+        normalizePhoneNumber_(row[COL_ORDERS.WHATSAPP_NO]) === phone;
     });
     if (index < 1) return { success: false, message: 'Invoice dan WhatsApp pemesan tidak cocok.' };
     var status = rows[index][COL_ORDERS.STATUS];
@@ -2692,10 +2690,10 @@ function submitReturn(payload) {
     if (storeFeatureDisabled_('returns')) {
       return { success: false, message: 'Pengajuan retur sedang dijeda.' };
     }
-    var phone = normalizePhoneNumber(payload.whatsapp_no);
+    var phone = normalizePhoneNumber_(payload.whatsapp_no);
     var order = getSheetDisplayRows_(SHEET_NAMES.ORDERS).find(function (row) {
       return phone && String(row[COL_ORDERS.INVOICE_NO]).trim().toUpperCase() === cleanInv &&
-        normalizePhoneNumber(row[COL_ORDERS.WHATSAPP_NO]) === phone;
+        normalizePhoneNumber_(row[COL_ORDERS.WHATSAPP_NO]) === phone;
     });
     if (!order) return { success: false, message: 'Invoice dan WhatsApp pemesan tidak cocok.' };
     if (['Dikirim', 'Selesai'].indexOf(order[COL_ORDERS.STATUS]) === -1) {
@@ -3070,7 +3068,7 @@ function resumeAdminSession(sessionToken) {
   }
 }
 
-function verifyRoleAuthorization(role, allowedRoles, sessionToken) {
+function verifyRoleAuthorization_(role, allowedRoles, sessionToken) {
   if (!role || !Array.isArray(allowedRoles)) return false;
 
   var session = getAdminSession_(sessionToken);
@@ -3084,7 +3082,7 @@ function verifyRoleAuthorization(role, allowedRoles, sessionToken) {
 }
 
 function touchAdminSession(role, sessionToken) {
-  if (!verifyRoleAuthorization(role, ['Super Admin', 'Store Manager', 'Customer Service'], sessionToken)) {
+  if (!verifyRoleAuthorization_(role, ['Super Admin', 'Store Manager', 'Customer Service'], sessionToken)) {
     return { success: false, message: 'Sesi staf berakhir. Silakan masuk kembali.' };
   }
   return { success: true };
@@ -3095,7 +3093,7 @@ function touchAdminSession(role, sessionToken) {
  */
 function getAdminDashboard(role, sessionToken) {
   try {
-    if (!verifyRoleAuthorization(role, ['Super Admin', 'Store Manager', 'Customer Service'], sessionToken)) {
+    if (!verifyRoleAuthorization_(role, ['Super Admin', 'Store Manager', 'Customer Service'], sessionToken)) {
       return { success: false, message: 'Otorisasi ditolak. Akses ringkasan KPI memerlukan peran Admin/Staff.' };
     }
 
@@ -3467,7 +3465,7 @@ function getOrders(filters, role, sessionToken) {
       effectiveRole = filters.role;
     }
 
-    if (!verifyRoleAuthorization(effectiveRole, ['Super Admin', 'Store Manager', 'Customer Service'], sessionToken)) {
+    if (!verifyRoleAuthorization_(effectiveRole, ['Super Admin', 'Store Manager', 'Customer Service'], sessionToken)) {
       return {
         success: false,
         message: 'Otorisasi ditolak. Akses daftar pesanan memerlukan peran Admin/Staff.',
@@ -3597,7 +3595,7 @@ function updateOrderStatus(invoiceNo, newStatus, manualOngkir, notes, role, sess
     lock.waitLock(10000);
     if (storeFeatureDisabled_('orderStatus')) return featurePaused_();
 
-    if (!verifyRoleAuthorization(role, ['Super Admin', 'Customer Service'], sessionToken)) {
+    if (!verifyRoleAuthorization_(role, ['Super Admin', 'Customer Service'], sessionToken)) {
       return { success: false, message: 'Otorisasi ditolak. Peran Anda tidak diizinkan mengubah status pesanan.' };
     }
 
@@ -3757,7 +3755,7 @@ function updateOrderShipping(invoiceNo, shippingPayload, role, sessionToken) {
     lock.waitLock(10000);
     if (storeFeatureDisabled_('shippingWrite')) return featurePaused_();
 
-    if (!verifyRoleAuthorization(role, ['Super Admin', 'Store Manager', 'Customer Service'], sessionToken)) {
+    if (!verifyRoleAuthorization_(role, ['Super Admin', 'Store Manager', 'Customer Service'], sessionToken)) {
       return { success: false, message: 'Otorisasi ditolak. Peran Anda tidak berwenang memperbarui resi pengiriman.' };
     }
 
@@ -3894,7 +3892,7 @@ function addProduct(productData, role, sessionToken) {
   try {
     lock.waitLock(10000);
     if (storeFeatureDisabled_('productWrite')) return featurePaused_();
-    if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
+    if (!verifyRoleAuthorization_(role, ['Super Admin'], sessionToken)) {
       return { success: false, message: 'Otorisasi ditolak. Peran tidak berwenang menambah produk.' };
     }
 
@@ -3977,7 +3975,7 @@ function updateProduct(productData, role, sessionToken) {
   try {
     lock.waitLock(10000);
     if (storeFeatureDisabled_('productWrite')) return featurePaused_();
-    if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
+    if (!verifyRoleAuthorization_(role, ['Super Admin'], sessionToken)) {
       return { success: false, message: 'Otorisasi ditolak. Peran tidak berwenang mengedit produk.' };
     }
 
@@ -4066,7 +4064,7 @@ function addVariant(variantData, role, sessionToken) {
   try {
     lock.waitLock(10000);
     if (storeFeatureDisabled_('variantWrite')) return featurePaused_();
-    if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
+    if (!verifyRoleAuthorization_(role, ['Super Admin'], sessionToken)) {
       return { success: false, message: 'Otorisasi ditolak. Peran tidak berwenang menambah varian.' };
     }
 
@@ -4134,7 +4132,7 @@ function updateVariant(variantData, role, sessionToken) {
   try {
     lock.waitLock(10000);
     if (storeFeatureDisabled_('variantWrite')) return featurePaused_();
-    if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
+    if (!verifyRoleAuthorization_(role, ['Super Admin'], sessionToken)) {
       return { success: false, message: 'Otorisasi ditolak. Peran tidak berwenang mengedit varian.' };
     }
 
@@ -4224,7 +4222,7 @@ function deleteProduct(productId, role, sessionToken) {
   try {
     lock.waitLock(10000);
     if (storeFeatureDisabled_('productDelete')) return featurePaused_();
-    if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
+    if (!verifyRoleAuthorization_(role, ['Super Admin'], sessionToken)) {
       return { success: false, message: 'Otorisasi ditolak. Peran tidak berwenang menghapus produk.' };
     }
 
@@ -4305,7 +4303,7 @@ function deleteVariant(variantId, role, sessionToken) {
   try {
     lock.waitLock(10000);
     if (storeFeatureDisabled_('variantDelete')) return featurePaused_();
-    if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
+    if (!verifyRoleAuthorization_(role, ['Super Admin'], sessionToken)) {
       return { success: false, message: 'Otorisasi ditolak. Peran tidak berwenang menghapus varian.' };
     }
 
@@ -4368,7 +4366,7 @@ function updateVariantStock(variantId, newStock, role, sessionToken) {
   try {
     lock.waitLock(10000);
     if (storeFeatureDisabled_('stockWrite')) return featurePaused_();
-    if (!verifyRoleAuthorization(role, ['Super Admin', 'Store Manager'], sessionToken)) {
+    if (!verifyRoleAuthorization_(role, ['Super Admin', 'Store Manager'], sessionToken)) {
       return { success: false, message: 'Otorisasi ditolak. Peran tidak berwenang memperbarui stok.' };
     }
 
@@ -4436,7 +4434,7 @@ function updateVariantStock(variantId, newStock, role, sessionToken) {
  */
 function getCoupons(role, sessionToken) {
   try {
-    if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
+    if (!verifyRoleAuthorization_(role, ['Super Admin'], sessionToken)) {
       return { success: false, message: 'Otorisasi ditolak. Peran tidak berwenang melihat daftar kupon admin.', coupons: [] };
     }
     var rows = getSheetDisplayRows_(SHEET_NAMES.COUPONS);
@@ -4512,7 +4510,7 @@ function getPublicCoupons() {
 function addCoupon(couponData, role, sessionToken) {
   var lock = LockService.getScriptLock();
   try {
-    if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
+    if (!verifyRoleAuthorization_(role, ['Super Admin'], sessionToken)) {
       return { success: false, message: 'Otorisasi ditolak. Peran tidak berwenang menambah kupon.' };
     }
 
@@ -4573,7 +4571,7 @@ function addCoupon(couponData, role, sessionToken) {
 function updateCoupon(couponData, role, sessionToken) {
   var lock = LockService.getScriptLock();
   try {
-    if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
+    if (!verifyRoleAuthorization_(role, ['Super Admin'], sessionToken)) {
       return { success: false, message: 'Otorisasi ditolak. Peran tidak berwenang mengedit kupon.' };
     }
 
@@ -4631,7 +4629,7 @@ function updateCoupon(couponData, role, sessionToken) {
 }
 
 function deleteCoupon(code, role, sessionToken) {
-  if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
+  if (!verifyRoleAuthorization_(role, ['Super Admin'], sessionToken)) {
     return { success: false, message: 'Peran ini tidak dapat menghapus kupon.' };
   }
   var cleanCode = String(code || '').trim().toUpperCase();
@@ -4667,7 +4665,7 @@ function deleteCoupon(code, role, sessionToken) {
 function getCustomers(role, sessionToken) {
   try {
     if (storeFeatureDisabled_('customerDirectory')) return featurePaused_();
-    if (!verifyRoleAuthorization(role, ['Super Admin', 'Customer Service'], sessionToken)) {
+    if (!verifyRoleAuthorization_(role, ['Super Admin', 'Customer Service'], sessionToken)) {
       return {
         success: false,
         message: 'Otorisasi ditolak. Direktori pelanggan hanya untuk Super Admin dan Customer Service.',
@@ -4702,7 +4700,7 @@ function getCustomers(role, sessionToken) {
  */
 function getCampaigns(role, sessionToken) {
   try {
-    if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
+    if (!verifyRoleAuthorization_(role, ['Super Admin'], sessionToken)) {
       return { success: false, message: 'Otorisasi ditolak. Daftar kampanye admin hanya untuk Super Admin.', campaigns: [] };
     }
     var rows = getSheetDisplayRows_(SHEET_NAMES.CAMPAIGNS);
@@ -4739,7 +4737,7 @@ function addCampaign(campaignData, role, sessionToken) {
   try {
     lock.waitLock(10000);
     if (storeFeatureDisabled_('bundleWrite')) return featurePaused_();
-    if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
+    if (!verifyRoleAuthorization_(role, ['Super Admin'], sessionToken)) {
       return { success: false, message: 'Otorisasi ditolak. Peran tidak berwenang menambah kampanye.' };
     }
 
@@ -4789,7 +4787,7 @@ function updateCampaign(campaignData, role, sessionToken) {
   try {
     lock.waitLock(10000);
     if (storeFeatureDisabled_('bundleWrite')) return featurePaused_();
-    if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
+    if (!verifyRoleAuthorization_(role, ['Super Admin'], sessionToken)) {
       return { success: false, message: 'Otorisasi ditolak. Peran tidak berwenang mengedit kampanye.' };
     }
 
@@ -4852,7 +4850,7 @@ function deleteCampaign(campaignId, role, sessionToken) {
   try {
     lock.waitLock(10000);
     if (storeFeatureDisabled_('bundleDelete')) return featurePaused_();
-    if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
+    if (!verifyRoleAuthorization_(role, ['Super Admin'], sessionToken)) {
       return { success: false, message: 'Otorisasi ditolak. Peran tidak berwenang menghapus kampanye.' };
     }
 
@@ -4922,7 +4920,7 @@ function uploadBundleImage(base64Data, mimeType, fileName, campaignId, role, ses
 
 function getReturns(role, sessionToken) {
   try {
-    if (!verifyRoleAuthorization(role, ['Super Admin', 'Store Manager', 'Customer Service'], sessionToken)) {
+    if (!verifyRoleAuthorization_(role, ['Super Admin', 'Store Manager', 'Customer Service'], sessionToken)) {
       return {
         success: false,
         message: 'Otorisasi ditolak. Akses daftar retur memerlukan peran Admin/Staff.',
@@ -4960,7 +4958,7 @@ function updateReturn(returnId, newStatus, adminNotes, role, sessionToken) {
   try {
     lock.waitLock(10000);
     if (storeFeatureDisabled_('returnReview')) return featurePaused_();
-    if (!verifyRoleAuthorization(role, ['Super Admin', 'Store Manager', 'Customer Service'], sessionToken)) {
+    if (!verifyRoleAuthorization_(role, ['Super Admin', 'Store Manager', 'Customer Service'], sessionToken)) {
       return { success: false, message: 'Otorisasi ditolak. Peran tidak berwenang memperbarui retur.' };
     }
 
@@ -5023,7 +5021,7 @@ function updateReturn(returnId, newStatus, adminNotes, role, sessionToken) {
 function getAuditLogs(role, sessionToken) {
   try {
     if (storeFeatureDisabled_('auditViewer')) return featurePaused_();
-    if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
+    if (!verifyRoleAuthorization_(role, ['Super Admin'], sessionToken)) {
       return {
         success: false,
         message: 'Otorisasi ditolak. Log audit hanya dapat diakses oleh Super Admin.',
@@ -5056,7 +5054,7 @@ function getAuditLogs(role, sessionToken) {
  */
 function getConversionFunnel(role, sessionToken) {
   try {
-    if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
+    if (!verifyRoleAuthorization_(role, ['Super Admin'], sessionToken)) {
       return { success: false, message: 'Otorisasi ditolak. Akses funnel konversi hanya untuk Super Admin.' };
     }
     var rows = getSheetDisplayRows_(SHEET_NAMES.EVENT_LOGS);
@@ -5127,7 +5125,7 @@ function getConversionFunnel(role, sessionToken) {
 function exportOrdersCSV(role, sessionToken) {
   try {
     if (storeFeatureDisabled_('exports')) return featurePaused_();
-    if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
+    if (!verifyRoleAuthorization_(role, ['Super Admin'], sessionToken)) {
       return {
         success: false,
         message: 'Otorisasi ditolak. Ekspor data pesanan CSV hanya untuk Super Admin.'
@@ -5246,7 +5244,7 @@ function exportOrdersCSV(role, sessionToken) {
 function exportDashboardToGoogleSheet(exportPayload, role, sessionToken) {
   try {
     if (storeFeatureDisabled_('exports')) return featurePaused_();
-    if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
+    if (!verifyRoleAuthorization_(role, ['Super Admin'], sessionToken)) {
       return {
         success: false,
         message: 'Otorisasi ditolak. Ekspor laporan KPI ke Google Sheets hanya untuk Super Admin.'
@@ -5494,7 +5492,7 @@ function exportDashboardToGoogleSheet(exportPayload, role, sessionToken) {
  */
 function getSettings(role, sessionToken) {
   try {
-    if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
+    if (!verifyRoleAuthorization_(role, ['Super Admin'], sessionToken)) {
       return { success: false, message: 'Otorisasi ditolak. Pengaturan sistem hanya untuk Super Admin.', settings: {} };
     }
     var dict = loadSettingsDictionary_();
@@ -5604,7 +5602,7 @@ function validateStaffAccountsAndPins_(staffRaw, superAdminPin, superAdminName) 
  */
 function updateSettings(newSettings, role, sessionToken) {
   try {
-    if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
+    if (!verifyRoleAuthorization_(role, ['Super Admin'], sessionToken)) {
       return { success: false, message: 'Otorisasi ditolak. Hanya Super Admin yang berhak mengubah konfigurasi sistem.' };
     }
 
@@ -5754,7 +5752,7 @@ function updateSettings(newSettings, role, sessionToken) {
  * Accessible only to Super Admin.
  */
 function getAdminCollabEvents(role, sessionToken) {
-  if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
+  if (!verifyRoleAuthorization_(role, ['Super Admin'], sessionToken)) {
     return { success: false, message: 'Akses kolaborasi hanya tersedia untuk Super Admin.' };
   }
   return { success: true, snapshot: loadSettingsDictionary_().COLLAB_EVENTS_JSON || '[]' };
@@ -5764,7 +5762,7 @@ function saveAdminCollabEvents(events, expected, role, sessionToken) {
   var lock = LockService.getScriptLock();
   try {
     lock.waitLock(10000);
-    if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
+    if (!verifyRoleAuthorization_(role, ['Super Admin'], sessionToken)) {
       return { success: false, message: 'Akses kolaborasi hanya tersedia untuk Super Admin.' };
     }
     if (storeFeatureDisabled_('contentWrite')) return featurePaused_();
@@ -5800,7 +5798,7 @@ function updateStorefrontContent(contentSettings, role, sessionToken) {
   try {
     lock.waitLock(10000);
     if (storeFeatureDisabled_('contentWrite')) return featurePaused_();
-    if (!verifyRoleAuthorization(role, ['Super Admin'], sessionToken)) {
+    if (!verifyRoleAuthorization_(role, ['Super Admin'], sessionToken)) {
       return { success: false, message: 'Otorisasi ditolak. Pengaturan konten etalase hanya untuk Super Admin.' };
     }
 
@@ -6065,7 +6063,7 @@ var SHIPPING_VALID_COUNTRY_CODES_ = 'AD AE AF AG AI AL AM AO AR AS AT AU AW AX A
 
 // Only published operations are callable from the storefront transport.
 function saveShippingAreas(input, role, token) {
-  if (!verifyRoleAuthorization(role, ['Super Admin'], token)) return {success:false, message:'Akses ditolak.'};
+  if (!verifyRoleAuthorization_(role, ['Super Admin'], token)) return {success:false, message:'Akses ditolak.'};
   var sourceZones = input && input.zones && typeof input.zones === 'object' ? input.zones : {};
   var sourceIds = Object.keys(sourceZones);
   if (!sourceIds.length || sourceIds.length > 30) return {success:false, message:'Buat 1 sampai 30 area pengiriman.'};

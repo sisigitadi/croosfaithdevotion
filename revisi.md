@@ -1,5 +1,27 @@
 # Revisi Produksi Domain Utama
 
+## Paket A: Revisi Logo & Identitas Dark Art Bali (14 Desember 2026)
+
+Disetujui dengan **OKE TERAPKAN** dan dipublikasikan pada 14 Desember 2026. Apps Script memakai versi **37** pada deployment `/exec` yang sama (`AKfycbxXmX6kufouOelu5TMIRqCwFKA3Bfrq0YccngKBoCixLVUDZSNkXBU7PQiWEE0PQ94C`, sebelumnya versi **36**), bersama rilis GitHub Pages cabang `main`.
+
+- **Aset Logo, Ikon & Banner OG (dari berkas logo terlampir monogram `CF` putih pada latar `#000000`):**
+  - `logo.webp` (`512x512` WEBP, 7.316 byte), `favicon.png` (`64x64` PNG, 2.285 byte), `icon-192.png` (`192x192` PNG, 7.419 byte), `icon-512.png` (`512x512` PNG, 31.644 byte), dan `og-image.jpg` (`1200x630` JPEG, 30.666 byte, monogram terpusat bersih di `#000000`).
+  - `logo.svg`: subjudul `STUDIO ATELIER` diperbarui menjadi `C. F. D BALI`.
+- **Metadata SEO, OpenGraph & Copy Fallback:**
+  - `index.html` dan `storefront.html` (identik byte-for-byte) diperbarui pada `<title>`, meta SEO/OG/Twitter, JSON-LD (`croosfaithdevotion666@gmail.com`), simulator OG Admin, fallback Trust Bar, fallback bio Linktree (`C. F. D Bali` / Dark Art Bali), fallback `document.title`, serta query cache-busting `?v=20261214` untuk `logo.webp`.
+  - `code.gs` (`L267-L269`): fallback server-side `ogTitle`, `ogDesc`, dan `ogImage` diselaraskan ke identitas Dark Art Bali dan `logo.webp?v=20261214`.
+  - `llms.txt`: diperbarui dengan ringkasan Dark Art Apparel asal Bali (`C. F. D Bali`), alamat `Jln Suradipa I gg Dewi Fortuna No A2, Bali`, kontak `croosfaithdevotion666@gmail.com` / `6281239758591`, serta 2 lini t-shirt (`Demons VS Angels`, `FALLIN`).
+- **Verifikasi:** `node --test tests/store-integrity.test.cjs` lulus 9/9 (`pass 9, fail 0`).
+- **Catatan Lanjutan (Paket B & C, belum diubah):** Pembaruan baris `Settings` di Google Sheets (WA, email CS, alamat Bali, ongkir dari Bali, CMS hero/linktree) dan input 2 produk nyata beserta harga/stok ukuran `S-2XL` menunggu kelengkapan data dari klien.
+
+## Hygiene Permukaan GAS & Privasi `CS_WHATSAPP_CONTACTS` (14 Desember 2026)
+
+Disetujui dengan **OKE TERAPKAN** dan dipublikasikan pada 14 Desember 2026 bersama versi Apps Script **37** pada deployment `/exec` yang sama (sebelumnya versi **36**).
+
+- Helper internal `normalizePhoneNumber` dan `verifyRoleAuthorization` pada `code.gs` diubah menjadi fungsi privat `normalizePhoneNumber_()` dan `verifyRoleAuthorization_()`, sehingga tidak ada helper internal non-underscore yang ikut terekspos pada runtime `google.script.run`.
+- `buildPublicCsContacts_()` pada `code.gs` disanitasi agar `getPublicConfig().config.CS_WHATSAPP_CONTACTS` hanya mengembalikan maksimal 1 entri generik (`id: 'CS-DEFAULT'`, nama generik toko, nomor WhatsApp primer dari akun CS aktif atau fallback `WA_NUMBER`) tanpa membocorkan `staff.id`, `staff.name` login akun Customer Service, maupun daftar nomor staf.
+- Seluruh 9 tes regresi pada `tests/store-integrity.test.cjs` lulus (`node --test tests/store-integrity.test.cjs`: 9 pass, 0 fail), mencakup pemeriksaan sanitasi `CS_WHATSAPP_CONTACTS` dan validasi bahwa tidak ada helper top-level non-underscore di `code.gs` di luar `doGet`, `storefrontRpc`, dan allowlist RPC.
+
 ## Jeda PWA staf (13 Desember 2026)
 
 Rilis `d1a64b4` menjeda PWA staf di produksi. Apps Script memakai versi **36** pada deployment `/exec` yang sama. [Build GitHub Pages](https://github.com/sisigitadi/croosfaithdevotion/actions/runs/49011744051)
