@@ -235,7 +235,7 @@ test('getPublicConfig sanitizes CS_WHATSAPP_CONTACTS and code.gs exposes no non-
   }
 });
 
-test('admin console has favicon links and accessible 5-tab settings layout', () => {
+test('admin console has favicon links, 4-tab unified settings, Bali origin, and 8-module feature groups', () => {
   const staffHtml = fs.readFileSync(path.join(root, 'staff', 'index.html'), 'utf8');
   assert.match(staffHtml, /<link\s+rel="icon"[^>]*logo\.webp\?v=20261214/i);
   assert.match(staffHtml, /<link\s+rel="icon"[^>]*favicon\.png\?v=20261214/i);
@@ -247,18 +247,83 @@ test('admin console has favicon links and accessible 5-tab settings layout', () 
   const settingsBlock = html.slice(settingsStart, settingsEnd);
 
   assert.match(settingsBlock, /role="tablist"/);
-  for (const key of ['general', 'shipping', 'links', 'seo', 'features']) {
+  for (const key of ['store', 'shipping', 'presence', 'system']) {
     assert.match(settingsBlock, new RegExp(`<button[^>]*role="tab"[^>]*id="settings-tab-${key}"`));
     assert.match(settingsBlock, new RegExp(`id="settings-panel-${key}"[^>]*role="tabpanel"`));
   }
+  assert.match(settingsBlock, /id="cfg-shipping-origin"/);
+  assert.match(settingsBlock, /id="cfg-atelier-address"/);
+  assert.match(settingsBlock, /id="cfg-og-sync-seo"/);
   assert.match(settingsBlock, /id="cfg-seo-desc"/);
   assert.match(settingsBlock, /id="cfg-seo-keywords"/);
   assert.match(settingsBlock, /id="admin-settings-save-bar"/);
+  assert.match(settingsBlock, /id="admin-settings-dirty-status"/);
+  assert.match(settingsBlock, /applyBaliShippingPreset\(/);
 
   const formMatch = settingsBlock.match(/<form\s+id="admin-settings-form"[\s\S]*?<\/form>/);
   assert.ok(formMatch, 'admin-settings-form block must exist');
   assert.equal((formMatch[0].match(/<form\b/g) || []).length, 1, 'admin-settings-form must not contain nested forms');
+  assert.match(formMatch[0], /id="store-feature-controls"/, 'feature controls must be inside the unified settings form');
+
+  assert.match(html, /id="cart-shipping-origin-badge"/);
+  for (const presetId of ['BALI', 'JAWA_MADURA', 'NTB_NTT', 'SUMATERA', 'KALIMANTAN_SULAWESI', 'MALUKU_PAPUA']) {
+    assert.match(html, new RegExp(`id:'${presetId}'`), 'missing Bali-based preset: ' + presetId);
+  }
 
   const areaCardFn = html.slice(html.indexOf('function renderShippingAreaCard('), html.indexOf('function updateShippingAreaSummary('));
   assert.equal(areaCardFn.includes('\u2014'), false, 'renderShippingAreaCard must not contain em dash');
+
+  const { context } = appsScript();
+  const serverFeatures = Object.keys(vm.runInContext('STORE_FEATURES', context));
+  const groupsMatch = html.match(/const STORE_FEATURE_GROUPS = (\[[\s\S]*?\]);/);
+  assert.ok(groupsMatch, 'STORE_FEATURE_GROUPS must exist in index.html');
+  const groups = vm.runInContext(groupsMatch[1], vm.createContext({}));
+  assert.equal(groups.length, 8, 'expected 8 concise feature groups');
+  const groupedKeys = groups.flatMap(g => g.keys);
+  assert.equal(new Set(groupedKeys).size, groupedKeys.length, 'STORE_FEATURE_GROUPS must not duplicate feature keys');
+  assert.deepEqual(new Set(groupedKeys), new Set(serverFeatures), 'STORE_FEATURE_GROUPS must cover 100% of STORE_FEATURES');
+});
+
+test('shipping origin defaults to Bali and saveShippingAreas validates Bali-based zones', () => {
+  const { context, state } = appsScript();
+  const pub = context.getPublicConfig();
+  assert.equal(pub.success, true);
+  assert.equal(pub.config.SHIPPING_ORIGIN_PROVINCE, 'Bali');
+  assert.equal(context.mapProvinceToZone_('Bali'), 'BALI');
+  assert.equal(context.mapProvinceToZone_('Nusa Tenggara Barat'), 'NTB_NTT');
+  assert.equal(context.inferProvinceFromZone_('BALI'), 'Bali');
+
+  state.settings.SHIPPING_RATES_JSON = '{"zones":{}}';
+  const rows = [['key', 'value'], ['SHIPPING_RATES_JSON', state.settings.SHIPPING_RATES_JSON]];
+  const sheet = {
+    getDataRange: () => ({ getDisplayValues: () => rows }),
+    getRange: (r, col) => ({ setValue(value) { rows[r - 1][col - 1] = value; state.settings.SHIPPING_RATES_JSON = value; } })
+  };
+  context.getSpreadsheet_ = () => ({ getSheetByName: () => sheet });
+
+  const badOrigin = context.saveShippingAreas({
+    origin: 'Atlantis',
+    zones: { BALI: { group: 'DOMESTIC', label_id: 'Bali', provinces: ['Bali'], flat: 10000, perKg: 5000 } }
+  }, 'Super Admin', 'session');
+  assert.equal(badOrigin.success, false);
+
+  const dupProv = context.saveShippingAreas({
+    origin: 'Bali',
+    zones: {
+      BALI: { group: 'DOMESTIC', label_id: 'Bali', provinces: ['Bali'], flat: 10000, perKg: 5000 },
+      JAWA: { group: 'DOMESTIC', label_id: 'Jawa', provinces: ['Bali', 'Jawa Timur'], flat: 20000, perKg: 10000 }
+    }
+  }, 'Super Admin', 'session');
+  assert.equal(dupProv.success, false);
+
+  const ok = context.saveShippingAreas({
+    origin: 'Bali',
+    zones: {
+      BALI: { group: 'DOMESTIC', label_id: 'Bali (Dalam Pulau)', provinces: ['Bali'], flat: 10000, perKg: 5000 },
+      JAWA_MADURA: { group: 'DOMESTIC', label_id: 'Jawa & Madura', provinces: ['DKI Jakarta', 'Jawa Timur'], flat: 22000, perKg: 12000 }
+    }
+  }, 'Super Admin', 'session');
+  assert.equal(ok.success, true);
+  assert.equal(ok.matrix.origin, 'Bali');
+  assert.equal(JSON.parse(state.settings.SHIPPING_RATES_JSON).origin, 'Bali');
 });

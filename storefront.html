@@ -2414,6 +2414,10 @@
             </div>
 
             <div class="p-3 bg-white border border-[#E5E5E5] rounded-lg space-y-2.5">
+              <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#E5E5E5] text-[11px]">
+                <span data-i18n="cart_shipping_origin_lbl" class="text-[#525252]">Dikirim dari</span>
+                <span id="cart-shipping-origin-badge" class="font-semibold text-[#1C1C1C]">Bali</span>
+              </div>
               <div class="flex items-center gap-2 text-xs font-semibold text-[#1C1C1C]">
                 <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
                 <span data-i18n="cart_shipping_destination_hint">Kirim ke</span>
@@ -2467,7 +2471,7 @@
               <div>
                 <label for="cart-jastip-note" data-i18n="cart_jastip_note_label" class="block text-[11px] font-semibold text-[#525252] mb-1">Catatan Trip / Runner (Opsional):</label>
                 <input type="text" id="cart-jastip-note" data-i18n-placeholder="cart_jastip_note_ph"
-                  placeholder="Contoh: Batch Jakarta-Surabaya Minggu ini / Titip ke runner"
+                  placeholder="Contoh: Batch Bali-Jakarta minggu ini / titip runner"
                   class="w-full bg-[#FFFFFF] border border-[#E5E5E5] rounded-lg px-3 py-2 text-base sm:text-xs text-[#1C1C1C] min-h-[44px]">
               </div>
               <p id="cart-jastip-batch-note" class="text-[10px] text-[#525252] italic"></p>
@@ -3677,58 +3681,53 @@
           </div>
         </div>
 
-        <!-- TAB 10: PENGATURAN TOKO (5 SUB-TAB TERSTRUKTUR) -->
+        <!-- TAB 10: PENGATURAN TOKO (4 SUB-TAB TERPADU & 1 SIMPAN CERDAS) -->
         <div id="admin-panel-settings" class="admin-panel hidden space-y-5">
           <div class="border-b border-[#E5E5E5] pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div>
               <h2 class="font-display uppercase tracking-tight text-xl font-bold text-[#1C1C1C]">Pengaturan Toko</h2>
-              <p class="text-xs text-[#525252] mt-0.5">Kelola identitas toko, pengiriman, tautan bio, SEO, dan kontrol fitur secara ringkas per kategori.</p>
+              <p class="text-xs text-[#525252] mt-0.5">Kelola identitas toko, asal &amp; tarif pengiriman Bali, bio/SEO, dan kontrol fitur dalam satu alur.</p>
             </div>
             <span class="self-start sm:self-auto px-2.5 py-1 bg-[#1C1C1C] text-[#FFFFFF] text-[11px] font-mono font-semibold">Super Admin</span>
           </div>
 
-          <!-- Navigasi Sub-Tab Pengaturan (ARIA Tablist + Keyboard Arrow/Home/End) -->
+          <!-- Navigasi 4 Sub-Tab Pengaturan (ARIA Tablist + Keyboard Arrow/Home/End) -->
           <div role="tablist" aria-label="Kategori Pengaturan Toko" onkeydown="handleSettingsTabKeydown(event)"
             class="flex flex-nowrap sm:flex-wrap gap-2 overflow-x-auto pb-1 border-b border-[#E5E5E5]">
-            <button type="button" role="tab" id="settings-tab-general" aria-selected="true" aria-controls="settings-panel-general" tabindex="0"
-              onclick="switchAdminSettingsTab('general')"
+            <button type="button" role="tab" id="settings-tab-store" aria-selected="true" aria-controls="settings-panel-store" tabindex="0"
+              onclick="switchAdminSettingsTab('store')"
               class="settings-subtab-btn shrink-0 min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-lg border border-[#1C1C1C] bg-[#1C1C1C] text-[#FFFFFF] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#000000]">
-              1. Umum &amp; Akses
+              1. Toko &amp; Staf<span id="settings-tab-dot-store" class="hidden ml-1.5 inline-block w-2 h-2 rounded-full bg-amber-400" aria-hidden="true"></span>
             </button>
             <button type="button" role="tab" id="settings-tab-shipping" aria-selected="false" aria-controls="settings-panel-shipping" tabindex="-1"
               onclick="switchAdminSettingsTab('shipping')"
               class="settings-subtab-btn shrink-0 min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-lg border border-[#737373] bg-[#F5F5F5] text-[#1C1C1C] hover:bg-[#E5E5E5] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#000000]">
-              2. Pengiriman &amp; Valas
+              2. Pengiriman<span id="settings-tab-dot-shipping" class="hidden ml-1.5 inline-block w-2 h-2 rounded-full bg-amber-500" aria-hidden="true"></span>
             </button>
-            <button type="button" role="tab" id="settings-tab-links" aria-selected="false" aria-controls="settings-panel-links" tabindex="-1"
-              onclick="switchAdminSettingsTab('links')"
+            <button type="button" role="tab" id="settings-tab-presence" aria-selected="false" aria-controls="settings-panel-presence" tabindex="-1"
+              onclick="switchAdminSettingsTab('presence')"
               class="settings-subtab-btn shrink-0 min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-lg border border-[#737373] bg-[#F5F5F5] text-[#1C1C1C] hover:bg-[#E5E5E5] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#000000]">
-              3. Bio &amp; Tautan
+              3. Bio, Tautan &amp; SEO<span id="settings-tab-dot-presence" class="hidden ml-1.5 inline-block w-2 h-2 rounded-full bg-amber-500" aria-hidden="true"></span>
             </button>
-            <button type="button" role="tab" id="settings-tab-seo" aria-selected="false" aria-controls="settings-panel-seo" tabindex="-1"
-              onclick="switchAdminSettingsTab('seo')"
+            <button type="button" role="tab" id="settings-tab-system" aria-selected="false" aria-controls="settings-panel-system" tabindex="-1"
+              onclick="switchAdminSettingsTab('system')"
               class="settings-subtab-btn shrink-0 min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-lg border border-[#737373] bg-[#F5F5F5] text-[#1C1C1C] hover:bg-[#E5E5E5] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#000000]">
-              4. SEO &amp; Pratinjau
-            </button>
-            <button type="button" role="tab" id="settings-tab-features" aria-selected="false" aria-controls="settings-panel-features" tabindex="-1"
-              onclick="switchAdminSettingsTab('features')"
-              class="settings-subtab-btn shrink-0 min-h-[44px] px-3.5 py-2 text-xs font-semibold rounded-lg border border-[#737373] bg-[#F5F5F5] text-[#1C1C1C] hover:bg-[#E5E5E5] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#000000]">
-              5. Kontrol Fitur
+              4. Fitur &amp; Sistem<span id="settings-tab-dot-system" class="hidden ml-1.5 inline-block w-2 h-2 rounded-full bg-amber-500" aria-hidden="true"></span>
             </button>
           </div>
 
-          <!-- Form Pengaturan Inti (Sub-Tab 1 sampai 4) -->
-          <form id="admin-settings-form" onsubmit="saveStoreSettings(event, this)" novalidate class="space-y-5 text-xs pb-24">
+          <!-- Form Terpadu untuk Seluruh 4 Sub-Tab (Bebas Nested Form) -->
+          <form id="admin-settings-form" onsubmit="saveStoreSettings(event, this)" oninput="onAdminSettingsFormChange(event)" onchange="onAdminSettingsFormChange(event)" novalidate class="space-y-5 text-xs pb-24">
 
-            <!-- SUB-TAB 1: UMUM & AKSES -->
-            <div id="settings-panel-general" role="tabpanel" aria-labelledby="settings-tab-general" class="settings-tabpanel space-y-4">
+            <!-- SUB-TAB 1: TOKO & STAF -->
+            <div id="settings-panel-store" role="tabpanel" aria-labelledby="settings-tab-store" class="settings-tabpanel space-y-4">
               <div class="p-4 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E5E5] pb-2">
                   <div>
-                    <h3 class="font-bold uppercase tracking-wider text-[#1C1C1C] text-xs">Identitas Toko &amp; Akses Super Admin</h3>
-                    <p class="text-[11px] text-[#525252] mt-0.5">Pengaturan dasar identitas toko, domain utama, dan kredensial Super Admin.</p>
+                    <h3 class="font-bold uppercase tracking-wider text-[#1C1C1C] text-xs">Identitas Toko &amp; Alamat Pengirim</h3>
+                    <p class="text-[11px] text-[#525252] mt-0.5">Identitas brand, WhatsApp utama, domain, dan titik asal pengiriman barang.</p>
                   </div>
-                  <span class="px-2 py-0.5 bg-[#1C1C1C] text-[#FFFFFF] text-[10px] font-mono font-semibold">Super Admin Terkunci 1 Akun</span>
+                  <span class="px-2 py-0.5 bg-[#1C1C1C] text-[#FFFFFF] text-[10px] font-mono font-semibold">Asal: Bali</span>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   <div>
@@ -3739,207 +3738,199 @@
                     <label for="cfg-wa-number" class="block font-semibold text-[#1C1C1C] mb-1">Nomor WhatsApp Utama (62...)</label>
                     <input type="text" id="cfg-wa-number" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono">
                   </div>
-                  <div class="sm:col-span-2 lg:col-span-1">
+                  <div>
                     <label for="cfg-store-base-url" class="block font-semibold text-[#1C1C1C] mb-1">URL Basis Toko (STORE_BASE_URL)</label>
                     <input type="url" id="cfg-store-base-url" placeholder="https://croosfaithdevotion.com/"
                       class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono">
                   </div>
-                  <div class="sm:col-span-1 lg:col-span-2">
-                    <label for="cfg-super-admin-name" class="block font-semibold text-[#1C1C1C] mb-1">Nama Login Super Admin</label>
-                    <input type="text" id="cfg-super-admin-name" maxlength="80" autocomplete="off"
-                      placeholder="Nama yang digunakan bersama PIN Super Admin"
-                      class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg">
-                    <p class="mt-1 text-[11px] text-[#525252]">Nama ini harus berbeda dari semua nama akun staf. Mengubahnya mengakhiri sesi saat ini.</p>
-                  </div>
                   <div>
-                    <label for="cfg-pin-super" class="block font-semibold text-[#1C1C1C] mb-1">PIN Super Admin (Opsional Ganti)</label>
-                    <input type="password" id="cfg-pin-super" maxlength="32" autocomplete="new-password" placeholder="Isi 4-32 karakter untuk mengganti"
-                      class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono">
+                    <label for="cfg-shipping-origin" class="block font-semibold text-[#1C1C1C] mb-1">Provinsi Asal Pengirim</label>
+                    <select id="cfg-shipping-origin" onchange="updateShippingOriginSummaryBar()" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-semibold">
+                      <option value="Bali" selected>Bali</option>
+                    </select>
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label for="cfg-atelier-address" class="block font-semibold text-[#1C1C1C] mb-1">Alamat Lengkap Pengirim / Toko</label>
+                    <input type="text" id="cfg-atelier-address" oninput="updateShippingOriginSummaryBar()" placeholder="Jl. ... Bali"
+                      class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg">
                   </div>
                 </div>
               </div>
 
-              <!-- Daftar Akun Staff -->
-              <div class="p-4 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg space-y-3">
+              <!-- Akses Super Admin & Akun Staf -->
+              <div class="p-4 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E5E5] pb-2">
                   <div>
-                    <h3 class="font-bold text-[#1C1C1C] text-xs uppercase tracking-wider">Daftar Akun Staf (Store Manager &amp; Customer Service)</h3>
-                    <p class="text-[11px] text-[#525252] mt-0.5">Setiap akun memiliki nama dan PIN unik. Nomor WA CS aktif dipakai sebagai kontak layanan pelanggan.</p>
+                    <h3 class="font-bold text-[#1C1C1C] text-xs uppercase tracking-wider">Akses Super Admin &amp; Akun Staf</h3>
+                    <p class="text-[11px] text-[#525252] mt-0.5">Kredensial Super Admin (1 akun terkunci) serta akun Store Manager &amp; Customer Service.</p>
                   </div>
                   <button type="button" onclick="addStaffAccountRow()"
                     class="min-h-[44px] px-3.5 py-2 bg-[#1C1C1C] hover:bg-[#404040] text-[#FFFFFF] text-xs font-semibold rounded-lg">
                     + Tambah Akun Staf
                   </button>
                 </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-white border border-[#737373] rounded-lg">
+                  <div>
+                    <label for="cfg-super-admin-name" class="block font-semibold text-[#1C1C1C] mb-1">Nama Login Super Admin</label>
+                    <input type="text" id="cfg-super-admin-name" maxlength="80" autocomplete="off"
+                      placeholder="Nama yang digunakan bersama PIN Super Admin"
+                      class="w-full min-h-[44px] px-3 py-2 bg-[#F5F5F5] border border-[#737373] rounded-lg">
+                    <p class="mt-1 text-[11px] text-[#525252]">Harus berbeda dari semua nama akun staf. Mengubahnya mengakhiri sesi saat ini.</p>
+                  </div>
+                  <div>
+                    <label for="cfg-pin-super" class="block font-semibold text-[#1C1C1C] mb-1">PIN Super Admin (Opsional Ganti)</label>
+                    <input type="password" id="cfg-pin-super" maxlength="32" autocomplete="new-password" placeholder="Isi 4-32 karakter untuk mengganti"
+                      class="w-full min-h-[44px] px-3 py-2 bg-[#F5F5F5] border border-[#737373] rounded-lg font-mono">
+                  </div>
+                </div>
                 <div id="cfg-staff-accounts-list" class="space-y-2"></div>
               </div>
-
-              <!-- Penyimpanan & Audit Media Google Drive (Collapsible) -->
-              <details class="p-4 bg-[#F5F5F5] border border-[#737373] rounded-lg group">
-                <summary class="min-h-[44px] flex items-center justify-between gap-2 font-bold uppercase tracking-wider text-[#1C1C1C] text-xs">
-                  <span>Penyimpanan Google Drive &amp; Pemeriksaan Media</span>
-                  <span class="text-[11px] font-normal text-[#525252]">Folder Drive &amp; Audit</span>
-                </summary>
-                <div class="pt-3 mt-2 border-t border-[#E5E5E5] space-y-4">
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label for="cfg-drive-folder" class="block font-semibold text-[#1C1C1C] mb-1">Folder Drive Bukti Pembayaran</label>
-                      <input type="text" id="cfg-drive-folder"
-                        class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono">
-                    </div>
-                    <div>
-                      <label for="cfg-drive-products-folder" class="block font-semibold text-[#1C1C1C] mb-1">Folder Drive Foto Produk (DRIVE_PRODUCTS_FOLDER_NAME)</label>
-                      <input type="text" id="cfg-drive-products-folder" placeholder="CROOSFAITHDEVOTION_PRODUCTS"
-                        class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono">
-                    </div>
-                  </div>
-                  <section id="store-media-section" class="p-3.5 bg-white border border-[#737373] rounded-lg space-y-2.5" aria-labelledby="store-media-heading">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <h4 id="store-media-heading" class="font-display text-sm font-bold text-[#1C1C1C]">Periksa Referensi Media Drive</h4>
-                        <p class="text-xs text-[#525252]">Memeriksa file pada folder media dan rujukannya di produk, varian, bundle, dan konten toko.</p>
-                      </div>
-                      <button id="store-media-audit" type="button" onclick="runStoreMediaAudit(this)"
-                        class="min-h-[44px] px-4 border border-[#1C1C1C] bg-white text-[#1C1C1C] font-semibold rounded-lg hover:bg-[#F5F5F5] focus-visible:outline-2 focus-visible:outline-[#000000]">
-                        Periksa media
-                      </button>
-                    </div>
-                    <div id="store-media-audit-result" aria-live="polite" class="text-xs text-[#1C1C1C] space-y-2 break-words"></div>
-                  </section>
-                </div>
-              </details>
             </div>
 
-            <!-- SUB-TAB 2: PENGIRIMAN & VALAS -->
+            <!-- SUB-TAB 2: PENGIRIMAN -->
             <div id="settings-panel-shipping" role="tabpanel" aria-labelledby="settings-tab-shipping" hidden class="settings-tabpanel space-y-4">
+              <!-- Info Asal Pengiriman -->
+              <div class="p-3.5 bg-white border border-[#737373] rounded-lg flex flex-wrap items-center justify-between gap-2">
+                <div class="space-y-0.5">
+                  <p class="text-xs font-bold text-[#1C1C1C]">Dikirim dari: <span id="cfg-shipping-origin-display" class="underline underline-offset-2">Bali</span></p>
+                  <p id="cfg-shipping-address-display" class="text-[11px] text-[#525252]">Alamat lengkap dapat diatur di tab Toko &amp; Staf.</p>
+                </div>
+                <button type="button" onclick="switchAdminSettingsTab('store', true); document.getElementById('cfg-shipping-origin')?.focus()"
+                  class="min-h-[44px] px-3 border border-[#737373] bg-[#F5F5F5] hover:bg-[#E5E5E5] text-xs font-semibold text-[#1C1C1C] rounded-lg">
+                  Ubah alamat pengirim
+                </button>
+              </div>
+
               <!-- Area & Tarif Pengiriman Manual -->
               <section class="p-4 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg space-y-3" aria-labelledby="shipping-areas-title">
-                <div class="border-b border-[#E5E5E5] pb-2">
-                  <h3 id="shipping-areas-title" class="font-bold uppercase tracking-wider text-[#1C1C1C] text-xs">Area Pengiriman &amp; Ongkir Manual</h3>
-                  <p class="text-[11px] text-[#525252] mt-1">Atur area dari provinsi Indonesia atau negara/wilayah tujuan. Tarif dihitung dari berat kiriman; tombol simpan area menyimpan tarif secara langsung.</p>
-                  <p id="shipping-rates-status" role="status" class="text-xs text-[#1C1C1C] mt-1"></p>
+                <div class="flex flex-wrap items-start justify-between gap-2 border-b border-[#E5E5E5] pb-2.5">
+                  <div>
+                    <h3 id="shipping-areas-title" class="font-bold uppercase tracking-wider text-[#1C1C1C] text-xs">Area Pengiriman &amp; Ongkir Tujuan</h3>
+                    <p id="shipping-rates-status" role="status" class="text-[11px] text-[#525252] mt-1"></p>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="applyBaliShippingPreset()"
+                      class="min-h-[44px] px-3.5 border border-[#737373] bg-white hover:bg-[#E5E5E5] text-[#1C1C1C] text-xs font-semibold rounded-lg">
+                      Muat Preset Bali
+                    </button>
+                    <button type="button" onclick="addShippingArea()"
+                      class="min-h-[44px] px-3.5 bg-[#1C1C1C] hover:bg-[#404040] text-[#FFFFFF] text-xs font-semibold rounded-lg">
+                      + Tambah Zona
+                    </button>
+                  </div>
                 </div>
-                <div id="shipping-areas-editor" class="grid gap-3 md:grid-cols-2"></div>
-                <div class="flex flex-wrap items-center gap-2 pt-1">
-                  <button type="button" onclick="addShippingArea()"
-                    class="min-h-[44px] px-4 border border-[#1C1C1C] bg-white text-[#1C1C1C] font-semibold rounded-lg hover:bg-[#E5E5E5]">
-                    Tambah area tarif
-                  </button>
-                  <button type="button" onclick="saveShippingAreas(this)"
-                    class="min-h-[44px] px-4 bg-[#1C1C1C] hover:bg-[#404040] text-[#FFFFFF] font-semibold rounded-lg">
-                    Simpan area &amp; tarif
-                  </button>
-                </div>
-                <div class="pt-2 border-t border-[#E5E5E5]">
-                  <label for="cfg-free-ship-threshold" class="block font-semibold text-[#1C1C1C] mb-1 text-xs">Ambang Bebas Ongkir Domestik (Rp, opsional)</label>
-                  <input type="number" min="0" id="cfg-free-ship-threshold" placeholder="Kosongkan jika tidak digunakan"
-                    class="w-full sm:max-w-xs min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono text-xs">
-                  <p class="mt-1 text-[11px] text-[#525252]">Ambang ini disimpan bersama tombol Simpan Pengaturan di bawah.</p>
+                <div id="shipping-areas-editor" class="space-y-2.5"></div>
+                <div class="pt-3 border-t border-[#E5E5E5] flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                  <div class="sm:max-w-xs w-full">
+                    <label for="cfg-free-ship-threshold" class="block font-semibold text-[#1C1C1C] mb-1 text-xs">Ambang Bebas Ongkir Domestik (Rp, opsional)</label>
+                    <input type="number" min="0" id="cfg-free-ship-threshold" placeholder="Kosongkan jika tidak digunakan"
+                      class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono text-xs">
+                  </div>
+                  <p class="text-[11px] text-[#525252]">Seluruh perubahan zona ongkir ikut tersimpan saat menekan <strong>Simpan Perubahan</strong> di bawah.</p>
                 </div>
               </section>
 
-              <!-- Konfigurasi Layanan Jastip (Collapsible) -->
-              <details id="cfg-jastip-details" class="p-4 bg-[#F5F5F5] border border-[#737373] rounded-lg">
-                <summary class="min-h-[44px] flex items-center justify-between gap-2 font-bold uppercase tracking-wider text-[#1C1C1C] text-xs">
-                  <span>Konfigurasi Layanan Jastip (Personal Shopper &amp; Runner)</span>
-                  <span id="cfg-jastip-summary-badge" class="px-2 py-0.5 bg-white border border-[#737373] rounded text-[11px] font-semibold text-[#1C1C1C]">Nonaktif</span>
+              <!-- Opsi Tambahan: Jastip & Mata Uang (Gabungan 1 Lipatan) -->
+              <details id="cfg-shipping-advanced-details" class="p-4 bg-[#F5F5F5] border border-[#737373] rounded-lg">
+                <summary class="min-h-[44px] flex items-center justify-between gap-2 font-bold uppercase tracking-wider text-[#1C1C1C] text-xs cursor-pointer">
+                  <span>Opsi Tambahan: Layanan Jastip &amp; Mata Uang</span>
+                  <span id="cfg-jastip-summary-badge" class="px-2 py-0.5 bg-white border border-[#737373] rounded text-[11px] font-semibold text-[#1C1C1C]">Jastip: Nonaktif | IDR</span>
                 </summary>
-                <div id="cfg-jastip-section" class="pt-3 mt-2 border-t border-[#E5E5E5] space-y-3">
-                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <label for="cfg-jastip-dom-enabled" class="flex items-center gap-2.5 min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg">
-                      <input type="checkbox" id="cfg-jastip-dom-enabled" onchange="updateJastipSummaryBadge()" class="size-4 accent-[#1C1C1C]">
-                      <span class="font-semibold text-[#1C1C1C]">Aktifkan Jastip Domestik</span>
-                    </label>
-                    <label for="cfg-jastip-intl-enabled" class="flex items-center gap-2.5 min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg">
-                      <input type="checkbox" id="cfg-jastip-intl-enabled" onchange="updateJastipSummaryBadge()" class="size-4 accent-[#1C1C1C]">
-                      <span class="font-semibold text-[#1C1C1C]">Aktifkan Jastip Internasional</span>
-                    </label>
-                    <div>
-                      <label for="cfg-jastip-base-dom" class="block font-semibold text-[#1C1C1C] mb-1">Biaya Dasar Domestik (Rp)</label>
-                      <input type="number" id="cfg-jastip-base-dom" min="0" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono">
+                <div id="cfg-jastip-section" class="pt-3 mt-2 border-t border-[#E5E5E5] space-y-4">
+                  <div class="space-y-3">
+                    <p class="font-bold uppercase tracking-wider text-[11px] text-[#1C1C1C]">Layanan Jastip (Personal Shopper &amp; Runner)</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <label for="cfg-jastip-dom-enabled" class="flex items-center gap-2.5 min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg cursor-pointer">
+                        <input type="checkbox" id="cfg-jastip-dom-enabled" onchange="updateJastipSummaryBadge()" class="size-4 accent-[#1C1C1C]">
+                        <span class="font-semibold text-[#1C1C1C]">Aktifkan Jastip Domestik</span>
+                      </label>
+                      <label for="cfg-jastip-intl-enabled" class="flex items-center gap-2.5 min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg cursor-pointer">
+                        <input type="checkbox" id="cfg-jastip-intl-enabled" onchange="updateJastipSummaryBadge()" class="size-4 accent-[#1C1C1C]">
+                        <span class="font-semibold text-[#1C1C1C]">Aktifkan Jastip Internasional</span>
+                      </label>
+                      <div>
+                        <label for="cfg-jastip-pct" class="block font-semibold text-[#1C1C1C] mb-1">Persentase Jasa Jastip (%)</label>
+                        <input type="number" id="cfg-jastip-pct" min="0" step="0.5" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono">
+                      </div>
+                      <div>
+                        <label for="cfg-jastip-base-dom" class="block font-semibold text-[#1C1C1C] mb-1">Biaya Dasar Domestik (Rp)</label>
+                        <input type="number" id="cfg-jastip-base-dom" min="0" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono">
+                      </div>
+                      <div>
+                        <label for="cfg-jastip-per-kg" class="block font-semibold text-[#1C1C1C] mb-1">Tarif per Kg Domestik (Rp)</label>
+                        <input type="number" id="cfg-jastip-per-kg" min="0" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono">
+                      </div>
+                      <div>
+                        <label for="cfg-jastip-base-intl" class="block font-semibold text-[#1C1C1C] mb-1">Biaya Dasar Internasional (Rp)</label>
+                        <input type="number" id="cfg-jastip-base-intl" min="0" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono">
+                      </div>
+                      <div>
+                        <label for="cfg-jastip-intl-per-kg" class="block font-semibold text-[#1C1C1C] mb-1">Tarif per Kg Internasional (Rp)</label>
+                        <input type="number" id="cfg-jastip-intl-per-kg" min="0" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono">
+                      </div>
+                      <div>
+                        <label for="cfg-jastip-min-fee" class="block font-semibold text-[#1C1C1C] mb-1">Minimal Biaya % (Rp)</label>
+                        <input type="number" id="cfg-jastip-min-fee" min="0" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono">
+                      </div>
+                      <div>
+                        <label for="cfg-jastip-max-fee" class="block font-semibold text-[#1C1C1C] mb-1">Maksimal Biaya % (Rp)</label>
+                        <input type="number" id="cfg-jastip-max-fee" min="0" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono">
+                      </div>
                     </div>
-                    <div>
-                      <label for="cfg-jastip-base-intl" class="block font-semibold text-[#1C1C1C] mb-1">Biaya Dasar Internasional (Rp)</label>
-                      <input type="number" id="cfg-jastip-base-intl" min="0" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono">
+                    <div class="flex flex-wrap gap-3 pt-1">
+                      <label for="cfg-jastip-mode-full" class="inline-flex items-center gap-2 min-h-[44px] px-2 text-xs font-semibold text-[#1C1C1C] cursor-pointer">
+                        <input type="checkbox" id="cfg-jastip-mode-full" class="size-4 accent-[#1C1C1C]"> Full Prepaid (100%)
+                      </label>
+                      <label for="cfg-jastip-mode-dp50" class="inline-flex items-center gap-2 min-h-[44px] px-2 text-xs font-semibold text-[#1C1C1C] cursor-pointer">
+                        <input type="checkbox" id="cfg-jastip-mode-dp50" class="size-4 accent-[#1C1C1C]"> DP 50%
+                      </label>
+                      <label for="cfg-jastip-mode-split" class="inline-flex items-center gap-2 min-h-[44px] px-2 text-xs font-semibold text-[#1C1C1C] cursor-pointer">
+                        <input type="checkbox" id="cfg-jastip-mode-split" class="size-4 accent-[#1C1C1C]"> Split ke Runner
+                      </label>
                     </div>
-                    <div>
-                      <label for="cfg-jastip-pct" class="block font-semibold text-[#1C1C1C] mb-1">Persentase Jasa Jastip (%)</label>
-                      <input type="number" id="cfg-jastip-pct" min="0" step="0.5" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono">
-                    </div>
-                    <div>
-                      <label for="cfg-jastip-per-kg" class="block font-semibold text-[#1C1C1C] mb-1">Tarif per Kg Domestik (Rp)</label>
-                      <input type="number" id="cfg-jastip-per-kg" min="0" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono">
-                    </div>
-                    <div>
-                      <label for="cfg-jastip-intl-per-kg" class="block font-semibold text-[#1C1C1C] mb-1">Tarif per Kg Internasional (Rp)</label>
-                      <input type="number" id="cfg-jastip-intl-per-kg" min="0" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono">
-                    </div>
-                    <div>
-                      <label for="cfg-jastip-min-fee" class="block font-semibold text-[#1C1C1C] mb-1">Minimal Biaya % (Rp)</label>
-                      <input type="number" id="cfg-jastip-min-fee" min="0" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono">
-                    </div>
-                    <div>
-                      <label for="cfg-jastip-max-fee" class="block font-semibold text-[#1C1C1C] mb-1">Maksimal Biaya % (Rp)</label>
-                      <input type="number" id="cfg-jastip-max-fee" min="0" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label for="cfg-jastip-note-id" class="block font-semibold text-[#1C1C1C] mb-1">Catatan Jadwal Batch (ID)</label>
+                        <input type="text" id="cfg-jastip-note-id" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg">
+                      </div>
+                      <div>
+                        <label for="cfg-jastip-note-en" class="block font-semibold text-[#1C1C1C] mb-1">Batch Schedule Note (EN)</label>
+                        <input type="text" id="cfg-jastip-note-en" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg">
+                      </div>
                     </div>
                   </div>
-                  <div class="flex flex-wrap gap-3 pt-1">
-                    <label for="cfg-jastip-mode-full" class="inline-flex items-center gap-2 min-h-[44px] px-2 text-xs font-semibold text-[#1C1C1C]">
-                      <input type="checkbox" id="cfg-jastip-mode-full" class="size-4 accent-[#1C1C1C]"> Full Prepaid (100%)
-                    </label>
-                    <label for="cfg-jastip-mode-dp50" class="inline-flex items-center gap-2 min-h-[44px] px-2 text-xs font-semibold text-[#1C1C1C]">
-                      <input type="checkbox" id="cfg-jastip-mode-dp50" class="size-4 accent-[#1C1C1C]"> DP 50%
-                    </label>
-                    <label for="cfg-jastip-mode-split" class="inline-flex items-center gap-2 min-h-[44px] px-2 text-xs font-semibold text-[#1C1C1C]">
-                      <input type="checkbox" id="cfg-jastip-mode-split" class="size-4 accent-[#1C1C1C]"> Split ke Runner
-                    </label>
-                  </div>
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label for="cfg-jastip-note-id" class="block font-semibold text-[#1C1C1C] mb-1">Catatan Jadwal Batch (ID)</label>
-                      <input type="text" id="cfg-jastip-note-id" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg">
-                    </div>
-                    <div>
-                      <label for="cfg-jastip-note-en" class="block font-semibold text-[#1C1C1C] mb-1">Batch Schedule Note (EN)</label>
-                      <input type="text" id="cfg-jastip-note-en" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg">
-                    </div>
-                  </div>
-                </div>
-              </details>
 
-              <!-- Mata Uang & Kurs Valas (Collapsible) -->
-              <details class="p-4 bg-[#F5F5F5] border border-[#737373] rounded-lg">
-                <summary class="min-h-[44px] flex items-center justify-between gap-2 font-bold uppercase tracking-wider text-[#1C1C1C] text-xs">
-                  <span>Pengaturan Mata Uang &amp; Kurs Valas</span>
-                  <span class="text-[11px] font-normal text-[#525252]">Default &amp; Auto-Sync</span>
-                </summary>
-                <div class="pt-3 mt-2 border-t border-[#E5E5E5] grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label for="cfg-default-currency" class="block font-semibold text-[#1C1C1C] mb-1">Mata Uang Default</label>
-                    <select id="cfg-default-currency" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg">
-                      <option value="IDR">IDR (Indonesian Rupiah)</option>
-                      <option value="USD">USD (US Dollar)</option>
-                      <option value="SGD">SGD (Singapore Dollar)</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label for="cfg-auto-sync-rates" class="block font-semibold text-[#1C1C1C] mb-1">Auto-Sync Kurs Harian (open.er-api.com)</label>
-                    <select id="cfg-auto-sync-rates" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg">
-                      <option value="TRUE">TRUE (Aktif Sinkron 24 Jam)</option>
-                      <option value="FALSE">FALSE (Manual Saja)</option>
-                    </select>
-                  </div>
-                  <div class="sm:col-span-2">
-                    <label for="cfg-currency-rates-json" class="block font-semibold text-[#1C1C1C] mb-1">Nilai Tukar Valas JSON (Basis IDR = 1)</label>
-                    <textarea id="cfg-currency-rates-json" rows="2"
-                      class="w-full p-2.5 bg-white border border-[#737373] rounded-lg font-mono text-[11px]"></textarea>
+                  <div class="pt-4 border-t border-[#E5E5E5] space-y-3">
+                    <p class="font-bold uppercase tracking-wider text-[11px] text-[#1C1C1C]">Mata Uang &amp; Kurs Valas</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label for="cfg-default-currency" class="block font-semibold text-[#1C1C1C] mb-1">Mata Uang Default</label>
+                        <select id="cfg-default-currency" onchange="updateJastipSummaryBadge()" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg">
+                          <option value="IDR">IDR (Indonesian Rupiah)</option>
+                          <option value="USD">USD (US Dollar)</option>
+                          <option value="SGD">SGD (Singapore Dollar)</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label for="cfg-auto-sync-rates" class="block font-semibold text-[#1C1C1C] mb-1">Auto-Sync Kurs Harian (open.er-api.com)</label>
+                        <select id="cfg-auto-sync-rates" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg">
+                          <option value="TRUE">TRUE (Aktif Sinkron 24 Jam)</option>
+                          <option value="FALSE">FALSE (Manual Saja)</option>
+                        </select>
+                      </div>
+                      <div class="sm:col-span-2">
+                        <label for="cfg-currency-rates-json" class="block font-semibold text-[#1C1C1C] mb-1">Nilai Tukar Valas JSON (Basis IDR = 1)</label>
+                        <textarea id="cfg-currency-rates-json" rows="2"
+                          class="w-full p-2.5 bg-white border border-[#737373] rounded-lg font-mono text-[11px]"></textarea>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </details>
             </div>
 
-            <!-- SUB-TAB 3: BIO & TAUTAN -->
-            <div id="settings-panel-links" role="tabpanel" aria-labelledby="settings-tab-links" hidden class="settings-tabpanel space-y-4">
+            <!-- SUB-TAB 3: BIO, TAUTAN & SEO -->
+            <div id="settings-panel-presence" role="tabpanel" aria-labelledby="settings-tab-presence" hidden class="settings-tabpanel space-y-4">
               <div id="cfg-linktree-section" class="p-4 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E5E5] pb-2">
                   <div>
@@ -3974,7 +3965,7 @@
                       <label for="cfg-lt-avatar" class="block font-semibold text-[#1C1C1C] mb-1">URL Foto Profil Bio Links</label>
                       <input type="text" id="cfg-lt-avatar" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono text-[11px]">
                     </div>
-                    <label for="cfg-lt-avatar-file" class="min-h-[44px] px-4 py-2 bg-[#1C1C1C] hover:bg-[#404040] text-[#FFFFFF] text-xs font-semibold inline-flex items-center justify-center rounded-lg">
+                    <label for="cfg-lt-avatar-file" class="min-h-[44px] px-4 py-2 bg-[#1C1C1C] hover:bg-[#404040] text-[#FFFFFF] text-xs font-semibold inline-flex items-center justify-center rounded-lg cursor-pointer">
                       <span>Unggah Foto Profil</span>
                       <input id="cfg-lt-avatar-file" type="file" accept="image/jpeg,image/png,image/webp" onchange="uploadLinktreeAvatarImage(this)" class="sr-only">
                     </label>
@@ -3983,100 +3974,106 @@
                 <div id="cfg-linktree-buttons-list" class="space-y-2"></div>
               </div>
 
-              <div class="p-4 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg space-y-4">
-                <div class="border-b border-[#E5E5E5] pb-2">
-                  <h3 class="font-bold uppercase tracking-wider text-[#1C1C1C] text-xs">Tautan Marketplace &amp; Media Sosial</h3>
-                  <p class="text-[11px] text-[#525252] mt-0.5">Hanya platform dengan URL valid yang tampil sebagai ikon di halaman Bio Links dan footer.</p>
-                </div>
-                <div class="space-y-2">
-                  <p class="font-semibold text-[#1C1C1C] text-[11px] uppercase tracking-wider">Marketplace</p>
-                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                    <div>
-                      <label for="cfg-mp-shopee" class="block font-semibold text-[#1C1C1C] mb-1">Shopee URL</label>
-                      <input type="url" id="cfg-mp-shopee" placeholder="https://shopee.co.id/..." class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono text-[11px]">
+              <details class="p-4 bg-[#F5F5F5] border border-[#737373] rounded-lg">
+                <summary class="min-h-[44px] flex items-center justify-between gap-2 font-bold uppercase tracking-wider text-[#1C1C1C] text-xs cursor-pointer">
+                  <span>Tautan Marketplace &amp; Media Sosial</span>
+                  <span class="text-[11px] font-normal text-[#525252]">Shopee, Tokopedia, IG, TikTok, WA</span>
+                </summary>
+                <div class="pt-3 mt-2 border-t border-[#E5E5E5] space-y-4">
+                  <div class="space-y-2">
+                    <p class="font-semibold text-[#1C1C1C] text-[11px] uppercase tracking-wider">Marketplace</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                      <div>
+                        <label for="cfg-mp-shopee" class="block font-semibold text-[#1C1C1C] mb-1">Shopee URL</label>
+                        <input type="url" id="cfg-mp-shopee" placeholder="https://shopee.co.id/..." class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono text-[11px]">
+                      </div>
+                      <div>
+                        <label for="cfg-mp-tokopedia" class="block font-semibold text-[#1C1C1C] mb-1">Tokopedia URL</label>
+                        <input type="url" id="cfg-mp-tokopedia" placeholder="https://tokopedia.com/..." class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono text-[11px]">
+                      </div>
+                      <div>
+                        <label for="cfg-mp-tiktokshop" class="block font-semibold text-[#1C1C1C] mb-1">TikTok Shop URL</label>
+                        <input type="url" id="cfg-mp-tiktokshop" placeholder="https://tiktok.com/@..." class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono text-[11px]">
+                      </div>
+                      <div>
+                        <label for="cfg-mp-lazada" class="block font-semibold text-[#1C1C1C] mb-1">Lazada URL (Opsional)</label>
+                        <input type="url" id="cfg-mp-lazada" placeholder="https://lazada.co.id/..." class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono text-[11px]">
+                      </div>
+                      <div>
+                        <label for="cfg-mp-zalora" class="block font-semibold text-[#1C1C1C] mb-1">Zalora URL (Opsional)</label>
+                        <input type="url" id="cfg-mp-zalora" placeholder="https://zalora.co.id/..." class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono text-[11px]">
+                      </div>
                     </div>
-                    <div>
-                      <label for="cfg-mp-tokopedia" class="block font-semibold text-[#1C1C1C] mb-1">Tokopedia URL</label>
-                      <input type="url" id="cfg-mp-tokopedia" placeholder="https://tokopedia.com/..." class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono text-[11px]">
-                    </div>
-                    <div>
-                      <label for="cfg-mp-tiktokshop" class="block font-semibold text-[#1C1C1C] mb-1">TikTok Shop URL</label>
-                      <input type="url" id="cfg-mp-tiktokshop" placeholder="https://tiktok.com/@..." class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono text-[11px]">
-                    </div>
-                    <div>
-                      <label for="cfg-mp-lazada" class="block font-semibold text-[#1C1C1C] mb-1">Lazada URL (Opsional)</label>
-                      <input type="url" id="cfg-mp-lazada" placeholder="https://lazada.co.id/..." class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono text-[11px]">
-                    </div>
-                    <div>
-                      <label for="cfg-mp-zalora" class="block font-semibold text-[#1C1C1C] mb-1">Zalora URL (Opsional)</label>
-                      <input type="url" id="cfg-mp-zalora" placeholder="https://zalora.co.id/..." class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono text-[11px]">
+                  </div>
+                  <div class="pt-3 border-t border-[#E5E5E5] space-y-2">
+                    <p class="font-semibold text-[#1C1C1C] text-[11px] uppercase tracking-wider">Media Sosial</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                      <div>
+                        <label for="cfg-soc-instagram" class="block font-semibold text-[#1C1C1C] mb-1">Instagram URL</label>
+                        <input type="url" id="cfg-soc-instagram" placeholder="https://instagram.com/..." class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono text-[11px]">
+                      </div>
+                      <div>
+                        <label for="cfg-soc-tiktok" class="block font-semibold text-[#1C1C1C] mb-1">TikTok URL</label>
+                        <input type="url" id="cfg-soc-tiktok" placeholder="https://tiktok.com/@..." class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono text-[11px]">
+                      </div>
+                      <div>
+                        <label for="cfg-soc-facebook" class="block font-semibold text-[#1C1C1C] mb-1">Facebook URL</label>
+                        <input type="url" id="cfg-soc-facebook" placeholder="https://facebook.com/..." class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono text-[11px]">
+                      </div>
+                      <div>
+                        <label for="cfg-soc-youtube" class="block font-semibold text-[#1C1C1C] mb-1">YouTube URL</label>
+                        <input type="url" id="cfg-soc-youtube" placeholder="https://youtube.com/@..." class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono text-[11px]">
+                      </div>
+                      <div>
+                        <label for="cfg-soc-pinterest" class="block font-semibold text-[#1C1C1C] mb-1">Pinterest URL</label>
+                        <input type="url" id="cfg-soc-pinterest" placeholder="https://pinterest.com/..." class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono text-[11px]">
+                      </div>
+                      <div>
+                        <label for="cfg-soc-whatsapp" class="block font-semibold text-[#1C1C1C] mb-1">WhatsApp Link (Opsional)</label>
+                        <input type="url" id="cfg-soc-whatsapp" placeholder="Kosong = ikut WA Utama" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono text-[11px]">
+                      </div>
                     </div>
                   </div>
                 </div>
-                <div class="pt-3 border-t border-[#E5E5E5] space-y-2">
-                  <p class="font-semibold text-[#1C1C1C] text-[11px] uppercase tracking-wider">Media Sosial</p>
-                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                    <div>
-                      <label for="cfg-soc-instagram" class="block font-semibold text-[#1C1C1C] mb-1">Instagram URL</label>
-                      <input type="url" id="cfg-soc-instagram" placeholder="https://instagram.com/..." class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono text-[11px]">
-                    </div>
-                    <div>
-                      <label for="cfg-soc-tiktok" class="block font-semibold text-[#1C1C1C] mb-1">TikTok URL</label>
-                      <input type="url" id="cfg-soc-tiktok" placeholder="https://tiktok.com/@..." class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono text-[11px]">
-                    </div>
-                    <div>
-                      <label for="cfg-soc-facebook" class="block font-semibold text-[#1C1C1C] mb-1">Facebook URL</label>
-                      <input type="url" id="cfg-soc-facebook" placeholder="https://facebook.com/..." class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono text-[11px]">
-                    </div>
-                    <div>
-                      <label for="cfg-soc-youtube" class="block font-semibold text-[#1C1C1C] mb-1">YouTube URL</label>
-                      <input type="url" id="cfg-soc-youtube" placeholder="https://youtube.com/@..." class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono text-[11px]">
-                    </div>
-                    <div>
-                      <label for="cfg-soc-pinterest" class="block font-semibold text-[#1C1C1C] mb-1">Pinterest URL</label>
-                      <input type="url" id="cfg-soc-pinterest" placeholder="https://pinterest.com/..." class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono text-[11px]">
-                    </div>
-                    <div>
-                      <label for="cfg-soc-whatsapp" class="block font-semibold text-[#1C1C1C] mb-1">WhatsApp Link (wa.me)</label>
-                      <input type="url" id="cfg-soc-whatsapp" placeholder="https://wa.me/62..." class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono text-[11px]">
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+              </details>
 
-            <!-- SUB-TAB 4: SEO & PRATINJAU -->
-            <div id="settings-panel-seo" role="tabpanel" aria-labelledby="settings-tab-seo" hidden class="settings-tabpanel">
+              <!-- SEO & Live Pratinjau Share (dengan Sync otomatis OG -> SEO) -->
               <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
                 <div class="lg:col-span-7 p-4 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg space-y-3">
-                  <h3 class="font-bold uppercase tracking-wider text-[#1C1C1C] text-xs border-b border-[#E5E5E5] pb-2">Metadata SEO &amp; OpenGraph Share</h3>
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <h3 class="font-bold uppercase tracking-wider text-[#1C1C1C] text-xs border-b border-[#E5E5E5] pb-2">SEO &amp; Tampilan Share Media Sosial</h3>
+                  <div class="space-y-3">
                     <div>
                       <label for="cfg-seo-title" class="block font-semibold text-[#1C1C1C] mb-1">Judul Global SEO Toko</label>
                       <input type="text" id="cfg-seo-title" oninput="updateMainOgLivePreview()" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg">
                     </div>
                     <div>
-                      <label for="cfg-og-title" class="block font-semibold text-[#1C1C1C] mb-1">Judul Share Media Sosial (OG Title)</label>
-                      <input type="text" id="cfg-og-title" oninput="updateMainOgLivePreview()" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg">
-                    </div>
-                    <div class="sm:col-span-2">
                       <label for="cfg-seo-desc" class="block font-semibold text-[#1C1C1C] mb-1">Deskripsi Meta SEO (SEO_DESCRIPTION)</label>
-                      <textarea id="cfg-seo-desc" rows="2" class="w-full p-2.5 bg-white border border-[#737373] rounded-lg"></textarea>
+                      <textarea id="cfg-seo-desc" rows="2" oninput="updateMainOgLivePreview()" class="w-full p-2.5 bg-white border border-[#737373] rounded-lg"></textarea>
                     </div>
-                    <div class="sm:col-span-2">
+                    <div>
                       <label for="cfg-seo-keywords" class="block font-semibold text-[#1C1C1C] mb-1">Kata Kunci SEO (SEO_KEYWORDS, pisahkan koma)</label>
                       <input type="text" id="cfg-seo-keywords" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg">
                     </div>
-                    <div class="sm:col-span-2">
-                      <label for="cfg-og-desc" class="block font-semibold text-[#1C1C1C] mb-1">Deskripsi Share Media Sosial (OG Description)</label>
-                      <textarea id="cfg-og-desc" rows="2" oninput="updateMainOgLivePreview()" class="w-full p-2.5 bg-white border border-[#737373] rounded-lg"></textarea>
+                    <label for="cfg-og-sync-seo" class="flex items-center gap-2.5 min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg cursor-pointer">
+                      <input type="checkbox" id="cfg-og-sync-seo" checked onchange="toggleOgSyncWithSeo()" class="size-4 accent-[#1C1C1C]">
+                      <span class="font-semibold text-[#1C1C1C]">Samakan judul &amp; deskripsi share media sosial dengan SEO</span>
+                    </label>
+                    <div id="cfg-og-custom-fields" class="hidden space-y-3 pt-1">
+                      <div>
+                        <label for="cfg-og-title" class="block font-semibold text-[#1C1C1C] mb-1">Judul Share Media Sosial (OG Title)</label>
+                        <input type="text" id="cfg-og-title" oninput="updateMainOgLivePreview()" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg">
+                      </div>
+                      <div>
+                        <label for="cfg-og-desc" class="block font-semibold text-[#1C1C1C] mb-1">Deskripsi Share Media Sosial (OG Description)</label>
+                        <textarea id="cfg-og-desc" rows="2" oninput="updateMainOgLivePreview()" class="w-full p-2.5 bg-white border border-[#737373] rounded-lg"></textarea>
+                      </div>
                     </div>
-                    <div class="sm:col-span-2 flex flex-col sm:flex-row gap-2 items-stretch sm:items-end">
+                    <div class="flex flex-col sm:flex-row gap-2 items-stretch sm:items-end">
                       <div class="flex-1">
                         <label for="cfg-og-image" class="block font-semibold text-[#1C1C1C] mb-1">URL Gambar Banner Share (OG Image)</label>
                         <input type="text" id="cfg-og-image" oninput="updateMainOgLivePreview()" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono text-[11px]">
                       </div>
-                      <label for="cfg-og-image-file" class="min-h-[44px] px-4 py-2 bg-[#1C1C1C] hover:bg-[#404040] text-[#FFFFFF] text-xs font-semibold inline-flex items-center justify-center rounded-lg">
+                      <label for="cfg-og-image-file" class="min-h-[44px] px-4 py-2 bg-[#1C1C1C] hover:bg-[#404040] text-[#FFFFFF] text-xs font-semibold inline-flex items-center justify-center rounded-lg cursor-pointer">
                         <span>Unggah OG Banner</span>
                         <input id="cfg-og-image-file" type="file" accept="image/jpeg,image/png,image/webp" onchange="uploadMainOgImage(this)" class="sr-only">
                       </label>
@@ -4101,37 +4098,63 @@
               </div>
             </div>
 
-            <!-- Sticky Action Bar untuk Sub-Tab 1..4 -->
+            <!-- SUB-TAB 4: FITUR & SISTEM -->
+            <div id="settings-panel-system" role="tabpanel" aria-labelledby="settings-tab-system" hidden class="settings-tabpanel space-y-4">
+              <section class="p-4 bg-[#F5F5F5] border border-[#737373] rounded-lg space-y-4" aria-labelledby="store-feature-heading">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E5E5] pb-2">
+                  <div>
+                    <h3 id="store-feature-heading" class="font-display text-base font-bold text-[#1C1C1C]">Kontrol Fitur Toko</h3>
+                    <p class="text-xs text-[#525252]">Aktif/jedakan kelompok fitur secara ringkas. Klik Rincian untuk mengatur satu fitur tertentu.</p>
+                  </div>
+                  <p id="store-feature-summary" class="text-xs font-mono font-semibold text-[#1C1C1C] bg-white border border-[#737373] px-2.5 py-1 rounded">Memuat status...</p>
+                </div>
+                <div id="store-feature-controls" class="space-y-4"></div>
+              </section>
+
+              <details class="p-4 bg-[#F5F5F5] border border-[#737373] rounded-lg group">
+                <summary class="min-h-[44px] flex items-center justify-between gap-2 font-bold uppercase tracking-wider text-[#1C1C1C] text-xs cursor-pointer">
+                  <span>Penyimpanan Google Drive &amp; Pemeriksaan Media</span>
+                  <span class="text-[11px] font-normal text-[#525252]">Folder Drive &amp; Audit</span>
+                </summary>
+                <div class="pt-3 mt-2 border-t border-[#E5E5E5] space-y-4">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label for="cfg-drive-folder" class="block font-semibold text-[#1C1C1C] mb-1">Folder Drive Bukti Pembayaran</label>
+                      <input type="text" id="cfg-drive-folder"
+                        class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono">
+                    </div>
+                    <div>
+                      <label for="cfg-drive-products-folder" class="block font-semibold text-[#1C1C1C] mb-1">Folder Drive Foto Produk (DRIVE_PRODUCTS_FOLDER_NAME)</label>
+                      <input type="text" id="cfg-drive-products-folder" placeholder="CROOSFAITHDEVOTION_PRODUCTS"
+                        class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono">
+                    </div>
+                  </div>
+                  <section id="store-media-section" class="p-3.5 bg-white border border-[#737373] rounded-lg space-y-2.5" aria-labelledby="store-media-heading">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h4 id="store-media-heading" class="font-display text-sm font-bold text-[#1C1C1C]">Periksa Referensi Media Drive</h4>
+                        <p class="text-xs text-[#525252]">Memeriksa file pada folder media dan rujukannya di produk, varian, bundle, dan konten toko.</p>
+                      </div>
+                      <button id="store-media-audit" type="button" onclick="runStoreMediaAudit(this)"
+                        class="min-h-[44px] px-4 border border-[#1C1C1C] bg-white text-[#1C1C1C] font-semibold rounded-lg hover:bg-[#F5F5F5] focus-visible:outline-2 focus-visible:outline-[#000000]">
+                        Periksa media
+                      </button>
+                    </div>
+                    <div id="store-media-audit-result" aria-live="polite" class="text-xs text-[#1C1C1C] space-y-2 break-words"></div>
+                  </section>
+                </div>
+              </details>
+            </div>
+
+            <!-- Sticky Action Bar Terpadu (Semua 4 Sub-Tab) -->
             <div id="admin-settings-save-bar" class="sticky bottom-0 z-10 bg-white/95 backdrop-blur-sm border-t border-[#E5E5E5] py-3 flex flex-wrap items-center justify-between gap-3">
-              <p class="text-[11px] text-[#525252]">Menyimpan seluruh perubahan pada Umum &amp; Akses, Jastip/Valas, Bio &amp; Tautan, dan SEO.</p>
+              <p id="admin-settings-dirty-status" role="status" class="text-xs text-[#525252]">Semua pengaturan tersimpan.</p>
               <button type="submit" id="admin-settings-save-btn"
                 class="w-full sm:w-auto min-h-[44px] px-6 py-2.5 bg-[#1C1C1C] hover:bg-[#404040] text-[#FFFFFF] text-xs font-semibold uppercase tracking-wider rounded-lg focus-visible:outline-2 focus-visible:outline-[#000000]">
-                Simpan Pengaturan
+                Simpan Perubahan
               </button>
             </div>
           </form>
-
-          <!-- SUB-TAB 5: KONTROL FITUR (Form Terpisah agar bebas nested form) -->
-          <div id="settings-panel-features" role="tabpanel" aria-labelledby="settings-tab-features" hidden class="settings-tabpanel">
-            <section class="p-4 bg-[#F5F5F5] border border-[#737373] rounded-lg space-y-4" aria-labelledby="store-feature-heading">
-              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E5E5] pb-2">
-                <div>
-                  <h3 id="store-feature-heading" class="font-display text-base font-bold text-[#1C1C1C]">Kontrol Fitur Toko</h3>
-                  <p class="text-xs text-[#525252]">Centang fitur yang ingin diaktifkan. Menjeda fitur tetap menyimpan konfigurasi dan riwayatnya.</p>
-                </div>
-                <p id="store-feature-summary" class="text-xs font-mono font-semibold text-[#1C1C1C] bg-white border border-[#737373] px-2.5 py-1 rounded">Memuat status...</p>
-              </div>
-              <form id="store-feature-form" onsubmit="saveStoreFeatureControls(event)" class="space-y-4">
-                <div id="store-feature-controls" class="grid gap-4 md:grid-cols-2"></div>
-                <div class="pt-2 border-t border-[#E5E5E5]">
-                  <button id="store-feature-save" type="submit" disabled
-                    class="w-full sm:w-auto min-h-[44px] px-5 py-2.5 bg-[#5E5D5D] text-[#FFFFFF] text-xs font-semibold uppercase tracking-wider rounded-lg hover:bg-[#404040] disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
-                    Simpan Kontrol Fitur
-                  </button>
-                </div>
-              </form>
-            </section>
-          </div>
         </div>
 
       </main>
@@ -5292,6 +5315,7 @@
         "cart_free_shipping_eligible": "Selamat! Pesanan Anda memenuhi syarat Bebas Ongkir Domestik.",
         "cart_free_shipping_progress": "Tambahkan {amount} lagi untuk Bebas Ongkir Domestik.",
         "cart_dest_title": "Tujuan & Ongkir",
+        "cart_shipping_origin_lbl": "Dikirim dari",
         "cart_shipping_destination_hint": "Kirim ke",
         "cart_shipping_server_recheck": "Tarif akhir dihitung kembali saat pesanan dibuat.",
         "shipping_area_label": "Pilih area tujuan",
@@ -5444,7 +5468,7 @@
         "jastip_mode_dp": "DP 50% + Pelunasan Sebelum Kirim",
         "jastip_mode_split": "Titip Runner / Bayar Saat Siap Kirim",
         "cart_jastip_note_label": "Catatan Runner / Jadwal Trip (Opsional)",
-        "cart_jastip_note_ph": "Contoh: Trip weekend Jakarta / titip ambil sore",
+        "cart_jastip_note_ph": "Contoh: Batch Bali-Jakarta minggu ini / titip runner",
         "cart_cust_country": "Negara Tujuan",
         "cart_cust_province": "Provinsi / Negara Bagian",
         "cart_cust_city": "Kota / Kabupaten",
@@ -5629,6 +5653,7 @@
         "cart_free_shipping_eligible": "Congratulations! Your order qualifies for Free Domestic Delivery.",
         "cart_free_shipping_progress": "Add {amount} more to unlock Free Domestic Shipping.",
         "cart_dest_title": "Destination & Shipping",
+        "cart_shipping_origin_lbl": "Ships from",
         "cart_shipping_destination_hint": "Deliver to",
         "cart_shipping_server_recheck": "The final rate is recalculated when the order is placed.",
         "shipping_area_label": "Choose a delivery area",
@@ -5781,7 +5806,7 @@
         "jastip_mode_dp": "50% Deposit + Balance Before Dispatch",
         "jastip_mode_split": "Runner Split / Settle Before Dispatch",
         "cart_jastip_note_label": "Runner Note / Trip Schedule (Optional)",
-        "cart_jastip_note_ph": "Example: Weekend Jakarta batch / evening pickup",
+        "cart_jastip_note_ph": "Example: Bali-Jakarta weekly batch / runner pickup",
         "cart_cust_country": "Destination Country",
         "cart_cust_province": "Province / State",
         "cart_cust_city": "City / Regency",
@@ -6129,7 +6154,7 @@
       bundleWrite: ['openAddBundleModal', 'editBundleModal', 'toggleBundleStatusAction'],
       bundleDelete: ['deleteBundleAction'],
       contentWrite: ['openAddCollabModal', 'editCollabModal', 'deleteCollabAction'],
-      shippingAreas: ['saveShippingAreas', 'addShippingArea', 'removeShippingArea'],
+      shippingAreas: ['applyBaliShippingPreset', 'addShippingArea', 'removeShippingArea', 'toggleShippingAreaRegions'],
       exports: ['openAdminKpiExportModal', 'exportOrdersCSVAction', 'executeKpiExport']
     };
 
@@ -6158,66 +6183,170 @@
       if (isStoreFeaturePaused('quickBuy') && AppState.quickBuyProduct) closeQuickBuyModal();
     }
 
+    const STORE_FEATURE_GROUPS = [
+      { id: 'cust_checkout', public: true, title: 'Belanja & Pesanan', desc: 'Checkout, lacak pesanan, bukti bayar, retur, pilih varian cepat', keys: ['checkout', 'tracking', 'paymentProof', 'returns', 'quickBuy'] },
+      { id: 'cust_promo', public: true, title: 'Promo & Kolaborasi', desc: 'Kupon etalase, paket bundle, acara kolaborasi, tombol WA CS', keys: ['coupons', 'bundles', 'collaborations', 'whatsapp'] },
+      { id: 'cust_storefront', public: true, title: 'Etalase & Bantuan', desc: 'Pencarian, wishlist, panduan ukuran, hero, pengumuman, keunggulan', keys: ['search', 'wishlist', 'sizeGuide', 'hero', 'announcement', 'trustBar'] },
+      { id: 'cust_bio_locale', public: true, title: 'Halaman Bio & Lokal', desc: 'Konten Bio Links, bahasa/valas, QR situs, statistik, share', keys: ['bioProducts', 'bioVideo', 'bioPlatforms', 'telemetry', 'recentlyViewed', 'productSharing', 'localePicker', 'websiteQr'] },
+      { id: 'staff_catalog', public: false, title: 'Produk, Varian & Stok', desc: 'Tambah/ubah/hapus produk dan varian serta ubah stok cepat SKU', keys: ['productWrite', 'productDelete', 'variantWrite', 'variantDelete', 'stockWrite'] },
+      { id: 'staff_media', public: false, title: 'Media & Barcode', desc: 'Unggah foto produk/bundle/konten, cetak barcode, periksa Drive', keys: ['productImages', 'bundleImages', 'contentImages', 'barcode', 'mediaAudit'] },
+      { id: 'staff_orders', public: false, title: 'Pesanan & Retur', desc: 'Status/ongkir pesanan, kelola resi, tinjau retur, data pelanggan', keys: ['orderStatus', 'shippingWrite', 'returnReview', 'customerDirectory'] },
+      { id: 'staff_ops', public: false, title: 'Konten, Ongkir & Laporan', desc: 'Kupon, bundle, konten toko, area ongkir, ekspor, log aktivitas', keys: ['couponWrite', 'couponDelete', 'bundleWrite', 'bundleDelete', 'contentWrite', 'shippingAreas', 'exports', 'auditViewer'] }
+    ];
+
+    function syncFeatureGroupCardUI(groupId) {
+      const card = document.querySelector('[data-feature-card="' + groupId + '"]');
+      if (!card) return;
+      const items = Array.from(card.querySelectorAll('input[data-feature-key]'));
+      const total = items.length;
+      const active = items.filter(i => i.checked).length;
+      const master = card.querySelector('input[data-feature-group="' + groupId + '"]');
+      if (master) {
+        master.checked = active === total && total > 0;
+        master.indeterminate = active > 0 && active < total;
+      }
+      const badge = card.querySelector('[data-feature-group-badge]');
+      if (badge) badge.textContent = active + '/' + total + ' aktif';
+    }
+
+    function updateStoreFeatureSummaryUI() {
+      const controls = document.getElementById('store-feature-controls');
+      if (!controls) return;
+      const items = Array.from(controls.querySelectorAll('input[data-feature-key]'));
+      const activeCount = items.filter(i => i.checked).length;
+      const pausedCount = items.length - activeCount;
+      const summary = document.getElementById('store-feature-summary');
+      if (summary) summary.textContent = 'Aktif: ' + activeCount + ' | Dijeda: ' + pausedCount;
+    }
+
+    function toggleFeatureGroup(groupId, checked) {
+      const card = document.querySelector('[data-feature-card="' + groupId + '"]');
+      if (!card) return;
+      card.querySelectorAll('input[data-feature-key]').forEach(input => { input.checked = Boolean(checked); });
+      syncFeatureGroupCardUI(groupId);
+      updateStoreFeatureSummaryUI();
+      markAdminSettingsDirty('features');
+    }
+
+    function onFeatureCheckboxChange(groupId) {
+      syncFeatureGroupCardUI(groupId);
+      updateStoreFeatureSummaryUI();
+      markAdminSettingsDirty('features');
+    }
+
+    function collectDisabledStoreFeatures() {
+      const controls = document.getElementById('store-feature-controls');
+      if (!controls) return Array.isArray(AppState.storeFeatureBaseline) ? AppState.storeFeatureBaseline.slice() : [];
+      return Array.from(controls.querySelectorAll('input[data-feature-key]'))
+        .filter(input => !input.checked)
+        .map(input => input.name);
+    }
+
     function renderStoreFeatureControls(features, disabled) {
       const controls = document.getElementById('store-feature-controls');
       if (!controls || !features || !Array.isArray(disabled)) return;
       AppState.storeFeatureBaseline = disabled.slice();
       AppState.adminUser.disabledFeatures = disabled;
       controls.replaceChildren();
-      let totalCount = 0;
-      let pausedCount = 0;
-      for (const group of [true, false]) {
-        const fieldset = document.createElement('fieldset');
-        fieldset.className = 'min-w-0 bg-white border border-[#737373] rounded-lg p-3';
-        const legend = document.createElement('legend');
-        legend.className = 'px-1.5 font-semibold text-sm text-[#1C1C1C]';
-        legend.textContent = group ? 'Pelanggan' : 'Operasional staf';
-        fieldset.appendChild(legend);
-        for (const [key, feature] of Object.entries(features)) {
-          if (feature.public !== group) continue;
-          totalCount++;
-          const isEnabled = !disabled.includes(key);
-          if (!isEnabled) pausedCount++;
-          const label = document.createElement('label');
-          label.className = 'flex items-center gap-3 min-h-[44px] px-2 text-sm text-[#1C1C1C] rounded hover:bg-[#F5F5F5]';
-          const input = document.createElement('input');
-          input.type = 'checkbox';
-          input.name = key;
-          input.className = 'size-4 shrink-0 accent-[#1C1C1C] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
-          input.checked = isEnabled;
-          label.append(input, document.createTextNode(feature.label));
-          fieldset.appendChild(label);
-        }
-        controls.appendChild(fieldset);
-      }
-      const summary = document.getElementById('store-feature-summary');
-      if (summary) summary.textContent = 'Aktif: ' + (totalCount - pausedCount) + ' | Dijeda: ' + pausedCount;
-      document.getElementById('store-feature-save').disabled = false;
-      syncStoreFeatureControls();
-    }
 
-    function saveStoreFeatureControls(event) {
-      event.preventDefault();
-      const form = event.currentTarget;
-      const controls = Array.from(form.querySelectorAll('input[type="checkbox"]'));
-      const disabled = controls.filter(input => !input.checked).map(input => input.name);
-      const baseline = AppState.storeFeatureBaseline;
-      if (!Array.isArray(baseline)) return;
-      return withButtonLoading(document.getElementById('store-feature-save'), async () => {
-        controls.forEach(input => { input.disabled = true; });
-        try {
-          const result = await callApi('saveStoreFeatures', disabled, baseline, AppState.adminUser.role);
-          if (!result?.success) throw new Error(result?.message || 'Kontrol fitur gagal disimpan.');
-          AppState.storeFeatureBaseline = result.disabled.slice();
-          AppState.adminUser.disabledFeatures = result.disabled;
-          setupAdminRoleUI(AppState.adminUser.actorDisplay);
-          try { localStorage.removeItem(PUBLIC_CONFIG_CACHE_KEY); } catch (error) { }
-          syncStoreFeatureControls();
-          showToast('Kontrol fitur disimpan.', 'success');
-        } finally {
-          controls.forEach(input => { input.disabled = false; });
+      const groupedKeys = new Set(STORE_FEATURE_GROUPS.flatMap(g => g.keys));
+      const dynamicGroups = STORE_FEATURE_GROUPS.map(g => ({
+        ...g,
+        keys: g.keys.filter(key => Object.prototype.hasOwnProperty.call(features, key))
+      })).filter(g => g.keys.length > 0);
+
+      for (const isPublic of [true, false]) {
+        const extraKeys = Object.keys(features).filter(key => !groupedKeys.has(key) && features[key].public === isPublic);
+        if (extraKeys.length) {
+          dynamicGroups.push({
+            id: isPublic ? 'cust_other' : 'staff_other',
+            public: isPublic,
+            title: isPublic ? 'Fitur Pelanggan Lainnya' : 'Fitur Staf Lainnya',
+            desc: 'Fitur tambahan lainnya pada sistem',
+            keys: extraKeys
+          });
         }
-      });
+      }
+
+      for (const isPublic of [true, false]) {
+        const sectionWrap = document.createElement('div');
+        sectionWrap.className = 'space-y-2.5';
+        const heading = document.createElement('h4');
+        heading.className = 'font-bold uppercase tracking-wider text-[#1C1C1C] text-xs';
+        heading.textContent = isPublic ? 'Pelanggan (Etalase & Checkout)' : 'Operasional Staf (Admin)';
+        sectionWrap.appendChild(heading);
+
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-3';
+
+        for (const group of dynamicGroups.filter(g => g.public === isPublic)) {
+          const card = document.createElement('div');
+          card.dataset.featureCard = group.id;
+          card.className = 'min-w-0 bg-white border border-[#737373] rounded-lg p-3 space-y-2';
+
+          const topRow = document.createElement('div');
+          topRow.className = 'flex items-start justify-between gap-2';
+
+          const masterLabel = document.createElement('label');
+          masterLabel.className = 'flex items-start gap-2.5 min-h-[44px] flex-1 cursor-pointer';
+          const masterInput = document.createElement('input');
+          masterInput.type = 'checkbox';
+          masterInput.dataset.featureGroup = group.id;
+          masterInput.className = 'mt-0.5 size-4 shrink-0 accent-[#1C1C1C] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
+          masterInput.addEventListener('change', () => toggleFeatureGroup(group.id, masterInput.checked));
+
+          const textWrap = document.createElement('span');
+          textWrap.className = 'min-w-0';
+          const titleEl = document.createElement('span');
+          titleEl.className = 'block font-semibold text-xs text-[#1C1C1C]';
+          titleEl.textContent = group.title;
+          const descEl = document.createElement('span');
+          descEl.className = 'block text-[11px] text-[#525252] mt-0.5';
+          descEl.textContent = group.desc;
+          textWrap.append(titleEl, descEl);
+          masterLabel.append(masterInput, textWrap);
+
+          const badge = document.createElement('span');
+          badge.dataset.featureGroupBadge = '1';
+          badge.className = 'shrink-0 px-2 py-0.5 bg-[#F5F5F5] border border-[#737373] rounded text-[11px] font-mono font-semibold text-[#1C1C1C]';
+          topRow.append(masterLabel, badge);
+          card.appendChild(topRow);
+
+          const details = document.createElement('details');
+          details.className = 'border-t border-[#E5E5E5] pt-1.5';
+          const summary = document.createElement('summary');
+          summary.className = 'min-h-[36px] flex items-center justify-between text-[11px] font-semibold text-[#525252] cursor-pointer hover:text-[#1C1C1C]';
+          summary.textContent = 'Rincian (' + group.keys.length + ' fitur)';
+          details.appendChild(summary);
+
+          const listWrap = document.createElement('div');
+          listWrap.className = 'pt-1.5 space-y-1';
+          for (const key of group.keys) {
+            const feature = features[key];
+            if (!feature) continue;
+            const itemLabel = document.createElement('label');
+            itemLabel.className = 'flex items-center gap-2.5 min-h-[44px] px-2 text-xs text-[#1C1C1C] rounded hover:bg-[#F5F5F5] cursor-pointer';
+            const input = document.createElement('input');
+            input.type = 'checkbox';
+            input.name = key;
+            input.dataset.featureKey = key;
+            input.className = 'size-4 shrink-0 accent-[#1C1C1C] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
+            input.checked = !disabled.includes(key);
+            input.addEventListener('change', () => onFeatureCheckboxChange(group.id));
+            itemLabel.append(input, document.createTextNode(feature.label));
+            listWrap.appendChild(itemLabel);
+          }
+          details.appendChild(listWrap);
+          card.appendChild(details);
+          grid.appendChild(card);
+        }
+        sectionWrap.appendChild(grid);
+        controls.appendChild(sectionWrap);
+      }
+
+      dynamicGroups.forEach(group => syncFeatureGroupCardUI(group.id));
+      updateStoreFeatureSummaryUI();
+      syncStoreFeatureControls();
     }
 
     function runStoreMediaAudit(button) {
@@ -6486,15 +6615,15 @@
       { name: 'Kepulauan Bangka Belitung', zone: 'SUMATERA' },
       { name: 'Bengkulu', zone: 'SUMATERA' },
       { name: 'Lampung', zone: 'SUMATERA' },
-      { name: 'DKI Jakarta', zone: 'JABODETABEK' },
-      { name: 'Banten', zone: 'JAWA_BARAT' },
-      { name: 'Jawa Barat', zone: 'JAWA_BARAT' },
-      { name: 'Jawa Tengah', zone: 'JAWA_TENGAH' },
-      { name: 'D.I. Yogyakarta', zone: 'JAWA_TENGAH' },
-      { name: 'Jawa Timur', zone: 'JAWA_TIMUR' },
-      { name: 'Bali', zone: 'BALI_NT' },
-      { name: 'Nusa Tenggara Barat', zone: 'BALI_NT' },
-      { name: 'Nusa Tenggara Timur', zone: 'BALI_NT' },
+      { name: 'DKI Jakarta', zone: 'JAWA_MADURA' },
+      { name: 'Banten', zone: 'JAWA_MADURA' },
+      { name: 'Jawa Barat', zone: 'JAWA_MADURA' },
+      { name: 'Jawa Tengah', zone: 'JAWA_MADURA' },
+      { name: 'D.I. Yogyakarta', zone: 'JAWA_MADURA' },
+      { name: 'Jawa Timur', zone: 'JAWA_MADURA' },
+      { name: 'Bali', zone: 'BALI' },
+      { name: 'Nusa Tenggara Barat', zone: 'NTB_NTT' },
+      { name: 'Nusa Tenggara Timur', zone: 'NTB_NTT' },
       { name: 'Kalimantan Barat', zone: 'KALIMANTAN_SULAWESI' },
       { name: 'Kalimantan Tengah', zone: 'KALIMANTAN_SULAWESI' },
       { name: 'Kalimantan Selatan', zone: 'KALIMANTAN_SULAWESI' },
@@ -7256,6 +7385,8 @@
       if (footerAtelier && cfg.ATELIER_ADDRESS) {
         footerAtelier.textContent = (isEn ? 'Store address: ' : 'Alamat toko: ') + cfg.ATELIER_ADDRESS;
       }
+      const originBadge = document.getElementById('cart-shipping-origin-badge');
+      if (originBadge) originBadge.textContent = getShippingOriginProvince();
       const careHours = document.querySelector('[data-i18n="footer_care_hours"]');
       if (careHours) {
         careHours.textContent = isEn ? (cfg.CUSTOMER_CARE_HOURS_EN || cfg.CUSTOMER_CARE_HOURS || '') : (cfg.CUSTOMER_CARE_HOURS || '');
@@ -7986,12 +8117,18 @@
       }
     };
 
-    // 14. Shipping quotes come from the active Settings configuration.
+    // 14. Shipping quotes come from the active Settings configuration (origin: Bali).
     let SHIPPING_DATA = { domestic: [], international: [] };
     let SHIPPING_MATRIX = {};
+    let OPEN_SHIPPING_AREA_EDITOR = -1;
 
-    const SHIPPING_AREA_PRESETS = [
-      {id:'ID_DOMESTIC',group:'DOMESTIC',label_id:'Indonesia',label_en:'Indonesia',provinces:INDONESIA_PROVINCES_38.map(p=>p.name),countryZone:null},
+    function getShippingOriginProvince() {
+      const cfg = AppState.publicConfig || {};
+      const fromInput = document.getElementById('cfg-shipping-origin')?.value;
+      return String(fromInput || cfg.SHIPPING_ORIGIN_PROVINCE || SHIPPING_MATRIX?.origin || 'Bali').trim() || 'Bali';
+    }
+
+    const SHIPPING_INTL_REGION_PRESETS = [
       {id:'SEA',group:'INTERNATIONAL',label_id:'Asia Tenggara',label_en:'Southeast Asia',countryZone:'SOUTHEAST_ASIA'},
       {id:'EAST_ASIA',group:'INTERNATIONAL',label_id:'Asia Timur',label_en:'East Asia',countryZone:'EAST_ASIA'},
       {id:'SOUTH_CENTRAL_ASIA',group:'INTERNATIONAL',label_id:'Asia Selatan & Tengah',label_en:'South & Central Asia',countryZone:'SOUTH_CENTRAL_ASIA'},
@@ -8001,6 +8138,16 @@
       {id:'LATIN_AMERICA',group:'INTERNATIONAL',label_id:'Amerika Latin & Karibia',label_en:'Latin America & Caribbean',countryZone:'LATIN_AMERICA'},
       {id:'AFRICA',group:'INTERNATIONAL',label_id:'Afrika',label_en:'Africa',countryZone:'AFRICA'},
       {id:'OCEANIA',group:'INTERNATIONAL',label_id:'Oseania',label_en:'Oceania',countryZone:'OCEANIA'}
+    ];
+
+    const SHIPPING_AREA_PRESETS = [
+      {id:'BALI',group:'DOMESTIC',label_id:'Bali (Dalam Pulau)',label_en:'Bali Island',provinces:['Bali'],countryZone:null},
+      {id:'JAWA_MADURA',group:'DOMESTIC',label_id:'Jawa & Madura',label_en:'Java & Madura',provinces:['DKI Jakarta','Banten','Jawa Barat','Jawa Tengah','D.I. Yogyakarta','Jawa Timur'],countryZone:null},
+      {id:'NTB_NTT',group:'DOMESTIC',label_id:'NTB & NTT',label_en:'NTB & NTT',provinces:['Nusa Tenggara Barat','Nusa Tenggara Timur'],countryZone:null},
+      {id:'SUMATERA',group:'DOMESTIC',label_id:'Sumatera',label_en:'Sumatra',provinces:INDONESIA_PROVINCES_38.filter(p=>p.zone==='SUMATERA').map(p=>p.name),countryZone:null},
+      {id:'KALIMANTAN_SULAWESI',group:'DOMESTIC',label_id:'Kalimantan & Sulawesi',label_en:'Kalimantan & Sulawesi',provinces:INDONESIA_PROVINCES_38.filter(p=>p.zone==='KALIMANTAN_SULAWESI').map(p=>p.name),countryZone:null},
+      {id:'MALUKU_PAPUA',group:'DOMESTIC',label_id:'Maluku & Papua',label_en:'Maluku & Papua',provinces:INDONESIA_PROVINCES_38.filter(p=>p.zone==='MALUKU_PAPUA').map(p=>p.name),countryZone:null},
+      {id:'INTL_GLOBAL',group:'INTERNATIONAL',label_id:'Internasional (Semua Negara)',label_en:'International (Worldwide)',provinces:[],countryCodesAll:true}
     ];
     let SHIPPING_AREA_DRAFT = [];
 
@@ -8026,9 +8173,11 @@
       const internationalRate = legacy.INTERNATIONAL || {};
       return SHIPPING_AREA_PRESETS.map(preset => {
         const isDomestic = preset.group === 'DOMESTIC';
-        const countries = preset.countryZone ? getCountryCodesForPreset(preset.countryZone) : [];
+        const countries = preset.countryCodesAll
+          ? SHIPPING_COUNTRIES.map(country => country.code)
+          : (preset.countryZone ? getCountryCodesForPreset(preset.countryZone) : []);
         const countryNames = Object.fromEntries(countries.map(code => [code, getShippingCountryRecord(code)?.name || code]));
-        const rate = isDomestic ? domesticRate : internationalRate;
+        const rate = isDomestic ? (legacy[preset.id] || domesticRate) : (legacy[preset.id] || internationalRate);
         return {
           id:preset.id,
           group:preset.group,
@@ -8066,25 +8215,35 @@
       }));
     }
 
+    function formatShippingAreaPreviewText(area) {
+      const isDomestic = area.group === 'DOMESTIC';
+      const list = isDomestic ? area.provinces : area.country_codes;
+      if (!list.length) return 'Belum ada tujuan dipilih';
+      const preview = list.slice(0, 4).map(val => isDomestic ? val : (getShippingCountryRecord(val)?.name || area.country_names[val] || val));
+      const suffix = list.length > 4 ? ' +' + (list.length - 4) + ' lainnya' : '';
+      return preview.join(', ') + suffix;
+    }
+
     function renderShippingAreaSelection(index) {
       const card = document.querySelector('[data-shipping-area-index="' + index + '"]');
       const area = SHIPPING_AREA_DRAFT[index];
       if (!card || !area) return;
       const isDomestic = area.group === 'DOMESTIC';
       const selected = isDomestic ? area.provinces : area.country_codes;
-      const countLabel = isDomestic ? 'provinsi' : 'negara/wilayah';
-      const countNode = card.querySelector('[data-area-count]');
-      if (countNode) countNode.textContent = selected.length + ' ' + countLabel + ' dipilih';
-      const summaryCount = card.querySelector('[data-area-summary-count]');
-      if (summaryCount) summaryCount.textContent = selected.length + ' tujuan';
-      const summaryTitle = card.querySelector('[data-area-summary-title]');
-      if (summaryTitle) summaryTitle.textContent = area.label_id || 'Area baru';
+      const regionBtn = card.querySelector('[data-area-region-btn]');
+      if (regionBtn) regionBtn.textContent = 'Atur wilayah (' + selected.length + ')';
+      const previewNode = card.querySelector('[data-area-preview]');
+      if (previewNode) {
+        previewNode.textContent = formatShippingAreaPreviewText(area);
+        previewNode.classList.toggle('text-[#991B1B]', selected.length === 0);
+        previewNode.classList.toggle('text-[#525252]', selected.length > 0);
+      }
       const list = card.querySelector('[data-area-selected]');
-      if (!list) return;
-      list.innerHTML = selected.length ? selected.map(value => {
-        const label = isDomestic ? value : getShippingCountryRecord(value)?.name || area.country_names[value] || value;
-        return '<button type="button" class="min-h-[44px] px-2 py-1 border border-[#767676] rounded-full text-[11px] bg-white" data-remove-area-destination="' + escapeHtml(value) + '" onclick="removeShippingAreaDestination(' + index + ',\'' + (isDomestic ? 'province' : 'country') + '\',\'' + escapeJsAttr(value) + '\')" aria-label="Hapus ' + escapeHtml(label) + '">' + escapeHtml(label) + ' <span aria-hidden="true">×</span></button>';
-      }).join('') : '<span class="text-xs text-[#525252]">Belum ada tujuan dipilih.</span>';
+      if (!list || isDomestic) return;
+      list.innerHTML = selected.length ? selected.slice(0, 24).map(value => {
+        const label = getShippingCountryRecord(value)?.name || area.country_names[value] || value;
+        return '<button type="button" class="min-h-[36px] px-2.5 py-1 border border-[#737373] rounded-full text-[11px] bg-white hover:bg-[#F5F5F5]" data-remove-area-destination="' + escapeHtml(value) + '" onclick="removeShippingAreaDestination(' + index + ',\'country\',\'' + escapeJsAttr(value) + '\')" aria-label="Hapus ' + escapeHtml(label) + '">' + escapeHtml(label) + ' <span aria-hidden="true">×</span></button>';
+      }).join('') + (selected.length > 24 ? '<span class="text-[11px] text-[#525252] self-center px-1">+' + (selected.length - 24) + ' negara lainnya</span>' : '') : '<span class="text-xs text-[#525252]">Belum ada negara dipilih.</span>';
     }
 
     function renderShippingAreaChoices(index) {
@@ -8093,59 +8252,150 @@
       if (!card || !area) return;
       const input = card.querySelector('[data-area-search]');
       const result = card.querySelector('[data-area-results]');
-      if (!input || !result) return;
-      const query = String(input.value || '').trim().toLocaleLowerCase();
-      if (query.length < 2) {
-        result.innerHTML = '<p class="text-xs text-[#525252]">Ketik minimal 2 huruf untuk mencari tujuan.</p>';
+      if (!result) return;
+      const query = String(input?.value || '').trim().toLocaleLowerCase();
+      const isDomestic = area.group === 'DOMESTIC';
+      if (isDomestic) {
+        const ownerByProvince = {};
+        SHIPPING_AREA_DRAFT.forEach((other, otherIdx) => {
+          if (otherIdx === index || other.group !== 'DOMESTIC') return;
+          (other.provinces || []).forEach(p => { ownerByProvince[p] = other.label_id || ('Zona ' + (otherIdx + 1)); });
+        });
+        const matches = INDONESIA_PROVINCES_38.filter(p => !query || p.name.toLocaleLowerCase().includes(query));
+        result.innerHTML = matches.length ? '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5 p-2">' + matches.map(province => {
+          const selected = area.provinces.includes(province.name);
+          const otherOwner = ownerByProvince[province.name];
+          return '<label class="flex min-h-[44px] items-center justify-between gap-2 px-2.5 py-1.5 border rounded-lg text-xs cursor-pointer ' + (selected ? 'border-[#1C1C1C] bg-[#F5F5F5] font-semibold text-[#1C1C1C]' : 'border-[#E5E5E5] bg-white text-[#1C1C1C] hover:border-[#737373]') + '"><span class="flex items-center gap-2 min-w-0"><input class="size-4 shrink-0 accent-[#1C1C1C]" type="checkbox" ' + (selected ? 'checked ' : '') + 'onchange="updateShippingAreaDestination(' + index + ',\'province\',\'' + escapeJsAttr(province.name) + '\',this.checked)"><span class="truncate">' + escapeHtml(province.name) + '</span></span>' + (otherOwner && !selected ? '<span class="text-[10px] text-[#525252] shrink-0">di ' + escapeHtml(otherOwner) + '</span>' : '') + '</label>';
+        }).join('') + '</div>' : '<p class="text-xs text-[#525252] p-3">Tidak ada provinsi yang cocok.</p>';
         return;
       }
-      const isDomestic = area.group === 'DOMESTIC';
-      const choices = isDomestic
-        ? INDONESIA_PROVINCES_38.map(province => ({code:province.name,name:province.name}))
-        : SHIPPING_COUNTRIES.map(country => ({code:country.code,name:country.name,localized:getShippingCountryLabel(country.code)}));
-      const matches = choices.filter(choice => (choice.name + ' ' + (choice.localized || '') + ' ' + choice.code).toLocaleLowerCase().includes(query)).slice(0, 30);
+
+      const choices = SHIPPING_COUNTRIES.map(country => ({code:country.code,name:country.name,localized:getShippingCountryLabel(country.code)}));
+      const matches = (query ? choices.filter(choice => (choice.name + ' ' + (choice.localized || '') + ' ' + choice.code).toLocaleLowerCase().includes(query)) : choices).slice(0, 30);
       result.innerHTML = matches.length ? matches.map(choice => {
-        const selected = isDomestic ? area.provinces.includes(choice.code) : area.country_codes.includes(choice.code);
-        return '<label class="flex min-h-[44px] items-center gap-2 px-2 border-b border-[#E5E5E5] text-sm"><input class="h-4 w-4" type="checkbox" ' + (selected ? 'checked ' : '') + 'onchange="updateShippingAreaDestination(' + index + ',\'' + (isDomestic ? 'province' : 'country') + '\',\'' + escapeJsAttr(choice.code) + '\',this.checked)"><span>' + escapeHtml(isDomestic ? choice.name : getShippingCountryLabel(choice.code)) + '</span></label>';
-      }).join('') : '<p class="text-xs text-[#525252]">Tidak ada tujuan yang cocok.</p>';
-      if (matches.length === 30) result.insertAdjacentHTML('beforeend','<p class="text-xs text-[#525252] p-2">Tampilkan 30 hasil pertama. Persempit pencarian untuk hasil lain.</p>');
+        const selected = area.country_codes.includes(choice.code);
+        return '<label class="flex min-h-[44px] items-center gap-2 px-3 border-b border-[#E5E5E5] text-xs cursor-pointer hover:bg-[#F5F5F5]"><input class="size-4 accent-[#1C1C1C]" type="checkbox" ' + (selected ? 'checked ' : '') + 'onchange="updateShippingAreaDestination(' + index + ',\'country\',\'' + escapeJsAttr(choice.code) + '\',this.checked)"><span>' + escapeHtml(getShippingCountryLabel(choice.code)) + '</span></label>';
+      }).join('') : '<p class="text-xs text-[#525252] p-3">Tidak ada negara yang cocok.</p>';
+      if (matches.length === 30) result.insertAdjacentHTML('beforeend','<p class="text-[11px] text-[#525252] p-2">Menampilkan 30 hasil pertama. Ketik untuk menyaring negara.</p>');
+    }
+
+    function toggleShippingAreaRegions(index) {
+      collectShippingAreasDraft();
+      OPEN_SHIPPING_AREA_EDITOR = OPEN_SHIPPING_AREA_EDITOR === index ? -1 : index;
+      renderShippingAreasEditor(SHIPPING_AREA_DRAFT);
+      if (OPEN_SHIPPING_AREA_EDITOR === index) {
+        const search = document.querySelector('[data-shipping-area-index="' + index + '"] [data-area-search]');
+        search?.focus();
+      }
+    }
+
+    function toggleShippingAreaIntlPreset(index, presetId) {
+      const area = SHIPPING_AREA_DRAFT[index];
+      if (!area || area.group !== 'INTERNATIONAL') return;
+      if (presetId === 'ALL') {
+        const allCodes = SHIPPING_COUNTRIES.map(c => c.code);
+        if (area.country_codes.length === allCodes.length) {
+          area.country_codes = [];
+          area.country_names = {};
+        } else {
+          area.country_codes = allCodes;
+          area.country_names = Object.fromEntries(SHIPPING_COUNTRIES.map(c => [c.code, c.name]));
+        }
+      } else {
+        const preset = SHIPPING_INTL_REGION_PRESETS.find(p => p.id === presetId);
+        if (!preset) return;
+        const regionCodes = getCountryCodesForPreset(preset.countryZone);
+        const allIncluded = regionCodes.every(code => area.country_codes.includes(code));
+        if (allIncluded) {
+          area.country_codes = area.country_codes.filter(code => !regionCodes.includes(code));
+        } else {
+          regionCodes.forEach(code => {
+            if (!area.country_codes.includes(code)) area.country_codes.push(code);
+            area.country_names[code] = getShippingCountryRecord(code)?.name || code;
+          });
+        }
+      }
+      markAdminSettingsDirty('shipping');
+      renderShippingAreaSelection(index);
+      renderShippingAreaChoices(index);
     }
 
     function renderShippingAreaCard(area, index) {
       const isDomestic = area.group === 'DOMESTIC';
-      const isNew = String(area.id || '').startsWith('AREA_');
-      return `<details class="bg-white border border-[#767676] rounded-lg" data-shipping-area-index="${index}" ${isNew ? 'open' : ''}>
-        <summary class="min-h-[52px] px-3 flex items-center justify-between gap-2 cursor-pointer rounded-lg">
-          <span data-area-summary-title class="font-semibold text-sm text-[#1C1C1C]">${escapeHtml(area.label_id || 'Area baru')}</span>
-          <span class="flex items-center gap-2 text-xs text-[#525252]"><span data-area-summary-count>${(isDomestic ? area.provinces : area.country_codes).length} tujuan</span><span aria-hidden="true">⌄</span></span>
-        </summary>
-        <div class="p-3 border-t border-[#E5E5E5] space-y-3">
-          <div class="flex items-start gap-2"><label class="flex-1 block text-xs font-semibold">Nama area<input data-area-field="name" oninput="updateShippingAreaSummary(${index})" type="text" maxlength="60" value="${escapeHtml(area.label_id)}" class="mt-1 block w-full min-h-[44px] px-3 border border-[#767676] rounded-lg text-base sm:text-sm" placeholder="Contoh: Jabodetabek"></label><button type="button" onclick="removeShippingArea(${index})" aria-label="Hapus area ${escapeHtml(area.label_id)}" class="min-h-[44px] min-w-[44px] mt-4 border border-[#767676] rounded-lg">Hapus</button></div>
-          <label class="block text-xs font-semibold">Jenis area<select data-area-field="group" onchange="changeShippingAreaGroup(${index},this.value)" class="mt-1 block w-full min-h-[44px] px-3 border border-[#767676] rounded-lg text-base sm:text-sm"><option value="DOMESTIC" ${isDomestic ? 'selected' : ''}>Dalam negeri (provinsi)</option><option value="INTERNATIONAL" ${!isDomestic ? 'selected' : ''}>Internasional (negara/wilayah)</option></select></label>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><label class="block text-xs font-semibold">Tarif 1 kg pertama (Rp)<input data-area-field="flat" type="number" min="0" max="1000000000" step="1" value="${Number.isSafeInteger(area.flat) ? area.flat : ''}" class="mt-1 block w-full min-h-[44px] px-3 border border-[#767676] rounded-lg text-base sm:text-sm" placeholder="Masukkan tarif"></label><label class="block text-xs font-semibold">Tarif per kg tambahan (Rp)<input data-area-field="perKg" type="number" min="0" max="1000000000" step="1" value="${Number.isSafeInteger(area.perKg) ? area.perKg : ''}" class="mt-1 block w-full min-h-[44px] px-3 border border-[#767676] rounded-lg text-base sm:text-sm" placeholder="Masukkan tarif"></label></div>
-          <details class="border-t border-[#E5E5E5] pt-2"><summary class="min-h-[44px] flex items-center cursor-pointer text-sm font-semibold">Pilih tujuan: <span data-area-count class="ml-1 font-normal text-[#525252]"></span></summary><div class="space-y-2 pt-2"><div data-area-selected class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto p-1"></div><label class="block text-xs font-semibold">Cari ${isDomestic ? 'provinsi' : 'negara atau wilayah'}<input data-area-search type="search" oninput="renderShippingAreaChoices(${index})" class="mt-1 block w-full min-h-[44px] px-3 border border-[#767676] rounded-lg text-base sm:text-sm" placeholder="Ketik nama tujuan"></label><div data-area-results class="max-h-56 overflow-y-auto border border-[#767676] rounded-lg" aria-live="polite"><p class="text-xs text-[#525252] p-2">Ketik minimal 2 huruf untuk mencari tujuan.</p></div></div></details>
+      const isOpen = OPEN_SHIPPING_AREA_EDITOR === index;
+      const selectedCount = (isDomestic ? area.provinces : area.country_codes).length;
+      const intlPresetButtons = !isDomestic ? SHIPPING_INTL_REGION_PRESETS.map(preset => {
+        return '<button type="button" onclick="toggleShippingAreaIntlPreset(' + index + ',\'' + escapeJsAttr(preset.id) + '\')" class="min-h-[36px] px-2.5 py-1 border border-[#737373] rounded-lg bg-white hover:bg-[#F5F5F5] text-[11px] font-semibold text-[#1C1C1C]">' + escapeHtml(preset.label_id) + '</button>';
+      }).join('') : '';
+      return `<div class="p-3 bg-white border border-[#737373] rounded-lg space-y-2.5" data-shipping-area-index="${index}">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
+          <div class="sm:col-span-2">
+            <label for="shipping-area-group-${index}" class="block text-[11px] font-semibold text-[#525252] mb-1">Jenis</label>
+            <select id="shipping-area-group-${index}" data-area-field="group" onchange="changeShippingAreaGroup(${index},this.value)" class="w-full min-h-[44px] px-2.5 bg-[#F5F5F5] border border-[#737373] rounded-lg text-xs font-semibold text-[#1C1C1C]">
+              <option value="DOMESTIC" ${isDomestic ? 'selected' : ''}>Domestik</option>
+              <option value="INTERNATIONAL" ${!isDomestic ? 'selected' : ''}>Internasional</option>
+            </select>
+          </div>
+          <div class="sm:col-span-3">
+            <label for="shipping-area-name-${index}" class="block text-[11px] font-semibold text-[#525252] mb-1">Nama zona</label>
+            <input id="shipping-area-name-${index}" data-area-field="name" oninput="updateShippingAreaSummary(${index})" type="text" maxlength="60" value="${escapeHtml(area.label_id)}" class="w-full min-h-[44px] px-3 border border-[#737373] rounded-lg text-xs font-semibold text-[#1C1C1C]" placeholder="Contoh: Bali (Dalam Pulau)">
+          </div>
+          <div class="sm:col-span-2">
+            <label for="shipping-area-flat-${index}" class="block text-[11px] font-semibold text-[#525252] mb-1">1 kg pertama (Rp)</label>
+            <input id="shipping-area-flat-${index}" data-area-field="flat" type="number" min="0" max="1000000000" step="1" value="${Number.isSafeInteger(area.flat) ? area.flat : ''}" class="w-full min-h-[44px] px-2.5 border border-[#737373] rounded-lg font-mono text-xs tabular-nums" placeholder="0">
+          </div>
+          <div class="sm:col-span-2">
+            <label for="shipping-area-perkg-${index}" class="block text-[11px] font-semibold text-[#525252] mb-1">Tiap +1 kg (Rp)</label>
+            <input id="shipping-area-perkg-${index}" data-area-field="perKg" type="number" min="0" max="1000000000" step="1" value="${Number.isSafeInteger(area.perKg) ? area.perKg : ''}" class="w-full min-h-[44px] px-2.5 border border-[#737373] rounded-lg font-mono text-xs tabular-nums" placeholder="0">
+          </div>
+          <div class="sm:col-span-3 flex items-center gap-1.5">
+            <button type="button" data-area-region-btn aria-expanded="${isOpen ? 'true' : 'false'}" onclick="toggleShippingAreaRegions(${index})" class="flex-1 min-h-[44px] px-2.5 border border-[#1C1C1C] rounded-lg text-xs font-semibold ${isOpen ? 'bg-[#1C1C1C] text-[#FFFFFF]' : 'bg-[#F5F5F5] text-[#1C1C1C] hover:bg-[#E5E5E5]'}">Atur wilayah (${selectedCount})</button>
+            <button type="button" onclick="removeShippingArea(${index})" aria-label="Hapus zona ${escapeHtml(area.label_id || String(index + 1))}" class="min-h-[44px] px-3 text-[#991B1B] bg-[#FEE2E2] border border-[#991B1B] rounded-lg text-xs font-semibold">Hapus</button>
+          </div>
         </div>
-      </details>`;
+        <p data-area-preview class="text-[11px] ${selectedCount === 0 ? 'text-[#991B1B]' : 'text-[#525252]'}">${escapeHtml(formatShippingAreaPreviewText(area))}</p>
+        ${isOpen ? `<div class="pt-2.5 border-t border-[#E5E5E5] space-y-2.5">
+          ${!isDomestic ? `<div class="space-y-1.5"><div class="flex flex-wrap gap-1.5"><button type="button" onclick="toggleShippingAreaIntlPreset(${index},'ALL')" class="min-h-[36px] px-2.5 py-1 border border-[#1C1C1C] rounded-lg bg-[#1C1C1C] text-white text-[11px] font-semibold">Pilih / Kosongkan Semua Negara</button>${intlPresetButtons}</div><div data-area-selected class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto p-1"></div></div>` : '<p class="text-[11px] text-[#525252]">Klik provinsi untuk memilih ke zona ini. Provinsi dari zona lain otomatis berpindah tanpa duplikasi.</p>'}
+          <label class="block text-[11px] font-semibold text-[#1C1C1C]">Saring ${isDomestic ? 'provinsi' : 'negara atau wilayah'}<input data-area-search type="search" oninput="renderShippingAreaChoices(${index})" class="mt-1 block w-full min-h-[44px] px-3 border border-[#737373] rounded-lg text-xs bg-white" placeholder="Ketik untuk menyaring ${isDomestic ? '38 provinsi Indonesia' : 'nama atau kode negara'}..."></label>
+          <div data-area-results class="max-h-56 overflow-y-auto border border-[#737373] rounded-lg bg-[#FAFAFA]" aria-live="polite"></div>
+        </div>` : ''}
+      </div>`;
     }
 
     function updateShippingAreaSummary(index) {
-      const card = document.querySelector('[data-shipping-area-index="' + index + '"]');
-      const title = card?.querySelector('[data-area-summary-title]');
-      const input = card?.querySelector('[data-area-field="name"]');
-      if (title && input) title.textContent = input.value.trim() || 'Area baru';
+      markAdminSettingsDirty('shipping');
+      renderShippingAreaSelection(index);
     }
 
     function renderShippingAreasEditor(rawConfig) {
       let matrix = rawConfig;
       try { if (typeof rawConfig === 'string') matrix = JSON.parse(rawConfig || '{}'); } catch (err) { matrix = {}; }
       SHIPPING_AREA_DRAFT = normalizeShippingAreaDraft(matrix || {});
+      if (OPEN_SHIPPING_AREA_EDITOR >= SHIPPING_AREA_DRAFT.length) OPEN_SHIPPING_AREA_EDITOR = -1;
       const status = document.getElementById('shipping-rates-status');
       if (status) status.textContent = matrix?.mode === 'areas'
-        ? 'Tarif baru dihitung dari provinsi atau negara tujuan. Setiap tujuan hanya boleh masuk ke satu area.'
-        : 'Tarif lama tetap berlaku sampai Anda menyimpan area baru. Nilai awalnya dipertahankan; saran area internasional mengikuti pembagian geografis PBB dan tarif perlu disesuaikan dengan layanan ekspedisi Anda.';
+        ? 'Tarif dihitung dari asal ' + getShippingOriginProvince() + ' ke provinsi atau negara tujuan. Klik Simpan Perubahan di bawah untuk menerapkan.'
+        : 'Menampilkan preset zona berbasis asal Bali (belum disimpan ke server). Isi tarif per zona lalu klik Simpan Perubahan di bawah.';
       const editor = document.getElementById('shipping-areas-editor');
       if (editor) editor.innerHTML = SHIPPING_AREA_DRAFT.map(renderShippingAreaCard).join('');
-      SHIPPING_AREA_DRAFT.forEach((_, index) => renderShippingAreaSelection(index));
+      SHIPPING_AREA_DRAFT.forEach((_, index) => {
+        renderShippingAreaSelection(index);
+        if (OPEN_SHIPPING_AREA_EDITOR === index) renderShippingAreaChoices(index);
+      });
+    }
+
+    async function applyBaliShippingPreset() {
+      const confirmed = await openAdminConfirmDialog({
+        title: 'Muat Preset Zona Bali',
+        message: 'Ganti daftar area saat ini dengan 6 zona domestik dari Bali dan 1 zona Internasional? Anda perlu mengisi tarif tiap zona sebelum menyimpan.',
+        confirmLabel: 'Muat Preset Bali'
+      });
+      if (!confirmed) return;
+      OPEN_SHIPPING_AREA_EDITOR = -1;
+      SHIPPING_AREA_DRAFT = makeShippingAreaPresets({});
+      markAdminSettingsDirty('shipping');
+      renderShippingAreasEditor(SHIPPING_AREA_DRAFT);
+      showToast('Preset zona Bali dimuat. Lengkapi tarif lalu klik Simpan Perubahan.', 'info');
     }
 
     function collectShippingAreasDraft() {
@@ -8168,11 +8418,23 @@
       if (!area) return;
       const list = type === 'province' ? area.provinces : area.country_codes;
       const value = type === 'province' ? code : String(code).toUpperCase();
+      if (selected && type === 'province') {
+        SHIPPING_AREA_DRAFT.forEach((other, otherIdx) => {
+          if (otherIdx === index || other.group !== 'DOMESTIC') return;
+          const pos = (other.provinces || []).indexOf(value);
+          if (pos >= 0) {
+            other.provinces.splice(pos, 1);
+            renderShippingAreaSelection(otherIdx);
+          }
+        });
+      }
       const at = list.indexOf(value);
       if (selected && at < 0) list.push(value);
       if (!selected && at >= 0) list.splice(at, 1);
       if (type === 'country') area.country_names[value] = getShippingCountryRecord(value)?.name || value;
+      markAdminSettingsDirty('shipping');
       renderShippingAreaSelection(index);
+      if (type === 'province') renderShippingAreaChoices(index);
     }
 
     function removeShippingAreaDestination(index, type, code) {
@@ -8188,12 +8450,15 @@
       area.provinces = [];
       area.country_codes = [];
       area.country_names = {};
+      markAdminSettingsDirty('shipping');
       renderShippingAreasEditor(SHIPPING_AREA_DRAFT);
     }
 
     function addShippingArea() {
       collectShippingAreasDraft();
-      SHIPPING_AREA_DRAFT.push({id:'AREA_' + Date.now().toString(36).toUpperCase() + '_' + Math.random().toString(36).slice(2,7).toUpperCase(),group:'INTERNATIONAL',label_id:'Area baru',label_en:'New area',provinces:[],country_codes:[],country_names:{},flat:'',perKg:''});
+      SHIPPING_AREA_DRAFT.push({id:'AREA_' + Date.now().toString(36).toUpperCase() + '_' + Math.random().toString(36).slice(2,7).toUpperCase(),group:'DOMESTIC',label_id:'Zona baru',label_en:'New zone',provinces:[],country_codes:[],country_names:{},flat:'',perKg:''});
+      OPEN_SHIPPING_AREA_EDITOR = SHIPPING_AREA_DRAFT.length - 1;
+      markAdminSettingsDirty('shipping');
       renderShippingAreasEditor(SHIPPING_AREA_DRAFT);
       document.querySelector('[data-shipping-area-index="' + (SHIPPING_AREA_DRAFT.length - 1) + '"] [data-area-field="name"]')?.focus();
     }
@@ -8209,6 +8474,9 @@
       if (!confirmed) return;
       collectShippingAreasDraft();
       SHIPPING_AREA_DRAFT.splice(index, 1);
+      if (OPEN_SHIPPING_AREA_EDITOR === index) OPEN_SHIPPING_AREA_EDITOR = -1;
+      else if (OPEN_SHIPPING_AREA_EDITOR > index) OPEN_SHIPPING_AREA_EDITOR--;
+      markAdminSettingsDirty('shipping');
       renderShippingAreasEditor(SHIPPING_AREA_DRAFT);
     }
 
@@ -8233,33 +8501,6 @@
         }
       }
       return '';
-    }
-
-    async function saveShippingAreas(button) {
-      const areas = collectShippingAreasDraft().map(area => ({...area}));
-      const error = validateShippingAreasDraft(areas);
-      if (error) return showToast(error, 'error');
-      const zones = Object.fromEntries(areas.map(area => [area.id, {
-        id:area.id, group:area.group, label_id:area.label_id.trim().replace(/\s+/g, ' '), label_en:area.label_id.trim().replace(/\s+/g, ' '),
-        provinces:area.group === 'DOMESTIC' ? [...area.provinces] : [],
-        country_codes:area.group === 'INTERNATIONAL' ? [...area.country_codes] : [],
-        country_names:area.group === 'INTERNATIONAL' ? Object.fromEntries(area.country_codes.map(code => [code, area.country_names[code] || getShippingCountryRecord(code)?.name || code])) : {},
-        flat:area.flat, perKg:area.perKg
-      }]));
-      const confirmed = await openAdminConfirmDialog({
-        title: 'Simpan tarif pengiriman',
-        message: 'Gunakan tarif ' + areas.length + ' area untuk pesanan berikutnya?',
-        confirmLabel: 'Simpan tarif'
-      });
-      if (!confirmed) return;
-      withButtonLoading(button, async () => {
-        const res = await callApi('saveShippingAreas', {version:2,mode:'areas',zones}, AppState.adminUser.role);
-        if (!res?.success) throw new Error(res?.message || 'Area dan tarif gagal disimpan.');
-        AppState.publicConfig.SHIPPING_RATES_JSON = res.matrix;
-        applyShippingSettings(AppState.publicConfig);
-        renderShippingAreasEditor(res.matrix);
-        showToast('Area dan tarif pengiriman tersimpan.', 'success');
-      });
     }
 
     function getShippingMatrix() {
@@ -8292,7 +8533,7 @@
           if (countries.length) countryGroups.push({label:zone.label_id || zone.name || 'Internasional',countries});
         });
       } else {
-        const presets = SHIPPING_AREA_PRESETS.filter(preset => preset.group === 'INTERNATIONAL');
+        const presets = SHIPPING_INTL_REGION_PRESETS;
         presets.forEach(preset => {
           const countries = SHIPPING_COUNTRIES.filter(country => country.zone === preset.countryZone);
           if (countries.length) countryGroups.push({label:AppState.language === 'en' ? preset.label_en : preset.label_id,countries});
@@ -8335,6 +8576,8 @@
         console.error('Matriks ongkir dari Settings tidak valid:', err);
       }
       SHIPPING_MATRIX = matrix;
+      const originBadge = document.getElementById('cart-shipping-origin-badge');
+      if (originBadge) originBadge.textContent = getShippingOriginProvince();
       const grouped = matrix.mode === 'country' || matrix.mode === 'areas';
       document.getElementById('destination-toggle').hidden = grouped;
       document.getElementById('cart-zone-matrix-container').hidden = grouped;
@@ -11139,7 +11382,8 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
           areaNote.innerHTML = `
             <div class="flex items-start justify-between gap-3">
               <div class="min-w-0">
-                <p class="text-[10px] uppercase tracking-wide text-[#525252]">${isEn ? 'Delivery area' : 'Area pengiriman'}</p>
+                <p class="text-[10px] uppercase tracking-wide text-[#525252]">${isEn ? 'Delivery route' : 'Rute pengiriman'}</p>
+                <p class="text-[11px] text-[#525252]">${isEn ? 'From' : 'Asal'}: <span class="font-semibold text-[#1C1C1C]">${escapeHtml(getShippingOriginProvince())}</span></p>
                 <strong class="block text-sm text-[#1C1C1C]">${escapeHtml(destinationName)}</strong>
                 <p class="text-xs text-[#525252]">${escapeHtml(areaName)}</p>
                 <details class="mt-2 text-[11px] text-[#1C1C1C]">
@@ -12605,7 +12849,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       document.querySelectorAll('.admin-panel').forEach(panel => panel.classList.add('hidden'));
       const panel = document.getElementById('admin-panel-' + safeTab);
       if (panel) panel.classList.remove('hidden');
-      if (safeTab === 'settings') switchAdminSettingsTab(AppState.adminSettingsTab || 'general', false);
+      if (safeTab === 'settings') switchAdminSettingsTab(AppState.adminSettingsTab || 'store', false);
       loadAdminTabContent(safeTab);
     }
 
@@ -15894,6 +16138,11 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         return callApi('updateStorefrontContent', payload, role).then(res => {
           if (res && res.success) {
             AppState.publicConfig = Object.assign({}, AppState.publicConfig || {}, payload);
+            const cfgAddr = document.getElementById('cfg-atelier-address');
+            if (cfgAddr && payload.ATELIER_ADDRESS !== undefined) {
+              cfgAddr.value = payload.ATELIER_ADDRESS;
+              updateShippingOriginSummaryBar();
+            }
             hydrateStorefrontContent();
             if (AppState.activeDetailProduct) {
               renderProductDetailModalContent(AppState.activeDetailProduct);
@@ -15906,10 +16155,86 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       });
     }
 
-    const ADMIN_SETTINGS_TAB_KEYS = ['general', 'shipping', 'links', 'seo', 'features'];
+    const ADMIN_SETTINGS_TAB_KEYS = ['store', 'shipping', 'presence', 'system'];
+
+    function markAdminSettingsDirty(section) {
+      if (!AppState.adminSettingsDirty || typeof AppState.adminSettingsDirty !== 'object') {
+        AppState.adminSettingsDirty = { core: false, shipping: false, features: false };
+      }
+      if (section && Object.prototype.hasOwnProperty.call(AppState.adminSettingsDirty, section)) {
+        AppState.adminSettingsDirty[section] = true;
+      }
+      updateAdminSettingsDirtyUI();
+    }
+
+    function updateAdminSettingsDirtyUI() {
+      const dirty = AppState.adminSettingsDirty || { core: false, shipping: false, features: false };
+      const changed = [];
+      if (dirty.core) changed.push('Pengaturan Umum/Bio/SEO');
+      if (dirty.shipping) changed.push('Area & Tarif Ongkir');
+      if (dirty.features) changed.push('Kontrol Fitur');
+      const statusEl = document.getElementById('admin-settings-dirty-status');
+      if (statusEl) {
+        statusEl.textContent = changed.length
+          ? 'Perubahan belum disimpan: ' + changed.join(', ')
+          : 'Semua pengaturan tersimpan.';
+        statusEl.classList.toggle('text-[#B45309]', changed.length > 0);
+        statusEl.classList.toggle('font-semibold', changed.length > 0);
+        statusEl.classList.toggle('text-[#525252]', changed.length === 0);
+      }
+      const dotMap = {
+        store: dirty.core,
+        shipping: dirty.shipping || dirty.core,
+        presence: dirty.core,
+        system: dirty.features || dirty.core
+      };
+      ADMIN_SETTINGS_TAB_KEYS.forEach(key => {
+        const dot = document.getElementById('settings-tab-dot-' + key);
+        if (dot) dot.classList.toggle('hidden', !dotMap[key]);
+      });
+    }
+
+    function onAdminSettingsFormChange(evt) {
+      const target = evt && evt.target;
+      if (!target) return;
+      if (target.closest && target.closest('#shipping-areas-editor')) {
+        markAdminSettingsDirty('shipping');
+      } else if (target.dataset && (target.dataset.featureKey || target.dataset.featureGroup)) {
+        markAdminSettingsDirty('features');
+      } else {
+        markAdminSettingsDirty('core');
+      }
+    }
+
+    function populateShippingOriginSelect(selectedOrigin) {
+      const select = document.getElementById('cfg-shipping-origin');
+      if (!select) return;
+      const value = String(selectedOrigin || select.value || 'Bali').trim() || 'Bali';
+      select.innerHTML = INDONESIA_PROVINCES_38.map(p =>
+        '<option value="' + escapeHtml(p.name) + '"' + (p.name === value ? ' selected' : '') + '>' + escapeHtml(p.name) + '</option>'
+      ).join('');
+      if (INDONESIA_PROVINCES_38.some(p => p.name === value)) select.value = value;
+      else select.value = 'Bali';
+    }
+
+    function updateShippingOriginSummaryBar() {
+      const origin = (document.getElementById('cfg-shipping-origin')?.value || 'Bali').trim() || 'Bali';
+      const addr = (document.getElementById('cfg-atelier-address')?.value || '').trim();
+      const oEl = document.getElementById('cfg-shipping-origin-display');
+      const aEl = document.getElementById('cfg-shipping-address-display');
+      if (oEl) oEl.textContent = origin;
+      if (aEl) aEl.textContent = addr || 'Alamat lengkap dapat diatur di tab Toko & Staf.';
+    }
+
+    function toggleOgSyncWithSeo() {
+      const synced = Boolean(document.getElementById('cfg-og-sync-seo')?.checked);
+      const wrap = document.getElementById('cfg-og-custom-fields');
+      if (wrap) wrap.classList.toggle('hidden', synced);
+      updateMainOgLivePreview();
+    }
 
     function switchAdminSettingsTab(tabKey, focusTab) {
-      const activeKey = ADMIN_SETTINGS_TAB_KEYS.includes(tabKey) ? tabKey : 'general';
+      const activeKey = ADMIN_SETTINGS_TAB_KEYS.includes(tabKey) ? tabKey : 'store';
       AppState.adminSettingsTab = activeKey;
       ADMIN_SETTINGS_TAB_KEYS.forEach(key => {
         const btn = document.getElementById('settings-tab-' + key);
@@ -15929,8 +16254,6 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         }
         if (panel) panel.hidden = !selected;
       });
-      const saveBar = document.getElementById('admin-settings-save-bar');
-      if (saveBar) saveBar.hidden = activeKey === 'features';
     }
 
     function handleSettingsTabKeydown(evt) {
@@ -15953,10 +16276,12 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       if (!badge) return;
       const dom = Boolean(document.getElementById('cfg-jastip-dom-enabled')?.checked);
       const intl = Boolean(document.getElementById('cfg-jastip-intl-enabled')?.checked);
-      if (dom && intl) badge.textContent = 'Aktif (Domestik & Intl)';
-      else if (dom) badge.textContent = 'Aktif (Domestik)';
-      else if (intl) badge.textContent = 'Aktif (Internasional)';
-      else badge.textContent = 'Nonaktif';
+      const curr = (document.getElementById('cfg-default-currency')?.value || 'IDR').trim();
+      let jasLabel = 'Jastip: Nonaktif';
+      if (dom && intl) jasLabel = 'Jastip: Domestik & Intl';
+      else if (dom) jasLabel = 'Jastip: Domestik';
+      else if (intl) jasLabel = 'Jastip: Internasional';
+      badge.textContent = jasLabel + ' | ' + curr;
     }
 
     function renderAdminStaffEditor() {
@@ -15998,17 +16323,20 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         is_active: true
       });
       renderAdminStaffEditor();
+      markAdminSettingsDirty('core');
     }
 
     function removeStaffAccountRow(idx) {
       if (!Array.isArray(AppState.adminStaffDraft)) return;
       AppState.adminStaffDraft.splice(idx, 1);
       renderAdminStaffEditor();
+      markAdminSettingsDirty('core');
     }
 
     function updateStaffField(idx, field, val) {
       if (!Array.isArray(AppState.adminStaffDraft) || !AppState.adminStaffDraft[idx]) return;
       AppState.adminStaffDraft[idx][field] = val;
+      markAdminSettingsDirty('core');
     }
 
     function renderAdminLinktreeEditor() {
@@ -16038,23 +16366,27 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       if (!Array.isArray(AppState.adminLinktreeDraft.buttons)) AppState.adminLinktreeDraft.buttons = [];
       AppState.adminLinktreeDraft.buttons.push({ id: 'BTN-' + Date.now().toString().slice(-3), title: 'Tautan Baru', title_en: 'New Link', subtitle: '', url: '?view=home', icon: 'external-link', is_active: true });
       renderAdminLinktreeEditor();
+      markAdminSettingsDirty('core');
     }
 
     function removeLinktreeButtonRow(idx) {
       if (!AppState.adminLinktreeDraft || !Array.isArray(AppState.adminLinktreeDraft.buttons)) return;
       AppState.adminLinktreeDraft.buttons.splice(idx, 1);
       renderAdminLinktreeEditor();
+      markAdminSettingsDirty('core');
     }
 
     function updateLinktreeButtonField(idx, field, val) {
       if (!AppState.adminLinktreeDraft || !Array.isArray(AppState.adminLinktreeDraft.buttons) || !AppState.adminLinktreeDraft.buttons[idx]) return;
       AppState.adminLinktreeDraft.buttons[idx][field] = val;
+      markAdminSettingsDirty('core');
     }
 
     function uploadLinktreeAvatarImage(input) {
       return uploadAdminMedia(input, (image, name, role) =>
         callApi('uploadHeroImage', image.base64, image.mimeType, name, role, true), url => {
         document.getElementById('cfg-lt-avatar').value = url;
+        markAdminSettingsDirty('core');
       });
     }
 
@@ -16062,6 +16394,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       return uploadAdminMedia(input, (image, name, role) =>
         callApi('uploadHeroImage', image.base64, image.mimeType, name, role, true), url => {
         document.getElementById('cfg-og-image').value = url;
+        markAdminSettingsDirty('core');
         updateMainOgLivePreview();
       });
     }
@@ -16070,8 +16403,11 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       const baseUrl = (document.getElementById('cfg-store-base-url')?.value || getConfiguredStoreBaseUrl()).trim();
       let domain = 'croosfaithdevotion.com';
       try { domain = new URL(baseUrl).hostname; } catch (e) {}
-      const t = (document.getElementById('cfg-og-title')?.value || document.getElementById('cfg-seo-title')?.value || 'Croosfaith Devotion').trim();
-      const d = (document.getElementById('cfg-og-desc')?.value || 'Brand apparel Dark Art asal Bali dengan desain gahar, berani, dan tetap elegan.').trim();
+      const synced = Boolean(document.getElementById('cfg-og-sync-seo')?.checked);
+      const seoTitle = (document.getElementById('cfg-seo-title')?.value || '').trim();
+      const seoDesc = (document.getElementById('cfg-seo-desc')?.value || '').trim();
+      const t = (synced ? (seoTitle || 'Croosfaith Devotion') : (document.getElementById('cfg-og-title')?.value || seoTitle || 'Croosfaith Devotion')).trim();
+      const d = (synced ? (seoDesc || 'Brand apparel Dark Art asal Bali dengan desain gahar, berani, dan tetap elegan.') : (document.getElementById('cfg-og-desc')?.value || seoDesc || 'Brand apparel Dark Art asal Bali dengan desain gahar, berani, dan tetap elegan.')).trim();
       const img = resolveDriveImageUrl((document.getElementById('cfg-og-image')?.value || 'https://croosfaithdevotion.com/logo.webp?v=20261214').trim());
       const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
       setTxt('cfg-og-preview-domain', domain);
@@ -16089,9 +16425,12 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
           const s = res.settings;
           renderStoreFeatureControls(res.features, res.disabledFeatures);
           const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = (v !== undefined && v !== null) ? v : ''; };
-      setV('cfg-brand-name', s.BRAND_NAME || 'Croosfaith Devotion');
+          setV('cfg-brand-name', s.BRAND_NAME || 'Croosfaith Devotion');
           setV('cfg-wa-number', s.WA_NUMBER || '');
           setV('cfg-store-base-url', s.STORE_BASE_URL || 'https://croosfaithdevotion.com/');
+          populateShippingOriginSelect(s.SHIPPING_ORIGIN_PROVINCE || 'Bali');
+          setV('cfg-atelier-address', s.ATELIER_ADDRESS || '');
+          updateShippingOriginSummaryBar();
           setV('cfg-super-admin-name', s.SUPER_ADMIN_NAME || '');
           setV('cfg-pin-super', '');
           setV('cfg-drive-folder', s.DRIVE_FOLDER_NAME || 'CROOSFAITHDEVOTION_PAYMENTS');
@@ -16164,177 +16503,277 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
           renderAdminLinktreeEditor();
 
           // SEO & OG Preview
-          setV('cfg-seo-title', s.SEO_TITLE || '');
-          setV('cfg-seo-desc', s.SEO_DESCRIPTION || '');
+          const seoTitle = s.SEO_TITLE || '';
+          const seoDesc = s.SEO_DESCRIPTION || '';
+          const ogTitle = s.OG_TITLE || seoTitle;
+          const ogDesc = s.OG_DESCRIPTION || seoDesc;
+          setV('cfg-seo-title', seoTitle);
+          setV('cfg-seo-desc', seoDesc);
           setV('cfg-seo-keywords', s.SEO_KEYWORDS || '');
-          setV('cfg-og-title', s.OG_TITLE || s.SEO_TITLE || '');
-          setV('cfg-og-desc', s.OG_DESCRIPTION || s.SEO_DESCRIPTION || '');
+          setV('cfg-og-title', ogTitle);
+          setV('cfg-og-desc', ogDesc);
           setV('cfg-og-image', s.OG_IMAGE_URL || 'https://croosfaithdevotion.com/logo.webp');
-          updateMainOgLivePreview();
+          setChk('cfg-og-sync-seo', (!s.OG_TITLE || s.OG_TITLE === seoTitle) && (!s.OG_DESCRIPTION || s.OG_DESCRIPTION === seoDesc));
+          toggleOgSyncWithSeo();
+
+          AppState.adminSettingsDirty = { core: false, shipping: false, features: false };
+          updateAdminSettingsDirtyUI();
         }
       });
     }
 
-    function saveStoreSettings(evt, form) {
+    async function saveStoreSettings(evt, form) {
       evt.preventDefault();
       if (adminMediaUploads.has(evt.currentTarget)) return showToast('Tunggu unggahan foto selesai.', 'warning');
+      const dirty = AppState.adminSettingsDirty || { core: false, shipping: false, features: false };
+      const hasAnyDirty = dirty.core || dirty.shipping || dirty.features;
+      if (!hasAnyDirty) {
+        showToast('Tidak ada perubahan baru untuk disimpan.', 'info');
+        return;
+      }
+
       const getV = (id) => (document.getElementById(id)?.value || '').trim();
       const isChk = (id) => Boolean(document.getElementById(id)?.checked);
-
-      const superPin = getV('cfg-pin-super');
-      const superAdminName = getV('cfg-super-admin-name');
-      if (!superAdminName) {
-        switchAdminSettingsTab('general', false);
-        document.getElementById('cfg-super-admin-name')?.focus();
-        showToast('Isi nama login Super Admin sebelum menyimpan pengaturan.', 'error');
-        return;
-      }
-      if (superPin && superPin.length < 4) {
-        switchAdminSettingsTab('general', false);
-        document.getElementById('cfg-pin-super')?.focus();
-        showToast('PIN Super Admin minimal 4 karakter.', 'error');
-        return;
-      }
-      const staffDraft = (AppState.adminStaffDraft || []).filter(s => s && (s.name || s.pin));
-      const seenPins = new Set([superPin]);
-      const normalizeAccountName = value => String(value || '').trim().normalize('NFKC').toLowerCase().replace(/\s+/g, ' ');
-      const seenNames = new Set([normalizeAccountName(superAdminName)]);
-      for (const st of staffDraft) {
-        if (st.role === 'Super Admin') {
-          switchAdminSettingsTab('general', false);
-          showToast('Super Admin terkunci 1 akun utama dan tidak boleh ditambahkan pada daftar staff.', 'error');
-          return;
-        }
-        const staffName = normalizeAccountName(st.name);
-        if (!staffName || seenNames.has(staffName)) {
-          switchAdminSettingsTab('general', false);
-          showToast('Setiap akun harus memakai nama yang terdaftar dan berbeda.', 'error');
-          return;
-        }
-        seenNames.add(staffName);
-        const sPin = String(st.pin || '').trim();
-        if (!sPin && st.existing) continue;
-        if (sPin.length < 4) {
-          switchAdminSettingsTab('general', false);
-          showToast('PIN staff "' + (st.name || st.role) + '" minimal 4 karakter.', 'error');
-          return;
-        }
-        if (seenPins.has(sPin)) {
-          switchAdminSettingsTab('general', false);
-          showToast('Setiap akun harus memiliki PIN yang berbeda.', 'error');
-          return;
-        }
-        seenPins.add(sPin);
-      }
-
-      const marketplaceJson = JSON.stringify({
-        shopee: getV('cfg-mp-shopee'),
-        tokopedia: getV('cfg-mp-tokopedia'),
-        tiktokshop: getV('cfg-mp-tiktokshop'),
-        lazada: getV('cfg-mp-lazada'),
-        zalora: getV('cfg-mp-zalora')
-      });
-      const socialJson = JSON.stringify({
-        instagram: getV('cfg-soc-instagram'),
-        tiktok: getV('cfg-soc-tiktok'),
-        facebook: getV('cfg-soc-facebook'),
-        youtube: getV('cfg-soc-youtube'),
-        pinterest: getV('cfg-soc-pinterest'),
-        whatsapp: getV('cfg-soc-whatsapp')
-      });
-
-      const payModes = [];
-      if (isChk('cfg-jastip-mode-full')) payModes.push('FULL_PREPAID');
-      if (isChk('cfg-jastip-mode-dp50')) payModes.push('DP_50');
-      if (isChk('cfg-jastip-mode-split')) payModes.push('SPLIT_RUNNER');
-      const domEnabled = isChk('cfg-jastip-dom-enabled');
-      const intlEnabled = isChk('cfg-jastip-intl-enabled');
-      const pctVal = parseFloat(getV('cfg-jastip-pct'));
-      const minFee = parseInt(getV('cfg-jastip-min-fee'), 10);
-      const maxFee = parseInt(getV('cfg-jastip-max-fee'), 10);
-      const perKg = parseInt(getV('cfg-jastip-per-kg'), 10);
-      const domBaseFee = parseInt(getV('cfg-jastip-base-dom'), 10);
-      const intlBaseFee = parseInt(getV('cfg-jastip-base-intl'), 10);
-      const intlPerKg = parseInt(getV('cfg-jastip-intl-per-kg'), 10);
-      const enabledFeesMissing = !Number.isFinite(pctVal) || !Number.isFinite(minFee) || !Number.isFinite(maxFee) ||
-        (domEnabled && (!Number.isFinite(perKg) || !Number.isFinite(domBaseFee))) || (intlEnabled && (!Number.isFinite(intlBaseFee) || !Number.isFinite(intlPerKg)));
-      if ((domEnabled || intlEnabled) && (enabledFeesMissing || payModes.length === 0)) {
-        switchAdminSettingsTab('shipping', false);
-        const jasDetails = document.getElementById('cfg-jastip-details');
-        if (jasDetails) jasDetails.open = true;
-        showToast('Lengkapi semua komponen biaya Jastip sebelum mengaktifkannya.', 'error');
-        return;
-      }
-      const jastipJson = JSON.stringify({
-        enabled: domEnabled || intlEnabled,
-        domestic_enabled: domEnabled,
-        intl_enabled: intlEnabled,
-        base_fee: Number.isFinite(domBaseFee) ? domBaseFee : null,
-        intl_base_fee: Number.isFinite(intlBaseFee) ? intlBaseFee : null,
-        fee_pct: Number.isFinite(pctVal) ? pctVal : null,
-        min_fee: Number.isFinite(minFee) ? minFee : null,
-        max_fee: Number.isFinite(maxFee) ? maxFee : null,
-        per_kg: Number.isFinite(perKg) ? perKg : null,
-        intl_per_kg: Number.isFinite(intlPerKg) ? intlPerKg : null,
-        batch_note: getV('cfg-jastip-note-id'),
-        batch_note_en: getV('cfg-jastip-note-en'),
-        payment_modes: payModes
-      });
-
-      const ltObj = Object.assign({}, AppState.adminLinktreeDraft || {}, {
-        profile_image_url: getV('cfg-lt-avatar') || 'https://croosfaithdevotion.com/logo.webp',
-        title: getV('cfg-lt-title') || 'Croosfaith Devotion',
-        youtube_url: getV('cfg-lt-youtube'),
-        bio: getV('cfg-lt-bio-id'),
-        bio_en: getV('cfg-lt-bio-en')
-      });
-
-      const payload = {
-        BRAND_NAME: getV('cfg-brand-name'),
-        SUPER_ADMIN_NAME: superAdminName,
-        WA_NUMBER: getV('cfg-wa-number'),
-        STORE_BASE_URL: getV('cfg-store-base-url') || 'https://croosfaithdevotion.com/',
-        ...(superPin ? {PIN_SUPER_ADMIN: superPin} : {}),
-        STAFF_ACCOUNTS_JSON: JSON.stringify(staffDraft.map(({existing, ...account}) => account)),
-        DRIVE_FOLDER_NAME: getV('cfg-drive-folder'),
-        DRIVE_PRODUCTS_FOLDER_NAME: getV('cfg-drive-products-folder') || 'CROOSFAITHDEVOTION_PRODUCTS',
-        DEFAULT_CURRENCY: getV('cfg-default-currency'),
-        CURRENCY_AUTO_SYNC: getV('cfg-auto-sync-rates'),
-        CURRENCY_RATES_JSON: getV('cfg-currency-rates-json'),
-        FREE_SHIPPING_THRESHOLD_IDR: getV('cfg-free-ship-threshold'),
-        MARKETPLACE_LINKS_JSON: marketplaceJson,
-        SOCIAL_LINKS_JSON: socialJson,
-        JASTIP_CONFIG_JSON: jastipJson,
-        LINKS_PAGE_CONFIG_JSON: JSON.stringify(ltObj),
-        SEO_TITLE: getV('cfg-seo-title'),
-        SEO_DESCRIPTION: getV('cfg-seo-desc'),
-        SEO_KEYWORDS: getV('cfg-seo-keywords'),
-        OG_TITLE: getV('cfg-og-title'),
-        OG_DESCRIPTION: getV('cfg-og-desc'),
-        OG_IMAGE_URL: getV('cfg-og-image') || 'https://croosfaithdevotion.com/logo.webp'
-      };
-
-      const btn = document.getElementById('admin-settings-save-btn') || form.querySelector('button[type="submit"]');
       const role = AppState.adminUser ? AppState.adminUser.role : 'Super Admin';
-      withButtonLoading(btn, () => {
-        return callApi('updateSettings', payload, role).then(async res => {
-          if (res && res.success) {
+      const btn = document.getElementById('admin-settings-save-btn') || form.querySelector('button[type="submit"]');
+
+      let shippingZonesPayload = null;
+      if (dirty.shipping) {
+        const areas = collectShippingAreasDraft().map(area => ({ ...area }));
+        const areaErr = validateShippingAreasDraft(areas);
+        if (areaErr) {
+          switchAdminSettingsTab('shipping', false);
+          showToast(areaErr, 'error');
+          return;
+        }
+        shippingZonesPayload = {
+          version: 2,
+          mode: 'areas',
+          origin: getV('cfg-shipping-origin') || 'Bali',
+          zones: Object.fromEntries(areas.map(area => [area.id, {
+            id: area.id,
+            group: area.group,
+            label_id: area.label_id.trim().replace(/\s+/g, ' '),
+            label_en: area.label_id.trim().replace(/\s+/g, ' '),
+            provinces: area.group === 'DOMESTIC' ? [...area.provinces] : [],
+            country_codes: area.group === 'INTERNATIONAL' ? [...area.country_codes] : [],
+            country_names: area.group === 'INTERNATIONAL' ? Object.fromEntries(area.country_codes.map(code => [code, area.country_names[code] || getShippingCountryRecord(code)?.name || code])) : {},
+            flat: area.flat,
+            perKg: area.perKg
+          }]))
+        };
+      }
+
+      let disabledFeaturesPayload = null;
+      if (dirty.features) {
+        if (!Array.isArray(AppState.storeFeatureBaseline)) {
+          switchAdminSettingsTab('system', false);
+          showToast('Data kontrol fitur belum siap. Muat ulang halaman pengaturan.', 'error');
+          return;
+        }
+        disabledFeaturesPayload = collectDisabledStoreFeatures();
+      }
+
+      let corePayload = null;
+      let superPin = '';
+      let superAdminName = '';
+      if (dirty.core) {
+        superPin = getV('cfg-pin-super');
+        superAdminName = getV('cfg-super-admin-name');
+        if (!superAdminName) {
+          switchAdminSettingsTab('store', false);
+          document.getElementById('cfg-super-admin-name')?.focus();
+          showToast('Isi nama login Super Admin sebelum menyimpan pengaturan.', 'error');
+          return;
+        }
+        if (superPin && superPin.length < 4) {
+          switchAdminSettingsTab('store', false);
+          document.getElementById('cfg-pin-super')?.focus();
+          showToast('PIN Super Admin minimal 4 karakter.', 'error');
+          return;
+        }
+        const staffDraft = (AppState.adminStaffDraft || []).filter(s => s && (s.name || s.pin));
+        const seenPins = new Set([superPin]);
+        const normalizeAccountName = value => String(value || '').trim().normalize('NFKC').toLowerCase().replace(/\s+/g, ' ');
+        const seenNames = new Set([normalizeAccountName(superAdminName)]);
+        for (const st of staffDraft) {
+          if (st.role === 'Super Admin') {
+            switchAdminSettingsTab('store', false);
+            showToast('Super Admin terkunci 1 akun utama dan tidak boleh ditambahkan pada daftar staff.', 'error');
+            return;
+          }
+          const staffName = normalizeAccountName(st.name);
+          if (!staffName || seenNames.has(staffName)) {
+            switchAdminSettingsTab('store', false);
+            showToast('Setiap akun harus memakai nama yang terdaftar dan berbeda.', 'error');
+            return;
+          }
+          seenNames.add(staffName);
+          const sPin = String(st.pin || '').trim();
+          if (!sPin && st.existing) continue;
+          if (sPin.length < 4) {
+            switchAdminSettingsTab('store', false);
+            showToast('PIN staff "' + (st.name || st.role) + '" minimal 4 karakter.', 'error');
+            return;
+          }
+          if (seenPins.has(sPin)) {
+            switchAdminSettingsTab('store', false);
+            showToast('Setiap akun harus memiliki PIN yang berbeda.', 'error');
+            return;
+          }
+          seenPins.add(sPin);
+        }
+
+        const marketplaceJson = JSON.stringify({
+          shopee: getV('cfg-mp-shopee'),
+          tokopedia: getV('cfg-mp-tokopedia'),
+          tiktokshop: getV('cfg-mp-tiktokshop'),
+          lazada: getV('cfg-mp-lazada'),
+          zalora: getV('cfg-mp-zalora')
+        });
+        const waRawDigits = getV('cfg-wa-number').replace(/[^0-9]/g, '');
+        const waNormalized = waRawDigits.startsWith('08') ? ('62' + waRawDigits.slice(1)) : waRawDigits;
+        const socWa = getV('cfg-soc-whatsapp') || (waNormalized ? ('https://wa.me/' + waNormalized) : '');
+        const socialJson = JSON.stringify({
+          instagram: getV('cfg-soc-instagram'),
+          tiktok: getV('cfg-soc-tiktok'),
+          facebook: getV('cfg-soc-facebook'),
+          youtube: getV('cfg-soc-youtube'),
+          pinterest: getV('cfg-soc-pinterest'),
+          whatsapp: socWa
+        });
+
+        const payModes = [];
+        if (isChk('cfg-jastip-mode-full')) payModes.push('FULL_PREPAID');
+        if (isChk('cfg-jastip-mode-dp50')) payModes.push('DP_50');
+        if (isChk('cfg-jastip-mode-split')) payModes.push('SPLIT_RUNNER');
+        const domEnabled = isChk('cfg-jastip-dom-enabled');
+        const intlEnabled = isChk('cfg-jastip-intl-enabled');
+        const pctVal = parseFloat(getV('cfg-jastip-pct'));
+        const minFee = parseInt(getV('cfg-jastip-min-fee'), 10);
+        const maxFee = parseInt(getV('cfg-jastip-max-fee'), 10);
+        const perKg = parseInt(getV('cfg-jastip-per-kg'), 10);
+        const domBaseFee = parseInt(getV('cfg-jastip-base-dom'), 10);
+        const intlBaseFee = parseInt(getV('cfg-jastip-base-intl'), 10);
+        const intlPerKg = parseInt(getV('cfg-jastip-intl-per-kg'), 10);
+        const enabledFeesMissing = !Number.isFinite(pctVal) || !Number.isFinite(minFee) || !Number.isFinite(maxFee) ||
+          (domEnabled && (!Number.isFinite(perKg) || !Number.isFinite(domBaseFee))) || (intlEnabled && (!Number.isFinite(intlBaseFee) || !Number.isFinite(intlPerKg)));
+        if ((domEnabled || intlEnabled) && (enabledFeesMissing || payModes.length === 0)) {
+          switchAdminSettingsTab('shipping', false);
+          const jasDetails = document.getElementById('cfg-shipping-advanced-details');
+          if (jasDetails) jasDetails.open = true;
+          showToast('Lengkapi semua komponen biaya Jastip sebelum mengaktifkannya.', 'error');
+          return;
+        }
+        const jastipJson = JSON.stringify({
+          enabled: domEnabled || intlEnabled,
+          domestic_enabled: domEnabled,
+          intl_enabled: intlEnabled,
+          base_fee: Number.isFinite(domBaseFee) ? domBaseFee : null,
+          intl_base_fee: Number.isFinite(intlBaseFee) ? intlBaseFee : null,
+          fee_pct: Number.isFinite(pctVal) ? pctVal : null,
+          min_fee: Number.isFinite(minFee) ? minFee : null,
+          max_fee: Number.isFinite(maxFee) ? maxFee : null,
+          per_kg: Number.isFinite(perKg) ? perKg : null,
+          intl_per_kg: Number.isFinite(intlPerKg) ? intlPerKg : null,
+          batch_note: getV('cfg-jastip-note-id'),
+          batch_note_en: getV('cfg-jastip-note-en'),
+          payment_modes: payModes
+        });
+
+        const ltObj = Object.assign({}, AppState.adminLinktreeDraft || {}, {
+          profile_image_url: getV('cfg-lt-avatar') || 'https://croosfaithdevotion.com/logo.webp',
+          title: getV('cfg-lt-title') || 'Croosfaith Devotion',
+          youtube_url: getV('cfg-lt-youtube'),
+          bio: getV('cfg-lt-bio-id'),
+          bio_en: getV('cfg-lt-bio-en')
+        });
+
+        const seoTitle = getV('cfg-seo-title');
+        const seoDesc = getV('cfg-seo-desc');
+        const ogSynced = isChk('cfg-og-sync-seo');
+
+        corePayload = {
+          BRAND_NAME: getV('cfg-brand-name'),
+          SUPER_ADMIN_NAME: superAdminName,
+          WA_NUMBER: getV('cfg-wa-number'),
+          STORE_BASE_URL: getV('cfg-store-base-url') || 'https://croosfaithdevotion.com/',
+          SHIPPING_ORIGIN_PROVINCE: getV('cfg-shipping-origin') || 'Bali',
+          ATELIER_ADDRESS: getV('cfg-atelier-address'),
+          ...(superPin ? { PIN_SUPER_ADMIN: superPin } : {}),
+          STAFF_ACCOUNTS_JSON: JSON.stringify(staffDraft.map(({ existing, ...account }) => account)),
+          DRIVE_FOLDER_NAME: getV('cfg-drive-folder'),
+          DRIVE_PRODUCTS_FOLDER_NAME: getV('cfg-drive-products-folder') || 'CROOSFAITHDEVOTION_PRODUCTS',
+          DEFAULT_CURRENCY: getV('cfg-default-currency'),
+          CURRENCY_AUTO_SYNC: getV('cfg-auto-sync-rates'),
+          CURRENCY_RATES_JSON: getV('cfg-currency-rates-json'),
+          FREE_SHIPPING_THRESHOLD_IDR: getV('cfg-free-ship-threshold'),
+          MARKETPLACE_LINKS_JSON: marketplaceJson,
+          SOCIAL_LINKS_JSON: socialJson,
+          JASTIP_CONFIG_JSON: jastipJson,
+          LINKS_PAGE_CONFIG_JSON: JSON.stringify(ltObj),
+          SEO_TITLE: seoTitle,
+          SEO_DESCRIPTION: seoDesc,
+          SEO_KEYWORDS: getV('cfg-seo-keywords'),
+          OG_TITLE: ogSynced ? seoTitle : getV('cfg-og-title'),
+          OG_DESCRIPTION: ogSynced ? seoDesc : getV('cfg-og-desc'),
+          OG_IMAGE_URL: getV('cfg-og-image') || 'https://croosfaithdevotion.com/logo.webp'
+        };
+      }
+
+      withButtonLoading(btn, async () => {
+        const savedLabels = [];
+        try {
+          if (shippingZonesPayload) {
+            const shipRes = await callApi('saveShippingAreas', shippingZonesPayload, role);
+            if (!shipRes?.success) throw new Error(shipRes?.message || 'Area dan tarif ongkir gagal disimpan.');
+            AppState.publicConfig.SHIPPING_RATES_JSON = shipRes.matrix;
+            dirty.shipping = false;
+            savedLabels.push('Tarif Ongkir');
+          }
+
+          if (disabledFeaturesPayload !== null) {
+            const featRes = await callApi('saveStoreFeatures', disabledFeaturesPayload, AppState.storeFeatureBaseline, role);
+            if (!featRes?.success) throw new Error(featRes?.message || 'Kontrol fitur gagal disimpan.');
+            AppState.storeFeatureBaseline = featRes.disabled.slice();
+            AppState.adminUser.disabledFeatures = featRes.disabled;
+            setupAdminRoleUI(AppState.adminUser.actorDisplay);
+            try { localStorage.removeItem(PUBLIC_CONFIG_CACHE_KEY); } catch (e) { }
+            syncStoreFeatureControls();
+            dirty.features = false;
+            savedLabels.push('Kontrol Fitur');
+          }
+
+          if (corePayload) {
+            const coreRes = await callApi('updateSettings', corePayload, role);
+            if (!coreRes?.success) throw new Error(coreRes?.message || 'Gagal menyimpan konfigurasi toko.');
+            dirty.core = false;
+            savedLabels.push('Pengaturan Toko');
             const currentAdminName = AppState.adminUser?.role === 'Super Admin' ? AppState.adminUser.operatorName : '';
             const nameKey = value => String(value || '').trim().toLowerCase().replace(/\s+/g, ' ');
-            if (superPin || (currentAdminName && nameKey(currentAdminName) !== nameKey(superAdminName))) { logoutAdmin(); return; }
-            const fresh = await callApi('getPublicConfig');
-            if (fresh?.success) {
-              AppState.publicConfig = fresh.config;
-              syncStoreFeatureControls();
-              applyShippingSettings(fresh.config);
-              hydrateStorefrontContent();
-              renderFooterChannels();
+            if (superPin || (currentAdminName && nameKey(currentAdminName) !== nameKey(superAdminName))) {
+              logoutAdmin();
+              return;
             }
-            showToast('Pengaturan toko tersimpan.', 'success');
-          } else {
-            showToast((res && res.message) || 'Gagal menyimpan konfigurasi.', 'error');
           }
-        });
+
+          updateAdminSettingsDirtyUI();
+          const fresh = await callApi('getPublicConfig');
+          if (fresh?.success) {
+            AppState.publicConfig = fresh.config;
+            syncStoreFeatureControls();
+            applyShippingSettings(fresh.config);
+            hydrateStorefrontContent();
+            renderFooterChannels();
+            const cmsAddr = document.getElementById('cms-atelier-address');
+            if (cmsAddr && fresh.config.ATELIER_ADDRESS !== undefined) cmsAddr.value = fresh.config.ATELIER_ADDRESS || '';
+            if (shippingZonesPayload) renderShippingAreasEditor(fresh.config.SHIPPING_RATES_JSON || shippingZonesPayload);
+          }
+          showToast((savedLabels.join(' & ') || 'Pengaturan') + ' tersimpan.', 'success');
+        } catch (err) {
+          updateAdminSettingsDirtyUI();
+          showToast((err && err.message) || 'Gagal menyimpan pengaturan.', 'error');
+        }
       });
     }
 
@@ -16619,7 +17058,6 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
     window.openReturnModal = openReturnModal;
     window.closeReturnModal = closeReturnModal;
     window.submitReturnAction = submitReturnAction;
-    window.saveStoreFeatureControls = saveStoreFeatureControls;
     window.runStoreMediaAudit = runStoreMediaAudit;
     window.openAdminLoginModal = openAdminLoginModal;
     window.closeAdminLoginModal = closeAdminLoginModal;
@@ -16695,7 +17133,6 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
     window.openPaymentProofModal = openPaymentProofModal;
     window.closePaymentProofModal = closePaymentProofModal;
     window.decideReturn = decideReturn;
-    window.saveShippingAreas = saveShippingAreas;
     window.addShippingArea = addShippingArea;
     window.removeShippingArea = removeShippingArea;
     window.changeShippingAreaGroup = changeShippingAreaGroup;
@@ -16769,6 +17206,17 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
     window.updateMainOgLivePreview = updateMainOgLivePreview;
     window.openAdminConfirmDialog = openAdminConfirmDialog;
     window.closeAdminConfirmModal = closeAdminConfirmModal;
+    window.switchAdminSettingsTab = switchAdminSettingsTab;
+    window.handleSettingsTabKeydown = handleSettingsTabKeydown;
+    window.onAdminSettingsFormChange = onAdminSettingsFormChange;
+    window.updateShippingOriginSummaryBar = updateShippingOriginSummaryBar;
+    window.updateJastipSummaryBadge = updateJastipSummaryBadge;
+    window.toggleOgSyncWithSeo = toggleOgSyncWithSeo;
+    window.applyBaliShippingPreset = applyBaliShippingPreset;
+    window.toggleShippingAreaRegions = toggleShippingAreaRegions;
+    window.toggleShippingAreaIntlPreset = toggleShippingAreaIntlPreset;
+    window.toggleFeatureGroup = toggleFeatureGroup;
+    window.onFeatureCheckboxChange = onFeatureCheckboxChange;
 
     // 38. Initialize Application on DOM Ready
     document.addEventListener('DOMContentLoaded', initStorefrontApp);

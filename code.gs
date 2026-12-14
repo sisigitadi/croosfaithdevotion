@@ -600,11 +600,14 @@ function inferProvinceFromZone_(zone) {
   if (z === 'JAWA_BARAT' || z.indexOf('BANDUNG') > -1 || z.indexOf('BANTEN') > -1) return 'Jawa Barat';
   if (z === 'JAWA_TENGAH_DIY' || z.indexOf('SEMARANG') > -1 || z.indexOf('YOGYA') > -1) return 'Jawa Tengah';
   if (z === 'JAWA_TIMUR' || z.indexOf('SURABAYA') > -1) return 'Jawa Timur';
+  if (z === 'BALI') return 'Bali';
   if (z === 'BALI_NTB_NTT' || z.indexOf('BALI') > -1 || z.indexOf('DENPASAR') > -1) return 'Bali';
+  if (z === 'NTB_NTT') return 'Nusa Tenggara Barat';
+  if (z === 'JAWA_MADURA') return 'Jawa Timur';
   if (z === 'JAWA_BALI') return 'Jawa Barat';
   if (z === 'SUMATERA' || z.indexOf('MEDAN') > -1 || z.indexOf('PALEMBANG') > -1) return 'Sumatera Utara';
-  if (z === 'KALIMANTAN' || z.indexOf('BALIKPAPAN') > -1) return 'Kalimantan Timur';
-  if (z === 'SULAWESI_MALUKU_PAPUA' || z.indexOf('MAKASSAR') > -1) return 'Sulawesi Selatan';
+  if (z === 'KALIMANTAN' || z === 'KALIMANTAN_SULAWESI' || z.indexOf('BALIKPAPAN') > -1) return 'Kalimantan Timur';
+  if (z === 'SULAWESI_MALUKU_PAPUA' || z === 'MALUKU_PAPUA' || z.indexOf('MAKASSAR') > -1) return 'Sulawesi Selatan';
   if (z === 'SINGAPORE' || z === 'MALAYSIA' || z === 'SOUTHEAST_ASIA' || z === 'EAST_ASIA' || z === 'AUSTRALIA_NZ' || z === 'EUROPE' || z === 'NORTH_AMERICA' || z === 'REST_OF_WORLD' || z.indexOf('INTERNATIONAL') > -1) {
     return 'Internasional';
   }
@@ -621,10 +624,11 @@ function mapProvinceToZone_(province) {
   if (p.indexOf('jawa barat') > -1 || p.indexOf('banten') > -1) return 'JAWA_BARAT';
   if (p.indexOf('jawa tengah') > -1 || p.indexOf('yogyakarta') > -1 || p.indexOf('diy') > -1) return 'JAWA_TENGAH_DIY';
   if (p.indexOf('jawa timur') > -1) return 'JAWA_TIMUR';
-  if (p.indexOf('bali') > -1 || p.indexOf('nusa tenggara') > -1) return 'BALI_NTB_NTT';
+  if (p.indexOf('bali') > -1) return 'BALI';
+  if (p.indexOf('nusa tenggara') > -1) return 'NTB_NTT';
   if (p.indexOf('aceh') > -1 || p.indexOf('sumatera') > -1 || p.indexOf('riau') > -1 || p.indexOf('jambi') > -1 || p.indexOf('bengkulu') > -1 || p.indexOf('lampung') > -1 || p.indexOf('bangka') > -1) return 'SUMATERA';
-  if (p.indexOf('kalimantan') > -1) return 'KALIMANTAN';
-  if (p.indexOf('sulawesi') > -1 || p.indexOf('gorontalo') > -1 || p.indexOf('maluku') > -1 || p.indexOf('papua') > -1) return 'SULAWESI_MALUKU_PAPUA';
+  if (p.indexOf('kalimantan') > -1 || p.indexOf('sulawesi') > -1 || p.indexOf('gorontalo') > -1) return 'KALIMANTAN_SULAWESI';
+  if (p.indexOf('maluku') > -1 || p.indexOf('papua') > -1) return 'MALUKU_PAPUA';
   return '';
 }
 
@@ -868,6 +872,7 @@ function getPublicConfig() {
       'CURRENCY_AUTO_SYNC',
       'CURRENCY_RATES_JSON',
       'FREE_SHIPPING_THRESHOLD_IDR',
+      'SHIPPING_ORIGIN_PROVINCE',
       'SHIPPING_RATES_JSON',
       'MARKETPLACE_LINKS_JSON',
       'SOCIAL_LINKS_JSON',
@@ -917,6 +922,9 @@ function getPublicConfig() {
       }
     }
 
+    if (!String(publicConfig['SHIPPING_ORIGIN_PROVINCE'] || '').trim()) {
+      publicConfig['SHIPPING_ORIGIN_PROVINCE'] = 'Bali';
+    }
     publicConfig.disabledFeatures = publicDisabledStoreFeatures_(dict);
     publicConfig['PREPRODUCTION_MODE'] = CROOSFAITH_CLIENT_TEST_MODE ? 'TRUE' : 'FALSE';
     publicConfig['CS_WHATSAPP_CONTACTS'] = buildPublicCsContacts_(dict);
@@ -6004,6 +6012,7 @@ function seedDatabase_() {
     ['CURRENCY_AUTO_SYNC', 'FALSE', 'Aktifkan setelah sumber kurs diverifikasi'],
     ['CURRENCY_RATES_JSON', '{"IDR":1}', 'Kurs dikonfigurasi setelah sumber data diverifikasi'],
     ['FREE_SHIPPING_THRESHOLD_IDR', '', 'Ambang gratis ongkir ditetapkan setelah kebijakan disahkan'],
+    ['SHIPPING_ORIGIN_PROVINCE', 'Bali', 'Provinsi asal pengiriman toko'],
     ['SHIPPING_RATES_JSON', '{"zones":{}}', 'Tarif kirim belum dikonfigurasi'],
     ['MARKETPLACE_LINKS_JSON', '{"shopee":"","tokopedia":"","tiktokshop":""}', 'Tautan marketplace resmi'],
     ['SOCIAL_LINKS_JSON', '{"instagram":"","tiktok":"","facebook":"","youtube":"","pinterest":"","whatsapp":""}', 'Tautan sosial resmi'],
@@ -6071,7 +6080,10 @@ function saveShippingAreas(input, role, token) {
   if (!sourceIds.length || sourceIds.length > 30) return {success:false, message:'Buat 1 sampai 30 area pengiriman.'};
   var validProvinceMap = {};
   SHIPPING_VALID_PROVINCES_.forEach(function(name) { validProvinceMap[name.toLowerCase()] = name; });
-  var matrix = {version:2, mode:'areas', zones:Object.create(null)};
+  var originRaw = String((input && input.origin) || 'Bali').trim();
+  var resolvedOrigin = validProvinceMap[originRaw.toLowerCase()];
+  if (!resolvedOrigin) return {success:false, message:'Provinsi asal pengiriman tidak valid.'};
+  var matrix = {version:2, mode:'areas', origin:resolvedOrigin, zones:Object.create(null)};
   var seenProvince = {};
   var seenCountry = {};
   var seenName = {};

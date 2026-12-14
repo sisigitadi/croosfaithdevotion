@@ -1,5 +1,19 @@
 # Revisi Produksi Domain Utama
 
+## Pengiriman Asal Bali & Penyederhanaan Pengaturan Toko (14 Desember 2026)
+
+Disetujui dengan **OKE TERAPKAN** dan dipublikasikan ke produksi pada 14 Desember 2026: Apps Script Web App diperbarui dari versi `38` ke versi `39` pada deployment `AKfycbxXmX6kufouOelu5TMIRqCwFKA3Bfrq0YccngKBoCixLVUDZSNkXBU7PQiWEE0PQ94C`, dokumentasi (`README.md`, `AGENTS.md`) diperbarui, serta GitHub Pages branch `main` dipublikasikan.
+
+- **Asal Pengiriman Bali & Preset Tujuan:**
+  - `code.gs` & `setup.gs`: menambahkan kunci `SHIPPING_ORIGIN_PROVINCE` (default `'Bali'`), mengeksposnya di `getPublicConfig()`, menyimpan metadata `origin` di `saveShippingAreas()`, serta memperbarui `mapProvinceToZone_()` / `inferProvinceFromZone_()` agar `Bali` memiliki zona tersendiri (`BALI`) terpisah dari `NTB_NTT`.
+  - `index.html` & `storefront.html`: menambahkan label **`Dikirim dari: Bali`** di checkout pelanggan (`#cart-shipping-origin-badge` dan rute ringkasan `#cart-live-shipping-panel`), input Provinsi Asal (`#cfg-shipping-origin`) & Alamat Pengirim (`#cfg-atelier-address`), serta preset **6 zona domestik berbasis jarak dari Bali** (`Bali (Dalam Pulau)`, `Jawa & Madura`, `NTB & NTT`, `Sumatera`, `Kalimantan & Sulawesi`, `Maluku & Papua`) + 1 zona `Internasional` opsional.
+- **Editor Area Pengiriman & Kontrol Fitur Ringkas:**
+  - Mengganti lipatan bertingkat pada kartu area ongkir menjadi baris ringkas dengan input tarif langsung (`1 kg` & `+1 kg`), pemilih 38 provinsi sekali klik tanpa syarat ketik 2 huruf (otomatis memindahkan provinsi jika sebelumnya berada di zona lain), tombol **Muat Preset Bali**, dan penggabungan **Jastip & Mata Uang** dalam 1 lipatan opsional.
+  - Meringkas 45 checkbox Kontrol Fitur menjadi **8 modul ringkas** dalam grid 2 kolom (`STORE_FEATURE_GROUPS`) dengan sakelar induk per modul, indikator `aktif/total`, dan lipatan **Rincian** opsional tanpa mengurangi proteksi 45 fitur di server.
+- **Layout & Alur Simpan Terpadu (4 Tab + 1 Sticky Save Bar):**
+  - Menggabungkan 5 tab & 3 tombol simpan terpisah menjadi **4 tab ARIA** (`1. Toko & Staf`, `2. Pengiriman`, `3. Bio, Tautan & SEO`, `4. Fitur & Sistem`), menambahkan opsi **Samakan judul & deskripsi share media sosial dengan SEO**, serta 1 tombol **`Simpan Perubahan`** cerdas dengan pelacakan perubahan (*dirty tracking*) per bagian.
+- **Verifikasi:** `node --test tests/store-integrity.test.cjs` lulus **11/11** dan `git diff --check` bersih.
+
 ## Favicon Admin & Penataan Ulang Pengaturan Toko (14 Desember 2026)
 
 Disetujui dengan **OKE TERAPKAN** dan dipublikasikan ke produksi pada 14 Desember 2026 (**Opsi A**): Apps Script Web App diperbarui dari versi `37` ke versi `38` pada deployment `AKfycbxXmX6kufouOelu5TMIRqCwFKA3Bfrq0YccngKBoCixLVUDZSNkXBU7PQiWEE0PQ94C`, serta GitHub Pages branch `main` dipublikasikan.

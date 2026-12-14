@@ -387,6 +387,7 @@ function seedDatabase_() {
     ['CURRENCY_AUTO_SYNC', 'FALSE', 'Aktifkan setelah sumber kurs diverifikasi'],
     ['CURRENCY_RATES_JSON', '{"IDR":1}', 'Kurs dikonfigurasi setelah sumber data diverifikasi'],
     ['FREE_SHIPPING_THRESHOLD_IDR', '', 'Ambang gratis ongkir ditetapkan setelah kebijakan disahkan'],
+    ['SHIPPING_ORIGIN_PROVINCE', 'Bali', 'Provinsi asal pengiriman toko'],
     ['SHIPPING_RATES_JSON', '{"zones":{}}', 'Tarif kirim belum dikonfigurasi'],
     ['MARKETPLACE_LINKS_JSON', '{"shopee":"","tokopedia":"","tiktokshop":""}', 'Tautan marketplace resmi'],
     ['SOCIAL_LINKS_JSON', '{"instagram":"","tiktok":"","facebook":"","youtube":"","pinterest":"","whatsapp":""}', 'Tautan sosial resmi'],
