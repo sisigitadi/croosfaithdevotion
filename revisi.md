@@ -1,5 +1,20 @@
 # Revisi Produksi Domain Utama
 
+## Verifikasi QA Final Round — GO DENGAN CATATAN (16 Desember 2026)
+
+Berdasarkan laporan uji live `qa_report_final.md` (`16 Desember 2026, 22:35–22:56 WIB`) pada build produksi **GitHub Pages `main` commit `7a2437c`** (`Last-Modified: Wed, 16 Dec 2026 15:08:30 GMT`) dan **Google Apps Script versi `@41`** (`AKfycbxXmX6kufouOelu5TMIRqCwFKA3Bfrq0YccngKBoCixLVUDZSNkXBU7PQiWEE0PQ94C`), seluruh alur dinyatakan **GO DENGAN CATATAN** dengan **0 temuan terbuka (`0` P0, `0` P1, `0` P2, `0` P3)** sehingga tidak ada perubahan kode runtime maupun redeploy Apps Script tambahan.
+
+- **9 Skenario Verifikasi Live Lulus Penuh:**
+  - **Gate Deploy & Runtime:** build produksi aktif (`1.027.660 B`) dengan `translateTrackerStatus`, `translateShippingStatus`, dan guard `isJastip && jastipNote`.
+  - **Smoke Upload U6 & U1:** status `#cms-slide-status-0` terjaga setelah upload Slide Hero, produk & varian uji tersimpan bersih.
+  - **Isolasi `#cart-jastip-note` (`QA-R3-002`):** beralih dari `Layanan Jastip` ke `Ongkir Toko` memastikan catatan Jastip lama tidak terbawa ke `shipping_notes` pesanan reguler (`INV-202612-006`).
+  - **Privasi Bukti Bayar U10 (`QA-R2-003` / `QA-014`):** respons upload bebas `fileId`/`drive-private://` dan URL Drive redirect ke login Google saat dibuka tanpa autentikasi.
+  - **Tanggal Kirim Resi (`QA-R3-001`):** `shipped_at` tersimpan dan terekspor sebagai `2026-12-16` (tidak terkoersi Sheets menjadi durasi jam) serta tampil `Kirim: 16/12/2026` di Admin dan `16/12/2026` di Lacak Pesanan.
+  - **Lacak Pesanan Mode `EN` (`QA-R3-002`):** seluruh status dan label tampil dalam bahasa Inggris (`Shipped`, `In Transit`, `Shipped Date:`, `Tracking Number`, `Copy Tracking`, `Courier Notes: ...`) dengan 0 label Indonesia tersisa.
+  - **Target Sentuh & Responsif (`QA-R3-003`):** chip ukuran kartu katalog & Quick-Buy mobile berukuran `44×44px`, kontras tombol `BERANDA` di Bio Links `12,63:1`, dan 4 sub-tab Pengaturan di tablet `768x1024` `0px` overflow.
+  - **RBAC `Store Manager` & Integritas Katalog:** `manager` ditolak pada `getOrderPaymentProof` dan hanya melihat mode `Stok saja`; produk asli `PRD-001` (`Ready 500`) dan `PRD-002` (`Ready 499`) tetap utuh.
+- **Tindak Lanjut Manual Pemilik (Di Luar Kode):** pembersihan manual **38 file Google Drive uji** dan baris uji (`INV-202612-002..006`, `RTR-202612-001`) sesuai `test_data_log.md`, serta 1 sesi uji HP fisik (iPhone Safari/HEIC, Android >6 MB, & login multi-akun Google) sesuai `mobile_manual_checklist.md`.
+
 ## Eksekusi QA Report Round 3 `QA-R3-001` s.d. `QA-R3-003` (16 Desember 2026)
 
 Disetujui pemilik (`dokumentasi dan deploy`) dan dipublikasikan ke produksi pada 16 Desember 2026: Google Apps Script Web App diperbarui dari versi `40` ke versi `41` pada deployment `AKfycbxXmX6kufouOelu5TMIRqCwFKA3Bfrq0YccngKBoCixLVUDZSNkXBU7PQiWEE0PQ94C`, bersama publikasi GitHub Pages branch `main` (`code.gs`, `index.html`, `storefront.html`, `tests/store-integrity.test.cjs`) dan pembaruan dokumentasi pada `README.md` serta `AGENTS.md`.
