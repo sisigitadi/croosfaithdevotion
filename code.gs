@@ -590,6 +590,17 @@ function normalizePhoneNumber_(phone) {
   return cleaned;
 }
 
+function isValidWhatsAppPhone_(rawPhone) {
+  var raw = String(rawPhone || '').trim();
+  if (!raw || !/^\+?[\d\s\-().]+$/.test(raw)) return false;
+  var rawDigits = raw.replace(/[^0-9]/g, '');
+  if (rawDigits.indexOf('620') === 0) return false;
+  var clean = normalizePhoneNumber_(raw);
+  if (!/^[1-9]\d{8,14}$/.test(clean)) return false;
+  if (clean.indexOf('62') === 0 && !/^62[1-9]\d{7,12}$/.test(clean)) return false;
+  return true;
+}
+
 /**
  * Infers a clean Indonesian province label from a shipping zone code when province column is empty.
  */
@@ -974,7 +985,9 @@ function getProducts(filters) {
     var badge = filters.badge || 'All';
     var sortBy = filters.sortBy || 'newest';
     var page = parseInt(filters.page, 10) || 1;
-    var limit = parseInt(filters.limit, 10) || 12;
+    var hasExplicitLimit = filters.limit !== undefined && filters.limit !== null && filters.limit !== '';
+    var parsedLimit = hasExplicitLimit ? parseInt(filters.limit, 10) : 500;
+    var limit = Math.min(500, Math.max(1, Number.isFinite(parsedLimit) && parsedLimit > 0 ? parsedLimit : 500));
 
     var productRows = getSheetDisplayRows_(SHEET_NAMES.PRODUCTS);
     var variantRows = getSheetDisplayRows_(SHEET_NAMES.VARIANTS);
@@ -1770,6 +1783,9 @@ function createOrder(payload) {
     if (!customerName || !cleanPhone) {
       return { success: false, message: 'Nama pelanggan dan nomor WhatsApp wajib diisi' };
     }
+    if (!isValidWhatsAppPhone_(rawPhone)) {
+      return { success: false, message: 'Nomor WhatsApp tidak valid. Masukkan 9-15 digit nomor aktif (contoh: 08123456789).' };
+    }
 
     var items = payload.items || [];
     if (!Array.isArray(items) || items.length === 0) {
@@ -1912,6 +1928,9 @@ function createOrder(payload) {
     for (var vi = 0; vi < verifiedItems.length; vi++) {
       verifiedSubtotal += verifiedItems[vi].subtotal;
     }
+    var itemsSubtotal = verifiedSubtotal;
+    var bundleDiscount = 0;
+    var appliedBundles = [];
 
     if (campaignsSheet && !storeFeatureDisabled_('bundles', settings)) {
       var campRows = getSheetDisplayRows_(SHEET_NAMES.CAMPAIGNS);
@@ -1954,9 +1973,20 @@ function createOrder(payload) {
           }
         }
         left = best;
-        verifiedSubtotal -= minSets * (normalPrice - price);
+        if (minSets > 0) {
+          var saved = minSets * (normalPrice - price);
+          bundleDiscount += saved;
+          verifiedSubtotal -= saved;
+          appliedBundles.push({
+            campaign_id: campaign[COL_CAMPAIGNS.CAMPAIGN_ID],
+            title: campaign[COL_CAMPAIGNS.BANNER_TITLE] || '',
+            sets: minSets,
+            discount: saved
+          });
+        }
       }
     }
+    verifiedSubtotal = Math.max(0, verifiedSubtotal);
 
     // 2. Parse structured address & province, and validate shipping_cost server-side
     var addressObj = {};
@@ -2213,17 +2243,28 @@ function createOrder(payload) {
     var exchangeRate = parseFloat(payload.exchange_rate) || 1;
     var utmSource = payload.utm_source || 'direct';
 
+    var rawShipNotes = String(payload.shipping_notes || '').trim();
+    var rawJastipNote = String(payload.jastip_note || '').trim();
     if (addressObj && typeof addressObj === 'object') {
       if (!addressObj.province) addressObj.province = customerProvince;
       if (isJastip && payload.jastip_payment_mode) {
         addressObj.jastip_payment_mode = payload.jastip_payment_mode;
       }
-      if (isJastip && payload.jastip_note) {
-        addressObj.jastip_note = payload.jastip_note;
+      if (isJastip && rawJastipNote) {
+        addressObj.jastip_note = rawJastipNote;
       }
     }
     var addressJsonStr = JSON.stringify(addressObj || {});
-    var initialShipNotes = payload.jastip_note ? ('[Jastip ' + (payload.jastip_payment_mode || 'FULL_PREPAID') + '] ' + payload.jastip_note) : '';
+    var initialShipNotes = rawShipNotes;
+    if (isJastip && rawJastipNote) {
+      var jastipTag = '[Jastip ' + (payload.jastip_payment_mode || 'FULL_PREPAID') + '] ' + rawJastipNote;
+      if (!initialShipNotes) {
+        initialShipNotes = jastipTag;
+      } else if (initialShipNotes.indexOf(rawJastipNote) === -1) {
+        initialShipNotes = initialShipNotes + ' | ' + jastipTag;
+      }
+    }
+    initialShipNotes = plainSheetText_(initialShipNotes.slice(0, 500));
 
     var newOrderRow = [
       invoiceNo,
@@ -2271,6 +2312,9 @@ function createOrder(payload) {
       success: true,
       invoice_no: invoiceNo,
       customer_id: customerId,
+      items_subtotal: itemsSubtotal,
+      bundle_discount: bundleDiscount,
+      applied_bundles: appliedBundles,
       subtotal: verifiedSubtotal,
       coupon_discount: couponDiscount,
       shipping_cost: shippingCost,
@@ -2372,6 +2416,7 @@ function lookupOrder(invoiceNo, whatsappNo) {
           ? row[COL_ORDERS.PROVINCE]
           : (parsedAddr.province || inferProvinceFromZone_(row[COL_ORDERS.SHIPPING_ZONE]));
 
+        var rawProofUrl = String(row[COL_ORDERS.PAYMENT_PROOF_URL] || '').trim();
         foundOrder = {
           invoice_no: row[COL_ORDERS.INVOICE_NO],
           created_at: row[COL_ORDERS.CREATED_AT],
@@ -2385,7 +2430,8 @@ function lookupOrder(invoiceNo, whatsappNo) {
           shipping_method: row[COL_ORDERS.SHIPPING_METHOD],
           shipping_cost: parseFloat(row[COL_ORDERS.SHIPPING_COST]) || 0,
           grand_total: parseFloat(row[COL_ORDERS.GRAND_TOTAL]) || 0,
-          payment_proof_url: row[COL_ORDERS.PAYMENT_PROOF_URL],
+          has_payment_proof: Boolean(rawProofUrl),
+          payment_proof_url: /^drive-private:\/\//i.test(rawProofUrl) ? '' : rawProofUrl,
           status: row[COL_ORDERS.STATUS],
           shipping_zone: row[COL_ORDERS.SHIPPING_ZONE] || 'DOMESTIK',
           currency_code: row[COL_ORDERS.CURRENCY_CODE] || 'IDR',
@@ -2531,7 +2577,18 @@ function auditStoreMedia(role, sessionToken) {
   }
 }
 
-function createSharedStoreImage_(data, mime, name, folder, maxBytes) {
+function extractDriveFileId_(ref) {
+  var s = String(ref || '').trim();
+  if (!s) return '';
+  var m = s.match(/^drive-private:\/\/([a-zA-Z0-9_-]+)/i) ||
+    s.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/i) ||
+    s.match(/\/file\/d\/([a-zA-Z0-9_-]+)/i) ||
+    s.match(/[?&]id=([a-zA-Z0-9_-]+)/i);
+  return m && m[1] ? m[1] : '';
+}
+
+function createSharedStoreImage_(data, mime, name, folder, maxBytes, options) {
+  var isPublic = !options || options.isPublic !== false;
   var formats = {
     'image/jpeg': { ext: 'jpg', bytes: [255, 216, 255] },
     'image/png': { ext: 'png', bytes: [137, 80, 78, 71, 13, 10, 26, 10] },
@@ -2560,12 +2617,21 @@ function createSharedStoreImage_(data, mime, name, folder, maxBytes) {
   var blob = Utilities.newBlob(bytes, mime, safeName + '_' + Utilities.getUuid().slice(0, 8) + '.' + format.ext);
   var file = getOrCreateStoreDriveFolder_(folder).createFile(blob);
   try {
-    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
     var id = file.getId();
-    var url = 'https://lh3.googleusercontent.com/d/' + id + '=w1000';
+    if (isPublic) {
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      var url = 'https://lh3.googleusercontent.com/d/' + id + '=w1000';
+      return { file: file, result: {
+        success: true, fileId: id, imageUrl: url, url: url, driveViewUrl: file.getUrl(),
+        thumbnailUrl: 'https://drive.google.com/thumbnail?id=' + id + '&sz=w1000'
+      } };
+    }
+    if (DriveApp.Access && DriveApp.Access.PRIVATE !== undefined && DriveApp.Permission && DriveApp.Permission.NONE !== undefined && typeof file.setSharing === 'function') {
+      file.setSharing(DriveApp.Access.PRIVATE, DriveApp.Permission.NONE);
+    }
+    var privateRef = 'drive-private://' + id;
     return { file: file, result: {
-      success: true, fileId: id, imageUrl: url, url: url, driveViewUrl: file.getUrl(),
-      thumbnailUrl: 'https://drive.google.com/thumbnail?id=' + id + '&sz=w1000'
+      success: true, fileId: id, imageUrl: privateRef, url: privateRef, private: true
     } };
   } catch (err) {
     trashUncommittedStoreImage_(file);
@@ -2632,7 +2698,7 @@ function uploadPaymentProof(invoiceNo, base64Data, mimeType, fileName, whatsappN
       return { success: false, message: 'Pesanan sudah melewati tahap unggah bukti pembayaran.' };
     }
     upload = createSharedStoreImage_(base64Data, mimeType, 'bukti_bayar_' + invoice,
-      settings.DRIVE_FOLDER_NAME || 'CROOSFAITHDEVOTION_PAYMENTS', 6 * 1024 * 1024);
+      settings.DRIVE_FOLDER_NAME || 'CROOSFAITHDEVOTION_PAYMENTS', 6 * 1024 * 1024, { isPublic: false });
     range = sheet.getRange(index + 1, COL_ORDERS.PAYMENT_PROOF_URL + 1, 1, 2);
     original = [[rows[index][COL_ORDERS.PAYMENT_PROOF_URL], status]];
     range.setValues([[upload.result.url, 'Bukti Diupload']]);
@@ -2640,9 +2706,14 @@ function uploadPaymentProof(invoiceNo, base64Data, mimeType, fileName, whatsappN
     var result = upload.result;
     upload = null;
     logAudit_('Customer', 'Orders', 'Bukti pembayaran diunggah untuk ' + invoice + ' (Drive: ' + result.fileId + ')');
-    return Object.assign(result, {
-      proof_url: result.url, status: 'Bukti Diupload', message: 'Bukti pembayaran terkirim untuk diverifikasi.'
-    });
+    return {
+      success: true,
+      proof_url: '',
+      has_payment_proof: true,
+      private: true,
+      status: 'Bukti Diupload',
+      message: 'Bukti pembayaran terkirim secara privat untuk diverifikasi.'
+    };
   } catch (err) {
     if (upload) {
       try {
@@ -3271,6 +3342,8 @@ function getAdminDashboard(role, sessionToken) {
       } catch (e) {}
 
       if (recentOrders.length < 10) {
+        var rawRecentProof = row[COL_ORDERS.PAYMENT_PROOF_URL] || '';
+        var hasRecentProof = Boolean(String(rawRecentProof).trim());
         recentOrders.push({
           invoice_no: row[COL_ORDERS.INVOICE_NO],
           created_at: row[COL_ORDERS.CREATED_AT],
@@ -3278,7 +3351,8 @@ function getAdminDashboard(role, sessionToken) {
           whatsapp_no: row[COL_ORDERS.WHATSAPP_NO],
           grand_total: isCS ? null : grandTotal,
           status: status,
-          payment_proof_url: row[COL_ORDERS.PAYMENT_PROOF_URL],
+          payment_proof_url: isManager ? '' : (hasRecentProof ? 'private' : ''),
+          has_payment_proof: isManager ? false : hasRecentProof,
           shipping_zone: row[COL_ORDERS.SHIPPING_ZONE] || 'DOMESTIK',
           customer_province: rowProvince,
           currency_code: row[COL_ORDERS.CURRENCY_CODE] || 'IDR',
@@ -3541,6 +3615,8 @@ function getOrders(filters, role, sessionToken) {
         });
       }
 
+      var rawProof = String(row[COL_ORDERS.PAYMENT_PROOF_URL] || '').trim();
+      var hasProof = Boolean(rawProof);
       filtered.push({
         invoice_no: rInv,
         created_at: row[COL_ORDERS.CREATED_AT],
@@ -3554,7 +3630,8 @@ function getOrders(filters, role, sessionToken) {
         shipping_method: row[COL_ORDERS.SHIPPING_METHOD],
         shipping_cost: isManager ? null : (parseFloat(row[COL_ORDERS.SHIPPING_COST]) || 0),
         grand_total: isManager ? null : (parseFloat(row[COL_ORDERS.GRAND_TOTAL]) || 0),
-        payment_proof_url: isManager ? '' : row[COL_ORDERS.PAYMENT_PROOF_URL],
+        has_payment_proof: isManager ? false : hasProof,
+        payment_proof_url: isManager ? '' : (hasProof ? 'private' : ''),
         status: rStatus,
         shipping_zone: row[COL_ORDERS.SHIPPING_ZONE] || 'DOMESTIK',
         currency_code: isManager ? '' : (row[COL_ORDERS.CURRENCY_CODE] || 'IDR'),
@@ -4049,8 +4126,24 @@ function updateProduct(productData, role, sessionToken) {
       sheet.getRange(targetRowIdx, COL_PRODUCTS.HOVER_IMAGE_URL + 1).setValue(productData.hover_image_url || '');
     }
 
+    var clearedVariantImages = 0;
+    if (productData.clear_variant_images === true) {
+      var varSheet = ss.getSheetByName(SHEET_NAMES.VARIANTS);
+      if (varSheet && varSheet.getLastRow() > 1) {
+        var varRows = varSheet.getRange(2, 1, varSheet.getLastRow() - 1, varSheet.getLastColumn()).getDisplayValues();
+        for (var vi = 0; vi < varRows.length; vi++) {
+          if (varRows[vi][COL_VARIANTS.PRODUCT_ID] === productData.id &&
+              varRows[vi].length > COL_VARIANTS.IMAGE_URL &&
+              String(varRows[vi][COL_VARIANTS.IMAGE_URL] || '').trim() !== '') {
+            varSheet.getRange(vi + 2, COL_VARIANTS.IMAGE_URL + 1).setValue('');
+            clearedVariantImages++;
+          }
+        }
+      }
+    }
+
     SpreadsheetApp.flush();
-    logAudit_(role, 'Products', 'Produk diperbarui: ' + productData.id);
+    logAudit_(role, 'Products', 'Produk diperbarui: ' + productData.id + (clearedVariantImages > 0 ? ' (reset ' + clearedVariantImages + ' foto varian)' : ''));
 
     return {
       success: true,
@@ -5184,7 +5277,8 @@ function exportOrdersCSV(role, sessionToken) {
         ? r[COL_ORDERS.PROVINCE]
         : (addrObj.province || inferProvinceFromZone_(r[COL_ORDERS.SHIPPING_ZONE]));
       var addrParts = [];
-      if (addrObj.street_address) addrParts.push(addrObj.street_address);
+      var streetAddr = addrObj.street || addrObj.street_address || '';
+      if (streetAddr) addrParts.push(streetAddr);
       if (addrObj.district) addrParts.push(addrObj.district);
       if (addrObj.city) addrParts.push(addrObj.city);
       if (prov) addrParts.push(prov);
@@ -5269,13 +5363,15 @@ function exportDashboardToGoogleSheet(exportPayload, role, sessionToken) {
     }
 
     exportPayload = exportPayload || {};
-    var selectedTabs = Array.isArray(exportPayload.tabs) && exportPayload.tabs.length > 0
+    var rawTabInput = Array.isArray(exportPayload.tabs) && exportPayload.tabs.length > 0
       ? exportPayload.tabs
       : (Array.isArray(exportPayload.sections) && exportPayload.sections.length > 0
         ? exportPayload.sections
-        : ['kpis', 'provinces', 'categories', 'orders', 'products', 'customers']);
+        : (Array.isArray(exportPayload.sheets) && exportPayload.sheets.length > 0
+          ? exportPayload.sheets.map(function(s) { return typeof s === 'string' ? s : (s && s.name ? s.name : ''); }).filter(Boolean)
+          : ['kpis', 'provinces', 'categories', 'orders', 'products', 'customers']));
 
-    var normalizedTabs = selectedTabs.map(function(t) { return String(t || '').toLowerCase(); });
+    var normalizedTabs = rawTabInput.map(function(t) { return String(t || '').trim().toLowerCase(); });
     var includeAll = normalizedTabs.indexOf('all') > -1;
     var hasTab = function(keys) {
       if (includeAll) return true;
@@ -5323,7 +5419,7 @@ function exportDashboardToGoogleSheet(exportPayload, role, sessionToken) {
       return sh;
     };
 
-    if (hasTab(['kpis', 'kpi', 'overview', 'ringkasan'])) {
+    if (hasTab(['kpis', 'kpi', 'overview', 'ringkasan', 'kpi_ringkasan'])) {
       var k = dash.kpis || {};
       var kpiRows = [
         ['Total Pendapatan Terkonfirmasi (IDR)', k.revenue || 0],
@@ -5339,6 +5435,18 @@ function exportDashboardToGoogleSheet(exportPayload, role, sessionToken) {
         ['Pengajuan Retur Aktif', k.returns_count || 0]
       ];
       writeStyledSheet('Ringkasan KPI', ['Metrik Kinerja', 'Nilai'], kpiRows, [{ col: 2, format: '#,##0' }]);
+    }
+
+    if (hasTab(['daily', 'tren_harian'])) {
+      var dailyRows = (dash.series_daily || []).map(function(d) {
+        return [d.date_display || d.date_iso || '-', d.revenue || 0, d.orders || 0, d.customers || 0];
+      });
+      writeStyledSheet(
+        'Tren Harian',
+        ['Tanggal', 'Omzet (IDR)', 'Pesanan', 'Pelanggan Unik'],
+        dailyRows,
+        [{ col: 2, format: '#,##0' }, { col: 3, format: '#,##0' }, { col: 4, format: '#,##0' }]
+      );
     }
 
     if (hasTab(['provinces', 'province', 'provinsi', 'analisa_provinsi'])) {
@@ -5369,7 +5477,7 @@ function exportDashboardToGoogleSheet(exportPayload, role, sessionToken) {
       );
     }
 
-    if (hasTab(['categories', 'category', 'kategori'])) {
+    if (hasTab(['categories', 'category', 'kategori', 'kategori_busana'])) {
       var catSales = dash.category_sales || {};
       var catRows = Object.keys(catSales).map(function(cat) {
         return [cat, catSales[cat].units || 0, catSales[cat].revenue || 0];
@@ -5442,6 +5550,38 @@ function exportDashboardToGoogleSheet(exportPayload, role, sessionToken) {
           { col: 7, format: '#,##0' },
           { col: 8, format: '#,##0' }
         ]
+      );
+    }
+
+    if (hasTab(['statuses', 'status', 'status_pesanan'])) {
+      var statusRows = [];
+      Object.keys(dash.status_breakdown || {}).forEach(function(st) {
+        statusRows.push(['Pesanan', st, dash.status_breakdown[st] || 0]);
+      });
+      Object.keys(dash.shipping_breakdown || {}).forEach(function(st) {
+        statusRows.push(['Pengiriman', st, dash.shipping_breakdown[st] || 0]);
+      });
+      writeStyledSheet(
+        'Status Pesanan',
+        ['Jenis', 'Status', 'Jumlah'],
+        statusRows,
+        [{ col: 3, format: '#,##0' }]
+      );
+    }
+
+    if (hasTab(['segments', 'segmen', 'segmen_pelanggan'])) {
+      var seg = dash.customer_segments || {};
+      var segRows = [
+        ['Pelanggan Baru (1x)', seg.new_customers || 0],
+        ['Pelanggan Repeat (2x)', seg.repeat_customers || 0],
+        ['Pelanggan VIP (>=3x / >=2jt)', seg.vip_customers || 0],
+        ['Total Pelanggan', seg.total_customers || 0]
+      ];
+      writeStyledSheet(
+        'Segmen Pelanggan',
+        ['Segmen', 'Jumlah'],
+        segRows,
+        [{ col: 2, format: '#,##0' }]
       );
     }
 
@@ -5625,6 +5765,23 @@ function updateSettings(newSettings, role, sessionToken) {
     var currentDict = loadSettingsDictionary_();
     delete newSettings.SHIPPING_RATES_JSON;
     delete newSettings.DISABLED_STORE_FEATURES_JSON;
+    var syncedShippingRatesJson = '';
+    if (newSettings.SHIPPING_ORIGIN_PROVINCE !== undefined) {
+      var validOriginMap = {};
+      SHIPPING_VALID_PROVINCES_.forEach(function(name) { validOriginMap[name.toLowerCase()] = name; });
+      var resolvedOriginProv = validOriginMap[String(newSettings.SHIPPING_ORIGIN_PROVINCE || '').trim().toLowerCase()];
+      if (!resolvedOriginProv) {
+        return { success: false, message: 'Provinsi asal pengiriman tidak valid.' };
+      }
+      newSettings.SHIPPING_ORIGIN_PROVINCE = resolvedOriginProv;
+      try {
+        var existingMatrix = currentDict.SHIPPING_RATES_JSON ? JSON.parse(currentDict.SHIPPING_RATES_JSON) : null;
+        if (existingMatrix && typeof existingMatrix === 'object' && existingMatrix.zones && typeof existingMatrix.zones === 'object') {
+          existingMatrix.origin = resolvedOriginProv;
+          syncedShippingRatesJson = JSON.stringify(existingMatrix);
+        }
+      } catch (eShipOrigin) {}
+    }
     if (newSettings.PIN_SUPER_ADMIN !== undefined && !/^.{4,32}$/.test(String(newSettings.PIN_SUPER_ADMIN).trim())) {
       return {success:false, message:'Gunakan PIN 4 sampai 32 karakter.'};
     }
@@ -5727,6 +5884,22 @@ function updateSettings(newSettings, role, sessionToken) {
         }
         updatedCount++;
       }
+    }
+
+    if (syncedShippingRatesJson) {
+      var shipRowIdx = -1;
+      for (var sr = 0; sr < rows.length; sr++) {
+        if (rows[sr][COL_SETTINGS.KEY] === 'SHIPPING_RATES_JSON') {
+          shipRowIdx = sr + 2;
+          break;
+        }
+      }
+      if (shipRowIdx > 0) {
+        sheet.getRange(shipRowIdx, COL_SETTINGS.VALUE + 1).setValue(syncedShippingRatesJson);
+      } else {
+        sheet.appendRow(['SHIPPING_RATES_JSON', syncedShippingRatesJson, 'Tarif ongkir zona & berat']);
+      }
+      updatedCount++;
     }
 
     SpreadsheetApp.flush();
@@ -6147,8 +6320,8 @@ function saveShippingAreas(input, role, token) {
   if (!Object.keys(seenProvince).length && !Object.keys(seenCountry).length) return {success:false, message:'Pilih setidaknya satu tujuan pengiriman.'};
   var lock = LockService.getScriptLock();
   lock.waitLock(10000);
-  if (storeFeatureDisabled_('shippingAreas')) return featurePaused_();
   try {
+    if (storeFeatureDisabled_('shippingAreas')) return featurePaused_();
     var sheet = getSpreadsheet_().getSheetByName(SHEET_NAMES.SETTINGS);
     var rows = sheet.getDataRange().getDisplayValues();
     var index = rows.findIndex(function(row) { return row[COL_SETTINGS.KEY] === 'SHIPPING_RATES_JSON'; });
@@ -6158,6 +6331,68 @@ function saveShippingAreas(input, role, token) {
     logAudit_(role, 'Shipping', 'Area dan tarif pengiriman disimpan');
     return {success:true, matrix:matrix};
   } finally { lock.releaseLock(); }
+}
+
+function getOrderPaymentProof(invoiceNo, role, sessionToken) {
+  if (!verifyRoleAuthorization_(role, ['Super Admin', 'Customer Service'], sessionToken)) {
+    return { success: false, message: 'Otorisasi ditolak. Akses bukti pembayaran hanya untuk Super Admin atau Customer Service.' };
+  }
+  try {
+    var cleanInv = String(invoiceNo || '').trim().toUpperCase();
+    if (!cleanInv) return { success: false, message: 'Nomor invoice wajib diisi.' };
+    var rows = getSheetDisplayRows_(SHEET_NAMES.ORDERS);
+    var orderRow = null;
+    for (var i = 0; i < rows.length; i++) {
+      if (String(rows[i][COL_ORDERS.INVOICE_NO] || '').trim().toUpperCase() === cleanInv) {
+        orderRow = rows[i];
+        break;
+      }
+    }
+    if (!orderRow) return { success: false, message: 'Pesanan tidak ditemukan.' };
+    var fileId = extractDriveFileId_(orderRow[COL_ORDERS.PAYMENT_PROOF_URL]);
+    if (!fileId) return { success: false, message: 'Bukti pembayaran belum tersedia untuk pesanan ini.' };
+
+    var file = DriveApp.getFileById(fileId);
+    if (!file || (typeof file.isTrashed === 'function' && file.isTrashed())) {
+      return { success: false, message: 'File bukti pembayaran tidak ditemukan di Google Drive.' };
+    }
+    var settings = loadSettingsDictionary_();
+    if (typeof file.getParents !== 'function' || typeof DriveApp.getFoldersByName !== 'function') {
+      return { success: false, message: 'Verifikasi folder pembayaran tidak tersedia.' };
+    }
+    var folders = findStoreDriveFolders_(settings.DRIVE_FOLDER_NAME || 'CROOSFAITHDEVOTION_PAYMENTS');
+    if (!folders || folders.length === 0) {
+      return { success: false, message: 'Folder bukti pembayaran resmi tidak ditemukan di Google Drive.' };
+    }
+    var allowedIds = folders.map(function (f) { return f.getId(); });
+    var parents = file.getParents();
+    var inPaymentsFolder = false;
+    while (parents && parents.hasNext()) {
+      if (allowedIds.indexOf(parents.next().getId()) !== -1) {
+        inPaymentsFolder = true;
+        break;
+      }
+    }
+    if (!inPaymentsFolder) {
+      return { success: false, message: 'File bukti pembayaran berada di luar folder pembayaran resmi.' };
+    }
+
+    var blob = file.getBlob();
+    var mime = (blob && typeof blob.getContentType === 'function' ? blob.getContentType() : '') || 'image/jpeg';
+    var b64 = Utilities.base64Encode(blob.getBytes());
+    var fname = (typeof file.getName === 'function' ? file.getName() : '') || ('bukti-' + cleanInv + '.jpg');
+    return {
+      success: true,
+      invoice_no: cleanInv,
+      file_id: fileId,
+      mime_type: mime,
+      file_name: fname,
+      data_url: 'data:' + mime + ';base64,' + b64
+    };
+  } catch (err) {
+    console.error('Gagal memuat bukti pembayaran.', err);
+    return { success: false, message: 'Gagal memuat bukti pembayaran dari Google Drive.' };
+  }
 }
 
 function storefrontRpc(method, args) {
@@ -6172,6 +6407,7 @@ function storefrontRpc(method, args) {
     createOrder: createOrder,
     lookupOrder: lookupOrder,
     uploadPaymentProof: uploadPaymentProof,
+    getOrderPaymentProof: getOrderPaymentProof,
     submitReturn: submitReturn,
     logEvent: logEvent,
     adminLogin: adminLogin,

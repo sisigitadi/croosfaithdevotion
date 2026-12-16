@@ -47,8 +47,8 @@
   <!-- Google Fonts: Archivo (Display/Headings) & Plus Jakarta Sans (Body/UI/Tabular) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://script.google.com">
-  <link rel="preconnect" href="https://script.googleusercontent.com">
+  <link rel="preconnect" href="https://script.google.com" crossorigin>
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
   <link
     href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,700;1,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet">
@@ -591,9 +591,9 @@
       <div class="w-full flex items-center justify-end mb-4">
         <div class="flex items-center gap-1 bg-[#262626] border border-[#FFFFFF]/20 rounded-full p-1">
           <button type="button" id="lt-lang-id" onclick="setLanguage('id')"
-            class="min-h-[34px] px-3 rounded-full text-[11px] font-mono font-bold bg-[#FFFFFF] text-[#1C1C1C] transition-colors">ID</button>
+            class="min-h-[44px] min-w-[44px] px-3 rounded-full text-[11px] font-mono font-bold bg-[#FFFFFF] text-[#1C1C1C] transition-colors">ID</button>
           <button type="button" id="lt-lang-en" onclick="setLanguage('en')"
-            class="min-h-[34px] px-3 rounded-full text-[11px] font-mono font-bold text-[#D4D4D4] hover:text-[#FFFFFF] transition-colors">EN</button>
+            class="min-h-[44px] min-w-[44px] px-3 rounded-full text-[11px] font-mono font-bold text-[#D4D4D4] hover:text-[#FFFFFF] transition-colors">EN</button>
         </div>
       </div>
 
@@ -1093,8 +1093,7 @@
             </button>
 
             <span id="products-count-badge"
-              class="text-xs font-mono uppercase tracking-wider font-semibold text-[#525252] tabular-nums">19 Produk
-              Terkurasi</span>
+              class="text-xs font-mono uppercase tracking-wider font-semibold text-[#525252] tabular-nums">Memuat katalog...</span>
 
             <!-- 8-Option Sort Dropdown (Desktop/Tablet) -->
             <div class="hidden sm:flex items-center space-x-2">
@@ -1323,7 +1322,7 @@
           <div class="flex-1 w-full space-y-6">
             <div id="active-filter-pills" class="hidden flex flex-wrap items-center gap-2"></div>
             <div id="products-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-4 sm:gap-6">
-              <!-- Rendered dynamically by renderProductsGrid() -->
+              <div class="col-span-full py-12 text-center text-xs font-mono text-[#525252]" data-i18n="catalog_loading">Memuat koleksi dari server...</div>
             </div>
 
             <div id="products-empty-state"
@@ -2415,7 +2414,7 @@
 
             <div class="p-3 bg-white border border-[#E5E5E5] rounded-lg space-y-2.5">
               <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#E5E5E5] text-[11px]">
-                <span data-i18n="cart_shipping_origin_lbl" class="text-[#525252]">Dikirim dari</span>
+                <span data-i18n="cart_shipping_origin_lbl" class="text-[#525252]">Dikirim dari:</span>
                 <span id="cart-shipping-origin-badge" class="font-semibold text-[#1C1C1C]">Bali</span>
               </div>
               <div class="flex items-center gap-2 text-xs font-semibold text-[#1C1C1C]">
@@ -2434,7 +2433,9 @@
                   <label for="cart-cust-province-select" data-i18n="cart_cust_province_lbl" class="block text-[11px] font-semibold text-[#1C1C1C] mb-1">Provinsi / Wilayah</label>
                   <select id="cart-cust-province-select" onchange="onCartProvinceSelected(this.value)"
                     class="w-full px-3 py-2.5 bg-[#FFFFFF] border border-[#737373] rounded-lg text-base sm:text-sm min-h-[44px]"></select>
+                  <label for="cart-cust-province-text" class="sr-only" data-i18n="cart_cust_province_lbl">Provinsi / Wilayah</label>
                   <input type="text" id="cart-cust-province-text" data-i18n-placeholder="cart_cust_province_intl_ph"
+                    aria-label="State / Province / Region"
                     placeholder="State / Province / Region"
                     oninput="onCartProvinceTextChanged(this.value)"
                     class="hidden w-full px-3 py-2.5 bg-[#FFFFFF] border border-[#737373] rounded-lg text-base sm:text-sm min-h-[44px]">
@@ -2504,6 +2505,7 @@
             <div id="cart-available-coupons" class="hidden flex flex-wrap gap-1.5"></div>
             <div id="cart-coupon-social-wrap" class="hidden p-2.5 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg space-y-1.5 text-xs">
               <p id="cart-coupon-social-instruction" class="text-[11px] text-[#1C1C1C] font-semibold"></p>
+              <label for="cart-coupon-social-handle" class="sr-only">Username akun media sosial</label>
               <input type="text" id="cart-coupon-social-handle" data-i18n-placeholder="cart_coupon_social_ph"
                 placeholder="Masukkan username akun Anda (contoh: @namaanda)"
                 class="w-full px-3 py-2 bg-[#FFFFFF] border border-[#E5E5E5] rounded-lg text-base sm:text-xs font-mono min-h-[44px]">
@@ -2527,32 +2529,53 @@
               <span class="text-[11px] font-mono text-[#525252] group-open:rotate-180 transition-transform">&darr;</span>
             </summary>
             <div class="space-y-2.5 pt-3">
-              <input type="text" id="cart-cust-name" autocomplete="name" data-i18n-placeholder="cart_cust_name_ph"
-                placeholder="Nama Lengkap Penerima"
-                class="w-full px-3 py-2.5 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg text-base sm:text-xs focus:border-[#000000] min-h-[44px]">
-              <input type="tel" id="cart-cust-wa" inputmode="tel" autocomplete="tel"
-                data-i18n-placeholder="cart_cust_wa_ph" placeholder="Nomor WhatsApp (Contoh: 08123456789)"
-                class="w-full px-3 py-2.5 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg text-base sm:text-xs font-mono focus:border-[#000000] min-h-[44px]">
-
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <input type="text" id="cart-cust-city" autocomplete="address-level2" data-i18n-placeholder="cart_cust_city_ph"
-                  placeholder="Kota / Kab."
-                  class="w-full px-3 py-2 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg text-base sm:text-xs min-h-[44px]">
-                <input type="text" id="cart-cust-district" data-i18n-placeholder="cart_cust_district_ph"
-                  placeholder="Kecamatan"
-                  class="w-full px-3 py-2 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg text-base sm:text-xs min-h-[44px]">
-                <input type="text" id="cart-cust-postal" autocomplete="postal-code" data-i18n-placeholder="cart_cust_postal_ph"
-                  placeholder="Kode Pos"
-                  class="w-full px-3 py-2 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg text-base sm:text-xs font-mono min-h-[44px]">
+              <div>
+                <label for="cart-cust-name" class="sr-only" data-i18n="cart_customer_name">Nama Lengkap Penerima</label>
+                <input type="text" id="cart-cust-name" autocomplete="name" data-i18n-placeholder="cart_cust_name_ph"
+                  placeholder="Nama Lengkap Penerima"
+                  class="w-full px-3 py-2.5 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg text-base sm:text-xs focus:border-[#000000] min-h-[44px]">
+              </div>
+              <div>
+                <label for="cart-cust-wa" class="sr-only" data-i18n="cart_customer_wa">Nomor WhatsApp</label>
+                <input type="tel" id="cart-cust-wa" inputmode="tel" autocomplete="tel"
+                  data-i18n-placeholder="cart_cust_wa_ph" placeholder="Nomor WhatsApp (Contoh: 08123456789)"
+                  class="w-full px-3 py-2.5 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg text-base sm:text-xs font-mono focus:border-[#000000] min-h-[44px]">
               </div>
 
-              <textarea id="cart-cust-address" autocomplete="street-address" rows="2"
-                data-i18n-placeholder="cart_cust_addr_ph"
-                placeholder="Alamat Jalan Lengkap (Nama Jalan, No. Rumah, RT/RW, Patokan)"
-                class="w-full px-3 py-2.5 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg text-base sm:text-xs focus:border-[#000000] min-h-[64px]"></textarea>
-              <input type="text" id="cart-cust-notes" data-i18n-placeholder="cart_cust_notes_ph"
-                placeholder="Catatan Khusus untuk Kurir (Opsional)"
-                class="w-full px-3 py-2.5 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg text-base sm:text-xs focus:border-[#000000] min-h-[44px]">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div>
+                  <label for="cart-cust-city" class="sr-only" data-i18n="cart_cust_city_ph">Kota / Kab.</label>
+                  <input type="text" id="cart-cust-city" autocomplete="address-level2" data-i18n-placeholder="cart_cust_city_ph"
+                    placeholder="Kota / Kab."
+                    class="w-full px-3 py-2 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg text-base sm:text-xs min-h-[44px]">
+                </div>
+                <div>
+                  <label for="cart-cust-district" class="sr-only" data-i18n="cart_cust_district_ph">Kecamatan</label>
+                  <input type="text" id="cart-cust-district" data-i18n-placeholder="cart_cust_district_ph"
+                    placeholder="Kecamatan"
+                    class="w-full px-3 py-2 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg text-base sm:text-xs min-h-[44px]">
+                </div>
+                <div>
+                  <label for="cart-cust-postal" class="sr-only" data-i18n="cart_cust_postal_ph">Kode Pos</label>
+                  <input type="text" id="cart-cust-postal" autocomplete="postal-code" data-i18n-placeholder="cart_cust_postal_ph"
+                    placeholder="Kode Pos"
+                    class="w-full px-3 py-2 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg text-base sm:text-xs font-mono min-h-[44px]">
+                </div>
+              </div>
+
+              <div>
+                <label for="cart-cust-address" class="sr-only" data-i18n="cart_customer_address">Alamat Jalan Lengkap</label>
+                <textarea id="cart-cust-address" autocomplete="street-address" rows="2"
+                  data-i18n-placeholder="cart_cust_addr_ph"
+                  placeholder="Alamat Jalan Lengkap (Nama Jalan, No. Rumah, RT/RW, Patokan)"
+                  class="w-full px-3 py-2.5 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg text-base sm:text-xs focus:border-[#000000] min-h-[64px]"></textarea>
+              </div>
+              <div>
+                <label for="cart-cust-notes" class="sr-only" data-i18n="cart_customer_notes">Catatan Khusus untuk Kurir (Opsional)</label>
+                <input type="text" id="cart-cust-notes" data-i18n-placeholder="cart_cust_notes_ph"
+                  placeholder="Catatan Khusus untuk Kurir (Opsional)"
+                  class="w-full px-3 py-2.5 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg text-base sm:text-xs focus:border-[#000000] min-h-[44px]">
+              </div>
             </div>
           </details>
 
@@ -2572,6 +2595,10 @@
             <div class="flex justify-between">
               <span data-i18n="cart_summary_subtotal">Subtotal Produk</span>
               <span id="cart-subtotal-display" class="font-mono text-[#1C1C1C] tabular-nums">Rp 0</span>
+            </div>
+            <div id="cart-bundle-discount-row" class="hidden flex justify-between text-[#1C1C1C] font-semibold">
+              <span data-i18n="cart_summary_bundle_discount">Potongan Paket Bundle</span>
+              <span id="cart-bundle-discount-display" class="font-mono tabular-nums">- Rp 0</span>
             </div>
             <div class="flex justify-between">
               <span data-i18n="cart_summary_shipping">Ongkir</span>
@@ -2704,9 +2731,12 @@
               class="font-display text-xs font-bold uppercase tracking-wider text-[#000000]">Unggah Bukti Transfer
               Pembayaran</p>
             <p data-i18n="tracker_upload_desc" class="text-[11px] text-[#525252]">Format JPG, PNG, atau WebP (Maks. 5
-              MB). File akan disimpan aman di Google Drive studio.</p>
+              MB). File dikompresi otomatis dan disimpan aman secara privat di Google Drive studio.</p>
+            <label for="tracker-file-input" class="block text-[11px] font-semibold text-[#1C1C1C]">Pilih berkas bukti pembayaran</label>
             <input type="file" id="tracker-file-input" accept="image/jpeg,image/png,image/webp"
-              class="text-xs text-[#525252] file:mr-3 file:py-1.5 file:px-3 file:border file:border-[#1C1C1C] file:rounded-lg file:text-xs file:font-semibold file:bg-[#FFFFFF] hover:file:bg-[#F5F5F5] file:cursor-pointer">
+              aria-label="Pilih berkas bukti pembayaran" onchange="previewPaymentProofSelection(this)"
+              class="w-full min-h-[44px] text-xs text-[#525252] file:mr-3 file:min-h-[44px] file:py-2 file:px-3 file:border file:border-[#1C1C1C] file:rounded-lg file:text-xs file:font-semibold file:bg-[#FFFFFF] hover:file:bg-[#F5F5F5] file:cursor-pointer">
+            <p id="tracker-proof-private-note" class="hidden text-[11px] font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 rounded px-2.5 py-2"></p>
             <div id="tracker-preview-box" class="hidden mt-2 p-2 bg-[#FFFFFF] border border-[#E5E5E5] rounded">
               <img id="tracker-preview-img" alt="Bukti Transfer Preview" class="max-h-48 mx-auto object-contain">
             </div>
@@ -2906,15 +2936,16 @@
           </button>
         </div>
         <div
-          class="p-2 bg-[#F5F5F5] border border-[#E5E5E5] rounded flex justify-center items-center max-h-[70vh] overflow-auto">
-          <img id="proof-modal-img" alt="Bukti Pembayaran" class="max-w-full h-auto object-contain">
+          class="p-2 bg-[#F5F5F5] border border-[#E5E5E5] rounded flex justify-center items-center min-h-[160px] max-h-[70vh] overflow-auto">
+          <p id="proof-modal-status" class="text-xs font-mono text-[#525252] py-8 hidden"></p>
+          <img id="proof-modal-img" alt="Bukti Pembayaran" class="max-w-full h-auto object-contain hidden">
         </div>
         <div class="flex justify-end space-x-2 pt-2">
-          <a id="proof-download-link" href="#" target="_blank" rel="noopener noreferrer"
-            class="px-4 py-2 border border-[#1C1C1C] text-xs font-semibold uppercase rounded-xl hover:bg-[#F5F5F5]">Buka
-            Asli</a>
+          <a id="proof-download-link" href="#" download="bukti-pembayaran.jpg"
+            class="hidden min-h-[44px] inline-flex items-center px-4 py-2 border border-[#1C1C1C] text-xs font-semibold uppercase rounded-xl hover:bg-[#F5F5F5]">Unduh
+            Bukti</a>
           <button type="button" onclick="closePaymentProofModal()"
-            class="px-4 py-2 bg-[#1C1C1C] text-[#FFFFFF] text-xs font-semibold uppercase rounded-xl">Tutup</button>
+            class="min-h-[44px] px-4 py-2 bg-[#1C1C1C] text-[#FFFFFF] text-xs font-semibold uppercase rounded-xl">Tutup</button>
         </div>
       </div>
     </div>
@@ -3083,6 +3114,7 @@
               </button>
             </div>
           </div>
+          <p id="admin-login-connection-status" class="text-[11px] font-mono text-[#525252] text-center hidden">Menghubungkan ke server Google Apps Script...</p>
           <p id="admin-login-error" class="text-xs text-red-600 font-semibold hidden text-center"></p>
           <button type="submit" id="admin-login-btn"
             class="w-full py-3 sm:py-2.5 bg-[#1C1C1C] text-white text-xs font-semibold uppercase tracking-wider hover:bg-[#404040] transition-colors min-h-[44px] flex items-center justify-center active:scale-95">
@@ -3175,7 +3207,7 @@
       </aside>
 
       <!-- Admin Tab Panels Container -->
-      <main class="flex-1 bg-white border border-[#E5E5E5] p-4 sm:p-6 shadow-sm overflow-hidden min-h-[600px]">
+      <main class="flex-1 min-w-0 bg-white border border-[#E5E5E5] p-4 sm:p-6 shadow-sm overflow-x-hidden min-h-[600px]">
         <nav id="admin-subnav" class="flex flex-wrap gap-2 mb-5 pb-4 border-b border-[#E5E5E5]" aria-label="Bagian konsol aktif"></nav>
 
         <!-- TAB 1: RINGKASAN & KPI -->
@@ -3437,25 +3469,25 @@
             <p class="text-xs text-[#525252]">Atur foto utama, pengumuman, dan informasi toko.</p>
           </div>
 
-          <!-- Seksi 0: Hero Campaign Carousel Manager (HERO_SLIDES_JSON) -->
-          <div class="p-4 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E5E5E5] pb-3">
-              <div>
-                <h3 class="font-display font-bold uppercase tracking-wider text-[#000000] text-xs">Slide Halaman Utama</h3>
-                <p class="text-[11px] text-[#525252]">Atur urutan, foto, dan status setiap slide.</p>
-              </div>
-              <button type="button" onclick="addHeroSlideRow()"
-                class="px-3.5 py-2 bg-[#1C1C1C] hover:bg-[#404040] text-[#FFFFFF] text-xs font-display font-bold uppercase tracking-wider rounded-xl min-h-[40px] shrink-0">
-                + Tambah Slide
-              </button>
-            </div>
-            <div id="cms-hero-slides-list" class="space-y-3">
-              <!-- Slide editor cards rendered dynamically by renderAdminHeroSlidesEditor() -->
-            </div>
-          </div>
-
-          <!-- Seksi 2: Formulir Teks Editorial & Informasi Toko -->
+          <!-- Seksi 1 & 2: Hero Campaign Carousel Manager + Formulir Teks Editorial & Informasi Toko -->
           <form id="admin-cms-form" onsubmit="submitStorefrontContentAction(event)" class="space-y-6 text-xs">
+
+            <!-- Seksi 0: Hero Campaign Carousel Manager (HERO_SLIDES_JSON) -->
+            <div class="p-4 bg-[#F5F5F5] border border-[#E5E5E5] rounded-lg space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E5E5E5] pb-3">
+                <div>
+                  <h3 class="font-display font-bold uppercase tracking-wider text-[#000000] text-xs">Slide Halaman Utama</h3>
+                  <p class="text-[11px] text-[#525252]">Atur urutan, foto, dan status setiap slide.</p>
+                </div>
+                <button type="button" onclick="addHeroSlideRow()"
+                  class="px-3.5 py-2 bg-[#1C1C1C] hover:bg-[#404040] text-[#FFFFFF] text-xs font-display font-bold uppercase tracking-wider rounded-xl min-h-[44px] shrink-0">
+                  + Tambah Slide
+                </button>
+              </div>
+              <div id="cms-hero-slides-list" class="space-y-3">
+                <!-- Slide editor cards rendered dynamically by renderAdminHeroSlidesEditor() -->
+              </div>
+            </div>
 
             <!-- Top Announcement Bar -->
             <div class="p-4 bg-[#F5F5F5] border border-[#E5E5E5] space-y-4">
@@ -3682,7 +3714,7 @@
         </div>
 
         <!-- TAB 10: PENGATURAN TOKO (4 SUB-TAB TERPADU & 1 SIMPAN CERDAS) -->
-        <div id="admin-panel-settings" class="admin-panel hidden space-y-5">
+        <div id="admin-panel-settings" class="admin-panel hidden min-w-0 space-y-5">
           <div class="border-b border-[#E5E5E5] pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div>
               <h2 class="font-display uppercase tracking-tight text-xl font-bold text-[#1C1C1C]">Pengaturan Toko</h2>
@@ -3717,7 +3749,7 @@
           </div>
 
           <!-- Form Terpadu untuk Seluruh 4 Sub-Tab (Bebas Nested Form) -->
-          <form id="admin-settings-form" onsubmit="saveStoreSettings(event, this)" oninput="onAdminSettingsFormChange(event)" onchange="onAdminSettingsFormChange(event)" novalidate class="space-y-5 text-xs pb-24">
+          <form id="admin-settings-form" onsubmit="saveStoreSettings(event, this)" oninput="onAdminSettingsFormChange(event)" onchange="onAdminSettingsFormChange(event)" novalidate class="min-w-0 space-y-5 text-xs pb-24">
 
             <!-- SUB-TAB 1: TOKO & STAF -->
             <div id="settings-panel-store" role="tabpanel" aria-labelledby="settings-tab-store" class="settings-tabpanel space-y-4">
@@ -3960,10 +3992,13 @@
                     <label for="cfg-lt-bio-en" class="block font-semibold text-[#1C1C1C] mb-1">Short Bio (English)</label>
                     <input type="text" id="cfg-lt-bio-en" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg">
                   </div>
-                  <div class="sm:col-span-2 flex flex-col sm:flex-row items-stretch sm:items-end gap-2">
-                    <div class="flex-1">
+                  <div class="sm:col-span-2 flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+                    <div class="w-12 h-12 rounded-full overflow-hidden bg-[#1C1C1C] border border-[#737373] shrink-0 flex items-center justify-center self-start sm:self-end">
+                      <img id="cfg-lt-avatar-preview" src="https://croosfaithdevotion.com/logo.webp?v=20261214" alt="Pratinjau Foto Profil Bio" class="w-full h-full object-cover" onerror="this.classList.add('hidden')">
+                    </div>
+                    <div class="flex-1 min-w-0">
                       <label for="cfg-lt-avatar" class="block font-semibold text-[#1C1C1C] mb-1">URL Foto Profil Bio Links</label>
-                      <input type="text" id="cfg-lt-avatar" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono text-[11px]">
+                      <input type="text" id="cfg-lt-avatar" oninput="syncLinktreeAvatarPreview(this.value)" class="w-full min-h-[44px] px-3 py-2 bg-white border border-[#737373] rounded-lg font-mono text-[11px]">
                     </div>
                     <label for="cfg-lt-avatar-file" class="min-h-[44px] px-4 py-2 bg-[#1C1C1C] hover:bg-[#404040] text-[#FFFFFF] text-xs font-semibold inline-flex items-center justify-center rounded-lg cursor-pointer">
                       <span>Unggah Foto Profil</span>
@@ -4099,7 +4134,7 @@
             </div>
 
             <!-- SUB-TAB 4: FITUR & SISTEM -->
-            <div id="settings-panel-system" role="tabpanel" aria-labelledby="settings-tab-system" hidden class="settings-tabpanel space-y-4">
+            <div id="settings-panel-system" role="tabpanel" aria-labelledby="settings-tab-system" hidden class="settings-tabpanel min-w-0 space-y-4">
               <section class="p-4 bg-[#F5F5F5] border border-[#737373] rounded-lg space-y-4" aria-labelledby="store-feature-heading">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E5E5] pb-2">
                   <div>
@@ -4254,16 +4289,29 @@
               <div class="flex-1 w-full space-y-1.5">
                 <div class="flex flex-wrap items-center gap-2">
                   <label
-                    class="px-3.5 py-2 bg-[#1C1C1C] hover:bg-[#404040] text-white text-[11px] font-semibold cursor-pointer transition-colors shadow-sm min-h-[38px] inline-flex items-center justify-center">
+                    class="px-3.5 py-2 bg-[#1C1C1C] hover:bg-[#404040] text-white text-[11px] font-semibold cursor-pointer transition-colors shadow-sm min-h-[44px] inline-flex items-center justify-center">
                     <span id="prod-primary-upload-text">Pilih & Upload ke Google Drive</span>
                     <input type="file" id="prod-form-image-file" accept="image/jpeg,image/png,image/webp"
                       onchange="handleProductPrimaryImageUpload(this)" class="hidden">
                   </label>
+                  <button type="button" id="prod-sync-primary-to-colors-btn" onclick="syncPrimaryImageToColorRows()"
+                    class="hidden px-3 py-2 border border-[#1C1C1C] bg-white hover:bg-[#E5E5E5] text-[#1C1C1C] text-[11px] font-semibold min-h-[44px] inline-flex items-center justify-center">
+                    Terapkan ke Semua Foto Warna
+                  </button>
                   <span class="text-[10px] text-[#525252] font-mono">JPG, PNG, WebP (Kompresi Otomatis &le;
                     1200px)</span>
                 </div>
                 <p class="text-[10px] text-[#525252]">Foto disimpan otomatis ke folder Google Drive <span
                     class="font-mono font-semibold text-[#1C1C1C]">CROOSFAITHDEVOTION_PRODUCTS</span>.</p>
+                <div id="prod-image-priority-notice" class="hidden p-2 bg-amber-50 border border-amber-300 text-[11px] text-amber-900 rounded">
+                  <strong>Catatan Prioritas Gambar:</strong> Foto varian SKU dan Foto Varian Warna akan diprioritaskan di Detail Produk, Beli Cepat, dan Keranjang di atas Foto Utama. Gunakan tombol <em>Terapkan ke Semua Foto Warna</em> atau reset foto varian bila ingin Foto Utama tampil langsung.
+                </div>
+                <div id="prod-clear-variant-images-wrap" class="hidden pt-1">
+                  <label class="inline-flex items-center gap-2 min-h-[44px] text-[11px] font-semibold text-[#1C1C1C] cursor-pointer">
+                    <input type="checkbox" id="prod-form-clear-variant-images" class="size-4 accent-[#1C1C1C]">
+                    <span id="prod-clear-variant-images-label">Reset foto khusus varian SKU agar mengikuti Foto Utama saat disimpan</span>
+                  </label>
+                </div>
                 <input type="hidden" id="prod-form-image">
               </div>
             </div>
@@ -4271,14 +4319,14 @@
 
           <!-- Seksi Galeri Foto per Warna (Google Drive) -->
           <div class="pt-2 border-t border-[#E5E5E5] space-y-2">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
               <div>
                 <span class="block font-bold uppercase tracking-wider text-[11px] text-[#1C1C1C]">Foto Varian Warna
                   (Upload ke Google Drive)</span>
                 <p class="text-[10px] text-[#525252]">Tampilkan foto berbeda saat pelanggan memilih warna di toko.</p>
               </div>
               <button type="button" onclick="addColorImageRow()"
-                class="px-2.5 py-1 bg-[#1C1C1C] hover:bg-[#404040] text-white text-[10px] font-semibold uppercase tracking-wider min-h-[30px] flex items-center justify-center">
+                class="px-3 py-2 bg-[#1C1C1C] hover:bg-[#404040] text-white text-[10px] font-semibold uppercase tracking-wider min-h-[44px] flex items-center justify-center shrink-0">
                 + Tambah Foto Warna Lain
               </button>
             </div>
@@ -4289,13 +4337,16 @@
 
           <!-- Foto Hover / Sudut Kedua (Catalog Mouse Hover Image) -->
           <div class="p-3 bg-[#F5F5F5] border border-[#E5E5E5] space-y-2">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
               <div>
-                <span class="block font-bold uppercase tracking-wider text-[11px] text-[#1C1C1C]">Foto Hover / Sudut Kedua (Opsional)</span>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="block font-bold uppercase tracking-wider text-[11px] text-[#1C1C1C]">Foto Hover / Sudut Kedua (Opsional)</span>
+                  <span id="prod-form-hover-status" class="text-[10px] font-mono px-1.5 py-0.2 bg-[#E5E5E5] text-[#1C1C1C] rounded-sm">Opsional</span>
+                </div>
                 <p class="text-[10px] text-[#525252]">Ditampilkan saat kursor diarahkan ke kartu produk (item yang sama). Kosongkan untuk zoom detail otomatis.</p>
               </div>
               <button type="button" onclick="clearProductHoverImage()"
-                class="px-2 py-1 border border-[#E5E5E5] bg-white hover:border-[#1C1C1C] text-[10px] font-semibold">Reset</button>
+                class="px-3 py-2 border border-[#E5E5E5] bg-white hover:border-[#1C1C1C] text-[10px] font-semibold min-h-[44px] shrink-0">Reset</button>
             </div>
             <div class="flex flex-col sm:flex-row items-center gap-2">
               <div class="w-12 h-14 bg-white border border-[#E5E5E5] overflow-hidden shrink-0 flex items-center justify-center">
@@ -4305,9 +4356,9 @@
               <div class="flex-1 w-full flex flex-col sm:flex-row gap-2">
                 <input type="url" id="prod-form-hover-image" placeholder="URL Foto Sudut Lain (Opsional)..."
                   oninput="syncHoverImagePreview(this.value)"
-                  class="flex-1 p-1.5 bg-white border border-[#E5E5E5] text-[11px] font-mono">
+                  class="flex-1 min-h-[44px] p-2 bg-white border border-[#E5E5E5] text-[11px] font-mono">
                 <label
-                  class="px-3 py-1.5 bg-[#1C1C1C] hover:bg-[#404040] text-white text-[10px] font-semibold cursor-pointer inline-flex items-center justify-center shrink-0 min-h-[34px]">
+                  class="px-3 py-2 bg-[#1C1C1C] hover:bg-[#404040] text-white text-[10px] font-semibold cursor-pointer inline-flex items-center justify-center shrink-0 min-h-[44px]">
                   <span id="prod-hover-upload-text">Upload Foto ke Drive</span>
                   <input type="file" id="prod-form-hover-file" accept="image/jpeg,image/png,image/webp"
                     onchange="handleProductHoverImageUpload(this)" class="hidden">
@@ -4427,9 +4478,9 @@
 
           <div class="pt-2 flex justify-end space-x-2">
             <button type="button" onclick="closeAdminProductModal()"
-              class="px-4 py-2 border border-[#E5E5E5] text-xs uppercase">Batal</button>
+              class="px-4 py-2 min-h-[44px] border border-[#E5E5E5] text-xs uppercase">Batal</button>
             <button type="submit"
-              class="px-5 py-2 bg-[#1C1C1C] text-white text-xs font-semibold uppercase hover:bg-[#404040]">Simpan
+              class="px-5 py-2 min-h-[44px] bg-[#1C1C1C] text-white text-xs font-semibold uppercase hover:bg-[#404040]">Simpan
               Produk</button>
           </div>
         </form>
@@ -4521,7 +4572,7 @@
               </div>
               <div class="flex-1 space-y-1">
                 <label
-                  class="px-3 py-1.5 bg-[#1C1C1C] hover:bg-[#404040] text-white text-[11px] font-semibold cursor-pointer inline-flex items-center min-h-[34px]">
+                  class="px-3 py-1.5 bg-[#1C1C1C] hover:bg-[#404040] text-white text-[11px] font-semibold cursor-pointer inline-flex items-center min-h-[44px]">
                   <span id="var-upload-btn-text">Upload Foto Warna ke Drive</span>
                   <input type="file" id="var-form-image-file" accept="image/jpeg,image/png,image/webp"
                     onchange="handleVariantImageUpload(this)" class="hidden">
@@ -4534,9 +4585,9 @@
           </div>
           <div class="pt-2 flex justify-end space-x-2">
             <button type="button" onclick="closeAdminVariantModal()"
-              class="px-4 py-2 border border-[#E5E5E5] text-xs uppercase">Batal</button>
+              class="px-4 py-2 border border-[#E5E5E5] text-xs uppercase min-h-[44px]">Batal</button>
             <button type="submit"
-              class="px-5 py-2 bg-[#1C1C1C] text-white text-xs font-semibold uppercase hover:bg-[#404040]">Simpan
+              class="px-5 py-2 bg-[#1C1C1C] text-white text-xs font-semibold uppercase hover:bg-[#404040] min-h-[44px]">Simpan
               Varian</button>
           </div>
         </form>
@@ -4653,7 +4704,7 @@
 
           <!-- Foto Sampul Bundle: Upload Google Drive & Pratinjau -->
           <div class="space-y-2 p-3 bg-[#F5F5F5] border border-[#E5E5E5]">
-            <label class="block font-semibold text-[#1C1C1C]">Foto Sampul Bundle (Google Drive)</label>
+            <label for="bundle-form-file-input" class="block font-semibold text-[#1C1C1C]">Foto Sampul Bundle (Google Drive)</label>
             <div class="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
               <div
                 class="w-20 h-20 shrink-0 bg-[#E5E5E5] border border-[#E5E5E5] overflow-hidden flex items-center justify-center">
@@ -4663,10 +4714,11 @@
               </div>
               <div class="flex-1 space-y-2 w-full">
                 <input type="file" id="bundle-form-file-input" accept="image/jpeg,image/png,image/webp"
-                  class="w-full text-xs text-[#525252] file:mr-2 file:py-1.5 file:px-3 file:border-0 file:text-xs file:font-semibold file:bg-[#1C1C1C] file:text-white hover:file:bg-[#404040] cursor-pointer">
+                  aria-label="Pilih foto sampul bundle"
+                  class="w-full min-h-[44px] text-xs text-[#525252] file:mr-2 file:min-h-[44px] file:py-2 file:px-3 file:border-0 file:text-xs file:font-semibold file:bg-[#1C1C1C] file:text-white hover:file:bg-[#404040] cursor-pointer">
                 <div class="flex items-center gap-2">
                   <button type="button" id="bundle-upload-drive-btn" onclick="uploadBundleCoverAction()"
-                    class="px-3 py-1.5 bg-[#1C1C1C] text-white text-xs font-semibold uppercase tracking-wider hover:bg-[#404040] transition-colors min-h-[36px] flex items-center justify-center shrink-0">
+                    class="px-3.5 py-2 bg-[#1C1C1C] text-white text-xs font-semibold uppercase tracking-wider hover:bg-[#404040] transition-colors min-h-[44px] flex items-center justify-center shrink-0">
                     Unggah ke Google Drive
                   </button>
                   <span id="bundle-upload-status" class="text-[11px] text-[#525252] font-mono"></span>
@@ -4674,12 +4726,12 @@
               </div>
             </div>
             <div>
-              <label class="block text-[11px] text-[#525252] mb-0.5">Tautan URL Gambar (Otomatis terisi dari Drive /
+              <label for="bundle-form-image-url" class="block text-[11px] text-[#525252] mb-0.5">Tautan URL Gambar (Otomatis terisi dari Drive /
                 Kustom):</label>
               <input type="url" id="bundle-form-image-url"
                 oninput="const p=document.getElementById('bundle-form-preview-img'); if(p) p.src=this.value||'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=400&q=80'"
                 placeholder="https://lh3.googleusercontent.com/..."
-                class="w-full p-1.5 bg-white border border-[#E5E5E5] text-xs font-mono">
+                class="w-full min-h-[44px] p-2 bg-white border border-[#E5E5E5] text-xs font-mono">
             </div>
           </div>
 
@@ -4691,11 +4743,11 @@
 
           <div class="pt-3 border-t border-[#E5E5E5] flex justify-end space-x-2">
             <button type="button" onclick="closeAdminBundleModal()"
-              class="px-3 py-2 border border-[#E5E5E5] text-[#525252] hover:bg-[#F5F5F5] font-semibold min-h-[40px]">
+              class="px-4 py-2 border border-[#E5E5E5] text-[#525252] hover:bg-[#F5F5F5] font-semibold min-h-[44px]">
               Batal
             </button>
             <button type="submit"
-              class="px-4 py-2 bg-[#1C1C1C] hover:bg-[#404040] text-white font-semibold min-h-[40px]">
+              class="px-4 py-2 bg-[#1C1C1C] hover:bg-[#404040] text-white font-semibold min-h-[44px]">
               Simpan Paket Promo
             </button>
           </div>
@@ -4768,7 +4820,7 @@
               <label class="block font-semibold text-[#1C1C1C]">Tanggal Pengiriman (dd:mm:yyyy)</label>
               <div class="flex items-center gap-1.5">
                 <span id="ship-date-preview"
-                  class="px-2 py-0.5 bg-[#1C1C1C] text-[#F5F5F5] font-mono text-[11px] font-bold">24:11:2026</span>
+                  class="px-2 py-0.5 bg-[#1C1C1C] text-[#F5F5F5] font-mono text-[11px] font-bold">-</span>
                 <button type="button" onclick="openNativeCalendarPicker('ship-date')"
                   title="Pilih Tanggal dari Kalender"
                   class="p-1.5 bg-white border border-[#E5E5E5] hover:border-[#1C1C1C] text-[#1C1C1C] flex items-center justify-center">
@@ -4781,7 +4833,7 @@
                   class="sr-only" tabindex="-1">
               </div>
             </div>
-            <input type="hidden" id="ship-form-date" value="24:11:2026">
+            <input type="hidden" id="ship-form-date" value="">
             <div class="grid grid-cols-3 gap-2">
               <div>
                 <span class="block text-[10px] font-mono text-[#525252] mb-0.5">Tanggal (DD)</span>
@@ -4812,15 +4864,15 @@
 
           <div class="pt-3 border-t border-[#E5E5E5] flex flex-col sm:flex-row justify-end gap-2">
             <button type="button" onclick="closeAdminShippingModal()"
-              class="px-3 py-2 border border-[#E5E5E5] text-[#525252] hover:bg-[#F5F5F5] font-semibold min-h-[40px]">
+              class="px-3 py-2 border border-[#E5E5E5] text-[#525252] hover:bg-[#F5F5F5] font-semibold min-h-[44px]">
               Batal
             </button>
             <button type="submit" id="ship-save-btn"
-              class="px-4 py-2 bg-[#1C1C1C] text-white font-semibold uppercase tracking-wider hover:bg-[#404040] min-h-[40px]">
+              class="px-4 py-2 bg-[#1C1C1C] text-white font-semibold uppercase tracking-wider hover:bg-[#404040] min-h-[44px]">
               Simpan Resi
             </button>
             <button type="button" onclick="saveOrderShippingAction(event, true)" id="ship-save-wa-btn"
-              class="px-4 py-2 bg-emerald-700 text-white font-semibold uppercase tracking-wider hover:bg-emerald-800 min-h-[40px]">
+              class="px-4 py-2 bg-emerald-700 text-white font-semibold uppercase tracking-wider hover:bg-emerald-800 min-h-[44px]">
               Simpan & Kirim WA
             </button>
           </div>
@@ -5032,14 +5084,21 @@
             </div>
           </div>
           <div class="p-3 bg-[#F5F5F5] border border-[#E5E5E5] space-y-2">
-            <label class="block font-semibold text-[#1C1C1C]">Foto Sampul Event (URL / Upload Drive)</label>
-            <div class="flex flex-col sm:flex-row gap-2">
-              <input type="url" id="collab-form-cover" required placeholder="https://..." class="flex-1 p-2 bg-white border border-[#E5E5E5] font-mono text-[11px]">
-              <label class="px-3 py-2 bg-[#1C1C1C] hover:bg-[#404040] text-white text-[11px] font-semibold cursor-pointer inline-flex items-center justify-center rounded">
-                <span>Unggah Foto</span>
-                <input type="file" accept="image/jpeg,image/png,image/webp" onchange="uploadCollabCoverAction(this)" class="hidden">
-              </label>
+            <label for="collab-form-cover" class="block font-semibold text-[#1C1C1C]">Foto Sampul Event (URL / Upload Drive)</label>
+            <div class="flex flex-col sm:flex-row gap-2.5 items-start sm:items-center">
+              <div class="w-16 h-16 bg-white border border-[#E5E5E5] overflow-hidden shrink-0 flex items-center justify-center">
+                <img id="collab-cover-preview" alt="Pratinjau Sampul Event" class="w-full h-full object-cover hidden">
+                <span id="collab-cover-placeholder" class="text-[9px] font-mono text-[#525252] text-center px-1">Belum ada foto</span>
+              </div>
+              <div class="flex-1 w-full flex flex-col sm:flex-row gap-2">
+                <input type="url" id="collab-form-cover" oninput="syncCollabCoverPreview(this.value)" required placeholder="https://..." class="flex-1 min-h-[44px] p-2 bg-white border border-[#E5E5E5] font-mono text-[11px]">
+                <label for="collab-form-cover-file" class="min-h-[44px] px-3 py-2 bg-[#1C1C1C] hover:bg-[#404040] text-white text-[11px] font-semibold cursor-pointer inline-flex items-center justify-center rounded">
+                  <span>Unggah Foto</span>
+                  <input id="collab-form-cover-file" type="file" accept="image/jpeg,image/png,image/webp" onchange="uploadCollabCoverAction(this)" class="hidden">
+                </label>
+              </div>
             </div>
+            <span id="collab-cover-status" class="block text-[10px] font-mono text-[#525252]"></span>
           </div>
           <div>
             <label class="block font-semibold text-[#525252] mb-1">Galeri Tambahan (URL pisahkan koma)</label>
@@ -5050,8 +5109,8 @@
             <input type="text" id="collab-form-products" placeholder="Contoh RP-001-M*2, PRD-002" class="w-full p-2 bg-[#F5F5F5] border border-[#E5E5E5] font-mono uppercase">
           </div>
           <div class="pt-2 flex justify-end gap-2">
-            <button type="button" onclick="closeAdminCollabModal()" class="px-4 py-2 border border-[#E5E5E5] uppercase">Batal</button>
-            <button type="submit" class="px-5 py-2 bg-[#1C1C1C] text-white font-semibold uppercase hover:bg-[#404040]">Simpan Event</button>
+            <button type="button" onclick="closeAdminCollabModal()" class="min-h-[44px] px-4 py-2 border border-[#E5E5E5] uppercase">Batal</button>
+            <button type="submit" class="min-h-[44px] px-5 py-2 bg-[#1C1C1C] text-white font-semibold uppercase hover:bg-[#404040]">Simpan Event</button>
           </div>
         </form>
       </div>
@@ -5315,7 +5374,8 @@
         "cart_free_shipping_eligible": "Selamat! Pesanan Anda memenuhi syarat Bebas Ongkir Domestik.",
         "cart_free_shipping_progress": "Tambahkan {amount} lagi untuk Bebas Ongkir Domestik.",
         "cart_dest_title": "Tujuan & Ongkir",
-        "cart_shipping_origin_lbl": "Dikirim dari",
+        "catalog_loading": "Memuat koleksi dari server...",
+        "cart_shipping_origin_lbl": "Dikirim dari:",
         "cart_shipping_destination_hint": "Kirim ke",
         "cart_shipping_server_recheck": "Tarif akhir dihitung kembali saat pesanan dibuat.",
         "shipping_area_label": "Pilih area tujuan",
@@ -5341,6 +5401,7 @@
         "cart_coupon_apply": "Gunakan",
         "cart_coupon_applied": "Kupon Berhasil Diterapkan",
         "cart_summary_subtotal": "Subtotal Produk",
+        "cart_summary_bundle_discount": "Potongan Paket Bundle",
         "cart_summary_shipping": "Ongkir",
         "cart_summary_discount": "Potongan Diskon Kupon",
         "cart_summary_total": "Total Pembayaran",
@@ -5653,7 +5714,8 @@
         "cart_free_shipping_eligible": "Congratulations! Your order qualifies for Free Domestic Delivery.",
         "cart_free_shipping_progress": "Add {amount} more to unlock Free Domestic Shipping.",
         "cart_dest_title": "Destination & Shipping",
-        "cart_shipping_origin_lbl": "Ships from",
+        "catalog_loading": "Loading collection from server...",
+        "cart_shipping_origin_lbl": "Ships from:",
         "cart_shipping_destination_hint": "Deliver to",
         "cart_shipping_server_recheck": "The final rate is recalculated when the order is placed.",
         "shipping_area_label": "Choose a delivery area",
@@ -5679,6 +5741,7 @@
         "cart_coupon_apply": "Apply",
         "cart_coupon_applied": "Coupon Applied Successfully",
         "cart_summary_subtotal": "Items Subtotal",
+        "cart_summary_bundle_discount": "Bundle Savings",
         "cart_summary_shipping": "Shipping",
         "cart_summary_discount": "Coupon Savings",
         "cart_summary_total": "Total Amount",
@@ -5921,6 +5984,7 @@
       adminCollabDraft: [],
       adminStaffDraft: [],
       adminLinktreeDraft: {},
+      adminProductModalDirty: false,
       consent: safeGetRecordStorage('croosfaithdevotion_consent', { analytics: true, ads: true }),
       utm: {},
       diagnosticsEvents: [],
@@ -6040,17 +6104,46 @@
       return trimmed;
     }
 
-    function compressImageToBase64(file, maxDim = 1200, quality = 0.85) {
+    function resolveAllowedImageMime(file) {
+      const mimeRaw = String(file?.type || '').toLowerCase();
+      const nameRaw = String(file?.name || '').toLowerCase();
+      if (mimeRaw === 'image/heic' || mimeRaw === 'image/heif' || /\.(heic|heif)$/i.test(nameRaw)) {
+        return { error: 'heic' };
+      }
+      if (mimeRaw === 'image/svg+xml' || /\.svg$/i.test(nameRaw)) {
+        return { error: 'unsupported' };
+      }
+      if (['image/jpeg', 'image/png', 'image/webp'].includes(mimeRaw)) {
+        return { mime: mimeRaw };
+      }
+      if (!mimeRaw) {
+        if (/\.jpe?g$/i.test(nameRaw)) return { mime: 'image/jpeg' };
+        if (/\.png$/i.test(nameRaw)) return { mime: 'image/png' };
+        if (/\.webp$/i.test(nameRaw)) return { mime: 'image/webp' };
+      }
+      return { error: 'unsupported' };
+    }
+
+    function compressImageToBase64(file, maxDim = 1200, quality = 0.85, outputMimeOverride = '') {
       return new Promise((resolve, reject) => {
-        if (!file) return reject(new Error('Berkas gambar tidak ditemukan'));
+        if (!file) return reject(new Error('Berkas gambar tidak ditemukan.'));
+        const checked = resolveAllowedImageMime(file);
+        if (checked.error === 'heic') {
+          return reject(new Error('Format HEIC/HEIF belum didukung langsung. Konversi atau simpan foto sebagai JPG, PNG, atau WebP.'));
+        }
+        if (checked.error || !checked.mime) {
+          return reject(new Error('Format gambar tidak didukung. Pilih gambar JPG, PNG, atau WebP.'));
+        }
+        const resolvedMime = checked.mime;
         const reader = new FileReader();
-        reader.onerror = () => reject(new Error('Gagal membaca berkas gambar'));
+        reader.onerror = () => reject(new Error('Gagal membaca berkas gambar.'));
         reader.onload = (e) => {
           const img = new Image();
-          img.onerror = () => reject(new Error('Gagal memuat elemen gambar'));
+          img.onerror = () => reject(new Error('Berkas tidak dapat dimuat sebagai gambar yang valid.'));
           img.onload = () => {
             let width = img.width;
             let height = img.height;
+            if (!width || !height) return reject(new Error('Dimensi gambar tidak valid.'));
             if (width > maxDim || height > maxDim) {
               if (width > height) {
                 height = Math.round((height * maxDim) / width);
@@ -6064,8 +6157,13 @@
             canvas.width = width;
             canvas.height = height;
             const ctx = canvas.getContext('2d');
+            if (!ctx) return reject(new Error('Browser gagal memproses gambar.'));
+            const mime = outputMimeOverride || ((resolvedMime === 'image/png' || resolvedMime === 'image/webp') ? resolvedMime : 'image/jpeg');
+            if (mime === 'image/jpeg') {
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(0, 0, width, height);
+            }
             ctx.drawImage(img, 0, 0, width, height);
-            const mime = (file.type === 'image/png' || file.type === 'image/webp') ? file.type : 'image/jpeg';
             const dataUrl = canvas.toDataURL(mime, quality);
             const base64Data = dataUrl.split(',')[1] || '';
             resolve({
@@ -6277,7 +6375,7 @@
         sectionWrap.appendChild(heading);
 
         const grid = document.createElement('div');
-        grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-3';
+        grid.className = 'grid grid-cols-1 lg:grid-cols-2 gap-3';
 
         for (const group of dynamicGroups.filter(g => g.public === isPublic)) {
           const card = document.createElement('div');
@@ -6285,10 +6383,10 @@
           card.className = 'min-w-0 bg-white border border-[#737373] rounded-lg p-3 space-y-2';
 
           const topRow = document.createElement('div');
-          topRow.className = 'flex items-start justify-between gap-2';
+          topRow.className = 'flex flex-wrap items-start justify-between gap-2';
 
           const masterLabel = document.createElement('label');
-          masterLabel.className = 'flex items-start gap-2.5 min-h-[44px] flex-1 cursor-pointer';
+          masterLabel.className = 'flex items-start gap-2.5 min-h-[44px] flex-1 min-w-0 cursor-pointer';
           const masterInput = document.createElement('input');
           masterInput.type = 'checkbox';
           masterInput.dataset.featureGroup = group.id;
@@ -6296,7 +6394,7 @@
           masterInput.addEventListener('change', () => toggleFeatureGroup(group.id, masterInput.checked));
 
           const textWrap = document.createElement('span');
-          textWrap.className = 'min-w-0';
+          textWrap.className = 'min-w-0 break-words';
           const titleEl = document.createElement('span');
           titleEl.className = 'block font-semibold text-xs text-[#1C1C1C]';
           titleEl.textContent = group.title;
@@ -6384,6 +6482,7 @@
 
     const STOREFRONT_API = 'https://script.google.com/macros/s/AKfycbxXmX6kufouOelu5TMIRqCwFKA3Bfrq0YccngKBoCixLVUDZSNkXBU7PQiWEE0PQ94C/exec';
     let apiConnection;
+    let apiBridgeReady = isGAS;
     let apiRequestSequence = 0;
     const apiPending = new Map();
     function connectStorefrontApi() {
@@ -6407,6 +6506,9 @@
           if (!data || data.channel !== channel || data.namespace !== 'croosfaithdevotion-api') return;
           if (data.type === 'ready' && !remote) {
             remote = { source: event.source, origin: event.origin, channel };
+            apiBridgeReady = true;
+            const loginConnEl = document.getElementById('admin-login-connection-status');
+            if (loginConnEl) loginConnEl.classList.add('hidden');
             clearTimeout(timer);
             resolve(remote);
           } else if (remote && event.source === remote.source && data.type === 'response') {
@@ -6443,6 +6545,7 @@
         {
           const sessionProtectedArity = {
             uploadProductImage: 6,
+            getOrderPaymentProof: 2,
             touchAdminSession: 1,
             getAdminDashboard: 1,
             getOrders: 2,
@@ -6760,12 +6863,12 @@
 
     function getLinktreeIconSvg(iconKey) {
       const k = String(iconKey || 'link').toLowerCase();
-      if (k === 'home') return '<svg class="w-4 h-4 text-[#1C1C1C]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m3 10 9-7 9 7M5 9v11h14V9m-9 11v-6h4v6"/></svg>';
-      if (k === 'shopping-bag') return '<svg class="w-4 h-4 text-[#1C1C1C]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>';
-      if (k === 'layers') return '<svg class="w-4 h-4 text-[#1C1C1C]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>';
-      if (k === 'message-circle') return '<svg class="w-4 h-4 text-[#1C1C1C]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>';
-      if (k === 'truck') return '<svg class="w-4 h-4 text-[#1C1C1C]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12"/></svg>';
-      return '<svg class="w-4 h-4 text-[#1C1C1C]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>';
+      if (k === 'home') return '<svg class="w-4 h-4 text-current" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m3 10 9-7 9 7M5 9v11h14V9m-9 11v-6h4v6"/></svg>';
+      if (k === 'shopping-bag') return '<svg class="w-4 h-4 text-current" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>';
+      if (k === 'layers') return '<svg class="w-4 h-4 text-current" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>';
+      if (k === 'message-circle') return '<svg class="w-4 h-4 text-current" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>';
+      if (k === 'truck') return '<svg class="w-4 h-4 text-current" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12"/></svg>';
+      return '<svg class="w-4 h-4 text-current" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>';
     }
 
     function normalizeExternalLink(value) {
@@ -7921,7 +8024,9 @@
       if (!staffConsole) renderLinktreeView();
       if (storefrontActive) {
         renderCollabEventsSection();
+        refreshShippingCountryOptions();
         populateCartProvinces();
+        populateShippingZonesDropdown();
       }
 
       updateLocaleTriggerLabel();
@@ -8530,7 +8635,7 @@
         Object.values(config.zones || {}).filter(zone => String(zone.group || '').toUpperCase() === 'INTERNATIONAL').forEach(zone => {
           const codes = new Set(Array.isArray(zone.country_codes) ? zone.country_codes.map(code => String(code).toUpperCase()) : []);
           const countries = SHIPPING_COUNTRIES.filter(country => codes.has(country.code));
-          if (countries.length) countryGroups.push({label:zone.label_id || zone.name || 'Internasional',countries});
+          if (countries.length) countryGroups.push({label: AppState.language === 'en' ? (zone.label_en || zone.label_id || zone.name || 'International') : (zone.label_id || zone.name || 'Internasional'), countries});
         });
       } else {
         const presets = SHIPPING_INTL_REGION_PRESETS;
@@ -8636,10 +8741,75 @@
         batch_note_en: raw.batch_note_en || ''
       };
     }
+    function computeCartBundlePricing(cartItems = AppState.cart) {
+      const items = Array.isArray(cartItems) ? cartItems : [];
+      const itemsSubtotal = items.reduce((sum, item) => sum + ((Number(item.price) || 0) * (Number(item.qty) || 0)), 0);
+      const bundles = Array.isArray(AppState.campaigns && AppState.campaigns.bundles) ? AppState.campaigns.bundles : [];
+      if (!items.length || !bundles.length || isStoreFeaturePaused('bundles')) {
+        return { itemsSubtotal, bundleDiscount: 0, netSubtotal: itemsSubtotal, appliedBundles: [] };
+      }
+      const left = items.map(item => Number(item.qty) || 0);
+      let bundleDiscount = 0;
+      const appliedBundles = [];
+      for (const campaign of bundles) {
+        if (!campaign || campaign.is_active === false || String(campaign.is_active).toUpperCase() === 'FALSE') continue;
+        const price = Number(campaign.bundle_price);
+        if (!Number.isFinite(price) || price <= 0) continue;
+        const bundleItems = Array.isArray(campaign.items) ? campaign.items.slice() : [];
+        if (!bundleItems.length || bundleItems.some(it => !it || !it.product_id || !(Number(it.quantity) > 0))) continue;
+        bundleItems.sort((a, b) => Number(!!b.variant_id) - Number(!!a.variant_id));
+        const normalPrice = bundleItems.reduce((total, it) => total + ((Number(it.quantity) || 0) * (Number(it.base_price) || 0)), 0);
+        if (normalPrice <= price) continue;
+        const unitsPerSet = bundleItems.reduce((sum, it) => sum + (Number(it.quantity) || 0), 0);
+        if (unitsPerSet <= 0) continue;
+        let minSets = 0;
+        let maxSets = Math.floor(left.reduce((sum, q) => sum + q, 0) / unitsPerSet);
+        let best = left;
+        while (minSets < maxSets) {
+          const count = Math.ceil((minSets + maxSets) / 2);
+          const proposed = left.slice();
+          const whole = bundleItems.every(required => {
+            let needed = (Number(required.quantity) || 0) * count;
+            for (let line = 0; line < items.length && needed > 0; line++) {
+              const current = items[line];
+              if (current.product_id !== required.product_id || (required.variant_id && current.variant_id !== required.variant_id)) continue;
+              const take = Math.min(proposed[line], needed);
+              proposed[line] -= take;
+              needed -= take;
+            }
+            return needed === 0;
+          });
+          if (whole) {
+            minSets = count;
+            best = proposed;
+          } else {
+            maxSets = count - 1;
+          }
+        }
+        for (let i = 0; i < left.length; i++) left[i] = best[i];
+        if (minSets > 0) {
+          const saved = minSets * (normalPrice - price);
+          bundleDiscount += saved;
+          appliedBundles.push({
+            campaign_id: campaign.campaign_id,
+            title: campaign.banner_title || '',
+            sets: minSets,
+            discount: saved
+          });
+        }
+      }
+      return {
+        itemsSubtotal,
+        bundleDiscount,
+        netSubtotal: Math.max(0, itemsSubtotal - bundleDiscount),
+        appliedBundles
+      };
+    }
+
     function calculateJastipCost() {
       const config = getJastipConfig();
       const isDomestic = AppState.shipping.destinationType === 'domestic';
-      const subtotalIDR = AppState.cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      const subtotalIDR = computeCartBundlePricing().netSubtotal;
       const totalGrams = AppState.cart.reduce((sum, item) => sum + ((Number(item.weight_gram) || 0) * item.qty), 0);
       const billableKg = Math.max(1, Math.ceil(totalGrams / 1000));
       const flat = isDomestic ? config.base_fee : config.intl_base_fee;
@@ -8648,10 +8818,20 @@
       const maxFee = config.max_fee;
       const perKg = isDomestic ? config.per_kg : config.intl_per_kg;
       const rawPctFee = Math.round(subtotalIDR * pct / 100);
-      const percentFee = subtotalIDR > 0 ? Math.min(maxFee || rawPctFee, Math.max(minFee, rawPctFee)) : 0;
+      let serviceFee = subtotalIDR > 0 ? (flat + rawPctFee) : 0;
+      if (subtotalIDR > 0) {
+        if (minFee > 0 && serviceFee < minFee) serviceFee = minFee;
+        if (maxFee > 0 && serviceFee > maxFee) serviceFee = maxFee;
+      }
       const weightFee = billableKg * perKg;
-      const total = subtotalIDR > 0 ? flat + percentFee + weightFee : 0;
-      AppState.shipping.jastipFeeBreakdown = { flat, percentFee, percentRate: pct, weightFee, billableKg, total, etd: isDomestic ? config.batch_note : config.batch_note_en };
+      const total = subtotalIDR > 0 ? (serviceFee + weightFee) : 0;
+      const wasClamped = subtotalIDR > 0 && serviceFee !== (flat + rawPctFee);
+      const etdNote = AppState.language === 'en'
+        ? (config.batch_note_en || config.batch_note || '')
+        : (config.batch_note || config.batch_note_en || '');
+      AppState.shipping.jastipFeeBreakdown = {
+        flat, percentFee: rawPctFee, percentRate: pct, serviceFee, wasClamped, weightFee, billableKg, total, etd: etdNote
+      };
       AppState.shipping.isFreeShipping = false;
       AppState.shipping.calculatedCost = total;
       return total;
@@ -8761,8 +8941,8 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       const zoneId = AppState.shipping.zone;
       const billableKg = Math.max(1, Math.ceil(totalGrams / 1000));
 
-      // 2. Check domestic free shipping threshold
-      const subtotalIDR = AppState.cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      // 2. Check domestic free shipping threshold (evaluated on net subtotal after bundle pricing)
+      const subtotalIDR = computeCartBundlePricing().netSubtotal;
       const freeShipThreshold = parseInt((AppState.publicConfig || {}).FREE_SHIPPING_THRESHOLD_IDR || '0', 10);
       const isDomestic = type === 'domestic';
 
@@ -8842,7 +9022,20 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
     }
 
     function cachePublicConfig(config) {
+      if (!config || typeof config !== 'object' || !config.BRAND_NAME) return;
       safeSetStorage(PUBLIC_CONFIG_CACHE_KEY, {savedAt:Date.now(), config});
+    }
+
+    function mergeCachedPublicConfig(patch) {
+      if (!patch || typeof patch !== 'object') return;
+      const existing = readCachedPublicConfig();
+      if (existing && existing.BRAND_NAME) {
+        cachePublicConfig(Object.assign({}, existing, patch));
+      } else if (AppState.publicConfig && AppState.publicConfig.BRAND_NAME) {
+        cachePublicConfig(Object.assign({}, AppState.publicConfig, patch));
+      } else {
+        try { localStorage.removeItem(PUBLIC_CONFIG_CACHE_KEY); } catch (e) { }
+      }
     }
 
     let linktreeFeaturedProductsRequested = false;
@@ -8972,8 +9165,11 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       }
 
       if (!staffConsole) {
+        if (!isGAS) connectStorefrontApi().catch(() => {});
         if (storefrontPage || document.readyState === 'complete') loadStorefrontData(storefrontPage);
         else window.addEventListener('load', () => loadStorefrontData(false), {once:true});
+      } else if (!isGAS) {
+        connectStorefrontApi().catch(() => {});
       }
 
       if (!staffConsole) {
@@ -9071,7 +9267,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
 
       if (!includeCatalog) return;
 
-      callApi('getProducts').then(res => {
+      callApi('getProducts', { limit: 500 }).then(res => {
         if (!res || !res.success || !Array.isArray(res.products)) throw new Error('Katalog tidak tersedia dari server.');
         AppState.products = res.products;
         renderProductsGrid();
@@ -9114,11 +9310,14 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         hydrateStorefrontContent();
         renderBundles();
         renderLinktreeView();
+        updateCartDrawerSummary();
+        revalidateAppliedCouponAfterCartChange();
       }).catch(err => {
         AppState.campaigns = { flashSale: null, bundles: [] };
         hydrateStorefrontContent();
         renderBundles();
         renderLinktreeView();
+        updateCartDrawerSummary();
         console.error('Data kampanye gagal dimuat:', err);
       });
     }
@@ -9224,7 +9423,8 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         const title = isEn && b.title_en ? b.title_en : b.banner_title;
         const desc = isEn && b.desc_en ? b.desc_en : b.banner_desc;
         const bundleImage = resolveDriveImageUrl(b.image_url || '') || 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=80';
-        const normalPrice = Number(b.normal_price) || 0;
+        const itemsNormalTotal = (Array.isArray(b.items) ? b.items : []).reduce((sum, it) => sum + ((Number(it.quantity) || 0) * (Number(it.base_price) || 0)), 0);
+        const normalPrice = itemsNormalTotal > 0 ? itemsNormalTotal : (Number(b.normal_price) || 0);
         const bundlePrice = Number(b.bundle_price) || 0;
         const canBuy = canAddBundle(b.items || []);
         const saveAmount = Math.max(0, normalPrice - bundlePrice);
@@ -9278,21 +9478,23 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       const items = bundle?.items || [];
       if (!canAddBundle(items)) return showToast('Varian bundle perlu dipilih ulang atau stoknya habis.', 'warning');
 
-      const regularTotal = items.reduce((sum, item) => sum + item.base_price * item.quantity, 0);
-      const ratio = regularTotal > 0 ? Math.min(1, bundle.bundle_price / regularTotal) : 1;
       for (const item of items) {
         const existing = AppState.cart.find(line => line.sku === item.sku);
-        if (existing) existing.qty += item.quantity;
-        else AppState.cart.push({
+        const unitPrice = Number(item.base_price) || 0;
+        const unitCompare = Number(item.compare_at_price) || 0;
+        if (existing) {
+          existing.qty += item.quantity;
+        } else AppState.cart.push({
           product_id: item.product_id, variant_id: item.variant_id, sku: item.sku,
           name: item.name, name_en: item.name_en || item.name, color: item.color, size: item.size,
-          price: Math.round(item.base_price * ratio), compare_at_price: item.base_price,
+          price: unitPrice, compare_at_price: unitCompare,
           weight_gram: item.weight_gram, qty: item.quantity, image_url: item.image_url || bundle.image_url
         });
       }
 
       safeSetStorage('croosfaithdevotion_cart', AppState.cart);
       updateCartBadgeCount();
+      revalidateAppliedCouponAfterCartChange();
       showToast(AppState.language === 'en' ? 'Bundle added to shopping bag.' : 'Bundle ditambahkan ke tas belanja.', 'success');
       MarketingTracker.track('AddToCart', { bundle_id: campaignId, price: bundle.bundle_price });
       openCartDrawer();
@@ -10040,7 +10242,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       document.getElementById('detail-product-category').textContent = prod.category;
       document.getElementById('detail-product-name').textContent = title;
       document.getElementById('detail-product-desc').textContent = desc;
-      document.getElementById('detail-product-weight').textContent = Number(prod.weight_gram) > 0 ? (prod.weight_gram + ' g') : 'Belum dicatat';
+      document.getElementById('detail-product-weight').textContent = Number(prod.weight_gram) > 0 ? (prod.weight_gram + ' g') : (isEn ? 'Not recorded' : 'Belum dicatat');
       document.getElementById('detail-qty-display').textContent = AppState.detailQty;
 
       renderDetailMaterialSpecs(prod, isEn);
@@ -10494,6 +10696,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
 
       safeSetStorage('croosfaithdevotion_cart', AppState.cart);
       updateCartBadgeCount();
+      revalidateAppliedCouponAfterCartChange();
       closeProductDetailModal();
 
       MarketingTracker.track('AddToCart', {
@@ -10986,6 +11189,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
 
       safeSetStorage('croosfaithdevotion_cart', AppState.cart);
       updateCartBadgeCount();
+      revalidateAppliedCouponAfterCartChange();
       closeQuickBuyModal();
 
       MarketingTracker.track('AddToCart', {
@@ -11200,6 +11404,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       updateCartBadgeCount();
       updateCartDrawerList();
       updateCartDrawerSummary();
+      revalidateAppliedCouponAfterCartChange();
       showToast(AppState.language === 'en' ? 'Moved to wishlist.' : 'Dipindahkan ke wishlist.', 'info');
     }
 
@@ -11214,6 +11419,9 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
 
       if (AppState.cart.length === 0) {
         container.innerHTML = '';
+        AppState.appliedCoupon = null;
+        const couponFeedback = document.getElementById('cart-coupon-feedback');
+        if (couponFeedback) couponFeedback.textContent = '';
         emptyState.classList.remove('hidden');
         summaryFooter.classList.add('hidden');
         calcSection.classList.add('hidden');
@@ -11247,9 +11455,9 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
 
               <div class="flex justify-between items-center pt-2">
                 <div class="flex items-center border border-[#1C1C1C] rounded-full overflow-hidden bg-[#FFFFFF]">
-                  <button type="button" onclick="changeCartQty(${idx}, -1)" class="w-8 h-8 flex items-center justify-center text-sm font-bold hover:bg-[#F5F5F5] text-[#1C1C1C]">-</button>
+                  <button type="button" onclick="changeCartQty(${idx}, -1)" aria-label="${isEn ? 'Decrease quantity' : 'Kurangi jumlah'}" class="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center text-sm font-bold hover:bg-[#F5F5F5] text-[#1C1C1C]">-</button>
                   <span class="px-2.5 py-0.5 font-mono text-xs font-bold tabular-nums text-[#000000]">${item.qty}</span>
-                  <button type="button" onclick="changeCartQty(${idx}, 1)" class="w-8 h-8 flex items-center justify-center text-sm font-bold hover:bg-[#F5F5F5] text-[#1C1C1C]">+</button>
+                  <button type="button" onclick="changeCartQty(${idx}, 1)" aria-label="${isEn ? 'Increase quantity' : 'Tambah jumlah'}" class="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center text-sm font-bold hover:bg-[#F5F5F5] text-[#1C1C1C]">+</button>
                 </div>
                 <div class="text-right">
                   ${hasLineDiscount ? `<span class="block font-mono text-[10px] text-[#737373] line-through tabular-nums">${formatMoney(lineCompare)}</span>` : ''}
@@ -11285,6 +11493,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       updateCartBadgeCount();
       updateCartDrawerList();
       updateCartDrawerSummary();
+      revalidateAppliedCouponAfterCartChange();
     }
 
     function removeCartItem(idx) {
@@ -11293,6 +11502,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       updateCartBadgeCount();
       updateCartDrawerList();
       updateCartDrawerSummary();
+      revalidateAppliedCouponAfterCartChange();
     }
 
     function setShippingDestinationType(type) {
@@ -11302,12 +11512,12 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       const domBtn = document.getElementById('dest-btn-dom');
       const intBtn = document.getElementById('dest-btn-int');
       if (type === 'domestic') {
-        if (domBtn) domBtn.className = 'py-2 min-h-[40px] border border-[#1C1C1C] bg-[#1C1C1C] text-[#FFFFFF] font-semibold rounded-lg';
-        if (intBtn) intBtn.className = 'py-2 min-h-[40px] border border-[#E5E5E5] text-[#525252] font-semibold hover:border-[#1C1C1C] rounded-lg';
+        if (domBtn) domBtn.className = 'py-2 min-h-[44px] border border-[#1C1C1C] bg-[#1C1C1C] text-[#FFFFFF] font-semibold rounded-lg';
+        if (intBtn) intBtn.className = 'py-2 min-h-[44px] border border-[#E5E5E5] text-[#525252] font-semibold hover:border-[#1C1C1C] rounded-lg';
         AppState.shipping.zone = SHIPPING_DATA.domestic[0]?.id || '';
       } else {
-        if (intBtn) intBtn.className = 'py-2 min-h-[40px] border border-[#1C1C1C] bg-[#1C1C1C] text-[#FFFFFF] font-semibold rounded-lg';
-        if (domBtn) domBtn.className = 'py-2 min-h-[40px] border border-[#E5E5E5] text-[#525252] font-semibold hover:border-[#1C1C1C] rounded-lg';
+        if (intBtn) intBtn.className = 'py-2 min-h-[44px] border border-[#1C1C1C] bg-[#1C1C1C] text-[#FFFFFF] font-semibold rounded-lg';
+        if (domBtn) domBtn.className = 'py-2 min-h-[44px] border border-[#E5E5E5] text-[#525252] font-semibold hover:border-[#1C1C1C] rounded-lg';
         AppState.shipping.zone = SHIPPING_DATA.international[0]?.id || '';
       }
       populateShippingZonesDropdown();
@@ -11321,7 +11531,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       const zones = getShippingDestinationZones();
 
       if (!zones.length) {
-        select.innerHTML = '<option value="">Tarif zona belum tersedia</option>';
+        select.innerHTML = '<option value="">' + (isEn ? 'No shipping area rates available' : 'Tarif zona belum tersedia') + '</option>';
         select.disabled = true;
         renderCourierOptions();
         return;
@@ -11373,7 +11583,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         } else {
           const totalGrams = AppState.cart.reduce((sum, item) => sum + ((Number(item.weight_gram) || 0) * item.qty), 0);
           const billableKg = Math.max(1, Math.ceil(totalGrams / 1000));
-          const subtotalIDR = AppState.cart.reduce((sum, item) => sum + (Number(item.price) * item.qty), 0);
+          const subtotalIDR = computeCartBundlePricing().netSubtotal;
           const threshold = parseInt((AppState.publicConfig || {}).FREE_SHIPPING_THRESHOLD_IDR || '0', 10);
           const freeShipping = isDomestic && threshold > 0 && subtotalIDR >= threshold;
           const estimate = freeShipping ? 0 : (Number(selectedArea.flat) || 0) + ((billableKg - 1) * (Number(selectedArea.perKg) || 0));
@@ -11410,7 +11620,10 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
     }
 
     function updateCartDrawerSummary() {
-      const subtotalIDR = AppState.cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      const bundlePricing = computeCartBundlePricing();
+      const itemsSubtotalIDR = bundlePricing.itemsSubtotal;
+      const bundleDiscountIDR = bundlePricing.bundleDiscount;
+      const subtotalIDR = bundlePricing.netSubtotal;
       const itemSavingsIDR = AppState.cart.reduce((sum, item) => {
         const cmp = Number(item.compare_at_price || 0);
         return sum + (cmp > Number(item.price) ? (cmp - Number(item.price)) * item.qty : 0);
@@ -11419,22 +11632,24 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       renderCourierOptions();
       let discountIDR = 0;
 
-      if (AppState.appliedCoupon) {
+      if (AppState.cart.length > 0 && AppState.appliedCoupon) {
         discountIDR = (Number(AppState.appliedCoupon.discount) || 0) + (Number(AppState.appliedCoupon.shippingDiscount) || 0);
         if (AppState.appliedCoupon.freeShipping && !(Number(AppState.appliedCoupon.shippingDiscount) > 0) && shippingCostIDR > 0) {
           discountIDR += shippingCostIDR;
         }
       }
 
-      const totalSavingsIDR = itemSavingsIDR + discountIDR;
-      const grandTotalIDR = Math.max(0, subtotalIDR - discountIDR + shippingCostIDR);
+      const totalSavingsIDR = AppState.cart.length > 0 ? (itemSavingsIDR + bundleDiscountIDR + discountIDR) : 0;
+      const grandTotalIDR = AppState.cart.length > 0 ? Math.max(0, subtotalIDR - discountIDR + shippingCostIDR) : 0;
       const isEn = AppState.language === 'en';
 
       // Render Jastip Breakdown if active
       const jastipBreakdownEl = document.getElementById('cart-jastip-breakdown');
+      const jastipBatchNoteEl = document.getElementById('cart-jastip-batch-note');
       if (jastipBreakdownEl) {
         if (AppState.shipping.mode === 'jastip') {
           const bd = AppState.shipping.jastipFeeBreakdown || {};
+          if (jastipBatchNoteEl) jastipBatchNoteEl.textContent = bd.etd || '';
           const modeSel = document.getElementById('cart-jastip-payment-mode');
           const payMode = modeSel ? modeSel.value : (AppState.shipping.jastipPaymentMode || 'FULL_PREPAID');
           let payNote = '';
@@ -11446,6 +11661,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
           jastipBreakdownEl.innerHTML =
             '<div class="flex justify-between"><span>' + (isEn ? 'Base Handler Fee' : 'Biaya Layanan Dasar') + '</span><span class="font-mono">' + formatMoney(bd.flat || 0) + '</span></div>' +
             '<div class="flex justify-between"><span>' + (isEn ? 'Percentage Fee' : 'Fee Persentase') + ' (' + (bd.percentRate || 0) + '%)</span><span class="font-mono">' + formatMoney(bd.percentFee || 0) + '</span></div>' +
+            (bd.wasClamped ? '<div class="flex justify-between text-[#525252]"><span>' + (isEn ? 'Service Fee (min/max)' : 'Biaya Layanan (min/maks)') + '</span><span class="font-mono">' + formatMoney(bd.serviceFee || 0) + '</span></div>' : '') +
             '<div class="flex justify-between"><span>' + (isEn ? 'Luggage Weight' : 'Berat Bagasi') + ' (' + (bd.billableKg || 1) + ' kg)</span><span class="font-mono">' + formatMoney(bd.weightFee || 0) + '</span></div>' +
             '<div class="flex justify-between font-bold text-[#000000] pt-1 border-t border-[#E5E5E5]"><span>' + (isEn ? 'Total Jastip Fee' : 'Total Biaya Jastip') + '</span><span class="font-mono">' + formatMoney(bd.total || 0) + '</span></div>' +
             '<p class="text-[10px] text-[#525252] pt-0.5">ETD: ' + escapeHtml(bd.etd || '-') + '</p>' +
@@ -11510,7 +11726,17 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       }
 
       // Totals Display
-      document.getElementById('cart-subtotal-display').textContent = formatMoney(subtotalIDR);
+      document.getElementById('cart-subtotal-display').textContent = formatMoney(itemsSubtotalIDR);
+      const bundleRow = document.getElementById('cart-bundle-discount-row');
+      const bundleDisp = document.getElementById('cart-bundle-discount-display');
+      if (bundleRow) {
+        if (bundleDiscountIDR > 0 && AppState.cart.length > 0) {
+          bundleRow.classList.remove('hidden');
+          if (bundleDisp) bundleDisp.textContent = '- ' + formatMoney(bundleDiscountIDR);
+        } else {
+          bundleRow.classList.add('hidden');
+        }
+      }
       const countryCode = normalizeShippingCountryCode(document.getElementById('cart-cust-country')?.value || AppState.shipping.country || 'ID');
       const province = countryCode === 'ID'
         ? (document.getElementById('cart-cust-province-select')?.value || '')
@@ -11609,7 +11835,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         socialWrap.classList.remove('hidden');
       }
 
-      const subtotalIDR = AppState.cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      const subtotalIDR = computeCartBundlePricing().netSubtotal;
       const context = {
         items: AppState.cart.map(c => ({ product_id: c.product_id, category: c.category || '', quantity: c.qty, base_price: c.price })),
         channel: AppState.entryChannel || 'web',
@@ -11645,6 +11871,59 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       });
     }
 
+    let cartCouponRevalidateSeq = 0;
+    function revalidateAppliedCouponAfterCartChange() {
+      const feedback = document.getElementById('cart-coupon-feedback');
+      if (!AppState.appliedCoupon) return;
+      if (!AppState.cart.length) {
+        AppState.appliedCoupon = null;
+        if (feedback) feedback.textContent = '';
+        renderCartAvailableCoupons();
+        return;
+      }
+      const code = AppState.appliedCoupon.code;
+      const socialHandle = AppState.appliedCoupon.social_handle || '';
+      const subtotalIDR = computeCartBundlePricing().netSubtotal;
+      const context = {
+        items: AppState.cart.map(c => ({ product_id: c.product_id, category: c.category || '', quantity: c.qty, base_price: c.price })),
+        channel: AppState.entryChannel || 'web',
+        social_handle: socialHandle,
+        shipping_cost: AppState.shipping.calculatedCost || 0
+      };
+      const seq = ++cartCouponRevalidateSeq;
+      callApi('validateCoupon', code, subtotalIDR, context).then(res => {
+        if (seq !== cartCouponRevalidateSeq || !AppState.appliedCoupon || AppState.appliedCoupon.code !== code) return;
+        const isOk = res && (res.success || res.valid);
+        if (isOk) {
+          const prodDisc = Number(res.discount) || 0;
+          const shipDisc = Number(res.shipping_discount) || 0;
+          const isFreeShip = Boolean(res.free_shipping || res.freeShipping);
+          const totalDisc = prodDisc + shipDisc + (isFreeShip && !shipDisc && AppState.shipping.calculatedCost > 0 ? AppState.shipping.calculatedCost : 0);
+          AppState.appliedCoupon = {
+            code: code,
+            discount: prodDisc,
+            shippingDiscount: shipDisc,
+            freeShipping: isFreeShip,
+            social_handle: socialHandle
+          };
+          if (feedback) {
+            feedback.className = 'text-[11px] font-mono text-emerald-700 font-semibold';
+            feedback.textContent = t('cart_coupon_applied') + (totalDisc > 0 ? (' (- ' + formatMoney(totalDisc) + ')') : '');
+          }
+          renderCartAvailableCoupons();
+          updateCartDrawerSummary();
+        } else {
+          AppState.appliedCoupon = null;
+          if (feedback) {
+            feedback.className = 'text-[11px] font-mono text-red-700 font-semibold';
+            feedback.textContent = (res && res.message) || (AppState.language === 'en' ? 'Coupon is no longer valid for the updated bag.' : 'Kupon tidak lagi berlaku untuk isi tas saat ini.');
+          }
+          renderCartAvailableCoupons();
+          updateCartDrawerSummary();
+        }
+      }).catch(() => {});
+    }
+
     function showCheckoutSuccessModal(invoiceNo, grandTotalIDR, waUrl) {
       const modal = document.getElementById('checkout-success-modal');
       const invEl = document.getElementById('checkout-success-invoice');
@@ -11670,6 +11949,19 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       } else {
         showToast('Invoice: ' + inv, 'info');
       }
+    }
+
+    function isValidWhatsAppPhone(rawPhone) {
+      const raw = String(rawPhone || '').trim();
+      if (!raw || !/^\+?[\d\s\-().]+$/.test(raw)) return false;
+      const rawDigits = raw.replace(/[^0-9]/g, '');
+      if (rawDigits.startsWith('620')) return false;
+      let cleaned = rawDigits;
+      if (cleaned.startsWith('08')) cleaned = '62' + cleaned.substring(1);
+      else if (cleaned.startsWith('8')) cleaned = '62' + cleaned;
+      if (!/^[1-9]\d{8,14}$/.test(cleaned)) return false;
+      if (cleaned.startsWith('62') && !/^62[1-9]\d{7,12}$/.test(cleaned)) return false;
+      return true;
     }
 
     // 22. Checkout via WhatsApp with Dual-Currency Reference & Anti-Popup-Blocker Modal
@@ -11699,7 +11991,13 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       const jastipNote = (document.getElementById('cart-jastip-note')?.value || '').trim();
 
       if (!name || !phone) {
-        showToast('Nama penerima dan nomor WhatsApp wajib diisi.', 'error');
+        showToast(AppState.language === 'en' ? 'Recipient name and WhatsApp number are required.' : 'Nama penerima dan nomor WhatsApp wajib diisi.', 'error');
+        return;
+      }
+      if (!isValidWhatsAppPhone(phone)) {
+        const waInp = document.getElementById('cart-cust-wa');
+        if (waInp) waInp.focus();
+        showToast(AppState.language === 'en' ? 'Enter a valid WhatsApp number (9-15 digits, e.g. 08123456789).' : 'Nomor WhatsApp tidak valid. Masukkan 9-15 digit nomor aktif (contoh: 08123456789).', 'error');
         return;
       }
       if (AppState.cart.some(item => !Number.isFinite(Number(item.weight_gram)) || Number(item.weight_gram) <= 0)) {
@@ -11729,7 +12027,10 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         notes: notes
       };
 
-      const subtotalIDR = AppState.cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      const bundlePricing = computeCartBundlePricing();
+      const itemsSubtotalIDR = bundlePricing.itemsSubtotal;
+      const bundleDiscountIDR = bundlePricing.bundleDiscount;
+      const subtotalIDR = bundlePricing.netSubtotal;
       const shippingCostIDR = AppState.shipping.calculatedCost;
       const discountIDR = AppState.appliedCoupon
         ? ((Number(AppState.appliedCoupon.discount) || 0) + (Number(AppState.appliedCoupon.shippingDiscount) || 0) + (AppState.appliedCoupon.freeShipping && !(Number(AppState.appliedCoupon.shippingDiscount) > 0) && shippingCostIDR > 0 ? shippingCostIDR : 0))
@@ -11768,6 +12069,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         social_handle: AppState.appliedCoupon ? (AppState.appliedCoupon.social_handle || '') : '',
         shipping_mode: AppState.shipping.mode || 'expedition',
         jastip_payment_mode: isJastip ? jastipMode : '',
+        jastip_note: isJastip ? jastipNote : '',
         shipping_method: isJastip ? shippingMethodLabel : 'Ongkir manual area',
         shipping_cost: shippingCostIDR,
         shipping_zone: AppState.shipping.zone,
@@ -11787,6 +12089,9 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         return callApi('createOrder', payload).then(res => {
           if (res && res.success) {
             const invoiceNo = res.invoice_no;
+            const finalItemsSubtotal = res.items_subtotal !== undefined ? Number(res.items_subtotal) : itemsSubtotalIDR;
+            const finalBundleDiscount = res.bundle_discount !== undefined ? Number(res.bundle_discount) : bundleDiscountIDR;
+            const finalSubtotal = res.subtotal !== undefined ? Number(res.subtotal) : subtotalIDR;
             const finalGrandTotal = res.grand_total !== undefined ? Number(res.grand_total) : grandTotalIDR;
             const finalShipping = res.shipping_cost !== undefined ? Number(res.shipping_cost) : shippingCostIDR;
             const finalDiscount = res.coupon_discount !== undefined ? Number(res.coupon_discount) : discountIDR;
@@ -11801,7 +12106,13 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
             AppState.cart.forEach((it, i) => {
               waText += (i + 1) + '. ' + it.name + ' (' + it.color + ', ' + it.size + ') x' + it.qty + ' = ' + formatMoney(it.price * it.qty) + '\n';
             });
-            waText += '\nSubtotal: ' + formatMoney(res.subtotal !== undefined ? res.subtotal : subtotalIDR) + '\n';
+            if (finalBundleDiscount > 0) {
+              waText += '\nSubtotal Produk: ' + formatMoney(finalItemsSubtotal) + '\n';
+              waText += 'Potongan Paket Bundle: -' + formatMoney(finalBundleDiscount) + '\n';
+              waText += 'Subtotal Setelah Bundle: ' + formatMoney(finalSubtotal) + '\n';
+            } else {
+              waText += '\nSubtotal: ' + formatMoney(finalSubtotal) + '\n';
+            }
             waText += 'Pengiriman: ' + formatMoney(finalShipping) + ' (' + shippingMethodLabel + ')\n';
             if (isJastip && jastipNote) {
               waText += 'Catatan Jastip: ' + jastipNote + '\n';
@@ -11866,8 +12177,9 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
     function lookupOrderAction() {
       const inv = document.getElementById('tracker-invoice-input').value.trim();
       const phone = document.getElementById('tracker-phone-input').value.trim();
+      const isEn = AppState.language === 'en';
       if (!inv) {
-        showToast('Nomor invoice wajib diisi.', 'error');
+        showToast(isEn ? 'Invoice number is required.' : 'Nomor invoice wajib diisi.', 'error');
         return;
       }
 
@@ -11879,13 +12191,14 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
             AppState.trackedOrderInvoice = res.order.invoice_no;
             renderTrackerResult(res.order);
           } else {
-            showToast(res.message || 'Pesanan tidak ditemukan.', 'error');
+            showToast(res.message || (isEn ? 'Order not found.' : 'Pesanan tidak ditemukan.'), 'error');
           }
         });
       });
     }
 
     function renderTrackerResult(order) {
+      const isEn = AppState.language === 'en';
       const resContainer = document.getElementById('tracker-result-container');
       resContainer.classList.remove('hidden');
 
@@ -11896,12 +12209,12 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         (order.status === 'Selesai' ? 'bg-emerald-100 text-emerald-800' :
           order.status === 'Dikirim' ? 'bg-blue-100 text-blue-800' :
             order.status === 'Diproses' ? 'bg-amber-100 text-amber-800' :
-              order.status === 'Verifikasi Pembayaran' ? 'bg-purple-100 text-purple-800' :
+              (order.status === 'Verifikasi Pembayaran' || order.status === 'Bukti Diupload') ? 'bg-purple-100 text-purple-800' :
                 'bg-[#E5E5E5] text-[#1C1C1C]');
 
       // Update 5-Step Timeline
       const steps = ['Menunggu Pembayaran', 'Verifikasi Pembayaran', 'Diproses', 'Dikirim', 'Selesai'];
-      const currentIdx = steps.indexOf(order.status);
+      const currentIdx = order.status === 'Bukti Diupload' ? 1 : steps.indexOf(order.status);
       for (let i = 1; i <= 5; i++) {
         const stepEl = document.getElementById('step-' + i);
         if (i - 1 <= currentIdx) {
@@ -11917,17 +12230,17 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         const hasShipInfo = Boolean(order.tracking_number || order.status === 'Dikirim' || order.status === 'Selesai');
         if (hasShipInfo) {
           shipCard.classList.remove('hidden');
-          const sStatus = order.shipping_status || (order.status === 'Selesai' ? 'Terkirim' : 'Dalam Pengiriman');
+          const sStatus = order.shipping_status || (order.status === 'Selesai' ? (isEn ? 'Delivered' : 'Terkirim') : (isEn ? 'In Transit' : 'Dalam Pengiriman'));
           document.getElementById('tracker-ship-status-badge').textContent = sStatus;
-          document.getElementById('tracker-ship-courier').textContent = order.shipping_method || 'Kurir Standar';
+          document.getElementById('tracker-ship-courier').textContent = order.shipping_method || (isEn ? 'Standard Courier' : 'Kurir Standar');
           document.getElementById('tracker-ship-date').textContent = order.shipped_at ? formatDateDDMMYYYY(order.shipped_at) : formatDateDDMMYYYY(order.created_at);
-          document.getElementById('tracker-ship-resi').textContent = order.tracking_number || 'Menunggu Input Resi';
+          document.getElementById('tracker-ship-resi').textContent = order.tracking_number || (isEn ? 'Awaiting tracking number' : 'Menunggu Input Resi');
           const copyBtn = document.getElementById('tracker-copy-resi-btn');
           if (copyBtn) copyBtn.classList.toggle('hidden', !order.tracking_number);
           const notesEl = document.getElementById('tracker-ship-notes');
           if (notesEl) {
             if (order.shipping_notes) {
-              notesEl.textContent = 'Catatan Kurir: ' + order.shipping_notes;
+              notesEl.textContent = (isEn ? 'Courier Notes: ' : 'Catatan Kurir: ') + order.shipping_notes;
               notesEl.classList.remove('hidden');
             } else {
               notesEl.classList.add('hidden');
@@ -11942,7 +12255,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       const itemsList = document.getElementById('tracker-items-list');
       const items = typeof order.items === 'string' ? JSON.parse(order.items) : (order.items || []);
       itemsList.innerHTML = `
-        <div class="font-bold text-[#1C1C1C] mb-1">Rincian Barang:</div>
+        <div class="font-bold text-[#1C1C1C] mb-1">${isEn ? 'Order Items:' : 'Rincian Barang:'}</div>
         ${items.map(it => `
           <div class="flex justify-between py-0.5">
             <span>${escapeHtml(it.name || it.sku)} (${Number(it.quantity) || 0}x)</span>
@@ -11950,7 +12263,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
           </div>
         `).join('')}
         <div class="pt-2 border-t border-[#E5E5E5] flex justify-between font-bold text-[#1C1C1C]">
-          <span>Total Pembayaran:</span>
+          <span>${isEn ? 'Total Payment:' : 'Total Pembayaran:'}</span>
           <span class="font-mono">${formatMoney(order.grand_total)}</span>
         </div>
       `;
@@ -11958,56 +12271,123 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       const proofStatuses = ['Menunggu Pembayaran', 'Bukti Diupload', 'Verifikasi Pembayaran'];
       document.getElementById('tracker-upload-section').classList.toggle('hidden', !proofStatuses.includes(order.status));
 
-      // Preview existing payment proof if uploaded
+      // Preview existing payment proof if uploaded (private proofs show confirmation without public URL)
       const previewBox = document.getElementById('tracker-preview-box');
       const previewImg = document.getElementById('tracker-preview-img');
+      const privateNote = document.getElementById('tracker-proof-private-note');
       if (order.payment_proof_url) {
         previewImg.src = safeExternalUrl(order.payment_proof_url);
         previewBox.classList.remove('hidden');
+        if (privateNote) privateNote.classList.add('hidden');
+      } else if (order.has_payment_proof) {
+        previewBox.classList.add('hidden');
+        if (privateNote) {
+          privateNote.textContent = isEn
+            ? 'Payment proof has been received and is stored privately for team verification.'
+            : 'Bukti pembayaran sudah diterima dan tersimpan secara privat untuk verifikasi tim kami.';
+          privateNote.classList.remove('hidden');
+        }
       } else {
         previewBox.classList.add('hidden');
+        if (privateNote) privateNote.classList.add('hidden');
       }
+    }
+
+    function previewPaymentProofSelection(input) {
+      const file = input?.files?.[0];
+      const previewBox = document.getElementById('tracker-preview-box');
+      const previewImg = document.getElementById('tracker-preview-img');
+      const isEn = AppState.language === 'en';
+      if (!file) {
+        if (previewBox) previewBox.classList.add('hidden');
+        return;
+      }
+      const checked = resolveAllowedImageMime(file);
+      if (checked.error === 'heic') {
+        input.value = '';
+        if (previewBox) previewBox.classList.add('hidden');
+        showToast(isEn ? 'HEIC/HEIF is not supported directly. Please save as JPG, PNG, or WebP.' : 'Format HEIC/HEIF belum didukung langsung. Simpan sebagai JPG, PNG, atau WebP.', 'error');
+        return;
+      }
+      if (checked.error || !checked.mime) {
+        input.value = '';
+        if (previewBox) previewBox.classList.add('hidden');
+        showToast(isEn ? 'Unsupported file format. Choose JPG, PNG, or WebP.' : 'Format file tidak didukung. Pilih gambar JPG, PNG, atau WebP.', 'error');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onerror = () => showToast(isEn ? 'Failed to read image file.' : 'Gagal membaca berkas gambar.', 'error');
+      reader.onload = (e) => {
+        if (previewImg && previewBox) {
+          previewImg.src = e.target.result;
+          previewBox.classList.remove('hidden');
+        }
+      };
+      reader.readAsDataURL(file);
     }
 
     function uploadProofAction() {
       if (isStoreFeaturePaused('paymentProof') || isStoreFeaturePaused('tracking')) return;
+      const isEn = AppState.language === 'en';
       const inv = document.getElementById('tracker-display-inv').textContent;
       const phone = (document.getElementById('tracker-phone-input')?.value || AppState.trackedOrderPhone || '').trim();
       const fileInp = document.getElementById('tracker-file-input');
       if (!phone) {
-        showToast('Masukkan nomor WhatsApp yang terdaftar pada pesanan untuk verifikasi unggah bukti.', 'error');
+        showToast(isEn ? 'Enter the WhatsApp number registered with this order to verify your upload.' : 'Masukkan nomor WhatsApp yang terdaftar pada pesanan untuk verifikasi unggah bukti.', 'error');
         return;
       }
       if (!fileInp.files || fileInp.files.length === 0) {
-        showToast('Pilih berkas gambar bukti pembayaran terlebih dahulu.', 'error');
+        showToast(isEn ? 'Choose a payment proof image file first.' : 'Pilih berkas gambar bukti pembayaran terlebih dahulu.', 'error');
         return;
       }
 
       const file = fileInp.files[0];
-      const reader = new FileReader();
       const btn = document.getElementById('tracker-upload-btn');
 
-      withButtonLoading(btn, () => {
-        return new Promise((resolve, reject) => {
-          reader.onload = function (e) {
-            const base64Data = e.target.result.split(',')[1];
-            callApi('uploadPaymentProof', inv, base64Data, file.type, file.name, phone)
-              .then(res => {
-                if (res && res.success) {
-                  showToast('Bukti pembayaran berhasil diunggah.', 'success');
-                  document.getElementById('tracker-preview-img').src = res.proof_url;
-                  document.getElementById('tracker-preview-box').classList.remove('hidden');
-                  document.getElementById('tracker-display-status').textContent = 'Verifikasi Pembayaran';
-                  resolve();
-                } else {
-                  reject(new Error(res.message || 'Gagal mengunggah bukti'));
-                }
-              })
-              .catch(reject);
-          };
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
-        });
+      withButtonLoading(btn, async () => {
+        let compressed = await compressImageToBase64(file, 1600, 0.85);
+        if (Math.ceil(compressed.base64.length * 3 / 4) > 5 * 1024 * 1024) {
+          compressed = await compressImageToBase64(file, 1200, 0.82, 'image/jpeg');
+        }
+        if (Math.ceil(compressed.base64.length * 3 / 4) > 5 * 1024 * 1024) {
+          compressed = await compressImageToBase64(file, 1000, 0.72, 'image/jpeg');
+        }
+        if (Math.ceil(compressed.base64.length * 3 / 4) > 5 * 1024 * 1024) {
+          throw new Error(isEn ? 'Image size exceeds the 5 MB limit after compression.' : 'Ukuran gambar melebihi batas maksimal 5 MB setelah kompresi.');
+        }
+        const res = await callApi('uploadPaymentProof', inv, compressed.base64, compressed.mimeType, file.name, phone);
+        if (!res || !res.success) {
+          throw new Error((res && res.message) || (isEn ? 'Failed to upload payment proof.' : 'Gagal mengunggah bukti pembayaran.'));
+        }
+        fileInp.value = '';
+        showToast(isEn ? 'Payment proof uploaded successfully.' : 'Bukti pembayaran berhasil diunggah.', 'success');
+        const previewImg = document.getElementById('tracker-preview-img');
+        const previewBox = document.getElementById('tracker-preview-box');
+        if (previewImg && previewBox) {
+          previewImg.src = res.proof_url || compressed.dataUrl;
+          previewBox.classList.remove('hidden');
+        }
+        const privateNote = document.getElementById('tracker-proof-private-note');
+        if (privateNote) {
+          privateNote.textContent = isEn
+            ? 'Payment proof received and stored privately for team verification.'
+            : 'Bukti pembayaran berhasil diterima dan disimpan secara privat untuk verifikasi tim kami.';
+          privateNote.classList.remove('hidden');
+        }
+        const newStatus = res.status || 'Bukti Diupload';
+        const statusBadge = document.getElementById('tracker-display-status');
+        if (statusBadge) {
+          statusBadge.textContent = newStatus;
+          statusBadge.className = 'px-2.5 py-1 text-[11px] font-mono font-semibold bg-purple-100 text-purple-800';
+        }
+        for (let i = 1; i <= 5; i++) {
+          const stepEl = document.getElementById('step-' + i);
+          if (stepEl) {
+            stepEl.className = (i - 1 <= 1)
+              ? 'py-1 border-b-2 border-[#1C1C1C] text-[#1C1C1C] font-bold'
+              : 'py-1 border-b-2 border-[#E5E5E5] text-[#525252]';
+          }
+        }
       });
     }
 
@@ -12459,6 +12839,15 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       const pinInput = document.getElementById('admin-pin-input');
       if (pinInput) pinInput.value = '';
       resetAdminPinVisibility();
+      const connEl = document.getElementById('admin-login-connection-status');
+      if (connEl) {
+        if (!isGAS && !apiBridgeReady) {
+          connEl.classList.remove('hidden');
+          connectStorefrontApi().then(() => connEl.classList.add('hidden')).catch(() => {});
+        } else {
+          connEl.classList.add('hidden');
+        }
+      }
       const errorEl = document.getElementById('admin-login-error');
       if (errorEl) {
         errorEl.textContent = '';
@@ -12492,10 +12881,20 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       }, ADMIN_INACTIVITY_TIMEOUT_MS);
     }
 
+    function clearAdminConsoleDom() {
+      cachedAdminOrders = [];
+      ['admin-products-table-container', 'admin-orders-table-container', 'admin-returns-table-container',
+        'admin-customers-table-container', 'admin-audit-table-container'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = '';
+      });
+    }
+
     function lockAdminSession(message) {
       stopAdminInactivityTimer();
       AppState.adminUser = null;
       AppState.adminActiveTab = 'overview';
+      clearAdminConsoleDom();
       clearStoredAdminSession();
       if (isStaffConsoleRoute()) {
         switchView('storefront');
@@ -12646,6 +13045,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       }
       AppState.adminUser = null;
       AppState.adminActiveTab = 'overview';
+      clearAdminConsoleDom();
       clearStoredAdminSession();
       if (isStaffConsoleRoute()) {
         switchView('storefront');
@@ -13755,7 +14155,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         const btn = document.getElementById('kpi-export-gsheet-btn');
         const resBox = document.getElementById('kpi-export-gsheet-result');
         withButtonLoading(btn, () => {
-          return callApi('exportDashboardToGoogleSheet', { title: 'Croosfaith Devotion KPI ' + stamp, sheets: sheets }, role).then(res => {
+          return callApi('exportDashboardToGoogleSheet', { title: 'Croosfaith Devotion KPI ' + stamp, sections: sections, sheets: sheets }, role).then(res => {
             if (res && res.success && resBox) {
               resBox.classList.remove('hidden');
               resBox.innerHTML = '<p class="font-bold">Google Sheets Siap: ' + escapeHtml(res.title || stamp) + '</p>' +
@@ -13794,7 +14194,11 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
     }
 
     function loadAdminProducts() {
-      return callApi('getProducts').then(res => {
+      const container = document.getElementById('admin-products-table-container');
+      if (container) {
+        container.innerHTML = '<div class="p-6 text-center bg-[#F5F5F5] border border-[#E5E5E5] text-xs font-mono text-[#525252]">Memuat katalog produk...</div>';
+      }
+      return callApi('getProducts', { limit: 500 }).then(res => {
         if (res && res.success) {
           AppState.products = res.products;
           AppState.expandedProductVariants = new Set((res.products || []).map(product => product.id));
@@ -13836,7 +14240,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
     function renderAdminProductsTable() {
       const container = document.getElementById('admin-products-table-container');
       if (!container) return;
-      const isManager = getAdminBaseRole() === 'Store Manager';
+      const canManageCatalog = isAdminSuperAdmin();
 
       let items = [...AppState.products];
 
@@ -13914,7 +14318,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
                     <div class="bg-white border border-[#E5E5E5] p-3 rounded-xs space-y-2">
                       <div class="flex items-center justify-between pb-2 border-b border-[#E5E5E5]">
                         <span class="text-[11px] font-mono font-bold text-[#1C1C1C] uppercase tracking-wider">Matriks Varian SKU: ${escapeHtml(p.name)} (${p.id})</span>
-                         ${isManager ? '' : `<button onclick="openAddVariantModal('${p.id}')" class="px-2 py-1 bg-[#1C1C1C] text-white text-[10px] font-semibold uppercase hover:bg-[#404040]">+ Tambah SKU</button>`}
+                         ${!canManageCatalog ? '' : `<button onclick="openAddVariantModal('${p.id}')" class="px-2 py-1 bg-[#1C1C1C] text-white text-[10px] font-semibold uppercase hover:bg-[#404040]">+ Tambah SKU</button>`}
                       </div>
                       ${variants.length === 0 ? `
                         <p class="text-[#525252] text-xs py-2">Belum ada varian SKU untuk produk ini.</p>
@@ -13927,7 +14331,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
                               <th class="p-1.5">Ukuran</th>
                               <th class="p-1.5">Stok Fisik (Input Langsung)</th>
                               <th class="p-1.5">Status</th>
-                               ${isManager ? '' : '<th class="p-1.5 text-right">Aksi Varian</th>'}
+                               ${!canManageCatalog ? '' : '<th class="p-1.5 text-right">Aksi Varian</th>'}
                             </tr>
                           </thead>
                           <tbody class="divide-y divide-[#E5E5E5] text-xs">
@@ -13949,7 +14353,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
               ? '<span class="text-amber-700 font-bold font-mono text-[10px]">Menipis (' + (Number(v.stock) || 0) + ')</span>'
               : '<span class="text-emerald-700 font-semibold font-mono text-[10px]">Ready (' + (Number(v.stock) || 0) + ')</span>')}
                                 </td>
-                                ${isManager ? '' : `<td class="p-1.5 text-right space-x-1">
+                                ${!canManageCatalog ? '' : `<td class="p-1.5 text-right space-x-1">
                                   <button onclick="editVariantModal('${escapeJsAttr(p.id)}', '${escapeJsAttr(v.variant_id)}')" class="px-2 py-0.5 bg-[#F5F5F5] hover:bg-[#E5E5E5] border border-[#E5E5E5] text-[10px]">Edit</button>
                                   <button onclick="deleteVariantAction('${escapeJsAttr(p.id)}', '${escapeJsAttr(v.variant_id)}', '${escapeJsAttr(v.sku)}')" class="px-2 py-0.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[10px]">Hapus</button>
                                 </td>`}
@@ -13987,7 +14391,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
                     </button>
                   </td>
                   <td class="p-2.5 text-right space-x-1 whitespace-nowrap">
-                    ${isManager ? '<span class="text-[11px] text-[#737373]">Stok saja</span>' : `
+                    ${!canManageCatalog ? '<span class="text-[11px] text-[#737373]">Stok saja</span>' : `
                     <button onclick="editProductModal('${escapeJsAttr(p.id)}')" class="px-2 py-1 bg-[#F5F5F5] hover:bg-[#E5E5E5] border border-[#E5E5E5] rounded text-[11px]">Edit</button>
                     <button onclick="openAddVariantModal('${escapeJsAttr(p.id)}')" class="px-2 py-1 bg-[#F5F5F5] hover:bg-[#E5E5E5] border border-[#E5E5E5] rounded text-[11px]">+ Varian</button>
                     <button onclick="printSingleProductHangtagFromAdmin('${escapeJsAttr(p.id)}')" class="px-2 py-1 bg-[#1C1C1C] text-[#FFFFFF] rounded text-[11px]">Barcode</button>
@@ -14046,11 +14450,11 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
     }
 
     async function uploadAdminMedia(input, request, applyDraft, status) {
-      const form = input?.form;
+      const form = input?.form || input?.closest?.('[id^="admin-panel-"], [role="dialog"]') || document.body;
       const file = input?.files?.[0];
       if (!form || !file || !AppState.adminUser) return;
       if (adminMediaUploads.has(form)) return showToast('Tunggu unggahan foto yang sedang berjalan.', 'warning');
-      const buttons = Array.from(form.querySelectorAll('button[type="submit"]:not(:disabled)'));
+      const buttons = Array.from(form.querySelectorAll('button[type="submit"]:not(:disabled), [data-upload-lock="1"]:not(:disabled)'));
       const pending = { input, buttons };
       adminMediaUploads.set(form, pending);
       buttons.forEach(button => { button.disabled = true; });
@@ -14060,7 +14464,16 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
 
       const current = () => adminMediaUploads.get(form) === pending && input.isConnected;
       try {
-        const image = await compressImageToBase64(file, 1200, 0.85);
+        let image = await compressImageToBase64(file, 1200, 0.85);
+        if (Math.ceil(image.base64.length * 3 / 4) > 5.5 * 1024 * 1024) {
+          image = await compressImageToBase64(file, 1200, 0.85, 'image/jpeg');
+        }
+        if (Math.ceil(image.base64.length * 3 / 4) > 5.5 * 1024 * 1024) {
+          image = await compressImageToBase64(file, 1000, 0.72, 'image/jpeg');
+        }
+        if (Math.ceil(image.base64.length * 3 / 4) > 5.8 * 1024 * 1024) {
+          throw new Error('Ukuran gambar melebihi batas maksimal 6 MB setelah kompresi.');
+        }
         if (!current()) return;
         const result = await request(image, file.name, AppState.adminUser.role);
         if (!current()) return;
@@ -14084,12 +14497,54 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       return uploadAdminMedia(input, (image, name, role) =>
         callApi('uploadProductImage', image.base64, image.mimeType, name, productId, color, role), url => {
         document.getElementById('prod-form-image').value = url;
+        AppState.adminProductModalDirty = true;
         updateProductImagePreview(url);
+        syncProductImagePriorityNotice();
       }, document.getElementById('prod-form-image-status'));
     }
     const handleMainProductImageUpload = handleProductPrimaryImageUpload;
 
-    function addColorImageRow(colorName = '', imageUrl = '') {
+    function syncProductImagePriorityNotice(prod) {
+      const targetProd = prod || (document.getElementById('prod-form-id')?.value
+        ? (AppState.products || []).find(p => p.id === document.getElementById('prod-form-id').value)
+        : null);
+      const colorRows = document.querySelectorAll('#prod-color-images-list .color-image-row');
+      const hasColorRows = colorRows.length > 0;
+      const variantsWithImg = (targetProd && Array.isArray(targetProd.variants))
+        ? targetProd.variants.filter(v => v.image_url && String(v.image_url).trim() !== '').length
+        : 0;
+      const notice = document.getElementById('prod-image-priority-notice');
+      if (notice) notice.classList.toggle('hidden', !hasColorRows && variantsWithImg === 0);
+      const syncBtn = document.getElementById('prod-sync-primary-to-colors-btn');
+      if (syncBtn) syncBtn.classList.toggle('hidden', !hasColorRows);
+      const clearWrap = document.getElementById('prod-clear-variant-images-wrap');
+      const clearLabel = document.getElementById('prod-clear-variant-images-label');
+      if (clearWrap) clearWrap.classList.toggle('hidden', variantsWithImg === 0);
+      if (clearLabel && variantsWithImg > 0) {
+        clearLabel.textContent = 'Reset foto khusus pada ' + variantsWithImg + ' varian SKU agar mengikuti Foto Utama saat disimpan';
+      }
+    }
+
+    function syncPrimaryImageToColorRows() {
+      const primaryUrl = (document.getElementById('prod-form-image')?.value || '').trim();
+      if (!primaryUrl) {
+        showToast('Unggah Foto Utama terlebih dahulu sebelum menerapkannya ke foto warna.', 'warning');
+        return;
+      }
+      const rows = document.querySelectorAll('#prod-color-images-list .color-image-row');
+      if (!rows.length) return;
+      rows.forEach(row => {
+        const urlInput = row.querySelector('.color-image-url-input');
+        if (urlInput) {
+          urlInput.value = primaryUrl;
+          updateColorRowPreview(urlInput, row.id);
+        }
+      });
+      AppState.adminProductModalDirty = true;
+      showToast('Foto Utama diterapkan ke semua foto warna. Klik Simpan Produk untuk menyimpan.', 'success');
+    }
+
+    function addColorImageRow(colorName = '', imageUrl = '', markDirty = true) {
       const container = document.getElementById('prod-color-images-list');
       if (!container) return;
       const rowId = 'color-row-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6);
@@ -14106,7 +14561,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         <div class="flex-1 w-full grid grid-cols-1 sm:grid-cols-2 gap-2">
           <div>
             <label class="block text-[10px] font-semibold text-[#525252] mb-0.5">Nama Warna</label>
-            <input type="text" value="${colorName ? colorName.replace(/"/g, '&quot;') : ''}" placeholder="Misal: Hitam Arang, Camel" class="color-name-input w-full p-1.5 bg-[#F5F5F5] border border-[#E5E5E5] text-xs font-semibold text-[#1C1C1C] focus:bg-white" required>
+            <input type="text" value="${colorName ? colorName.replace(/"/g, '&quot;') : ''}" placeholder="Misal: Hitam Arang, Camel" class="color-name-input w-full p-2 min-h-[44px] bg-[#F5F5F5] border border-[#E5E5E5] text-xs font-semibold text-[#1C1C1C] focus:bg-white" required>
           </div>
           <div>
             <div class="flex items-center justify-between mb-0.5">
@@ -14117,7 +14572,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
             </div>
             <div class="flex items-center space-x-2">
               <input type="hidden" value="${imageUrl ? imageUrl.replace(/"/g, '&quot;') : ''}" class="color-image-url-input">
-              <label class="px-3 py-1.5 bg-[#1C1C1C] hover:bg-[#404040] text-white text-[10px] font-semibold cursor-pointer transition-colors shadow-sm min-h-[30px] flex items-center justify-center flex-shrink-0">
+              <label class="px-3 py-2 bg-[#1C1C1C] hover:bg-[#404040] text-white text-[10px] font-semibold cursor-pointer transition-colors shadow-sm min-h-[44px] flex items-center justify-center flex-shrink-0">
                 <span id="${rowId}-btn-text">${resolvedUrl ? 'Ganti Foto Drive' : 'Upload ke Drive'}</span>
                 <input type="file" accept="image/jpeg,image/png,image/webp" onchange="handleColorImageUpload(this, '${rowId}')" class="hidden">
               </label>
@@ -14125,18 +14580,22 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
           </div>
         </div>
         <div class="flex-shrink-0 self-end sm:self-center">
-          <button type="button" onclick="removeColorImageRow(this)" title="Hapus Foto Warna" class="px-2 py-1 border border-red-200 hover:bg-red-50 text-red-600 text-[10px] font-semibold uppercase tracking-wider min-h-[26px] flex items-center justify-center">
+          <button type="button" onclick="removeColorImageRow(this)" title="Hapus Foto Warna" class="px-3 py-2 border border-red-200 hover:bg-red-50 text-red-600 text-[10px] font-semibold uppercase tracking-wider min-h-[44px] flex items-center justify-center">
             Hapus
           </button>
         </div>
       `;
       container.appendChild(row);
+      if (markDirty) AppState.adminProductModalDirty = true;
+      syncProductImagePriorityNotice();
     }
 
     function removeColorImageRow(btn) {
       if (!btn) return;
       const row = btn.closest('.color-image-row');
       if (row) row.remove();
+      AppState.adminProductModalDirty = true;
+      syncProductImagePriorityNotice();
     }
 
     function updateColorRowPreview(inputEl, rowId) {
@@ -14173,6 +14632,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         callApi('uploadProductImage', image.base64, image.mimeType, name, productId, color, role), url => {
         const field = row.querySelector('.color-image-url-input');
         field.value = url;
+        AppState.adminProductModalDirty = true;
         updateColorRowPreview(field, rowId);
       }, document.getElementById(rowId + '-status'));
     }
@@ -14228,16 +14688,32 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       }
     }
 
+    function bindAdminProductModalDirty() {
+      const prodForm = document.getElementById('admin-prod-form');
+      if (prodForm && !prodForm.dataset.dirtyBound) {
+        prodForm.dataset.dirtyBound = '1';
+        const markDirty = () => { AppState.adminProductModalDirty = true; };
+        prodForm.addEventListener('input', markDirty);
+        prodForm.addEventListener('change', markDirty);
+      }
+    }
+
     function openAddProductModal() {
       if (!isAdminSuperAdmin()) return showToast('Akses katalog penuh hanya untuk Super Admin.', 'error');
+      bindAdminProductModalDirty();
       document.getElementById('admin-prod-modal-title').textContent = 'Tambah Artikel Produk Baru';
       document.getElementById('prod-form-id').value = '';
       document.getElementById('admin-prod-form').reset();
+      document.getElementById('prod-form-image').value = '';
+      const imgFile = document.getElementById('prod-form-image-file');
+      if (imgFile) imgFile.value = '';
+      const clearVar = document.getElementById('prod-form-clear-variant-images');
+      if (clearVar) clearVar.checked = false;
       const cmpEl = document.getElementById('prod-form-compare-price');
       if (cmpEl) cmpEl.value = '';
       updateProductDiscountPreview();
       updateProductImagePreview('');
-      clearProductHoverImage();
+      clearProductHoverImage(false);
       ['prod-spec-fabric', 'prod-spec-fabric-en', 'prod-spec-weight', 'prod-spec-sizing', 'prod-spec-fit', 'prod-spec-fit-en', 'prod-spec-care', 'prod-spec-care-en', 'prod-form-marketplace-compare-price', 'prod-form-og-title', 'prod-form-og-desc', 'prod-form-og-image'].forEach(fid => {
         const el = document.getElementById(fid);
         if (el) el.value = '';
@@ -14245,32 +14721,44 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       updateProductOgPreview();
       const colorList = document.getElementById('prod-color-images-list');
       if (colorList) colorList.innerHTML = '';
+      AppState.adminProductModalDirty = false;
+      syncProductImagePriorityNotice(null);
       document.getElementById('admin-product-modal').classList.remove('hidden');
     }
 
     function syncHoverImagePreview(url) {
       const preview = document.getElementById('prod-hover-image-preview');
       const placeholder = document.getElementById('prod-hover-image-placeholder');
+      const statusBadge = document.getElementById('prod-form-hover-status');
       const resolved = resolveDriveImageUrl(String(url || '').trim());
       if (preview && placeholder) {
         if (resolved) {
           preview.src = resolved;
           preview.classList.remove('hidden');
           placeholder.classList.add('hidden');
+          if (statusBadge) {
+            statusBadge.textContent = resolved.startsWith('data:') ? 'Preview Lokal' : 'Foto Aktif';
+            statusBadge.className = 'text-[10px] font-mono px-1.5 py-0.2 ' + (resolved.startsWith('data:') ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800') + ' rounded-sm';
+          }
         } else {
           preview.src = '';
           preview.classList.add('hidden');
           placeholder.classList.remove('hidden');
+          if (statusBadge) {
+            statusBadge.textContent = 'Opsional';
+            statusBadge.className = 'text-[10px] font-mono px-1.5 py-0.2 bg-[#E5E5E5] text-[#1C1C1C] rounded-sm';
+          }
         }
       }
     }
 
-    function clearProductHoverImage() {
+    function clearProductHoverImage(markDirty = true) {
       const inp = document.getElementById('prod-form-hover-image');
       if (inp) inp.value = '';
       const fInp = document.getElementById('prod-form-hover-file');
       if (fInp) fInp.value = '';
       syncHoverImagePreview('');
+      if (markDirty) AppState.adminProductModalDirty = true;
     }
 
     function handleProductHoverImageUpload(input) {
@@ -14279,6 +14767,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       return uploadAdminMedia(input, (image, name, role) =>
         callApi('uploadProductImage', image.base64, image.mimeType, name, productId, color, role), url => {
         document.getElementById('prod-form-hover-image').value = url;
+        AppState.adminProductModalDirty = true;
         syncHoverImagePreview(url);
       }, document.getElementById('prod-form-hover-status'));
     }
@@ -14287,6 +14776,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       if (!isAdminSuperAdmin()) return showToast('Akses katalog penuh hanya untuk Super Admin.', 'error');
       const prod = AppState.products.find(p => p.id === prodId);
       if (!prod) return;
+      bindAdminProductModalDirty();
       document.getElementById('admin-prod-modal-title').textContent = 'Edit Artikel Produk (' + prod.id + ')';
       document.getElementById('prod-form-id').value = prod.id;
       document.getElementById('prod-form-name').value = prod.name;
@@ -14299,6 +14789,10 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       document.getElementById('prod-form-weight').value = Number(prod.weight_gram) || '';
       document.getElementById('prod-form-badge').value = prod.badge || '';
       document.getElementById('prod-form-image').value = prod.image_url || '';
+      const imgFile = document.getElementById('prod-form-image-file');
+      if (imgFile) imgFile.value = '';
+      const clearVar = document.getElementById('prod-form-clear-variant-images');
+      if (clearVar) clearVar.checked = false;
       updateProductImagePreview(prod.image_url || '');
 
       const hoverInp = document.getElementById('prod-form-hover-image');
@@ -14335,7 +14829,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         }
         if (colorImagesObj && typeof colorImagesObj === 'object') {
           Object.entries(colorImagesObj).forEach(([colorName, imgUrl]) => {
-            addColorImageRow(colorName, imgUrl);
+            addColorImageRow(colorName, imgUrl, false);
           });
         }
       }
@@ -14348,12 +14842,32 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       document.getElementById('prod-form-tokopedia').value = mp.tokopedia || '';
       document.getElementById('prod-form-tiktok').value = mp.tiktokshop || '';
 
+      AppState.adminProductModalDirty = false;
+      syncProductImagePriorityNotice(prod);
       document.getElementById('admin-product-modal').classList.remove('hidden');
     }
 
-    function closeAdminProductModal() {
-      releaseAdminMediaUpload(document.getElementById('admin-prod-form'));
-      document.getElementById('admin-product-modal').classList.add('hidden');
+    async function closeAdminProductModal(force = false) {
+      const modal = document.getElementById('admin-product-modal');
+      if (!modal || modal.classList.contains('hidden')) return;
+      const form = document.getElementById('admin-prod-form');
+      const uploading = Boolean(form && adminMediaUploads.has(form));
+      if (!force && (uploading || AppState.adminProductModalDirty)) {
+        const ok = await openAdminConfirmDialog({
+          title: uploading ? 'Unggahan Foto Masih Berjalan' : 'Perubahan Belum Disimpan',
+          message: uploading
+            ? 'Proses unggah foto ke Google Drive masih berjalan. Tutup formulir dan abaikan unggahan?'
+            : 'Perubahan atau foto yang baru diunggah belum disimpan ke katalog. Tutup formulir tanpa menyimpan?',
+          confirmLabel: 'Ya, Tutup',
+          cancelLabel: 'Lanjutkan Edit',
+          danger: uploading
+        });
+        if (!ok) return;
+        if (uploading) showToast('Unggahan dibatalkan dari formulir.', 'warning');
+      }
+      releaseAdminMediaUpload(form);
+      AppState.adminProductModalDirty = false;
+      modal.classList.add('hidden');
     }
 
     function saveProductAction(evt, form) {
@@ -14408,6 +14922,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         image_url: primaryImgUrl,
         hover_image_url: getVal('prod-form-hover-image'),
         color_images: colorImages,
+        clear_variant_images: Boolean(document.getElementById('prod-form-clear-variant-images')?.checked),
         material_specs: materialSpecs,
         description: document.getElementById('prod-form-desc').value.trim(),
         description_en: document.getElementById('prod-form-desc-en').value.trim(),
@@ -14438,10 +14953,14 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
               const pIdx = AppState.products.findIndex(p => p.id === id);
               if (pIdx !== -1) {
                 AppState.products[pIdx] = Object.assign(AppState.products[pIdx], payload);
+                if (payload.clear_variant_images && Array.isArray(AppState.products[pIdx].variants)) {
+                  AppState.products[pIdx].variants.forEach(v => { v.image_url = ''; });
+                }
                 renderProductsGrid();
               }
             }
-            closeAdminProductModal();
+            AppState.adminProductModalDirty = false;
+            closeAdminProductModal(true);
             loadAdminProducts();
             if (!id && res.product_id) {
               const createdProduct = Object.assign({}, payload, {
@@ -14769,6 +15288,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
           : '<div class="flex items-center gap-1 mt-0.5"><span class="text-[10px] text-[#525252]">Ongkir:</span><input type="number" value="' + (Number(o.shipping_cost) || 0) + '" onchange="updateInlineOngkir(\'' + escapeJsAttr(o.invoice_no) + '\', this)" class="w-20 px-1 py-0.5 border border-[#E5E5E5] font-mono text-[11px] bg-white"></div>';
 
         const proofSafeUrl = safeExternalUrl(o.payment_proof_url);
+        const hasProof = Boolean(o.has_payment_proof || (o.payment_proof_url && o.payment_proof_url !== ''));
         return `
               <tr class="hover:bg-[#F5F5F5] align-top">
                 <td class="p-2.5">
@@ -14785,8 +15305,8 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
                   ${ongkirCell}
                 </td>
                 <td class="p-2.5">
-                  ${o.payment_proof_url ? `
-                    <button onclick="openPaymentProofModal('${escapeJsAttr(o.invoice_no)}', '${escapeJsAttr(proofSafeUrl)}')" class="px-2 py-1 bg-purple-50 text-purple-700 border border-purple-200 text-[11px] font-semibold hover:bg-purple-100">Lihat Foto</button>
+                  ${hasProof ? `
+                    <button type="button" onclick="openPaymentProofModal('${escapeJsAttr(o.invoice_no)}', '${escapeJsAttr(proofSafeUrl)}')" class="px-2 py-1 bg-purple-50 text-purple-700 border border-purple-200 text-[11px] font-semibold hover:bg-purple-100">Lihat Foto</button>
                   ` : '<span class="text-[#525252] italic">Belum Ada</span>'}
                 </td>`}
                 <td class="p-2.5 min-w-[190px]">
@@ -14858,9 +15378,19 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       return btns;
     }
 
-    function openAdminShippingModal(invoiceNo) {
-      const orders = cachedAdminOrders || [];
-      const ord = orders.find(o => o.invoice_no === invoiceNo);
+    async function openAdminShippingModal(invoiceNo) {
+      let orders = cachedAdminOrders || [];
+      let ord = orders.find(o => o.invoice_no === invoiceNo);
+      if (!ord && AppState.adminUser) {
+        try {
+          const res = await callApi('getOrders', { limit: 200 }, AppState.adminUser.role);
+          if (res && res.success && Array.isArray(res.orders)) {
+            cachedAdminOrders = res.orders;
+            orders = res.orders;
+            ord = orders.find(o => o.invoice_no === invoiceNo);
+          }
+        } catch (err) {}
+      }
       if (!ord) {
         showToast('Data pesanan tidak ditemukan.', 'error');
         return;
@@ -14874,25 +15404,30 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       document.getElementById('shipping-modal-subtitle').textContent = 'Invoice: ' + ord.invoice_no + ' | Pelanggan: ' + ord.customer_name;
 
       const courierSel = document.getElementById('ship-form-courier');
-      if (courierSel && ord.shipping_method) {
-        let matched = false;
-        for (let i = 0; i < courierSel.options.length; i++) {
-          if (courierSel.options[i].value.toLowerCase() === ord.shipping_method.toLowerCase()) {
-            courierSel.selectedIndex = i;
-            matched = true;
-            break;
-          }
-        }
-        if (!matched) {
-          const opt = document.createElement('option');
-          opt.value = ord.shipping_method;
-          opt.textContent = ord.shipping_method;
-          courierSel.appendChild(opt);
-          courierSel.value = ord.shipping_method;
-        }
-      }
       if (courierSel) {
-        courierSel.disabled = !isSuperAdmin;
+        if (courierSel.tagName === 'SELECT') {
+          if (ord.shipping_method) {
+            let matched = false;
+            for (let i = 0; i < courierSel.options.length; i++) {
+              if (courierSel.options[i].value.toLowerCase() === ord.shipping_method.toLowerCase()) {
+                courierSel.selectedIndex = i;
+                matched = true;
+                break;
+              }
+            }
+            if (!matched) {
+              const opt = document.createElement('option');
+              opt.value = ord.shipping_method;
+              opt.textContent = ord.shipping_method;
+              courierSel.appendChild(opt);
+              courierSel.value = ord.shipping_method;
+            }
+          }
+          courierSel.disabled = !isSuperAdmin;
+        } else {
+          courierSel.value = ord.shipping_method || '';
+          courierSel.readOnly = !isSuperAdmin;
+        }
         courierSel.classList.toggle('opacity-60', !isSuperAdmin);
         courierSel.classList.toggle('cursor-not-allowed', !isSuperAdmin);
       }
@@ -15010,15 +15545,66 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       }
     }
 
-    function openPaymentProofModal(invoiceNo, url) {
-      const safeUrl = safeExternalUrl(url);
-      document.getElementById('proof-invoice-title').textContent = 'Invoice: ' + invoiceNo;
-      document.getElementById('proof-modal-img').src = safeUrl;
-      document.getElementById('proof-download-link').href = safeUrl;
-      document.getElementById('payment-proof-modal').classList.remove('hidden');
+    let paymentProofModalRequestSeq = 0;
+    function openPaymentProofModal(invoiceNo, fallbackUrl) {
+      const reqId = ++paymentProofModalRequestSeq;
+      const titleEl = document.getElementById('proof-invoice-title');
+      const statusEl = document.getElementById('proof-modal-status');
+      const imgEl = document.getElementById('proof-modal-img');
+      const dlEl = document.getElementById('proof-download-link');
+      const modal = document.getElementById('payment-proof-modal');
+      if (titleEl) titleEl.textContent = 'Invoice: ' + invoiceNo;
+      if (imgEl) {
+        imgEl.src = '';
+        imgEl.classList.add('hidden');
+      }
+      if (dlEl) {
+        dlEl.href = '#';
+        dlEl.classList.add('hidden');
+      }
+      if (statusEl) {
+        statusEl.textContent = 'Memuat bukti pembayaran secara aman...';
+        statusEl.classList.remove('hidden');
+      }
+      if (modal) modal.classList.remove('hidden');
+
+      const role = AppState.adminUser ? AppState.adminUser.role : '';
+      callApi('getOrderPaymentProof', invoiceNo, role).then(res => {
+        if (reqId !== paymentProofModalRequestSeq) return;
+        if (res && res.success && res.data_url) {
+          if (statusEl) statusEl.classList.add('hidden');
+          if (imgEl) {
+            imgEl.src = res.data_url;
+            imgEl.classList.remove('hidden');
+          }
+          if (dlEl) {
+            dlEl.href = res.data_url;
+            dlEl.download = res.file_name || ('bukti-' + invoiceNo + '.jpg');
+            dlEl.classList.remove('hidden');
+          }
+        } else if (fallbackUrl && fallbackUrl !== '#' && /^https?:\/\//i.test(fallbackUrl)) {
+          const safeUrl = safeExternalUrl(fallbackUrl);
+          if (statusEl) statusEl.classList.add('hidden');
+          if (imgEl) {
+            imgEl.src = safeUrl;
+            imgEl.classList.remove('hidden');
+          }
+          if (dlEl) {
+            dlEl.href = safeUrl;
+            dlEl.download = 'bukti-' + invoiceNo + '.jpg';
+            dlEl.classList.remove('hidden');
+          }
+        } else if (statusEl) {
+          statusEl.textContent = (res && res.message) || 'Bukti pembayaran tidak dapat dimuat.';
+        }
+      }).catch(err => {
+        if (reqId !== paymentProofModalRequestSeq) return;
+        if (statusEl) statusEl.textContent = (err && err.message) || 'Gagal memuat bukti pembayaran.';
+      });
     }
 
     function closePaymentProofModal() {
+      paymentProofModalRequestSeq++;
       document.getElementById('payment-proof-modal').classList.add('hidden');
     }
 
@@ -15618,11 +16204,30 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       }).join('');
     }
 
+    function syncCollabCoverPreview(url) {
+      const img = document.getElementById('collab-cover-preview');
+      const ph = document.getElementById('collab-cover-placeholder');
+      const resolved = resolveDriveImageUrl(String(url || '').trim());
+      if (!img || !ph) return;
+      if (resolved) {
+        img.src = resolved;
+        img.classList.remove('hidden');
+        ph.classList.add('hidden');
+      } else {
+        img.src = '';
+        img.classList.add('hidden');
+        ph.classList.remove('hidden');
+      }
+    }
+
     function openAddCollabModal() {
       if (typeof AppState.adminCollabSnapshot !== 'string') return showToast('Muat ulang daftar acara terlebih dahulu.', 'warning');
       document.getElementById('admin-collab-modal-title').textContent = 'Tambah Event Kolaborasi Baru';
       document.getElementById('collab-form-id').value = '';
       document.getElementById('admin-collab-form').reset();
+      const statusEl = document.getElementById('collab-cover-status');
+      if (statusEl) statusEl.textContent = '';
+      syncCollabCoverPreview('');
       document.getElementById('admin-collab-modal').classList.remove('hidden');
     }
 
@@ -15640,6 +16245,9 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       document.getElementById('collab-form-desc').value = ev.summary || ev.story || '';
       document.getElementById('collab-form-desc-en').value = ev.summary_en || ev.story_en || '';
       document.getElementById('collab-form-cover').value = ev.cover_image || '';
+      syncCollabCoverPreview(ev.cover_image || '');
+      const statusEl = document.getElementById('collab-cover-status');
+      if (statusEl) statusEl.textContent = '';
       document.getElementById('collab-form-gallery').value = Array.isArray(ev.gallery_images) ? ev.gallery_images.join(', ') : '';
       document.getElementById('collab-form-products').value = Array.isArray(ev.linked_product_ids) ? ev.linked_product_ids.join(', ') : '';
       document.getElementById('admin-collab-modal').classList.remove('hidden');
@@ -15655,7 +16263,8 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       return uploadAdminMedia(input, (image, name, role) =>
         callApi('uploadHeroImage', image.base64, image.mimeType, name, role, true), url => {
         document.getElementById('collab-form-cover').value = url;
-      });
+        syncCollabCoverPreview(url);
+      }, document.getElementById('collab-cover-status'));
     }
 
     function saveCollabAction(evt, form) {
@@ -15704,6 +16313,10 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         return callApi('saveAdminCollabEvents', list, AppState.adminCollabSnapshot, role).then(res => {
           if (res && res.success) {
             AppState.adminCollabSnapshot = res.snapshot;
+            const updatedCollabJson = res.snapshot || JSON.stringify(list);
+            if (!AppState.publicConfig || typeof AppState.publicConfig !== 'object') AppState.publicConfig = {};
+            AppState.publicConfig.COLLAB_EVENTS_JSON = updatedCollabJson;
+            mergeCachedPublicConfig({ COLLAB_EVENTS_JSON: updatedCollabJson });
             closeAdminCollabModal();
             loadAdminCollabEvents();
             renderCollabEventsSection();
@@ -15729,6 +16342,10 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         if (!res?.success) throw new Error(res?.message || 'Acara gagal dihapus.');
         if (res && res.success) {
           AppState.adminCollabSnapshot = res.snapshot;
+          const updatedCollabJson = res.snapshot || JSON.stringify(list);
+          if (!AppState.publicConfig || typeof AppState.publicConfig !== 'object') AppState.publicConfig = {};
+          AppState.publicConfig.COLLAB_EVENTS_JSON = updatedCollabJson;
+          mergeCachedPublicConfig({ COLLAB_EVENTS_JSON: updatedCollabJson });
           loadAdminCollabEvents();
           renderCollabEventsSection();
           showToast('Event kolaborasi dihapus.', 'success');
@@ -15900,22 +16517,23 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
                 </label>
               </div>
               <div class="flex items-center space-x-1">
-                <button type="button" onclick="moveHeroSlide(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="px-2 py-1 border border-[#E5E5E5] hover:border-[#1C1C1C] rounded text-[11px] disabled:opacity-40">&uarr;</button>
-                <button type="button" onclick="moveHeroSlide(${idx}, 1)" ${idx === slides.length - 1 ? 'disabled' : ''} class="px-2 py-1 border border-[#E5E5E5] hover:border-[#1C1C1C] rounded text-[11px] disabled:opacity-40">&darr;</button>
-                <button type="button" onclick="removeHeroSlideRow(${idx})" class="px-2.5 py-1 border border-red-200 bg-red-50 hover:bg-red-100 text-[#B91C1C] rounded text-[11px] font-semibold">Hapus</button>
+                <button type="button" data-upload-lock="1" onclick="moveHeroSlide(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} aria-label="Geser slide ${idx + 1} ke atas" class="min-h-[44px] min-w-[44px] px-2 py-1 border border-[#E5E5E5] hover:border-[#1C1C1C] rounded text-[11px] disabled:opacity-40">&uarr;</button>
+                <button type="button" data-upload-lock="1" onclick="moveHeroSlide(${idx}, 1)" ${idx === slides.length - 1 ? 'disabled' : ''} aria-label="Geser slide ${idx + 1} ke bawah" class="min-h-[44px] min-w-[44px] px-2 py-1 border border-[#E5E5E5] hover:border-[#1C1C1C] rounded text-[11px] disabled:opacity-40">&darr;</button>
+                <button type="button" data-upload-lock="1" onclick="removeHeroSlideRow(${idx})" class="min-h-[44px] px-3 py-1 border border-red-200 bg-red-50 hover:bg-red-100 text-[#B91C1C] rounded text-[11px] font-semibold">Hapus</button>
               </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
               <div class="md:col-span-4 space-y-2">
                 <div class="aspect-[16/10] bg-[#F5F5F5] border border-[#E5E5E5] rounded overflow-hidden">
-                  <img src="${resolveDriveImageUrl(s.image_url || '')}" alt="Slide ${idx + 1}" class="w-full h-full object-cover" onerror="this.style.opacity='0.3'">
+                  <img id="cms-slide-img-${idx}" src="${resolveDriveImageUrl(s.image_url || '')}" alt="Slide ${idx + 1}" class="w-full h-full object-cover" onerror="this.style.opacity='0.3'">
                 </div>
-                <input type="text" value="${escapeHtml(s.image_url || '')}" oninput="updateHeroSlideField(${idx}, 'image_url', this.value)" placeholder="URL Foto Slide / Drive..." class="w-full p-2 bg-[#F5F5F5] border border-[#E5E5E5] rounded font-mono text-[11px]">
-                <label class="inline-flex items-center justify-center w-full py-1.5 bg-[#1C1C1C] hover:bg-[#404040] text-[#FFFFFF] rounded-lg text-[11px] font-semibold cursor-pointer">
+                <input id="cms-slide-url-${idx}" type="text" value="${escapeHtml(s.image_url || '')}" oninput="updateHeroSlideField(${idx}, 'image_url', this.value)" placeholder="URL Foto Slide / Drive..." class="w-full p-2 bg-[#F5F5F5] border border-[#E5E5E5] rounded font-mono text-[11px]">
+                <label class="inline-flex items-center justify-center w-full min-h-[44px] py-2 bg-[#1C1C1C] hover:bg-[#404040] text-[#FFFFFF] rounded-lg text-[11px] font-semibold cursor-pointer">
                   <span>Upload Foto Slide ke Drive</span>
                   <input type="file" accept="image/jpeg,image/png,image/webp" onchange="uploadAdminHeroSlideImage(${idx}, this)" class="hidden">
                 </label>
+                <span id="cms-slide-status-${idx}" class="block text-[10px] font-mono text-[#525252]"></span>
               </div>
 
               <div class="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -15957,6 +16575,9 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
     }
 
     function addHeroSlideRow() {
+      if (adminMediaUploads.has(document.getElementById('admin-cms-form'))) {
+        return showToast('Tunggu unggahan foto slide selesai terlebih dahulu.', 'warning');
+      }
       if (!Array.isArray(AppState.adminHeroSlidesDraft)) AppState.adminHeroSlidesDraft = [];
       AppState.adminHeroSlidesDraft.push({
         id: 'SLD-' + (AppState.adminHeroSlidesDraft.length + 1),
@@ -15974,12 +16595,18 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
     }
 
     function removeHeroSlideRow(idx) {
+      if (adminMediaUploads.has(document.getElementById('admin-cms-form'))) {
+        return showToast('Tunggu unggahan foto slide selesai terlebih dahulu.', 'warning');
+      }
       if (!Array.isArray(AppState.adminHeroSlidesDraft)) return;
       AppState.adminHeroSlidesDraft.splice(idx, 1);
       renderAdminHeroSlidesEditor();
     }
 
     function moveHeroSlide(idx, delta) {
+      if (adminMediaUploads.has(document.getElementById('admin-cms-form'))) {
+        return showToast('Tunggu unggahan foto slide selesai terlebih dahulu.', 'warning');
+      }
       const arr = AppState.adminHeroSlidesDraft;
       if (!Array.isArray(arr)) return;
       const target = idx + delta;
@@ -15999,10 +16626,18 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       const slide = AppState.adminHeroSlidesDraft[index];
       return uploadAdminMedia(input, (image, name, role) =>
         callApi('uploadHeroImage', image.base64, image.mimeType, name, role, true), url => {
-        if (AppState.adminHeroSlidesDraft[index] !== slide) return;
-        updateHeroSlideField(index, 'image_url', url);
-        renderAdminHeroSlidesEditor();
-      });
+        const targetIdx = AppState.adminHeroSlidesDraft.indexOf(slide);
+        const resolvedIdx = targetIdx !== -1 ? targetIdx : index;
+        if (!AppState.adminHeroSlidesDraft[resolvedIdx]) return;
+        updateHeroSlideField(resolvedIdx, 'image_url', url);
+        const previewEl = document.getElementById('cms-slide-img-' + resolvedIdx);
+        if (previewEl) {
+          previewEl.src = resolveDriveImageUrl(url);
+          previewEl.style.opacity = '1';
+        }
+        const urlEl = document.getElementById('cms-slide-url-' + resolvedIdx);
+        if (urlEl) urlEl.value = url;
+      }, document.getElementById('cms-slide-status-' + index));
     }
 
     function entryIsActive(entry) {
@@ -16138,6 +16773,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         return callApi('updateStorefrontContent', payload, role).then(res => {
           if (res && res.success) {
             AppState.publicConfig = Object.assign({}, AppState.publicConfig || {}, payload);
+            mergeCachedPublicConfig(payload);
             const cfgAddr = document.getElementById('cfg-atelier-address');
             if (cfgAddr && payload.ATELIER_ADDRESS !== undefined) {
               cfgAddr.value = payload.ATELIER_ADDRESS;
@@ -16382,10 +17018,19 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       markAdminSettingsDirty('core');
     }
 
+    function syncLinktreeAvatarPreview(url) {
+      const img = document.getElementById('cfg-lt-avatar-preview');
+      if (!img) return;
+      const resolved = resolveDriveImageUrl(String(url || '').trim()) || 'https://croosfaithdevotion.com/logo.webp?v=20261214';
+      img.classList.remove('hidden');
+      img.src = resolved;
+    }
+
     function uploadLinktreeAvatarImage(input) {
       return uploadAdminMedia(input, (image, name, role) =>
         callApi('uploadHeroImage', image.base64, image.mimeType, name, role, true), url => {
         document.getElementById('cfg-lt-avatar').value = url;
+        syncLinktreeAvatarPreview(url);
         markAdminSettingsDirty('core');
       });
     }
@@ -16500,6 +17145,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
           setV('cfg-lt-bio-id', ltObj.bio || '');
           setV('cfg-lt-bio-en', ltObj.bio_en || '');
           setV('cfg-lt-avatar', ltObj.profile_image_url || 'https://croosfaithdevotion.com/logo.webp');
+          syncLinktreeAvatarPreview(ltObj.profile_image_url || 'https://croosfaithdevotion.com/logo.webp');
           renderAdminLinktreeEditor();
 
           // SEO & OG Preview
@@ -16761,6 +17407,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
           const fresh = await callApi('getPublicConfig');
           if (fresh?.success) {
             AppState.publicConfig = fresh.config;
+            cachePublicConfig(fresh.config);
             syncStoreFeatureControls();
             applyShippingSettings(fresh.config);
             hydrateStorefrontContent();
@@ -17217,6 +17864,12 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
     window.toggleShippingAreaIntlPreset = toggleShippingAreaIntlPreset;
     window.toggleFeatureGroup = toggleFeatureGroup;
     window.onFeatureCheckboxChange = onFeatureCheckboxChange;
+    window.previewPaymentProofSelection = previewPaymentProofSelection;
+    window.syncPrimaryImageToColorRows = syncPrimaryImageToColorRows;
+    window.syncCollabCoverPreview = syncCollabCoverPreview;
+    window.syncLinktreeAvatarPreview = syncLinktreeAvatarPreview;
+    window.computeCartBundlePricing = computeCartBundlePricing;
+    window.isValidWhatsAppPhone = isValidWhatsAppPhone;
 
     // 38. Initialize Application on DOM Ready
     document.addEventListener('DOMContentLoaded', initStorefrontApp);
