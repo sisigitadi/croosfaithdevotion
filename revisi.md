@@ -1,5 +1,15 @@
 # Revisi Produksi Domain Utama
 
+## Eksekusi QA Report Round 3 `QA-R3-001` s.d. `QA-R3-003` (16 Desember 2026)
+
+Disetujui pemilik (`dokumentasi dan deploy`) dan dipublikasikan ke produksi pada 16 Desember 2026: Google Apps Script Web App diperbarui dari versi `40` ke versi `41` pada deployment `AKfycbxXmX6kufouOelu5TMIRqCwFKA3Bfrq0YccngKBoCixLVUDZSNkXBU7PQiWEE0PQ94C`, bersama publikasi GitHub Pages branch `main` (`code.gs`, `index.html`, `storefront.html`, `tests/store-integrity.test.cjs`) dan pembaruan dokumentasi pada `README.md` serta `AGENTS.md`.
+
+- **Perbaikan P2/P3 Putaran ke-3:**
+  - `QA-R3-001` (`code.gs`, `index.html`, `storefront.html`): mengubah `#ship-form-date` (`onStructuredDateChange`) agar mengirim tanggal ISO `YYYY-MM-DD` (dan menampilkan `DD/MM/YYYY`), menormalkan `shipped_at` di `updateOrderShipping()` menjadi `YYYY-MM-DD`, serta menulisnya dengan format teks `@` (`setNumberFormat('@')`) agar tidak terkoersi Google Sheets menjadi durasi jam (`16:45:46`) maupun tampil `Kirim: -`.
+  - `QA-R3-002` (`index.html`, `storefront.html`): menambahkan terjemahan `EN` dan atribut `data-i18n` pada label `#tracker-shipping-card` (`Tanggal Kirim`, `Nomor Resi Pengiriman`, `Salin Resi`, `Pilih berkas bukti pembayaran`), menambahkan `translateTrackerStatus()` & `translateShippingStatus()` untuk badge status di Lacak Pesanan, menjaga agar `#cart-jastip-note` hanya dikirim bila `isJastip` aktif, serta mengosongkan input catatan setelah checkout sukses.
+  - `QA-R3-003` (`index.html`, `storefront.html`): menaikkan ukuran tombol pilihan ukuran di kartu katalog dan modal Quick-Buy (`renderQuickBuySizes` / `selectQuickBuySize`), tombol salin resi Lacak Pesanan (`#tracker-copy-resi-btn`), serta tombol aksi produk Bio ke target sentuh `min-h-[44px] min-w-[44px]`.
+- **Verifikasi Lokal:** `node --test tests/store-integrity.test.cjs` lulus **18/18** (`pass 18, fail 0`), `git diff --check` bersih, dan SHA-256 `index.html` serta `storefront.html` identik (`9C0E3895C6F14B2CF1D4F3DC2A655F936F7F7E129466996A71BE065DED49D629`).
+
 ## Eksekusi QA Report Round 2 `QA-R2-001` s.d. `QA-R2-014` (16 Desember 2026)
 
 Disetujui pemilik (`setuju`) dan dipublikasikan ke produksi pada 16 Desember 2026 (`QA-R2-000`): Google Apps Script Web App diperbarui dari versi `39` ke versi `40` pada deployment `AKfycbxXmX6kufouOelu5TMIRqCwFKA3Bfrq0YccngKBoCixLVUDZSNkXBU7PQiWEE0PQ94C`, bersama publikasi GitHub Pages branch `main` (`index.html`, `storefront.html`, `code.gs`, `tests/store-integrity.test.cjs`, `AGENTS.md`).

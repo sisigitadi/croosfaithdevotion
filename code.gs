@@ -3857,6 +3857,15 @@ function updateOrderShipping(invoiceNo, shippingPayload, role, sessionToken) {
     var trackingNo = String(shippingPayload.tracking_number || '').trim().toUpperCase();
     var shipStatus = String(shippingPayload.shipping_status || 'Dalam Pengiriman').trim();
     var shippedAt = String(shippingPayload.shipped_at || '').trim();
+    var shipDateDmy = shippedAt.match(/^(\d{1,2})[:\/-](\d{1,2})[:\/-](\d{4})$/);
+    if (shipDateDmy) {
+      shippedAt = shipDateDmy[3] + '-' + ('0' + shipDateDmy[2]).slice(-2) + '-' + ('0' + shipDateDmy[1]).slice(-2);
+    } else {
+      var shipDateYmd = shippedAt.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (shipDateYmd) {
+        shippedAt = shipDateYmd[1] + '-' + ('0' + shipDateYmd[2]).slice(-2) + '-' + ('0' + shipDateYmd[3]).slice(-2);
+      }
+    }
     var shipNotes = String(shippingPayload.shipping_notes || '').trim();
     var courierMethod = String(shippingPayload.shipping_method || '').trim();
     var autoUpdateOrderStatus = shippingPayload.auto_update_status !== false;
@@ -3932,7 +3941,9 @@ function updateOrderShipping(invoiceNo, shippingPayload, role, sessionToken) {
     }
     ordersSheet.getRange(targetRowIdx, COL_ORDERS.TRACKING_NUMBER + 1).setValue(plainSheetText_(trackingNo));
     ordersSheet.getRange(targetRowIdx, COL_ORDERS.SHIPPING_STATUS + 1).setValue(shipStatus);
-    ordersSheet.getRange(targetRowIdx, COL_ORDERS.SHIPPED_AT + 1).setValue(shippedAt);
+    var shippedAtCell = ordersSheet.getRange(targetRowIdx, COL_ORDERS.SHIPPED_AT + 1);
+    if (typeof shippedAtCell.setNumberFormat === 'function') shippedAtCell.setNumberFormat('@');
+    shippedAtCell.setValue(plainSheetText_(shippedAt));
     ordersSheet.getRange(targetRowIdx, COL_ORDERS.SHIPPING_NOTES + 1).setValue(plainSheetText_(shipNotes));
 
     var nextOrderStatus = currentStatus;

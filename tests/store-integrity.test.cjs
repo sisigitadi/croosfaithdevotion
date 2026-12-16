@@ -756,3 +756,58 @@ test('QA Round 2 regression checks in index.html', () => {
   assert.match(html, /<label for="cart-coupon-social-handle"/, 'QA-R2-013: coupon social handle input must have accessible label');
   assert.match(html, /sections: sections, sheets: sheets/, 'QA-R2-014: Google Sheets KPI export must send selected sections');
 });
+
+test('QA Round 3 fixes: updateOrderShipping plain-text ISO date, tracker EN localization, jastip_note guard, and >=44px size chips', () => {
+  const { context } = appsScript();
+  const orderCols = vm.runInContext('COL_ORDERS', context);
+  const orderRow = new Array(24).fill('');
+  orderRow[orderCols.INVOICE_NO] = 'INV-202612-099';
+  orderRow[orderCols.CUSTOMER_ID] = 'CST-001';
+  orderRow[orderCols.SHIPPING_METHOD] = 'Ongkir manual area';
+  orderRow[orderCols.STATUS] = 'Diproses';
+
+  const cellFormats = {};
+  const ordersSheet = {
+    getLastColumn: () => 24,
+    getLastRow: () => 2,
+    getRange: (row, col, numRows, numCols) => {
+      if (numRows) {
+        return { getDisplayValues: () => [orderRow] };
+      }
+      return {
+        setNumberFormat(fmt) { cellFormats[col - 1] = fmt; },
+        setValue(val) { orderRow[col - 1] = val; }
+      };
+    }
+  };
+  context.getSpreadsheet_ = () => ({ getSheetByName: () => ordersSheet });
+  context.syncCustomerOrderSummary_ = () => {};
+
+  const shipRes = context.updateOrderShipping('INV-202612-099', {
+    shipping_method: 'JNE',
+    tracking_number: 'RESI-R3-001',
+    shipping_status: 'Dalam Pengiriman',
+    shipped_at: '16:12:2026',
+    shipping_notes: 'Tes tanggal',
+    auto_update_status: true
+  }, 'Super Admin', 'session');
+  assert.equal(shipRes.success, true);
+  assert.equal(orderRow[orderCols.SHIPPED_AT], '2026-12-16');
+  assert.equal(cellFormats[orderCols.SHIPPED_AT], '@');
+
+  // QA-R3-001 frontend date format checks
+  assert.match(html, /return dd \+ '\/' \+ mm \+ '\/' \+ yyyy;/, 'QA-R3-001: formatDateDDMMYYYY must display slashes');
+  assert.match(html, /let hiddenVal = yyyy \+ '-' \+ mm \+ '-' \+ dd;/, 'QA-R3-001: ship-date hidden value must use ISO yyyy-mm-dd');
+
+  // QA-R3-002 i18n & jastip note checks
+  assert.match(html, /data-i18n="tracker_ship_date_lbl"/, 'QA-R3-002: Shipped Date label must use data-i18n');
+  assert.match(html, /data-i18n="tracker_ship_resi_lbl"/, 'QA-R3-002: Tracking Number label must use data-i18n');
+  assert.match(html, /data-i18n="tracker_copy_resi_btn"/, 'QA-R3-002: Copy Tracking button must use data-i18n');
+  assert.match(html, /function translateTrackerStatus\(/, 'QA-R3-002: Order status badge in tracker must translate to EN');
+  assert.match(html, /function translateShippingStatus\(/, 'QA-R3-002: Shipping status badge in tracker must translate to EN');
+  assert.match(html, /\(isJastip && jastipNote\) \? \('Jastip: ' \+ jastipNote\) : ''/, 'QA-R3-002: stale #cart-jastip-note must not leak into regular courier orders');
+
+  // QA-R3-003 touch targets >=44px checks
+  assert.match(html, /id="qb-variant-btn-\$\{v\.variant_id\}" class="px-3 py-2 border rounded-lg font-mono text-xs min-h-\[44px\] min-w-\[44px\]/, 'QA-R3-003: Quick-Buy size chips must be at least 44x44px');
+  assert.match(html, /onclick="openQuickBuyModal\('\$\{p\.id\}', '\$\{escapeHtml\(sz\)\}'\)" class="min-h-\[44px\] min-w-\[44px\]/, 'QA-R3-003: Catalog card size chips must be at least 44x44px');
+});

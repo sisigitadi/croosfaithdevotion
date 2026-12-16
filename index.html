@@ -2705,18 +2705,19 @@
                 <span id="tracker-ship-courier" class="font-semibold text-[#1C1C1C]"></span>
               </div>
               <div>
-                <span class="text-[#525252] block">Tanggal Kirim:</span>
+                <span data-i18n="tracker_ship_date_lbl" class="text-[#525252] block">Tanggal Kirim:</span>
                 <span id="tracker-ship-date" class="font-mono font-semibold text-[#1C1C1C]"></span>
               </div>
             </div>
             <div class="flex items-center justify-between bg-[#FFFFFF] px-2.5 py-2 border border-[#E5E5E5] rounded">
               <div>
-                <span class="text-[10px] text-[#525252] block">Nomor Resi Pengiriman</span>
+                <span data-i18n="tracker_ship_resi_lbl" class="text-[10px] text-[#525252] block">Nomor Resi Pengiriman</span>
                 <span id="tracker-ship-resi" class="font-mono font-bold text-sm text-[#000000] tracking-wider"></span>
               </div>
               <button type="button" id="tracker-copy-resi-btn"
+                data-i18n="tracker_copy_resi_btn"
                 onclick="copyTrackingNumber(document.getElementById('tracker-ship-resi').textContent)"
-                class="px-2.5 py-1.5 bg-[#1C1C1C] text-[#FFFFFF] text-[10px] font-semibold uppercase tracking-wider rounded hover:bg-[#404040]">
+                class="min-h-[44px] px-3 py-2 bg-[#1C1C1C] text-[#FFFFFF] text-[10px] font-semibold uppercase tracking-wider rounded hover:bg-[#404040] flex items-center justify-center">
                 Salin Resi
               </button>
             </div>
@@ -2732,7 +2733,7 @@
               Pembayaran</p>
             <p data-i18n="tracker_upload_desc" class="text-[11px] text-[#525252]">Format JPG, PNG, atau WebP (Maks. 5
               MB). File dikompresi otomatis dan disimpan aman secara privat di Google Drive studio.</p>
-            <label for="tracker-file-input" class="block text-[11px] font-semibold text-[#1C1C1C]">Pilih berkas bukti pembayaran</label>
+            <label for="tracker-file-input" data-i18n="tracker_upload_file_lbl" class="block text-[11px] font-semibold text-[#1C1C1C]">Pilih berkas bukti pembayaran</label>
             <input type="file" id="tracker-file-input" accept="image/jpeg,image/png,image/webp"
               aria-label="Pilih berkas bukti pembayaran" onchange="previewPaymentProofSelection(this)"
               class="w-full min-h-[44px] text-xs text-[#525252] file:mr-3 file:min-h-[44px] file:py-2 file:px-3 file:border file:border-[#1C1C1C] file:rounded-lg file:text-xs file:font-semibold file:bg-[#FFFFFF] hover:file:bg-[#F5F5F5] file:cursor-pointer">
@@ -5326,6 +5327,10 @@
         "tracker_step_5": "5. Selesai",
         "tracker_ship_info_title": "Informasi Pengiriman &amp; Resi",
         "tracker_ship_courier_lbl": "Ekspedisi / Kurir:",
+        "tracker_ship_date_lbl": "Tanggal Kirim:",
+        "tracker_ship_resi_lbl": "Nomor Resi Pengiriman",
+        "tracker_copy_resi_btn": "Salin Resi",
+        "tracker_upload_file_lbl": "Pilih berkas bukti pembayaran",
         "return_inv_label": "Nomor Invoice Pesanan",
         "return_phone_label": "WhatsApp Pemesan",
         "return_name_label": "Nama Pemesan",
@@ -5666,6 +5671,10 @@
         "tracker_step_5": "5. Completed",
         "tracker_ship_info_title": "Shipping &amp; Tracking Information",
         "tracker_ship_courier_lbl": "Carrier / Courier:",
+        "tracker_ship_date_lbl": "Shipped Date:",
+        "tracker_ship_resi_lbl": "Tracking Number",
+        "tracker_copy_resi_btn": "Copy Tracking",
+        "tracker_upload_file_lbl": "Choose payment proof file",
         "return_inv_label": "Order Invoice Number",
         "return_phone_label": "Order WhatsApp number",
         "return_name_label": "Customer Name",
@@ -7046,7 +7055,7 @@
                     <span class="block px-2.5 pt-2 font-display text-[10px] font-bold uppercase leading-snug line-clamp-2">${escapeHtml(title)}</span>
                     <span class="block px-2.5 pt-1 pb-2 text-[11px] font-mono">${escapeHtml(formatMoney(product.base_price))}</span>
                   </button>
-                  <button type="button" onclick="${inStock ? `openQuickBuyModal('${escapeJsAttr(product.id)}')` : `openProductDetailModal('${escapeJsAttr(product.id)}')`}" class="w-full min-h-[40px] border-t border-[#E5E5E5] font-display text-[9px] font-bold uppercase tracking-wider">${inStock ? (isEn ? 'Choose color & size' : 'Pilih warna & ukuran') : (isEn ? 'View availability' : 'Lihat ketersediaan')}</button>
+                  <button type="button" onclick="${inStock ? `openQuickBuyModal('${escapeJsAttr(product.id)}')` : `openProductDetailModal('${escapeJsAttr(product.id)}')`}" class="w-full min-h-[44px] border-t border-[#E5E5E5] font-display text-[9px] font-bold uppercase tracking-wider">${inStock ? (isEn ? 'Choose color & size' : 'Pilih warna & ukuran') : (isEn ? 'View availability' : 'Lihat ketersediaan')}</button>
                 </article>`;
               }).join('')}
             </div>`;
@@ -9791,8 +9800,8 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         const stockedSizes = sortCatalogSizes([...new Set((p.variants || []).filter(v => Number(v.stock) > 0).map(v => v.size))]);
         const sizePillsHtml = stockedSizes.length > 0 ? `
           <div class="flex flex-wrap items-center gap-1 pt-1" aria-label="${t('filter_size')}">
-            ${stockedSizes.slice(0, 5).map(sz => `<button type="button" onclick="openQuickBuyModal('${p.id}', '${escapeHtml(sz)}')" class="px-1.5 py-0.5 border border-[#E5E5E5] hover:border-[#1C1C1C] hover:bg-[#1C1C1C] hover:text-[#FFFFFF] bg-[#F5F5F5] text-[10px] font-mono text-[#1C1C1C] rounded transition-colors">${escapeHtml(sz)}</button>`).join('')}
-            ${stockedSizes.length > 5 ? `<button type="button" onclick="openQuickBuyModal('${p.id}')" class="px-1.5 py-0.5 text-[10px] font-mono font-semibold text-[#525252] hover:text-[#000000]">+${stockedSizes.length - 5}</button>` : ''}
+            ${stockedSizes.slice(0, 5).map(sz => `<button type="button" onclick="openQuickBuyModal('${p.id}', '${escapeHtml(sz)}')" class="min-h-[44px] min-w-[44px] px-2.5 py-2 inline-flex items-center justify-center border border-[#E5E5E5] hover:border-[#1C1C1C] hover:bg-[#1C1C1C] hover:text-[#FFFFFF] bg-[#F5F5F5] text-[10px] font-mono text-[#1C1C1C] rounded transition-colors">${escapeHtml(sz)}</button>`).join('')}
+            ${stockedSizes.length > 5 ? `<button type="button" onclick="openQuickBuyModal('${p.id}')" class="min-h-[44px] min-w-[44px] px-2.5 py-2 inline-flex items-center justify-center text-[10px] font-mono font-semibold text-[#525252] hover:text-[#000000]">+${stockedSizes.length - 5}</button>` : ''}
           </div>
         ` : '';
 
@@ -11082,7 +11091,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       const sizeContainer = document.getElementById('quick-buy-size-chips');
       if (sizeContainer) {
         sizeContainer.innerHTML = available.map((v, idx) => `
-          <button type="button" onclick="selectQuickBuySize('${v.variant_id}')" id="qb-variant-btn-${v.variant_id}" class="px-3 py-1.5 border rounded-lg font-mono text-xs min-h-[40px] min-w-[44px] ${idx === 0 ? 'border-[#1C1C1C] bg-[#1C1C1C] text-[#FFFFFF]' : 'border-[#E5E5E5] text-[#1C1C1C] hover:border-[#1C1C1C]'} ${v.stock <= 0 ? 'opacity-40 line-through' : ''}">
+          <button type="button" onclick="selectQuickBuySize('${v.variant_id}')" id="qb-variant-btn-${v.variant_id}" class="px-3 py-2 border rounded-lg font-mono text-xs min-h-[44px] min-w-[44px] inline-flex items-center justify-center ${idx === 0 ? 'border-[#1C1C1C] bg-[#1C1C1C] text-[#FFFFFF]' : 'border-[#E5E5E5] text-[#1C1C1C] hover:border-[#1C1C1C]'} ${v.stock <= 0 ? 'opacity-40 line-through' : ''}">
             ${v.size}
           </button>
         `).join('');
@@ -11106,8 +11115,8 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         const btn = document.getElementById('qb-variant-btn-' + v.variant_id);
         if (!btn) return;
         btn.className = v.variant_id === variantId
-          ? 'px-3 py-1.5 border rounded-lg font-mono text-xs min-h-[40px] min-w-[44px] border-[#1C1C1C] bg-[#1C1C1C] text-[#FFFFFF]'
-          : 'px-3 py-1.5 border rounded-lg font-mono text-xs min-h-[40px] min-w-[44px] border-[#E5E5E5] text-[#1C1C1C] hover:border-[#1C1C1C] ' + (v.stock <= 0 ? 'opacity-40 line-through' : '');
+          ? 'px-3 py-2 border rounded-lg font-mono text-xs min-h-[44px] min-w-[44px] inline-flex items-center justify-center border-[#1C1C1C] bg-[#1C1C1C] text-[#FFFFFF]'
+          : 'px-3 py-2 border rounded-lg font-mono text-xs min-h-[44px] min-w-[44px] inline-flex items-center justify-center border-[#E5E5E5] text-[#1C1C1C] hover:border-[#1C1C1C] ' + (v.stock <= 0 ? 'opacity-40 line-through' : '');
       });
 
       const isEn = AppState.language === 'en';
@@ -12078,7 +12087,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         shipping_rate_id: '',
         destination_type: AppState.shipping.destinationType,
         country_code: countryCode,
-        shipping_notes: [notes, jastipNote ? ('Jastip: ' + jastipNote) : ''].filter(Boolean).join(' | '),
+        shipping_notes: [notes, (isJastip && jastipNote) ? ('Jastip: ' + jastipNote) : ''].filter(Boolean).join(' | '),
         currency_code: AppState.currency,
         exchange_rate: AppState.rates[AppState.currency] || 1,
         utm_source: AppState.utm.utm_source || AppState.entryChannel || 'direct'
@@ -12145,6 +12154,10 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
             AppState.cart = [];
             AppState.appliedCoupon = null;
             safeSetStorage('croosfaithdevotion_cart', AppState.cart);
+            const jastipNoteEl = document.getElementById('cart-jastip-note');
+            if (jastipNoteEl) jastipNoteEl.value = '';
+            const custNotesEl = document.getElementById('cart-cust-notes');
+            if (custNotesEl) custNotesEl.value = '';
             updateCartBadgeCount();
             closeCartDrawer();
 
@@ -12197,6 +12210,34 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       });
     }
 
+    function translateTrackerStatus(status, isEn) {
+      if (!isEn) return status;
+      const map = {
+        'Menunggu Pembayaran': 'Awaiting Payment',
+        'Bukti Diupload': 'Proof Uploaded',
+        'Verifikasi Pembayaran': 'Verifying Payment',
+        'Diproses': 'Processing',
+        'Dikirim': 'Shipped',
+        'Selesai': 'Completed',
+        'Dibatalkan': 'Cancelled'
+      };
+      return map[status] || status;
+    }
+
+    function translateShippingStatus(shipStatus, isEn) {
+      if (!isEn) return shipStatus;
+      const map = {
+        'Belum Dikirim': 'Not Shipped',
+        'Menunggu Pick-up': 'Awaiting Pick-up',
+        'Dalam Pengiriman': 'In Transit',
+        'Transit Hub': 'Transit Hub',
+        'Kurir Menuju Alamat': 'Out for Delivery',
+        'Terkirim': 'Delivered',
+        'Kendala Pengiriman': 'Delivery Issue'
+      };
+      return map[shipStatus] || shipStatus;
+    }
+
     function renderTrackerResult(order) {
       const isEn = AppState.language === 'en';
       const resContainer = document.getElementById('tracker-result-container');
@@ -12204,7 +12245,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
 
       document.getElementById('tracker-display-inv').textContent = order.invoice_no;
       const statusBadge = document.getElementById('tracker-display-status');
-      statusBadge.textContent = order.status;
+      statusBadge.textContent = translateTrackerStatus(order.status, isEn);
       statusBadge.className = 'px-2.5 py-1 text-[11px] font-mono font-semibold ' +
         (order.status === 'Selesai' ? 'bg-emerald-100 text-emerald-800' :
           order.status === 'Dikirim' ? 'bg-blue-100 text-blue-800' :
@@ -12230,8 +12271,8 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         const hasShipInfo = Boolean(order.tracking_number || order.status === 'Dikirim' || order.status === 'Selesai');
         if (hasShipInfo) {
           shipCard.classList.remove('hidden');
-          const sStatus = order.shipping_status || (order.status === 'Selesai' ? (isEn ? 'Delivered' : 'Terkirim') : (isEn ? 'In Transit' : 'Dalam Pengiriman'));
-          document.getElementById('tracker-ship-status-badge').textContent = sStatus;
+          const rawShipStatus = order.shipping_status || (order.status === 'Selesai' ? 'Terkirim' : 'Dalam Pengiriman');
+          document.getElementById('tracker-ship-status-badge').textContent = translateShippingStatus(rawShipStatus, isEn);
           document.getElementById('tracker-ship-courier').textContent = order.shipping_method || (isEn ? 'Standard Courier' : 'Kurir Standar');
           document.getElementById('tracker-ship-date').textContent = order.shipped_at ? formatDateDDMMYYYY(order.shipped_at) : formatDateDDMMYYYY(order.created_at);
           document.getElementById('tracker-ship-resi').textContent = order.tracking_number || (isEn ? 'Awaiting tracking number' : 'Menunggu Input Resi');
@@ -12377,7 +12418,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         const newStatus = res.status || 'Bukti Diupload';
         const statusBadge = document.getElementById('tracker-display-status');
         if (statusBadge) {
-          statusBadge.textContent = newStatus;
+          statusBadge.textContent = translateTrackerStatus(newStatus, isEn);
           statusBadge.className = 'px-2.5 py-1 text-[11px] font-mono font-semibold bg-purple-100 text-purple-800';
         }
         for (let i = 1; i <= 5; i++) {
@@ -13315,7 +13356,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       const dd = ('0' + dt.getDate()).slice(-2);
       const mm = ('0' + (dt.getMonth() + 1)).slice(-2);
       const yyyy = dt.getFullYear();
-      return dd + ':' + mm + ':' + yyyy;
+      return dd + '/' + mm + '/' + yyyy;
     }
 
     function formatDateTimeDDMMYYYY(raw) {
@@ -13435,20 +13476,22 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       const dd = daySel.value || '01';
       const mm = monthSel.value || '01';
       const yyyy = yearSel.value || '2026';
-      let formatted = dd + ':' + mm + ':' + yyyy;
+      let hiddenVal = yyyy + '-' + mm + '-' + dd;
+      let previewVal = dd + '/' + mm + '/' + yyyy;
 
       if (withTime) {
         const hh = (document.getElementById(prefix + '-hour') || {}).value || '23';
         const min = (document.getElementById(prefix + '-minute') || {}).value || '59';
-        formatted += ' ' + hh + ':' + min;
+        hiddenVal = dd + ':' + mm + ':' + yyyy + ' ' + hh + ':' + min;
+        previewVal = hiddenVal;
       }
 
       const hiddenId = prefix === 'bundle-ends' ? 'bundle-form-ends-at' : 'ship-form-date';
       const hiddenEl = document.getElementById(hiddenId);
-      if (hiddenEl) hiddenEl.value = formatted;
+      if (hiddenEl) hiddenEl.value = hiddenVal;
 
       const previewEl = document.getElementById(prefix + '-preview');
-      if (previewEl) previewEl.textContent = formatted;
+      if (previewEl) previewEl.textContent = previewVal;
 
       const nativeEl = document.getElementById(prefix + '-native');
       if (nativeEl) nativeEl.value = yyyy + '-' + mm + '-' + dd;
