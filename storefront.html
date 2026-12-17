@@ -1027,8 +1027,9 @@
     <!-- Hero Campaign Carousel (#hero-carousel-section) -->
     <section id="hero-carousel-section" role="region" aria-roledescription="carousel" aria-label="Slide Halaman Utama"
       class="hidden relative w-full bg-[#1C1C1C] overflow-hidden border-b border-[#E5E5E5]">
-      <div id="hero-carousel-stage"
-        class="relative w-full bg-[#111111] overflow-hidden aspect-[4/3] sm:aspect-[16/9] lg:aspect-auto lg:h-[500px] xl:h-[560px]">
+      <div id="hero-carousel-stage" role="button" tabindex="0" aria-pressed="false"
+        aria-label="Klik gambar untuk menjeda atau melanjutkan slide"
+        class="relative w-full bg-[#111111] overflow-hidden aspect-[4/3] sm:aspect-[16/9] lg:aspect-auto lg:h-[500px] xl:h-[560px] cursor-pointer select-none">
         <div id="hero-carousel-track" class="relative w-full h-full">
           <!-- Rendered dynamically by renderHeroCarousel() from HERO_SLIDES_JSON -->
         </div>
@@ -1041,9 +1042,7 @@
           <div id="hero-carousel-controls" class="hidden flex items-center justify-between md:justify-end gap-2 shrink-0">
             <div id="hero-carousel-dots" class="flex items-center gap-0.5" role="group" aria-label="Navigasi Slide"></div>
             <span id="hero-carousel-counter" class="text-[11px] font-mono tabular-nums text-[#D4D4D4] px-1.5"></span>
-            <button type="button" id="hero-autoplay-toggle" onclick="toggleHeroCarouselPause()" aria-pressed="false"
-              class="min-h-[44px] min-w-[44px] px-3 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#A3A3A3] bg-[#2B2B2B] hover:bg-[#3A3A3A] text-[#FFFFFF] text-[11px] font-display font-bold uppercase tracking-wider transition-colors">
-            </button>
+            <span id="hero-carousel-status" aria-live="polite" class="hidden text-[11px] font-mono text-[#D4D4D4] px-1.5"></span>
           </div>
         </div>
       </div>
@@ -5963,7 +5962,6 @@
       heroSlides: [],
       heroAutoTimer: null,
       heroPaused: false,
-      heroHoverPaused: false,
       heroFocusPaused: false,
       filters: {
         category: '',
@@ -7577,29 +7575,26 @@
     }
 
     function isHeroCarouselEffectivelyPaused() {
-      return Boolean(AppState.heroPaused || AppState.heroHoverPaused || AppState.heroFocusPaused);
+      return Boolean(AppState.heroPaused || AppState.heroFocusPaused);
     }
 
     function bindHeroCarouselInteractions() {
       const section = document.getElementById('hero-carousel-section');
       const stage = document.getElementById('hero-carousel-stage');
+      const footer = document.getElementById('hero-carousel-footer');
       if (!section || section.dataset.heroBound === '1') return;
       section.dataset.heroBound = '1';
 
-      section.addEventListener('mouseenter', () => {
-        AppState.heroHoverPaused = true;
-      });
-      section.addEventListener('mouseleave', () => {
-        AppState.heroHoverPaused = false;
-      });
-      section.addEventListener('focusin', () => {
-        AppState.heroFocusPaused = true;
-      });
-      section.addEventListener('focusout', (evt) => {
-        if (!evt.relatedTarget || !section.contains(evt.relatedTarget)) {
-          AppState.heroFocusPaused = false;
-        }
-      });
+      if (footer) {
+        footer.addEventListener('focusin', () => {
+          AppState.heroFocusPaused = true;
+        });
+        footer.addEventListener('focusout', (evt) => {
+          if (!evt.relatedTarget || !footer.contains(evt.relatedTarget)) {
+            AppState.heroFocusPaused = false;
+          }
+        });
+      }
       section.addEventListener('keydown', (evt) => {
         if (!evt || (evt.key !== 'ArrowLeft' && evt.key !== 'ArrowRight')) return;
         const tag = (document.activeElement && document.activeElement.tagName) ? document.activeElement.tagName.toLowerCase() : '';
@@ -7613,6 +7608,7 @@
       if (stage) {
         let touchStartX = null;
         let touchStartY = null;
+        let lastSwipeAt = 0;
         stage.addEventListener('touchstart', (evt) => {
           if (!evt.touches || evt.touches.length !== 1) return;
           touchStartX = evt.touches[0].clientX;
@@ -7625,36 +7621,67 @@
           touchStartX = null;
           touchStartY = null;
           if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+            lastSwipeAt = Date.now();
+            AppState.heroPaused = false;
             if (dx < 0) nextHeroSlide();
             else prevHeroSlide();
           }
         }, { passive: true });
+        stage.addEventListener('click', () => {
+          if (Date.now() - lastSwipeAt < 350) return;
+          if ((AppState.heroSlides || []).length <= 1 || getHeroAutoplayIntervalMs() === 0) return;
+          toggleHeroCarouselPause();
+        });
+        stage.addEventListener('keydown', (evt) => {
+          if (!evt || (evt.key !== 'Enter' && evt.key !== ' ')) return;
+          evt.preventDefault();
+          if ((AppState.heroSlides || []).length <= 1 || getHeroAutoplayIntervalMs() === 0) return;
+          toggleHeroCarouselPause();
+        });
       }
     }
 
-    function updateHeroAutoplayToggleUI() {
-      const toggleBtn = document.getElementById('hero-autoplay-toggle');
-      if (!toggleBtn) return;
+    function updateHeroPauseIndicatorUI() {
+      const stage = document.getElementById('hero-carousel-stage');
+      const statusEl = document.getElementById('hero-carousel-status');
       const reducedMotion = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
       const intervalMs = getHeroAutoplayIntervalMs();
       const canAutoplay = (AppState.heroSlides || []).length > 1 && intervalMs > 0 && !reducedMotion;
-      toggleBtn.classList.toggle('hidden', !canAutoplay);
-      if (!canAutoplay) return;
-
       const isEn = AppState.language === 'en';
       const paused = Boolean(AppState.heroPaused);
-      toggleBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
-      toggleBtn.setAttribute('aria-label', paused
-        ? (isEn ? 'Resume automatic slideshow' : 'Lanjutkan geser otomatis slide')
-        : (isEn ? 'Pause automatic slideshow' : 'Jeda geser otomatis slide'));
-      toggleBtn.innerHTML = paused
-        ? '<svg class="w-3.5 h-3.5 shrink-0" aria-hidden="true" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span>' + (isEn ? 'Play' : 'Putar') + '</span>'
-        : '<svg class="w-3.5 h-3.5 shrink-0" aria-hidden="true" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg><span>' + (isEn ? 'Pause' : 'Jeda') + '</span>';
+
+      if (stage) {
+        stage.classList.toggle('cursor-pointer', canAutoplay);
+        if (canAutoplay) {
+          stage.setAttribute('role', 'button');
+          stage.setAttribute('tabindex', '0');
+          stage.setAttribute('aria-pressed', paused ? 'true' : 'false');
+          stage.setAttribute('aria-label', paused
+            ? (isEn ? 'Resume automatic slideshow' : 'Klik gambar untuk melanjutkan slide')
+            : (isEn ? 'Pause automatic slideshow' : 'Klik gambar untuk menjeda slide'));
+        } else {
+          stage.removeAttribute('role');
+          stage.removeAttribute('tabindex');
+          stage.removeAttribute('aria-pressed');
+          stage.removeAttribute('aria-label');
+        }
+      }
+
+      if (statusEl) {
+        const showPaused = canAutoplay && paused;
+        statusEl.classList.toggle('hidden', !showPaused);
+        statusEl.textContent = showPaused
+          ? (isEn ? 'Paused, click image to resume' : 'Dijeda, klik gambar untuk lanjut')
+          : '';
+      }
     }
 
     function toggleHeroCarouselPause() {
       AppState.heroPaused = !AppState.heroPaused;
-      updateHeroAutoplayToggleUI();
+      updateHeroPauseIndicatorUI();
+      if (!AppState.heroPaused) {
+        startHeroCarouselAutoAdvance();
+      }
     }
 
     function syncHeroCarouselSlideState() {
@@ -7716,7 +7743,7 @@
         });
       }
 
-      updateHeroAutoplayToggleUI();
+      updateHeroPauseIndicatorUI();
     }
 
     function renderHeroCarousel() {
@@ -7786,6 +7813,7 @@
     function goToHeroSlide(idx) {
       const slides = AppState.heroSlides || [];
       if (slides.length <= 1) return;
+      AppState.heroPaused = false;
       AppState.heroSlideIndex = ((idx % slides.length) + slides.length) % slides.length;
       syncHeroCarouselSlideState();
       startHeroCarouselAutoAdvance();
@@ -7801,12 +7829,13 @@
 
     function pauseHeroCarousel() {
       AppState.heroPaused = true;
-      updateHeroAutoplayToggleUI();
+      updateHeroPauseIndicatorUI();
     }
 
     function resumeHeroCarousel() {
       AppState.heroPaused = false;
-      updateHeroAutoplayToggleUI();
+      updateHeroPauseIndicatorUI();
+      startHeroCarouselAutoAdvance();
     }
 
     function startHeroCarouselAutoAdvance() {

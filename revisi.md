@@ -1,5 +1,14 @@
 # Revisi Produksi Domain Utama
 
+## Revisi Hero Carousel: Hapus Tombol Putar/Jeda & Pause via Klik Gambar (18 Desember 2026)
+
+Disetujui pemilik (`dokumentasi dan deploy`) dan dipublikasikan ke produksi pada 18 Desember 2026: Google Apps Script Web App diperbarui dari versi `42` ke versi `43` pada deployment `AKfycbxXmX6kufouOelu5TMIRqCwFKA3Bfrq0YccngKBoCixLVUDZSNkXBU7PQiWEE0PQ94C`, bersama publikasi GitHub Pages branch `main` (`index.html`, `storefront.html`, `tests/store-integrity.test.cjs`, `README.md`, `design.md`, `AGENTS.md`, `revisi.md`).
+
+- Menghapus `#hero-autoplay-toggle` dari `#hero-carousel-controls` dan menggantinya dengan indikator status pasif `#hero-carousel-status` (`aria-live="polite"`) yang hanya muncul saat slide dijeda (`Dijeda, klik gambar untuk lanjut`).
+- Menjadikan `#hero-carousel-stage` dapat diklik/tap (serta `Enter`/`Space` di keyboard) untuk menjeda atau melanjutkan geser otomatis tanpa listener `mouseenter` pada gambar, sehingga klik kedua langsung melanjutkan timer secara andal.
+- Menjaga agar gesture swipe sentuh (`lastSwipeAt`) tidak dianggap klik dan otomatis melanjutkan slideshow ketika pengguna swipe atau mengklik titik slide.
+- **Verifikasi Lokal:** `node --test tests/store-integrity.test.cjs` lulus **19/19** (`pass 19, fail 0`), `git diff --check` bersih, dan SHA-256 `index.html` serta `storefront.html` identik (`E4D3C2EA1EC7350A67336B48E8C4F03F1B7108DA40B80011ED2F4ACF7D8E1E2A`).
+
 ## Audit & Revisi Klien: Hero Carousel Tanpa Panah, Autoplay 5 Detik, & Gambar Proporsional (18 Desember 2026)
 
 Disetujui pemilik (`dokumentasi dan deploy`) dan dipublikasikan ke produksi pada 18 Desember 2026: Google Apps Script Web App diperbarui dari versi `41` ke versi `42` pada deployment `AKfycbxXmX6kufouOelu5TMIRqCwFKA3Bfrq0YccngKBoCixLVUDZSNkXBU7PQiWEE0PQ94C`, bersama publikasi GitHub Pages branch `main` (`index.html`, `storefront.html`, `code.gs`, `setup.gs`, `tests/store-integrity.test.cjs`, `README.md`, `design.md`, `AGENTS.md`, `revisi.md`).

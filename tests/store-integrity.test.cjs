@@ -863,11 +863,13 @@ test('Hero carousel removes arrow overlays, supports configurable autoplay (defa
   // Frontend hero markup & engine checks
   assert.equal(html.includes('id="hero-prev-btn"'), false, 'Hero prev arrow button must be removed');
   assert.equal(html.includes('id="hero-next-btn"'), false, 'Hero next arrow button must be removed');
-  assert.match(html, /id="hero-carousel-stage"/);
+  assert.equal(html.includes('id="hero-autoplay-toggle"'), false, 'Hero play/pause toggle button must be removed');
+  assert.match(html, /id="hero-carousel-stage"[^>]*role="button"[^>]*aria-pressed="false"/);
   assert.match(html, /id="hero-carousel-footer"/);
-  assert.match(html, /id="hero-autoplay-toggle"/);
+  assert.match(html, /id="hero-carousel-status"/);
   assert.match(html, /function getHeroAutoplayIntervalMs\(/);
   assert.match(html, /function toggleHeroCarouselPause\(/);
+  assert.match(html, /function updateHeroPauseIndicatorUI\(/);
   assert.match(html, /function syncHeroCarouselSlideState\(/);
   assert.match(html, /object-contain/);
   assert.match(html, /media="\(max-width: 639px\)"/);
