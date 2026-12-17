@@ -112,10 +112,11 @@ Teks Isi, Label UI, Formulir & Angka Tabel: 'Plus Jakarta Sans', system-ui, -app
 - **Locale Modal (`#locale-modal`)**: Memilih wilayah pengiriman (*Deliver Region*), bahasa (`ID` / `EN`), dan 8 mata uang (`IDR`, `USD`, `EUR`, `SGD`, `MYR`, `JPY`, `GBP`, `AUD`) dengan tombol `Save`.
 
 ### 2. Full-Bleed Hero Campaign Carousel (`#hero-carousel-section`)
-- Dirender dinamis dari `HERO_SLIDES_JSON` (fallback ke `HERO_IMAGE_URL` dan `HERO_TITLE` jika JSON kosong).
-- Tinggi responsif tanpa jebakan `100vh`: `min-h-[340px] sm:min-h-[500px] lg:min-h-[600px]`.
-- Lapisan gradient scrim gelap di belakang teks putih agar rasio kontras tetap minimal 4.5:1 di atas foto apa pun.
-- Kontrol navigasi Prev/Next (`>= 44x44px`), indikator titik slide, jeda otomatis saat hover atau fokus keyboard, serta perutean aksi CTA (`tab:all`, `tab:discount`, `tab:bundles`, `category:...`, `modal:size-guide`).
+- Dirender dinamis dari `HERO_SLIDES_JSON` dengan interval geser otomatis dari `HERO_AUTOPLAY_SECONDS` (default 5 detik, dapat diatur 2 sampai 60 detik atau 0 untuk nonaktif di Admin Console).
+- Tanpa tombol panah overlay (`Prev`/`Next`) di atas foto agar gambar pada mobile dan desktop tidak tertutup.
+- Tahap gambar deterministik (`aspect-[4/3] sm:aspect-[16/9] lg:h-[500px] xl:h-[560px]`) terpisah dari strip teks & kontrol editorial di bawahnya (`#hero-carousel-footer`), sehingga foto tidak tertutup teks atau tombol.
+- Mode tampilan default `image_fit: 'contain'` menampilkan foto secara utuh tanpa bagian besar terpotong dengan latar adaptif buram halus (`#111111`), serta menyediakan opsi per-slide di Admin (`cover` + titik fokus `center`/`top`/`bottom`/`left`/`right` dan foto khusus mobile `image_url_mobile` via `<picture>`).
+- Kontrol aksesibel di strip bawah: indikator titik slide (`>= 44x44px`), penghitung slide, tombol **Jeda / Putar** (`#hero-autoplay-toggle`, R-39), swipe sentuh horizontal, jeda otomatis saat hover/fokus, keyboard `ArrowLeft`/`ArrowRight`, patuh pada `prefers-reduced-motion`, serta perutean aksi CTA (`tab:all`, `tab:discount`, `tab:bundles`, `category:...`, `modal:size-guide`).
 
 ### 3. Tabbed Catalog, 3-State Filter Sidebar & Product Cards (`#katalog-section`)
 - **Tab Katalog & Sortir**: Tab `ALL PRODUCTS` | `DISCOUNT` | `BUNDLES` dengan garis bawah aktif `#000000`, bersanding dengan dropdown Sortir 8 opsi di sisi kanan (`featured`, `newest`, `oldest`, `popular`, `price_asc`, `price_desc`, `name_asc`, `name_desc`).

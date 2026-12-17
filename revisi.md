@@ -1,5 +1,19 @@
 # Revisi Produksi Domain Utama
 
+## Audit & Revisi Klien: Hero Carousel Tanpa Panah, Autoplay 5 Detik, & Gambar Proporsional (18 Desember 2026)
+
+Disetujui pemilik (`dokumentasi dan deploy`) dan dipublikasikan ke produksi pada 18 Desember 2026: Google Apps Script Web App diperbarui dari versi `41` ke versi `42` pada deployment `AKfycbxXmX6kufouOelu5TMIRqCwFKA3Bfrq0YccngKBoCixLVUDZSNkXBU7PQiWEE0PQ94C`, bersama publikasi GitHub Pages branch `main` (`index.html`, `storefront.html`, `code.gs`, `setup.gs`, `tests/store-integrity.test.cjs`, `README.md`, `design.md`, `AGENTS.md`, `revisi.md`).
+
+- **Penghapusan Tombol Panah Overlay & Autoplay Konfigurabel (`HERO_AUTOPLAY_SECONDS`, default 5 detik):**
+  - Menghapus `#hero-prev-btn` dan `#hero-next-btn` dari `#hero-carousel-section` agar foto slide di tampilan mobile maupun desktop tidak tertutup tombol panah.
+  - Menambahkan pengaturan durasi geser otomatis (`HERO_AUTOPLAY_SECONDS`, default `5` detik; valid `0` untuk nonaktif atau `2`-`60` detik) di `code.gs` (`getPublicConfig()`, `updateStorefrontContent()`, `seedDatabase_()`), `setup.gs` (`seedDatabase_()`), dan panel Admin Console **Konten & Tampilan Toko -> Slide Halaman Utama** (`#cms-hero-autoplay-seconds`).
+  - Memperbaiki rendering carousel (`syncHeroCarouselSlideState()`) agar pergantian slide berlangsung mulus tanpa me-render ulang DOM gambar, dilengkapi swipe sentuh mobile, indikator titik `>= 44x44px`, tombol **Jeda / Putar** (`#hero-autoplay-toggle`, R-39), jeda otomatis saat hover/fokus, navigasi keyboard `ArrowLeft`/`ArrowRight`, dan dukungan `prefers-reduced-motion`.
+- **Tampilan Gambar Proporsional Tanpa Terpotong:**
+  - Memisahkan wadah gambar `#hero-carousel-stage` (`aspect-[4/3] sm:aspect-[16/9] lg:h-[500px] xl:h-[560px]`) dari strip caption & kontrol `#hero-carousel-footer` di bawah gambar sehingga teks dan kontrol tidak menutupi gambar.
+  - Mengubah mode default slide menjadi `image_fit: 'contain'` (**Proporsional Utuh**) dengan latar adaptif gelap buram halus (`#111111`) agar seluruh bagian gambar tetap utuh di berbagai rasio layar tanpa terpotong.
+  - Menambahkan kontrol per-slide di Admin Console untuk memilih mode tampilan (`contain` vs `cover`), titik fokus (`center`, `top`, `bottom`, `left`, `right`), serta **Foto Khusus Mobile (Opsional)** (`image_url_mobile`) yang dirender melalui elemen `<picture>` pada viewport `< 640px`.
+- **Verifikasi Lokal:** `node --test tests/store-integrity.test.cjs` lulus **19/19** (`pass 19, fail 0`), `git diff --check` bersih, dan SHA-256 `index.html` serta `storefront.html` identik (`0681BBD23D038184C29D4454B93B07D0046EA8F5EDF71A798B510B166ABDD9B2`).
+
 ## Verifikasi QA Final Round — GO DENGAN CATATAN (16 Desember 2026)
 
 Berdasarkan laporan uji live `qa_report_final.md` (`16 Desember 2026, 22:35–22:56 WIB`) pada build produksi **GitHub Pages `main` commit `7a2437c`** (`Last-Modified: Wed, 16 Dec 2026 15:08:30 GMT`) dan **Google Apps Script versi `@41`** (`AKfycbxXmX6kufouOelu5TMIRqCwFKA3Bfrq0YccngKBoCixLVUDZSNkXBU7PQiWEE0PQ94C`), seluruh alur dinyatakan **GO DENGAN CATATAN** dengan **0 temuan terbuka (`0` P0, `0` P1, `0` P2, `0` P3)** sehingga tidak ada perubahan kode runtime maupun redeploy Apps Script tambahan.

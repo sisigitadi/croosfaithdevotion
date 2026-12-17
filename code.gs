@@ -895,6 +895,7 @@ function getPublicConfig() {
       'HERO_TITLE_EN',
       'HERO_DESC_EN',
       'HERO_SLIDES_JSON',
+      'HERO_AUTOPLAY_SECONDS',
       'HERO_CAPTION_TITLE_EN',
       'HERO_CAPTION_DESC_EN',
       'HERO_CTA_EXPLORE_EN',
@@ -935,6 +936,15 @@ function getPublicConfig() {
 
     if (!String(publicConfig['SHIPPING_ORIGIN_PROVINCE'] || '').trim()) {
       publicConfig['SHIPPING_ORIGIN_PROVINCE'] = 'Bali';
+    }
+    var rawHeroAutoplay = String(publicConfig['HERO_AUTOPLAY_SECONDS'] !== undefined ? publicConfig['HERO_AUTOPLAY_SECONDS'] : '').trim();
+    if (!/^\d+$/.test(rawHeroAutoplay)) {
+      publicConfig['HERO_AUTOPLAY_SECONDS'] = '5';
+    } else {
+      var parsedHeroAutoplay = parseInt(rawHeroAutoplay, 10);
+      publicConfig['HERO_AUTOPLAY_SECONDS'] = (parsedHeroAutoplay === 0 || (parsedHeroAutoplay >= 2 && parsedHeroAutoplay <= 60))
+        ? String(parsedHeroAutoplay)
+        : '5';
     }
     publicConfig.disabledFeatures = publicDisabledStoreFeatures_(dict);
     publicConfig['PREPRODUCTION_MODE'] = CROOSFAITH_CLIENT_TEST_MODE ? 'TRUE' : 'FALSE';
@@ -6020,6 +6030,7 @@ function updateStorefrontContent(contentSettings, role, sessionToken) {
 
     var allowedCmsKeys = [
       'HERO_SLIDES_JSON',
+      'HERO_AUTOPLAY_SECONDS',
       'ANNOUNCEMENT_TAG', 'ANNOUNCEMENT_TAG_EN',
       'ANNOUNCEMENT_TITLE', 'ANNOUNCEMENT_TITLE_EN',
       'ATELIER_ADDRESS',
@@ -6039,6 +6050,22 @@ function updateStorefrontContent(contentSettings, role, sessionToken) {
       allowedCmsKeys.push('OG_TITLE');
       allowedCmsKeys.push('OG_DESCRIPTION');
       allowedCmsKeys.push('OG_IMAGE_URL');
+    }
+
+    if (contentSettings['HERO_AUTOPLAY_SECONDS'] !== undefined) {
+      var rawAutoSec = String(contentSettings['HERO_AUTOPLAY_SECONDS']).trim();
+      if (rawAutoSec === '') {
+        contentSettings['HERO_AUTOPLAY_SECONDS'] = '5';
+      } else {
+        if (!/^\d+$/.test(rawAutoSec)) {
+          return { success: false, message: 'Durasi geser otomatis slide harus berupa angka bulat (0 untuk nonaktif, atau 2 sampai 60 detik).' };
+        }
+        var autoSecNum = parseInt(rawAutoSec, 10);
+        if (autoSecNum !== 0 && (autoSecNum < 2 || autoSecNum > 60)) {
+          return { success: false, message: 'Durasi geser otomatis slide harus 0 (nonaktif) atau antara 2 sampai 60 detik.' };
+        }
+        contentSettings['HERO_AUTOPLAY_SECONDS'] = String(autoSecNum);
+      }
     }
 
     var ss = getSpreadsheet_();
@@ -6210,6 +6237,7 @@ function seedDatabase_() {
     ['DRIVE_FOLDER_NAME', 'CROOSFAITHDEVOTION_PAYMENTS', 'Folder Drive bukti pembayaran'],
     ['DRIVE_PRODUCTS_FOLDER_NAME', 'CROOSFAITHDEVOTION_PRODUCTS', 'Folder Drive aset produk'],
     ['HERO_SLIDES_JSON', '[]', 'Konten hero resmi'],
+    ['HERO_AUTOPLAY_SECONDS', '5', 'Interval geser otomatis slide halaman utama (detik, default 5)'],
     ['COLLAB_EVENTS_JSON', '[]', 'Event resmi'],
     ['JASTIP_CONFIG_JSON', '{"enabled":false,"domestic_enabled":false,"intl_enabled":false,"payment_modes":[]}', 'Nonaktif sampai kebijakan dan tarif disahkan'],
     ['OG_TITLE', 'Croosfaith Devotion | Pre-production', 'Judul pratinjau sosial'],

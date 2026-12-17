@@ -811,3 +811,77 @@ test('QA Round 3 fixes: updateOrderShipping plain-text ISO date, tracker EN loca
   assert.match(html, /id="qb-variant-btn-\$\{v\.variant_id\}" class="px-3 py-2 border rounded-lg font-mono text-xs min-h-\[44px\] min-w-\[44px\]/, 'QA-R3-003: Quick-Buy size chips must be at least 44x44px');
   assert.match(html, /onclick="openQuickBuyModal\('\$\{p\.id\}', '\$\{escapeHtml\(sz\)\}'\)" class="min-h-\[44px\] min-w-\[44px\]/, 'QA-R3-003: Catalog card size chips must be at least 44x44px');
 });
+
+test('Hero carousel removes arrow overlays, supports configurable autoplay (default 5s), and prevents image cropping', () => {
+  const { context, state } = appsScript();
+
+  // Backend getPublicConfig normalizes HERO_AUTOPLAY_SECONDS (default 5, accepts 0 or 2..60)
+  const defPub = context.getPublicConfig();
+  assert.equal(defPub.success, true);
+  assert.equal(defPub.config.HERO_AUTOPLAY_SECONDS, '5');
+
+  state.settings.HERO_AUTOPLAY_SECONDS = '8';
+  assert.equal(context.getPublicConfig().config.HERO_AUTOPLAY_SECONDS, '8');
+
+  state.settings.HERO_AUTOPLAY_SECONDS = '0';
+  assert.equal(context.getPublicConfig().config.HERO_AUTOPLAY_SECONDS, '0');
+
+  state.settings.HERO_AUTOPLAY_SECONDS = '999';
+  assert.equal(context.getPublicConfig().config.HERO_AUTOPLAY_SECONDS, '5');
+
+  // Backend updateStorefrontContent validates HERO_AUTOPLAY_SECONDS
+  const settingsRows = [
+    ['key', 'value', 'description'],
+    ['HERO_AUTOPLAY_SECONDS', '5', 'Interval geser otomatis slide']
+  ];
+  const settingsSheet = {
+    getLastRow: () => settingsRows.length,
+    getLastColumn: () => 3,
+    getRange: (r, col) => ({
+      getDisplayValues: () => settingsRows.slice(1),
+      setValue(v) { settingsRows[r - 1][col - 1] = v; }
+    })
+  };
+  context.getSpreadsheet_ = () => ({ getSheetByName: () => settingsSheet });
+
+  assert.equal(context.updateStorefrontContent({ HERO_AUTOPLAY_SECONDS: '1' }, 'Super Admin', 'session').success, false);
+  assert.equal(context.updateStorefrontContent({ HERO_AUTOPLAY_SECONDS: '61' }, 'Super Admin', 'session').success, false);
+  assert.equal(context.updateStorefrontContent({ HERO_AUTOPLAY_SECONDS: 'abc' }, 'Super Admin', 'session').success, false);
+
+  const okSec = context.updateStorefrontContent({ HERO_AUTOPLAY_SECONDS: '10' }, 'Super Admin', 'session');
+  assert.equal(okSec.success, true);
+  assert.equal(settingsRows[1][1], '10');
+
+  const okOff = context.updateStorefrontContent({ HERO_AUTOPLAY_SECONDS: '0' }, 'Super Admin', 'session');
+  assert.equal(okOff.success, true);
+  assert.equal(settingsRows[1][1], '0');
+
+  // setup.gs and code.gs seedDatabase_() both include HERO_AUTOPLAY_SECONDS
+  assert.match(setup, /\['HERO_AUTOPLAY_SECONDS',\s*'5'/);
+  assert.match(server, /\['HERO_AUTOPLAY_SECONDS',\s*'5'/);
+
+  // Frontend hero markup & engine checks
+  assert.equal(html.includes('id="hero-prev-btn"'), false, 'Hero prev arrow button must be removed');
+  assert.equal(html.includes('id="hero-next-btn"'), false, 'Hero next arrow button must be removed');
+  assert.match(html, /id="hero-carousel-stage"/);
+  assert.match(html, /id="hero-carousel-footer"/);
+  assert.match(html, /id="hero-autoplay-toggle"/);
+  assert.match(html, /function getHeroAutoplayIntervalMs\(/);
+  assert.match(html, /function toggleHeroCarouselPause\(/);
+  assert.match(html, /function syncHeroCarouselSlideState\(/);
+  assert.match(html, /object-contain/);
+  assert.match(html, /media="\(max-width: 639px\)"/);
+
+  // Admin CMS form checks
+  const cmsFormMatch = html.match(/<form\s+id="admin-cms-form"[\s\S]*?<\/form>/);
+  assert.ok(cmsFormMatch, 'admin-cms-form must exist');
+  assert.match(cmsFormMatch[0], /id="cms-hero-autoplay-seconds"/);
+  assert.match(html, /id="cms-slide-fit-\$\{idx\}"/);
+  assert.match(html, /id="cms-slide-pos-\$\{idx\}"/);
+  assert.match(html, /id="cms-slide-mobile-url-\$\{idx\}"/);
+
+  const heroEngineSlice = html.slice(html.indexOf('// 10.B Hero Campaign Carousel Engine'), html.indexOf('function handleHeroCtaAction('));
+  assert.equal(heroEngineSlice.includes('\u2014'), false, 'Hero carousel engine must not contain em dash');
+  const heroEditorSlice = html.slice(html.indexOf('function renderAdminHeroSlidesEditor('), html.indexOf('function entryIsActive('));
+  assert.equal(heroEditorSlice.includes('\u2014'), false, 'Hero slide editor must not contain em dash');
+});

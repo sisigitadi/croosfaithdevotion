@@ -393,6 +393,7 @@
     [hidden] { display:none !important }
     #katalog-section { scroll-margin-top:5rem }
     #linktree-view :focus-visible { outline:2px solid white; outline-offset:3px }
+    #hero-carousel-section :focus-visible { outline:2px solid #FFFFFF; outline-offset:2px }
     #detail-color-swatches button, #detail-size-chips button { min-height:44px; min-width:44px }
     #detail-size-chips button:active, #detail-add-to-cart-btn:active { transform:scale(.98) }
     @media (max-width: 639px) {
@@ -1024,29 +1025,27 @@
     </div>
 
     <!-- Hero Campaign Carousel (#hero-carousel-section) -->
-    <section id="hero-carousel-section" class="hidden relative w-full bg-[#1C1C1C] overflow-hidden border-b border-[#E5E5E5]">
-      <div id="hero-carousel-track" class="relative w-full min-h-[340px] sm:min-h-[500px] lg:min-h-[600px]">
-        <!-- Rendered dynamically by renderHeroCarousel() from HERO_SLIDES_JSON -->
+    <section id="hero-carousel-section" role="region" aria-roledescription="carousel" aria-label="Slide Halaman Utama"
+      class="hidden relative w-full bg-[#1C1C1C] overflow-hidden border-b border-[#E5E5E5]">
+      <div id="hero-carousel-stage"
+        class="relative w-full bg-[#111111] overflow-hidden aspect-[4/3] sm:aspect-[16/9] lg:aspect-auto lg:h-[500px] xl:h-[560px]">
+        <div id="hero-carousel-track" class="relative w-full h-full">
+          <!-- Rendered dynamically by renderHeroCarousel() from HERO_SLIDES_JSON -->
+        </div>
       </div>
 
-      <!-- Prev / Next Controls (>= 44x44px) -->
-      <button type="button" id="hero-prev-btn" onclick="prevHeroSlide()"
-        class="hidden absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-20 min-h-[44px] min-w-[44px] bg-[#FFFFFF]/90 hover:bg-[#FFFFFF] text-[#000000] rounded-full shadow-md flex items-center justify-center transition-colors"
-        aria-label="Previous Campaign Slide">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-        </svg>
-      </button>
-      <button type="button" id="hero-next-btn" onclick="nextHeroSlide()"
-        class="hidden absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-20 min-h-[44px] min-w-[44px] bg-[#FFFFFF]/90 hover:bg-[#FFFFFF] text-[#000000] rounded-full shadow-md flex items-center justify-center transition-colors"
-        aria-label="Next Campaign Slide">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
-        </svg>
-      </button>
-
-      <!-- Dot Indicators -->
-      <div id="hero-carousel-dots" class="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center space-x-2">
+      <!-- Editorial Caption & Non-Intrusive Carousel Controls (Below Image) -->
+      <div id="hero-carousel-footer" class="bg-[#1C1C1C] text-[#FFFFFF] border-t border-[#404040]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 py-4 sm:py-5 flex flex-col md:flex-row md:items-center md:justify-between gap-3 sm:gap-4">
+          <div id="hero-carousel-caption" class="min-w-0 flex-1 space-y-1.5"></div>
+          <div id="hero-carousel-controls" class="hidden flex items-center justify-between md:justify-end gap-2 shrink-0">
+            <div id="hero-carousel-dots" class="flex items-center gap-0.5" role="group" aria-label="Navigasi Slide"></div>
+            <span id="hero-carousel-counter" class="text-[11px] font-mono tabular-nums text-[#D4D4D4] px-1.5"></span>
+            <button type="button" id="hero-autoplay-toggle" onclick="toggleHeroCarouselPause()" aria-pressed="false"
+              class="min-h-[44px] min-w-[44px] px-3 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#A3A3A3] bg-[#2B2B2B] hover:bg-[#3A3A3A] text-[#FFFFFF] text-[11px] font-display font-bold uppercase tracking-wider transition-colors">
+            </button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -3484,6 +3483,17 @@
                   class="px-3.5 py-2 bg-[#1C1C1C] hover:bg-[#404040] text-[#FFFFFF] text-xs font-display font-bold uppercase tracking-wider rounded-xl min-h-[44px] shrink-0">
                   + Tambah Slide
                 </button>
+              </div>
+              <div class="p-3 bg-[#FFFFFF] border border-[#E5E5E5] rounded-lg flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                <div class="space-y-1 flex-1 min-w-0">
+                  <label for="cms-hero-autoplay-seconds" class="block font-semibold text-[#1C1C1C] text-xs">Durasi Geser Otomatis Slide (Detik)</label>
+                  <p class="text-[11px] text-[#525252] leading-relaxed">Default 5 detik (isi 2 sampai 60 detik, atau 0 untuk nonaktif). Tombol panah dihilangkan agar tidak menutupi gambar di mobile. Untuk mencegah gambar terpotong, gunakan mode Proporsional Utuh (default) atau tambahkan foto khusus mobile di tiap slide (rekomendasi desktop 1600x900 px).</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <input type="number" id="cms-hero-autoplay-seconds" min="0" max="60" step="1" value="5"
+                    class="w-24 min-h-[44px] px-3 py-2 bg-[#F5F5F5] border border-[#737373] rounded-lg font-mono text-xs font-bold text-[#1C1C1C] text-center">
+                  <span class="text-xs font-semibold text-[#525252]">detik</span>
+                </div>
               </div>
               <div id="cms-hero-slides-list" class="space-y-3">
                 <!-- Slide editor cards rendered dynamically by renderAdminHeroSlidesEditor() -->
@@ -5953,6 +5963,8 @@
       heroSlides: [],
       heroAutoTimer: null,
       heroPaused: false,
+      heroHoverPaused: false,
+      heroFocusPaused: false,
       filters: {
         category: '',
         search: '',
@@ -7529,54 +7541,245 @@
       return slides;
     }
 
-    function renderHeroCarousel() {
+    function getHeroAutoplaySeconds() {
+      const cfg = AppState.publicConfig || {};
+      const raw = String(cfg.HERO_AUTOPLAY_SECONDS !== undefined ? cfg.HERO_AUTOPLAY_SECONDS : '').trim();
+      if (!/^\d+$/.test(raw)) return 5;
+      const parsed = parseInt(raw, 10);
+      if (parsed === 0) return 0;
+      if (parsed >= 2 && parsed <= 60) return parsed;
+      return 5;
+    }
+
+    function getHeroAutoplayIntervalMs() {
+      const sec = getHeroAutoplaySeconds();
+      return sec === 0 ? 0 : sec * 1000;
+    }
+
+    function normalizeHeroSlideFit(val) {
+      return String(val || '').trim().toLowerCase() === 'cover' ? 'cover' : 'contain';
+    }
+
+    function normalizeHeroSlidePosition(val) {
+      const clean = String(val || '').trim().toLowerCase();
+      return ['center', 'top', 'bottom', 'left', 'right'].includes(clean) ? clean : 'center';
+    }
+
+    function heroObjectPositionClass(pos) {
+      const map = {
+        center: 'object-center',
+        top: 'object-top',
+        bottom: 'object-bottom',
+        left: 'object-left',
+        right: 'object-right'
+      };
+      return map[normalizeHeroSlidePosition(pos)] || 'object-center';
+    }
+
+    function isHeroCarouselEffectivelyPaused() {
+      return Boolean(AppState.heroPaused || AppState.heroHoverPaused || AppState.heroFocusPaused);
+    }
+
+    function bindHeroCarouselInteractions() {
+      const section = document.getElementById('hero-carousel-section');
+      const stage = document.getElementById('hero-carousel-stage');
+      if (!section || section.dataset.heroBound === '1') return;
+      section.dataset.heroBound = '1';
+
+      section.addEventListener('mouseenter', () => {
+        AppState.heroHoverPaused = true;
+      });
+      section.addEventListener('mouseleave', () => {
+        AppState.heroHoverPaused = false;
+      });
+      section.addEventListener('focusin', () => {
+        AppState.heroFocusPaused = true;
+      });
+      section.addEventListener('focusout', (evt) => {
+        if (!evt.relatedTarget || !section.contains(evt.relatedTarget)) {
+          AppState.heroFocusPaused = false;
+        }
+      });
+      section.addEventListener('keydown', (evt) => {
+        if (!evt || (evt.key !== 'ArrowLeft' && evt.key !== 'ArrowRight')) return;
+        const tag = (document.activeElement && document.activeElement.tagName) ? document.activeElement.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        if ((AppState.heroSlides || []).length <= 1) return;
+        evt.preventDefault();
+        if (evt.key === 'ArrowLeft') prevHeroSlide();
+        else nextHeroSlide();
+      });
+
+      if (stage) {
+        let touchStartX = null;
+        let touchStartY = null;
+        stage.addEventListener('touchstart', (evt) => {
+          if (!evt.touches || evt.touches.length !== 1) return;
+          touchStartX = evt.touches[0].clientX;
+          touchStartY = evt.touches[0].clientY;
+        }, { passive: true });
+        stage.addEventListener('touchend', (evt) => {
+          if (touchStartX === null || touchStartY === null || !evt.changedTouches || !evt.changedTouches.length) return;
+          const dx = evt.changedTouches[0].clientX - touchStartX;
+          const dy = evt.changedTouches[0].clientY - touchStartY;
+          touchStartX = null;
+          touchStartY = null;
+          if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+            if (dx < 0) nextHeroSlide();
+            else prevHeroSlide();
+          }
+        }, { passive: true });
+      }
+    }
+
+    function updateHeroAutoplayToggleUI() {
+      const toggleBtn = document.getElementById('hero-autoplay-toggle');
+      if (!toggleBtn) return;
+      const reducedMotion = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      const intervalMs = getHeroAutoplayIntervalMs();
+      const canAutoplay = (AppState.heroSlides || []).length > 1 && intervalMs > 0 && !reducedMotion;
+      toggleBtn.classList.toggle('hidden', !canAutoplay);
+      if (!canAutoplay) return;
+
+      const isEn = AppState.language === 'en';
+      const paused = Boolean(AppState.heroPaused);
+      toggleBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+      toggleBtn.setAttribute('aria-label', paused
+        ? (isEn ? 'Resume automatic slideshow' : 'Lanjutkan geser otomatis slide')
+        : (isEn ? 'Pause automatic slideshow' : 'Jeda geser otomatis slide'));
+      toggleBtn.innerHTML = paused
+        ? '<svg class="w-3.5 h-3.5 shrink-0" aria-hidden="true" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span>' + (isEn ? 'Play' : 'Putar') + '</span>'
+        : '<svg class="w-3.5 h-3.5 shrink-0" aria-hidden="true" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg><span>' + (isEn ? 'Pause' : 'Jeda') + '</span>';
+    }
+
+    function toggleHeroCarouselPause() {
+      AppState.heroPaused = !AppState.heroPaused;
+      updateHeroAutoplayToggleUI();
+    }
+
+    function syncHeroCarouselSlideState() {
       const track = document.getElementById('hero-carousel-track');
       const dotsEl = document.getElementById('hero-carousel-dots');
-      const prevBtn = document.getElementById('hero-prev-btn');
-      const nextBtn = document.getElementById('hero-next-btn');
-      if (!track) return;
+      const captionEl = document.getElementById('hero-carousel-caption');
+      const footerEl = document.getElementById('hero-carousel-footer');
+      const counterEl = document.getElementById('hero-carousel-counter');
+      const controlsEl = document.getElementById('hero-carousel-controls');
+      const slides = AppState.heroSlides || [];
+      if (!track || slides.length === 0) return;
 
+      if (AppState.heroSlideIndex >= slides.length || AppState.heroSlideIndex < 0) AppState.heroSlideIndex = 0;
+      const activeIdx = AppState.heroSlideIndex;
+      const activeSlide = slides[activeIdx] || {};
+      const isEn = AppState.language === 'en';
+
+      track.querySelectorAll('.hero-slide').forEach((el, idx) => {
+        const isCurrent = idx === activeIdx;
+        el.classList.toggle('opacity-100', isCurrent);
+        el.classList.toggle('z-10', isCurrent);
+        el.classList.toggle('pointer-events-auto', isCurrent);
+        el.classList.toggle('opacity-0', !isCurrent);
+        el.classList.toggle('z-0', !isCurrent);
+        el.classList.toggle('pointer-events-none', !isCurrent);
+        el.setAttribute('aria-hidden', isCurrent ? 'false' : 'true');
+      });
+
+      const rawTitle = isEn && activeSlide.title_en ? activeSlide.title_en : (activeSlide.title || '');
+      const rawSubtitle = isEn && activeSlide.subtitle_en ? activeSlide.subtitle_en : (activeSlide.subtitle || '');
+      const rawCta = isEn && activeSlide.cta_label_en ? activeSlide.cta_label_en : (activeSlide.cta_label || '');
+      const hasVisibleCaption = Boolean(rawTitle || rawSubtitle || rawCta);
+
+      if (captionEl) {
+        const headingText = rawTitle || (AppState.publicConfig?.BRAND_NAME || 'Croosfaith Devotion');
+        captionEl.innerHTML = `
+          <h1 class="${rawTitle ? 'font-display text-xl sm:text-3xl lg:text-4xl font-extrabold uppercase tracking-tight leading-[1.1] text-[#FFFFFF]' : 'sr-only'}">${escapeHtml(headingText)}</h1>
+          ${rawSubtitle ? `<p class="text-xs sm:text-sm text-[#D4D4D4] max-w-2xl leading-relaxed">${escapeHtml(rawSubtitle)}</p>` : ''}
+          ${rawCta ? `<div class="pt-1.5 flex flex-wrap gap-3"><button type="button" onclick="handleHeroCtaAction('${escapeHtml(activeSlide.cta_action || 'tab:all')}')" class="px-5 py-2.5 min-h-[44px] bg-[#FFFFFF] hover:bg-[#E5E5E5] text-[#000000] font-display text-xs font-extrabold uppercase tracking-widest rounded-xl transition-colors">${escapeHtml(rawCta)}</button></div>` : ''}
+        `;
+      }
+
+      const showControls = slides.length > 1;
+      if (controlsEl) controlsEl.classList.toggle('hidden', !showControls);
+      if (footerEl) footerEl.classList.toggle('hidden', !hasVisibleCaption && !showControls);
+      if (counterEl) {
+        counterEl.textContent = showControls ? ((activeIdx + 1) + ' / ' + slides.length) : '';
+      }
+
+      if (dotsEl) {
+        dotsEl.querySelectorAll('button[data-hero-dot]').forEach((btn, idx) => {
+          const isCurrent = idx === activeIdx;
+          if (isCurrent) btn.setAttribute('aria-current', 'true');
+          else btn.removeAttribute('aria-current');
+          const pill = btn.querySelector('span');
+          if (pill) {
+            pill.className = 'block h-2 rounded-full transition-all ' + (isCurrent ? 'w-6 bg-[#FFFFFF]' : 'w-2 bg-[#A3A3A3] hover:bg-[#FFFFFF]');
+          }
+        });
+      }
+
+      updateHeroAutoplayToggleUI();
+    }
+
+    function renderHeroCarousel() {
+      const section = document.getElementById('hero-carousel-section');
+      const track = document.getElementById('hero-carousel-track');
+      const dotsEl = document.getElementById('hero-carousel-dots');
+      if (!track || !section) return;
+
+      bindHeroCarouselInteractions();
       const slides = getEffectiveHeroSlides();
-      document.getElementById('hero-carousel-section').classList.toggle('hidden', slides.length === 0);
+      section.classList.toggle('hidden', slides.length === 0);
+      if (slides.length === 0) {
+        track.innerHTML = '';
+        if (dotsEl) dotsEl.innerHTML = '';
+        if (AppState.heroAutoTimer) {
+          clearInterval(AppState.heroAutoTimer);
+          AppState.heroAutoTimer = null;
+        }
+        return;
+      }
+
       if (AppState.heroSlideIndex >= slides.length) AppState.heroSlideIndex = 0;
       const isEn = AppState.language === 'en';
       const activeIdx = AppState.heroSlideIndex;
 
       track.innerHTML = slides.map((s, idx) => {
         const title = isEn && s.title_en ? s.title_en : (s.title || 'Croosfaith Devotion');
-        const subtitle = isEn && s.subtitle_en ? s.subtitle_en : (s.subtitle || '');
-        const ctaLabel = isEn && s.cta_label_en ? s.cta_label_en : (s.cta_label || 'Explore');
-        const imgUrl = resolveDriveImageUrl(s.image_url || '/logo.webp');
+        const desktopImg = resolveDriveImageUrl(s.image_url || '/logo.webp');
+        const mobileImg = s.image_url_mobile ? resolveDriveImageUrl(s.image_url_mobile) : '';
+        const fitMode = normalizeHeroSlideFit(s.image_fit);
+        const posClass = heroObjectPositionClass(normalizeHeroSlidePosition(s.image_position));
         const isCurrent = idx === activeIdx;
+        const loadAttr = idx === 0 ? 'eager' : 'lazy';
+        const priorityAttr = idx === 0 ? 'fetchpriority="high"' : '';
+        const mobileSource = mobileImg ? `<source media="(max-width: 639px)" srcset="${escapeHtml(mobileImg)}">` : '';
+        const backdropLayer = fitMode === 'contain' ? `
+          <div class="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+            <picture>
+              ${mobileSource}
+              <img src="${escapeHtml(desktopImg)}" alt="" aria-hidden="true" class="w-full h-full object-cover ${posClass} blur-2xl scale-110 opacity-25" loading="${loadAttr}" decoding="async">
+            </picture>
+          </div>` : '';
         return `
-          <div class="hero-slide ${isCurrent ? 'relative z-10 opacity-100' : 'hidden opacity-0'} w-full min-h-[340px] sm:min-h-[500px] lg:min-h-[600px] flex items-end transition-opacity duration-500">
-            <img src="${imgUrl}" alt="${escapeHtml(title)}" class="absolute inset-0 w-full h-full object-cover object-center" loading="${idx === 0 ? 'eager' : 'lazy'}">
-            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/15"></div>
-            <div class="relative z-10 max-w-7xl w-full mx-auto px-5 sm:px-8 pb-12 sm:pb-16 pt-20 text-[#FFFFFF] space-y-3 sm:space-y-4">
-              <h1 class="font-display text-2xl sm:text-4xl lg:text-5xl font-extrabold uppercase tracking-tight leading-[1.08] max-w-3xl text-[#FFFFFF]">
-                ${escapeHtml(title)}
-              </h1>
-              ${subtitle ? `<p class="text-xs sm:text-sm text-[#E5E5E5] max-w-xl leading-relaxed">${escapeHtml(subtitle)}</p>` : ''}
-              <div class="pt-1 flex flex-wrap gap-3">
-                <button type="button" onclick="handleHeroCtaAction('${escapeHtml(s.cta_action || 'tab:all')}')" class="px-6 py-3 min-h-[44px] bg-[#FFFFFF] hover:bg-[#E5E5E5] text-[#000000] font-display text-xs font-extrabold uppercase tracking-widest rounded-xl transition-colors shadow-md">
-                  ${escapeHtml(ctaLabel)}
-                </button>
-              </div>
-            </div>
+          <div class="hero-slide ${isCurrent ? 'opacity-100 z-10 pointer-events-auto' : 'opacity-0 z-0 pointer-events-none'} absolute inset-0 w-full h-full bg-[#111111] transition-opacity duration-500" aria-hidden="${isCurrent ? 'false' : 'true'}">
+            ${backdropLayer}
+            <picture class="relative z-10 block w-full h-full">
+              ${mobileSource}
+              <img src="${escapeHtml(desktopImg)}" alt="${escapeHtml(title)}" class="w-full h-full ${fitMode === 'contain' ? 'object-contain' : 'object-cover'} ${posClass}" loading="${loadAttr}" ${priorityAttr} decoding="async">
+            </picture>
           </div>
         `;
       }).join('');
 
       const showControls = slides.length > 1;
-      if (prevBtn) prevBtn.classList.toggle('hidden', !showControls);
-      if (nextBtn) nextBtn.classList.toggle('hidden', !showControls);
       if (dotsEl) {
         dotsEl.innerHTML = showControls ? slides.map((s, idx) => `
-          <button type="button" onclick="goToHeroSlide(${idx})" aria-label="Go to slide ${idx + 1}" class="min-w-[28px] min-h-[28px] flex items-center justify-center">
-            <span class="block h-2 rounded-full transition-all ${idx === activeIdx ? 'w-6 bg-[#FFFFFF]' : 'w-2 bg-[#FFFFFF]/50 hover:bg-[#FFFFFF]/80'}"></span>
+          <button type="button" data-hero-dot="${idx}" onclick="goToHeroSlide(${idx})" aria-label="${isEn ? 'Go to slide' : 'Ke slide'} ${idx + 1}" class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg">
+            <span class="block h-2 rounded-full transition-all ${idx === activeIdx ? 'w-6 bg-[#FFFFFF]' : 'w-2 bg-[#A3A3A3] hover:bg-[#FFFFFF]'}"></span>
           </button>
         `).join('') : '';
       }
+
+      syncHeroCarouselSlideState();
       startHeroCarouselAutoAdvance();
     }
 
@@ -7584,7 +7787,8 @@
       const slides = AppState.heroSlides || [];
       if (slides.length <= 1) return;
       AppState.heroSlideIndex = ((idx % slides.length) + slides.length) % slides.length;
-      renderHeroCarousel();
+      syncHeroCarouselSlideState();
+      startHeroCarouselAutoAdvance();
     }
 
     function nextHeroSlide() {
@@ -7597,10 +7801,12 @@
 
     function pauseHeroCarousel() {
       AppState.heroPaused = true;
+      updateHeroAutoplayToggleUI();
     }
 
     function resumeHeroCarousel() {
       AppState.heroPaused = false;
+      updateHeroAutoplayToggleUI();
     }
 
     function startHeroCarouselAutoAdvance() {
@@ -7608,14 +7814,15 @@
         clearInterval(AppState.heroAutoTimer);
         AppState.heroAutoTimer = null;
       }
-      if (!AppState.heroSlides || AppState.heroSlides.length <= 1) return;
+      const intervalMs = getHeroAutoplayIntervalMs();
+      if (!intervalMs || !AppState.heroSlides || AppState.heroSlides.length <= 1) return;
       if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       AppState.heroAutoTimer = setInterval(() => {
-        if (!AppState.heroPaused) {
+        if (!isHeroCarouselEffectivelyPaused()) {
           AppState.heroSlideIndex = (AppState.heroSlideIndex + 1) % AppState.heroSlides.length;
-          renderHeroCarousel();
+          syncHeroCarouselSlideState();
         }
-      }, 6500);
+      }, intervalMs);
     }
 
     function handleHeroCtaAction(action) {
@@ -16547,14 +16754,31 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         { val: 'modal:size-guide', label: 'Modal: Size Guide' }
       ];
 
+      const fitOptions = [
+        { val: 'contain', label: 'Proporsional Utuh (Tidak Terpotong)' },
+        { val: 'cover', label: 'Penuh Bingkai (Crop Cerdas)' }
+      ];
+      const posOptions = [
+        { val: 'center', label: 'Tengah' },
+        { val: 'top', label: 'Atas (Wajah / Subjek Atas)' },
+        { val: 'bottom', label: 'Bawah (Produk / Teks Bawah)' },
+        { val: 'left', label: 'Kiri' },
+        { val: 'right', label: 'Kanan' }
+      ];
+
       container.innerHTML = slides.map((s, idx) => {
         const isActive = s.is_active !== false && String(s.is_active).toUpperCase() !== 'FALSE';
+        const fitMode = normalizeHeroSlideFit(s.image_fit);
+        const posVal = normalizeHeroSlidePosition(s.image_position);
+        const posClass = heroObjectPositionClass(posVal);
+        const mobileUrl = s.image_url_mobile || '';
+        const resolvedMobileUrl = mobileUrl ? resolveDriveImageUrl(mobileUrl) : '';
         return `
           <div class="p-4 bg-[#FFFFFF] border border-[#E5E5E5] rounded-lg space-y-3 text-xs">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E5E5] pb-2">
               <div class="flex items-center space-x-2">
                 <span class="px-2 py-0.5 bg-[#1C1C1C] text-[#FFFFFF] font-mono text-[10px] font-bold">SLIDE ${idx + 1}</span>
-                <label class="inline-flex items-center space-x-1.5 cursor-pointer">
+                <label class="inline-flex items-center space-x-1.5 cursor-pointer min-h-[44px]">
                   <input type="checkbox" ${isActive ? 'checked' : ''} onchange="updateHeroSlideField(${idx}, 'is_active', this.checked)" class="accent-[#1C1C1C]">
                   <span class="font-semibold text-[#1C1C1C]">Aktif di Etalase</span>
                 </label>
@@ -16568,15 +16792,52 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
 
             <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
               <div class="md:col-span-4 space-y-2">
-                <div class="aspect-[16/10] bg-[#F5F5F5] border border-[#E5E5E5] rounded overflow-hidden">
-                  <img id="cms-slide-img-${idx}" src="${resolveDriveImageUrl(s.image_url || '')}" alt="Slide ${idx + 1}" class="w-full h-full object-cover" onerror="this.style.opacity='0.3'">
+                <div class="aspect-[16/9] bg-[#111111] border border-[#E5E5E5] rounded overflow-hidden">
+                  <img id="cms-slide-img-${idx}" src="${resolveDriveImageUrl(s.image_url || '')}" alt="Slide ${idx + 1}" class="w-full h-full ${fitMode === 'contain' ? 'object-contain' : 'object-cover'} ${posClass}" onerror="this.style.opacity='0.3'">
                 </div>
-                <input id="cms-slide-url-${idx}" type="text" value="${escapeHtml(s.image_url || '')}" oninput="updateHeroSlideField(${idx}, 'image_url', this.value)" placeholder="URL Foto Slide / Drive..." class="w-full p-2 bg-[#F5F5F5] border border-[#E5E5E5] rounded font-mono text-[11px]">
+                <input id="cms-slide-url-${idx}" type="text" value="${escapeHtml(s.image_url || '')}" oninput="updateHeroSlideField(${idx}, 'image_url', this.value)" placeholder="URL Foto Slide / Drive..." aria-label="URL Foto Slide ${idx + 1}" class="w-full min-h-[44px] p-2 bg-[#F5F5F5] border border-[#E5E5E5] rounded font-mono text-[11px]">
                 <label class="inline-flex items-center justify-center w-full min-h-[44px] py-2 bg-[#1C1C1C] hover:bg-[#404040] text-[#FFFFFF] rounded-lg text-[11px] font-semibold cursor-pointer">
                   <span>Upload Foto Slide ke Drive</span>
                   <input type="file" accept="image/jpeg,image/png,image/webp" onchange="uploadAdminHeroSlideImage(${idx}, this)" class="hidden">
                 </label>
                 <span id="cms-slide-status-${idx}" class="block text-[10px] font-mono text-[#525252]"></span>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                  <div>
+                    <label for="cms-slide-fit-${idx}" class="block text-[10px] font-semibold text-[#525252] mb-0.5">Tampilan Gambar</label>
+                    <select id="cms-slide-fit-${idx}" onchange="updateHeroSlideAppearance(${idx}, 'image_fit', this.value)" class="w-full min-h-[44px] p-2 bg-[#F5F5F5] border border-[#E5E5E5] rounded text-[11px] font-semibold text-[#1C1C1C]">
+                      ${fitOptions.map(opt => `<option value="${opt.val}" ${fitMode === opt.val ? 'selected' : ''}>${opt.label}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div>
+                    <label for="cms-slide-pos-${idx}" class="block text-[10px] font-semibold text-[#525252] mb-0.5">Titik Fokus Gambar</label>
+                    <select id="cms-slide-pos-${idx}" onchange="updateHeroSlideAppearance(${idx}, 'image_position', this.value)" class="w-full min-h-[44px] p-2 bg-[#F5F5F5] border border-[#E5E5E5] rounded text-[11px] font-semibold text-[#1C1C1C]">
+                      ${posOptions.map(opt => `<option value="${opt.val}" ${posVal === opt.val ? 'selected' : ''}>${opt.label}</option>`).join('')}
+                    </select>
+                  </div>
+                </div>
+
+                <details class="p-2.5 bg-[#F5F5F5] border border-[#E5E5E5] rounded space-y-2" ${mobileUrl ? 'open' : ''}>
+                  <summary class="cursor-pointer font-semibold text-[11px] text-[#1C1C1C] min-h-[36px] flex items-center justify-between">
+                    <span>Foto Khusus Mobile (Opsional)</span>
+                    <span class="text-[10px] font-mono text-[#525252]">${mobileUrl ? 'Terpasang' : 'Default Desktop'}</span>
+                  </summary>
+                  <div class="space-y-2 pt-2 border-t border-[#E5E5E5]">
+                    <div class="w-24 aspect-[4/3] bg-[#111111] border border-[#E5E5E5] rounded overflow-hidden ${resolvedMobileUrl ? '' : 'hidden'}" id="cms-slide-mobile-wrap-${idx}">
+                      <img id="cms-slide-mobile-img-${idx}" src="${resolvedMobileUrl}" alt="Foto Mobile Slide ${idx + 1}" class="w-full h-full object-contain">
+                    </div>
+                    <label for="cms-slide-mobile-url-${idx}" class="block text-[10px] font-semibold text-[#525252]">URL Foto Mobile (4:3 / 4:5)</label>
+                    <input id="cms-slide-mobile-url-${idx}" type="text" value="${escapeHtml(mobileUrl)}" oninput="updateHeroSlideField(${idx}, 'image_url_mobile', this.value)" placeholder="Kosongkan untuk pakai foto utama..." class="w-full min-h-[44px] p-2 bg-[#FFFFFF] border border-[#E5E5E5] rounded font-mono text-[11px]">
+                    <div class="flex flex-wrap gap-1.5">
+                      <label class="flex-1 min-h-[44px] px-2.5 py-2 bg-[#1C1C1C] hover:bg-[#404040] text-[#FFFFFF] rounded-lg text-[10px] font-semibold cursor-pointer inline-flex items-center justify-center text-center">
+                        <span>Upload Foto Mobile</span>
+                        <input type="file" accept="image/jpeg,image/png,image/webp" onchange="uploadAdminHeroSlideImage(${idx}, this, 'image_url_mobile')" class="hidden">
+                      </label>
+                      <button type="button" data-upload-lock="1" onclick="clearHeroSlideMobileImage(${idx})" class="min-h-[44px] px-3 py-2 border border-[#737373] bg-[#FFFFFF] hover:bg-[#E5E5E5] text-[#1C1C1C] rounded-lg text-[10px] font-semibold">Reset</button>
+                    </div>
+                    <span id="cms-slide-mobile-status-${idx}" class="block text-[10px] font-mono text-[#525252]"></span>
+                  </div>
+                </details>
               </div>
 
               <div class="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -16625,6 +16886,9 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       AppState.adminHeroSlidesDraft.push({
         id: 'SLD-' + (AppState.adminHeroSlidesDraft.length + 1),
         image_url: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=1600&q=80',
+        image_url_mobile: '',
+        image_fit: 'contain',
+        image_position: 'center',
         title: 'KOLEKSI BARU CROOSFAITH DEVOTION',
         title_en: 'NEW CROOSFAITH DEVOTION COLLECTION',
         subtitle: 'Siluet kontemporer berkarakter monokrom.',
@@ -16665,22 +16929,55 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       AppState.adminHeroSlidesDraft[idx][field] = val;
     }
 
-    function uploadAdminHeroSlideImage(index, input) {
+    function updateHeroSlideAppearance(idx, field, val) {
+      updateHeroSlideField(idx, field, val);
+      const slide = AppState.adminHeroSlidesDraft && AppState.adminHeroSlidesDraft[idx];
+      const previewEl = document.getElementById('cms-slide-img-' + idx);
+      if (!slide || !previewEl) return;
+      const fitMode = normalizeHeroSlideFit(slide.image_fit);
+      const posClass = heroObjectPositionClass(normalizeHeroSlidePosition(slide.image_position));
+      previewEl.className = 'w-full h-full ' + (fitMode === 'contain' ? 'object-contain' : 'object-cover') + ' ' + posClass;
+    }
+
+    function clearHeroSlideMobileImage(idx) {
+      updateHeroSlideField(idx, 'image_url_mobile', '');
+      const urlEl = document.getElementById('cms-slide-mobile-url-' + idx);
+      if (urlEl) urlEl.value = '';
+      const imgEl = document.getElementById('cms-slide-mobile-img-' + idx);
+      if (imgEl) imgEl.src = '';
+      const wrapEl = document.getElementById('cms-slide-mobile-wrap-' + idx);
+      if (wrapEl) wrapEl.classList.add('hidden');
+      const statusEl = document.getElementById('cms-slide-mobile-status-' + idx);
+      if (statusEl) statusEl.textContent = '';
+    }
+
+    function uploadAdminHeroSlideImage(index, input, targetField = 'image_url') {
       const slide = AppState.adminHeroSlidesDraft[index];
+      const isMobile = targetField === 'image_url_mobile';
+      const statusEl = document.getElementById((isMobile ? 'cms-slide-mobile-status-' : 'cms-slide-status-') + index);
       return uploadAdminMedia(input, (image, name, role) =>
         callApi('uploadHeroImage', image.base64, image.mimeType, name, role, true), url => {
         const targetIdx = AppState.adminHeroSlidesDraft.indexOf(slide);
         const resolvedIdx = targetIdx !== -1 ? targetIdx : index;
         if (!AppState.adminHeroSlidesDraft[resolvedIdx]) return;
-        updateHeroSlideField(resolvedIdx, 'image_url', url);
-        const previewEl = document.getElementById('cms-slide-img-' + resolvedIdx);
-        if (previewEl) {
-          previewEl.src = resolveDriveImageUrl(url);
-          previewEl.style.opacity = '1';
+        updateHeroSlideField(resolvedIdx, isMobile ? 'image_url_mobile' : 'image_url', url);
+        if (isMobile) {
+          const previewEl = document.getElementById('cms-slide-mobile-img-' + resolvedIdx);
+          if (previewEl) previewEl.src = resolveDriveImageUrl(url);
+          const wrapEl = document.getElementById('cms-slide-mobile-wrap-' + resolvedIdx);
+          if (wrapEl) wrapEl.classList.remove('hidden');
+          const urlEl = document.getElementById('cms-slide-mobile-url-' + resolvedIdx);
+          if (urlEl) urlEl.value = url;
+        } else {
+          const previewEl = document.getElementById('cms-slide-img-' + resolvedIdx);
+          if (previewEl) {
+            previewEl.src = resolveDriveImageUrl(url);
+            previewEl.style.opacity = '1';
+          }
+          const urlEl = document.getElementById('cms-slide-url-' + resolvedIdx);
+          if (urlEl) urlEl.value = url;
         }
-        const urlEl = document.getElementById('cms-slide-url-' + resolvedIdx);
-        if (urlEl) urlEl.value = url;
-      }, document.getElementById('cms-slide-status-' + index));
+      }, statusEl);
     }
 
     function entryIsActive(entry) {
@@ -16743,6 +17040,11 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         }
         AppState.adminHeroSlidesDraft = parsedSlides;
         renderAdminHeroSlidesEditor();
+        const autoplayEl = document.getElementById('cms-hero-autoplay-seconds');
+        if (autoplayEl) {
+          const rawSec = String(cfg.HERO_AUTOPLAY_SECONDS !== undefined ? cfg.HERO_AUTOPLAY_SECONDS : '').trim();
+          autoplayEl.value = /^\d+$/.test(rawSec) ? rawSec : '5';
+        }
 
         // Announcement
         document.getElementById('cms-announcement-tag').value = cfg.ANNOUNCEMENT_TAG || '';
@@ -16780,6 +17082,21 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
     function submitStorefrontContentAction(evt) {
       evt.preventDefault();
       if (adminMediaUploads.has(evt.currentTarget)) return showToast('Tunggu unggahan foto selesai.', 'warning');
+      const autoplayEl = document.getElementById('cms-hero-autoplay-seconds');
+      const rawAutoplay = String(autoplayEl ? autoplayEl.value : '5').trim();
+      let autoplaySeconds = '5';
+      if (rawAutoplay !== '') {
+        if (!/^\d+$/.test(rawAutoplay)) {
+          if (autoplayEl) autoplayEl.focus();
+          return showToast('Durasi geser otomatis slide harus berupa angka bulat (0 untuk nonaktif, atau 2 sampai 60 detik).', 'error');
+        }
+        const parsedAutoplay = parseInt(rawAutoplay, 10);
+        if (parsedAutoplay !== 0 && (parsedAutoplay < 2 || parsedAutoplay > 60)) {
+          if (autoplayEl) autoplayEl.focus();
+          return showToast('Durasi geser otomatis slide harus 0 (nonaktif) atau antara 2 sampai 60 detik.', 'error');
+        }
+        autoplaySeconds = String(parsedAutoplay);
+      }
       const btn = document.getElementById('cms-save-btn');
 
       const valueProps = Array.from(document.querySelectorAll('#store-info-card-list fieldset'), card => {
@@ -16802,6 +17119,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         FOOTER_ABOUT_TEXT_EN: document.getElementById('cms-footer-about-en').value.trim(),
         VALUE_PROPOSITIONS_JSON: JSON.stringify(valueProps),
         HERO_SLIDES_JSON: JSON.stringify(AppState.adminHeroSlidesDraft || []),
+        HERO_AUTOPLAY_SECONDS: autoplaySeconds,
         ORDER_NOTICE_TEXT: (document.getElementById('cms-order-notice')?.value || '').trim(),
         ORDER_NOTICE_TEXT_EN: (document.getElementById('cms-order-notice-en')?.value || '').trim(),
         WA_CS_HOME_TEMPLATE: (document.getElementById('cms-wa-cs-home-id')?.value || '').trim(),
@@ -17655,6 +17973,8 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
     window.nextHeroSlide = nextHeroSlide;
     window.pauseHeroCarousel = pauseHeroCarousel;
     window.resumeHeroCarousel = resumeHeroCarousel;
+    window.toggleHeroCarouselPause = toggleHeroCarouselPause;
+    window.getHeroAutoplayIntervalMs = getHeroAutoplayIntervalMs;
     window.handleHeroCtaAction = handleHeroCtaAction;
     window.toggleCollectionsPopover = toggleCollectionsPopover;
     window.openCollectionsPopover = openCollectionsPopover;
@@ -17718,6 +18038,8 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
     window.removeHeroSlideRow = removeHeroSlideRow;
     window.moveHeroSlide = moveHeroSlide;
     window.updateHeroSlideField = updateHeroSlideField;
+    window.updateHeroSlideAppearance = updateHeroSlideAppearance;
+    window.clearHeroSlideMobileImage = clearHeroSlideMobileImage;
     window.uploadAdminHeroSlideImage = uploadAdminHeroSlideImage;
     window.openProductDetailModal = openProductDetailModal;
     window.closeProductDetailModal = closeProductDetailModal;

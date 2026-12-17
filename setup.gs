@@ -401,6 +401,7 @@ function seedDatabase_() {
     ['DRIVE_FOLDER_NAME', 'CROOSFAITHDEVOTION_PAYMENTS', 'Folder Drive bukti pembayaran'],
     ['DRIVE_PRODUCTS_FOLDER_NAME', 'CROOSFAITHDEVOTION_PRODUCTS', 'Folder Drive aset produk'],
     ['HERO_SLIDES_JSON', '[]', 'Konten hero resmi'],
+    ['HERO_AUTOPLAY_SECONDS', '5', 'Interval geser otomatis slide halaman utama (detik, default 5)'],
     ['COLLAB_EVENTS_JSON', '[]', 'Event resmi'],
     ['JASTIP_CONFIG_JSON', '{"enabled":false,"domestic_enabled":false,"intl_enabled":false,"payment_modes":[]}', 'Nonaktif sampai kebijakan dan tarif disahkan'],
     ['OG_TITLE', 'Croosfaith Devotion | Pre-production', 'Judul pratinjau sosial'],
