@@ -19,7 +19,8 @@ Mode produksi aktif. Linktree tersedia di https://croosfaithdevotion.com/ dan et
 - Repository: https://github.com/sisigitadi/croosfaithdevotion
 - Database: https://docs.google.com/spreadsheets/d/1OQLXPtI__Sd4RpePd6ME_wPt8Q0R6uqCsDVQWpVOTdo/edit
 - Script ID: `1kGWKRVrlIHxsuWOAm84rkrS2CloMLD-Lg-rLVUGET-s8bN9lkm3QkIC8`
-- Deployment: `AKfycbxXmX6kufouOelu5TMIRqCwFKA3Bfrq0YccngKBoCixLVUDZSNkXBU7PQiWEE0PQ94C`
+- Deployment: `AKfycbwZp6f9qLN3izEvXhzuw0HTZCA3-jkAZ0c218JViddyAwkCPu3Y11rDeQZnzE7hAWhc5A`
+- Akun Google Pemilik GAS & Database: `croosfaithdevotion666@gmail.com`
 
 ## Publikasi
 

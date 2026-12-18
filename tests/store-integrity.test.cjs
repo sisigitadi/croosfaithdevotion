@@ -887,3 +887,40 @@ test('Hero carousel removes arrow overlays, supports configurable autoplay (defa
   const heroEditorSlice = html.slice(html.indexOf('function renderAdminHeroSlidesEditor('), html.indexOf('function entryIsActive('));
   assert.equal(heroEditorSlice.includes('\u2014'), false, 'Hero slide editor must not contain em dash');
 });
+
+test('Brand typography uses New Rocker via .font-brand cleanly and portal-klien remains isolated', () => {
+  assert.match(html, /fonts\.googleapis\.com\/css2\?[^"]*family=New\+Rocker/);
+  assert.match(html, /brand:\s*\['"New Rocker"'/);
+  assert.match(html, /\.font-brand\s*\{[^}]*font-family:\s*'New Rocker'/);
+
+  // Wordmarks and Hero H1 use .font-brand without italic
+  const linktreeTitleMatch = html.match(/<h1[^>]*id="linktree-title"[^>]*>/);
+  assert.ok(linktreeTitleMatch, 'linktree-title must exist');
+  assert.match(linktreeTitleMatch[0], /font-brand/);
+  assert.equal(/\bitalic\b/.test(linktreeTitleMatch[0]), false, 'linktree-title must not use italic');
+
+  const brandSpans = [...html.matchAll(/<span[^>]*data-brand-name[^>]*>/g)].map(m => m[0]);
+  assert.ok(brandSpans.length >= 4, 'Must have desktop, mobile, drawer, and footer brand spans');
+  for (const spanTag of brandSpans) {
+    if (spanTag.includes('font-brand') || spanTag.includes('font-display')) {
+      assert.match(spanTag, /font-brand/);
+      assert.equal(/\bitalic\b/.test(spanTag), false, 'Brand wordmark must not use faux-italic');
+    }
+  }
+
+  assert.match(html, /<h1 class="\$\{rawTitle \? 'font-brand /);
+  assert.match(html, /function applyBrandWordmarkElement\(el,\s*rawText\)/);
+  const brandHelperSlice = html.slice(
+    html.indexOf('function applyBrandWordmarkElement('),
+    html.indexOf('function hydrateStorefrontContent(')
+  );
+  assert.equal(brandHelperSlice.includes('innerHTML'), false, 'applyBrandWordmarkElement must build DOM safely without innerHTML');
+
+  const logoSvg = fs.readFileSync(path.join(root, 'logo.svg'), 'utf8');
+  assert.match(logoSvg, /New Rocker/);
+  assert.equal(/font-style="italic"/.test(logoSvg), false, 'logo.svg must not use italic');
+
+  assert.match(html, /const STOREFRONT_API = 'https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec';/);
+  const portalHtml = fs.readFileSync(path.join(root, 'docs', 'portal-klien.html'), 'utf8');
+  assert.match(portalHtml, /const DEFAULT_PORTAL_API_URL = 'https:\/\/script\.google\.com\/macros\/s\/AKfycbyzV5CRGWQe2rp-lMnpUyOx2dVy6_IMJgIdhQ48Hi-Ahy9Zga5W9cDFVNUoI4C9Nk7B\/exec';/);
+});

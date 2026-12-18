@@ -14,8 +14,8 @@ Platform **croosfaithdevotion v3.2** mengusung estetika **Monochrome Gallery** b
 
 Prinsip panduan visual:
 - **Gerbang Tautan Bio Matte (`#333333`)**: Halaman root `/` menampilkan kolom terpusat `max-w-screen-sm` dengan foto profil lingkaran (`48px` desktop / `64px` `<=1263px`), tombol pil garis putih (`min-h-[56px]`, `rounded-full`, `hover:brightness-90`), video profil 16:9 opsional, deretan ikon sosial, navigasi Beranda dan Produk yang selalu tersedia, ikon sosial dan marketplace asli untuk tautan aktif, serta dock bawah putih mengambang (`max-w-[480px]`, `rounded-t-2xl`, `shadow-card`) dengan maksimal 2 bundle + pintasan Beranda dan Produk.
-- **Kanvas Galeri Monokrom**: Latar utama `#FFFFFF` dengan permukaan sekunder `#F5F5F5` untuk sidebar filter, bingkai foto produk rasio 4:5, bilah ringkasan keranjang, serta header tabel konsol admin. Identitas `logo.svg` & `favicon.svg` menggunakan gaya tipografi Archivo bold italic monokrom (`#000000`, `#1C1C1C`, `#FFFFFF`).
-- **Tipografi Streetwear Kontras Tinggi**: Perpaduan `Archivo` (ALL-CAPS, tegas, bold/italic untuk wordmark, judul produk, navigasi, dan tajuk seksi) dengan `Plus Jakarta Sans` (`tabular-nums` untuk harga, kode SKU, formulir, dan teks bacaan).
+- **Kanvas Galeri Monokrom**: Latar utama `#FFFFFF` dengan permukaan sekunder `#F5F5F5` untuk sidebar filter, bingkai foto produk rasio 4:5, bilah ringkasan keranjang, serta header tabel konsol admin. Identitas `logo.svg` & wordmark `CROOSFAITH DEVOTION` menggunakan gaya tipografi Dark Art spurred gothic (`New Rocker`, tegak/upright tanpa faux-italic) monokrom (`#000000`, `#1C1C1C`, `#FFFFFF`).
+- **Tipografi Streetwear & Dark Art Kontras Tinggi**: Perpaduan tiga lapisan font Google Fonts: `New Rocker` (`.font-brand` tegak untuk wordmark `CROOSFAITH DEVOTION`, lockup bertingkat `CROOSFAITH / ✦ ✦ ✦ / DEVOTION` di Bio & Footer, serta judul utama storefront), `Archivo` (`.font-display` ALL-CAPS untuk navigasi, judul kartu produk kecil, dan label kontrol UI), serta `Plus Jakarta Sans` (`tabular-nums` untuk harga, kode SKU, formulir, dan teks bacaan).
 - **Tujuan Tunggal Setiap Warna**: Palet monokrom menahan distraksi agar foto pakaian menonjol. Warna merah `#B91C1C` hanya muncul untuk status `SOLD OUT` atau bahaya, sedangkan hijau `#166534` dan kuning `#854D0E` hanya digunakan pada lencana semantik status pesanan/stok.
 - **Disiplin Radius & Geometri**: Lencana persentase diskon menggunakan sudut tajam `0px`, kartu produk (`.shadow-card`) dan jendela modal menggunakan `8px` (`rounded-lg`), tombol CTA primer (`Buy`, `Add to Cart`, `Buy It Now`, FAB `#quick-account-fab`, `#floating-wa-cs-btn`) menggunakan `12px` (`rounded-xl`), sedangkan tombol tautan Linktree dan titik swatch warna menggunakan `rounded-full`.
 
@@ -23,7 +23,7 @@ Prinsip panduan visual:
 
 | Parameter Dial | Level | Karakteristik & Penerapan Konkret |
 |---|---|---|
-| **ENERGY** | **2 (Subtle & Restrained)** | Nuansa galeri modern yang tenang, kontras tajam hitam-putih, dan bebas dari gradasi warna mencolok. Daya tarik berakar pada fotografi busana 4:5, tipografi ALL-CAPS `Archivo`, dan penanda promo terstruktur. |
+| **ENERGY** | **2 (Subtle & Restrained)** | Nuansa galeri modern yang tenang, kontras tajam hitam-putih, dan bebas dari gradasi warna mencolok. Daya tarik berakar pada fotografi busana 4:5, wordmark & judul Dark Art `New Rocker`, tipografi ALL-CAPS `Archivo`, dan penanda promo terstruktur. |
 | **RHYTHM** | **2 (Balanced Pacing)** | Irama tata letak teratur berbasis kelipatan 8px: 2 kolom di ponsel, 3 kolom di tablet/desktop dengan sidebar, dan 4 kolom di desktop penuh, serta tabel admin yang lapang. |
 | **MOTION** | **2 (Expressive & Purposeful)** | Animasi transisi responsif dan terukur (durasi 150ms hingga 250ms, kurva `cubic-bezier(0.2, 0, 0, 1)`): hover card lift (`-3px`), crossfade foto kedua pada hover kartu produk, smooth image zoom (`105%`), slide-in drawer keranjang dan navigasi, pop lencana keranjang/wishlist, scroll reveal via `IntersectionObserver`, dan feedback tekan `active:scale-95`. Menghormati `@media (prefers-reduced-motion: reduce)`. |
 
@@ -66,18 +66,18 @@ Sistem warna v3.0 mengunci seluruh kombinasi teks dan latar belakang agar memenu
 
 ### 2. Sistem Tipografi (Typography Hierarchy)
 
-Perpaduan dua keluarga font Google Fonts:
+Perpaduan tiga keluarga font Google Fonts:
 ```
-Display, Wordmark, Navigasi & Judul Produk (ALL-CAPS): 'Archivo', system-ui, sans-serif (weights: 500, 600, 700, 800; italic 700, 800)
-Teks Isi, Label UI, Formulir & Angka Tabel: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif (weights: 400, 500, 600, 700; font-variant-numeric: tabular-nums)
+Wordmark Brand & Judul Utama Storefront (.font-brand): 'New Rocker', 'Archivo', system-ui, sans-serif (weight: 400 normal, tegak tanpa faux-italic/faux-bold)
+UI Display, Navigasi, Label & Judul Kartu Produk (.font-display): 'Archivo', system-ui, sans-serif (weights: 500, 600, 700, 800; italic 700, 800)
+Teks Isi, Label UI, Formulir & Angka Tabel (.font-sans): 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif (weights: 400, 500, 600, 700; font-variant-numeric: tabular-nums)
 ```
 
 #### Skala Ukuran Tipografi:
-- **Wordmark Brand (`CROOSFAITHDEVOTION`)**: `Archivo`, italic 800, uppercase, tracking rapat.
-- **Display Hero Title**: `Archivo`, 700/800, uppercase, `text-3xl sm:text-5xl tracking-tight leading-tight` di atas gradient scrim gelap pada carousel.
-- **Section & Modal Heading**: `Archivo`, 700, uppercase, `tracking-wide text-xl sm:text-2xl` (`#1C1C1C` / `#000000`).
-- **Navigasi Header & Tab Katalog**: `Archivo`, 600/700, uppercase, `text-xs tracking-wider`.
-- **Judul Kartu Produk**: `Archivo`, 700, uppercase, `text-xs sm:text-sm tracking-wide text-[#000000]`.
+- **Wordmark Brand (`CROOSFAITH DEVOTION`)**: `New Rocker` (`.font-brand`), weight 400 tegak, uppercase, `tracking-[0.04em..0.06em]`. Pada Bio Links (`#linktree-title`) dan Footer menggunakan lockup bertingkat 2 baris (`CROOSFAITH` / garis + `✦ ✦ ✦` / `DEVOTION`), sedangkan header desktop & mobile tetap 1 baris.
+- **Display Hero Title & Section Heading**: `New Rocker` (`.font-brand`), uppercase, `text-2xl sm:text-4xl lg:text-5xl` untuk Hero `<h1>` di atas strip `#hero-carousel-footer`, serta `text-2xl sm:text-3xl` untuk tajuk seksi & judul modal pelanggan utama (`#detail-product-name`, `#collab-modal-title`, `#cart-drawer-title`, dll.).
+- **Navigasi Header & Tab Katalog**: `Archivo` (`.font-display`), 600/700, uppercase, `text-xs tracking-wider`.
+- **Judul Kartu Produk**: `Archivo` (`.font-display`), 700, uppercase, `text-xs sm:text-sm tracking-wide text-[#000000]`.
 - **Body Regular**: `Plus Jakarta Sans`, 400/500, `text-sm text-[#1C1C1C] leading-relaxed` (14px).
 - **Harga, SKU & Nomor Resi**: `Plus Jakarta Sans`, `tabular-nums`, harga aktif `#525252` atau `#000000`, harga coret `line-through text-[#737373]`.
 - **Micro Label / Badge**: `Plus Jakarta Sans`, 600/700, `text-[11px] uppercase tracking-wider`.

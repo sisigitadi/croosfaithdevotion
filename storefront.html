@@ -44,13 +44,13 @@
   <meta name="twitter:image"
     content="https://croosfaithdevotion.com/logo.webp?v=20261214">
 
-  <!-- Google Fonts: Archivo (Display/Headings) & Plus Jakarta Sans (Body/UI/Tabular) -->
+  <!-- Google Fonts: New Rocker (Brand/Headings), Archivo (UI Display) & Plus Jakarta Sans (Body/UI/Tabular) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://script.google.com" crossorigin>
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,700;1,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,500;0,600;0,700;0,800;1,700;1,800&family=New+Rocker&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet">
 
   <!-- Tailwind CSS via CDN -->
@@ -75,6 +75,7 @@
             danger: '#B91C1C'
           },
           fontFamily: {
+            brand: ['"New Rocker"', '"Archivo"', 'system-ui', 'sans-serif'],
             display: ['"Archivo"', 'system-ui', 'sans-serif'],
             serif: ['"Archivo"', 'system-ui', 'sans-serif'],
             sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif']
@@ -183,6 +184,64 @@
       -webkit-font-smoothing: antialiased;
       overflow-x: clip;
       max-width: 100%;
+    }
+
+    .font-brand {
+      font-family: 'New Rocker', 'Archivo', system-ui, sans-serif;
+      font-style: normal;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-lockup {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    .brand-lockup-left {
+      align-items: flex-start;
+    }
+
+    .brand-lockup-primary {
+      display: block;
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
+
+    .brand-lockup-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35em;
+      width: 100%;
+      margin: 0.22em 0 0.16em;
+      line-height: 1;
+    }
+
+    .brand-lockup-line {
+      flex: 1 1 auto;
+      height: 1px;
+      background: currentColor;
+      opacity: 0.55;
+      min-width: 18px;
+    }
+
+    .brand-lockup-stars {
+      font-size: 0.42em;
+      letter-spacing: 0.25em;
+      line-height: 1;
+      opacity: 0.9;
+    }
+
+    .brand-lockup-secondary {
+      display: block;
+      font-size: 0.52em;
+      letter-spacing: 0.28em;
+      line-height: 1.1;
+      padding-left: 0.28em;
     }
 
     .font-display {
@@ -603,8 +662,9 @@
         class="profile-picture linktree-profile-picture rounded-full object-cover border-2 border-[#FFFFFF]/30 bg-[#1C1C1C] shadow-md"
         onerror="this.onerror=null; this.src='https://croosfaithdevotion.com/logo.webp';">
 
-      <h1 id="linktree-title"
-        class="font-display text-lg sm:text-xl font-extrabold uppercase tracking-wider text-[#FFFFFF] text-center mt-3">CROOSFAITH DEVOTION</h1>
+      <h1 id="linktree-title" data-brand-lockup="stacked"
+        class="font-brand text-2xl sm:text-3xl uppercase text-[#FFFFFF] text-center mt-3"
+        aria-label="CROOSFAITH DEVOTION"><span class="brand-lockup"><span class="brand-lockup-primary">CROOSFAITH</span><span class="brand-lockup-divider" aria-hidden="true"><span class="brand-lockup-line"></span><span class="brand-lockup-stars">&#10022; &#10022; &#10022;</span><span class="brand-lockup-line"></span></span><span class="brand-lockup-secondary">DEVOTION</span></span></h1>
       <p id="linktree-bio" class="text-xs sm:text-sm text-[#D4D4D4] text-center mt-1 max-w-md leading-relaxed">
         Croosfaith Devotion
       </p>
@@ -683,7 +743,7 @@
           <a href="#" onclick="renderStorefront(); return false;"
             class="justify-self-center flex items-center justify-center py-1 px-2">
             <span data-brand-name
-              class="font-display text-2xl font-extrabold italic uppercase tracking-tight text-[#000000] leading-none">CROOSFAITH DEVOTION</span>
+              class="font-brand text-2xl lg:text-[26px] uppercase tracking-[0.06em] text-[#000000] leading-none whitespace-nowrap">CROOSFAITH DEVOTION</span>
           </a>
 
           <div class="justify-self-end flex items-center space-x-1">
@@ -814,9 +874,9 @@
             </svg>
             <span data-i18n="nav_menu" class="font-display text-[11px] font-bold uppercase tracking-wider">Menu</span>
           </button>
-          <a href="#" onclick="renderStorefront(); return false;" class="px-1 py-2">
+          <a href="#" onclick="renderStorefront(); return false;" class="px-1 py-2 min-w-0">
             <span data-brand-name
-              class="font-display text-lg font-extrabold italic uppercase tracking-tight text-[#000000]">CROOSFAITH DEVOTION</span>
+              class="font-brand text-base sm:text-lg uppercase tracking-[0.04em] text-[#000000] leading-none whitespace-nowrap">CROOSFAITH DEVOTION</span>
           </a>
         </div>
 
@@ -861,7 +921,7 @@
           class="pointer-events-auto w-screen max-w-xs bg-[#FFFFFF] shadow-2xl flex flex-col justify-between border-r border-[#E5E5E5] animate-drawer-slide-left">
           <div class="px-5 py-4 border-b border-[#E5E5E5] flex items-center justify-between">
             <span id="mobile-nav-title" data-brand-name
-              class="font-display text-xl font-extrabold italic uppercase tracking-tight text-[#000000]">CROOSFAITH DEVOTION</span>
+              class="font-brand text-xl uppercase tracking-[0.05em] text-[#000000] leading-none">CROOSFAITH DEVOTION</span>
             <button type="button" onclick="closeMobileNav()"
               class="p-2 text-[#525252] hover:text-[#000000] min-h-[44px] min-w-[44px] flex items-center justify-center"
               aria-label="Close Menu">
@@ -1351,7 +1411,7 @@
               <span data-i18n="section_bundles_eyebrow"
                 class="font-mono text-[11px] uppercase tracking-widest text-[#525252] font-semibold">Set Kapsul Terkurasi</span>
               <h2 data-i18n="section_bundles_title"
-                class="font-display text-2xl font-extrabold uppercase tracking-tight text-[#000000] mt-1">Penawaran
+                class="font-brand text-2xl sm:text-3xl uppercase tracking-[0.04em] text-[#000000] mt-1">Penawaran
                 Terkurasi &amp; Paket Busana</h2>
               <p data-i18n="section_bundles_subtitle" class="text-xs sm:text-sm text-[#525252] mt-1 max-w-2xl">Kombinasi
                 busana siap pakai dengan harga paket yang lebih hemat untuk melengkapi lemari esensial Anda.</p>
@@ -1374,7 +1434,7 @@
             <span data-i18n="collab_eyebrow"
               class="font-mono text-[11px] uppercase tracking-widest text-[#525252] font-semibold">Collaborations &amp; Events</span>
             <h2 data-i18n="collab_section_title"
-              class="font-display text-2xl font-extrabold uppercase tracking-tight text-[#000000] mt-1">Showoff Kolaborasi &amp; Event</h2>
+              class="font-brand text-2xl sm:text-3xl uppercase tracking-[0.04em] text-[#000000] mt-1">Showoff Kolaborasi &amp; Event</h2>
           </div>
           <p data-i18n="collab_section_subtitle" class="text-xs text-[#525252] max-w-md">
             Arsip pameran kapsul, pop-up studio, dan kolaborasi kreatif bersama seniman lokal dan mitra.
@@ -1549,8 +1609,9 @@
 
         <!-- Col 1: Wordmark + About + Atelier Address -->
         <div class="lg:col-span-4 space-y-3">
-          <span data-brand-name
-            class="font-display text-2xl font-extrabold italic uppercase tracking-tight text-[#FFFFFF]">CROOSFAITH DEVOTION</span>
+          <span data-brand-name data-brand-lockup="stacked-left"
+            class="font-brand text-2xl sm:text-3xl uppercase text-[#FFFFFF] inline-block"
+            aria-label="CROOSFAITH DEVOTION"><span class="brand-lockup brand-lockup-left"><span class="brand-lockup-primary">CROOSFAITH</span><span class="brand-lockup-divider" aria-hidden="true"><span class="brand-lockup-line"></span><span class="brand-lockup-stars">&#10022; &#10022; &#10022;</span><span class="brand-lockup-line"></span></span><span class="brand-lockup-secondary">DEVOTION</span></span></span>
           <p id="footer-about-text" class="text-xs text-[#D4D4D4] leading-relaxed">
             Croosfaith Devotion. Brand Apparel Asal Bali yang mengusung konsep Dark Art dengan desain yang gahar dan berani tapi tetap tampil elegan, dapat mewakili sisi idealis kalian para penggunanya. Menggunakan bahan terbaik yang sudah kita kurasi untuk kepuasan para customer kita.
           </p>
@@ -1770,7 +1831,7 @@
                     Stock</span>
                 </div>
                 <h2 id="detail-product-name"
-                  class="font-display text-xl sm:text-2xl font-extrabold uppercase text-[#000000] tracking-tight leading-snug">
+                  class="font-brand text-2xl sm:text-3xl uppercase text-[#000000] tracking-[0.04em] leading-snug">
                 </h2>
                 <div class="pt-1 flex items-center justify-between gap-3">
                   <div class="flex items-baseline flex-wrap gap-2">
@@ -2248,7 +2309,7 @@
         class="relative transform overflow-hidden bg-[#FFFFFF] text-left shadow-2xl transition-all w-full max-w-2xl border border-[#E5E5E5] rounded-lg p-6 space-y-4 animate-modal-enter">
         <div class="flex items-center justify-between border-b border-[#E5E5E5] pb-3">
           <h3 id="policy-modal-title"
-            class="font-display text-lg font-extrabold uppercase tracking-tight text-[#000000]">Policy</h3>
+            class="font-brand text-xl uppercase tracking-[0.04em] text-[#000000]">Policy</h3>
           <button type="button" onclick="closePolicyModal()"
             class="text-[#525252] hover:text-[#000000] p-2 min-h-[44px] min-w-[44px] flex items-center justify-center"
             aria-label="Close Policy Modal">
@@ -2278,7 +2339,7 @@
         <div class="flex items-start justify-between border-b border-[#E5E5E5] pb-4">
           <div>
             <h3 id="size-guide-modal-title" data-i18n="size_guide_title"
-              class="font-display text-xl font-extrabold uppercase tracking-tight text-[#000000]">Panduan Ukuran
+              class="font-brand text-xl sm:text-2xl uppercase tracking-[0.04em] text-[#000000]">Panduan Ukuran
               (XS - 5XL)</h3>
             <p data-i18n="size_guide_subtitle" class="text-xs text-[#525252] mt-1">Seluruh ukuran mengacu pada potongan
               standar internasional dengan presisi kenyamanan maksimal.</p>
@@ -2336,7 +2397,7 @@
         <div class="px-5 py-4 border-b border-[#E5E5E5] flex items-center justify-between">
           <div class="flex items-center space-x-2.5">
             <h2 id="cart-drawer-title" data-i18n="cart_title"
-              class="font-display text-base font-extrabold uppercase tracking-wider text-[#000000]">Tas Belanja Anda
+              class="font-brand text-lg uppercase tracking-[0.05em] text-[#000000]">Tas Belanja Anda
             </h2>
             <span id="cart-drawer-count"
               class="bg-[#1C1C1C] text-[#FFFFFF] text-[10px] px-2 py-0.5 rounded-none font-mono font-bold tabular-nums">0
@@ -2641,7 +2702,7 @@
         <div class="flex items-start justify-between border-b border-[#E5E5E5] pb-4">
           <div>
             <h3 id="tracker-modal-title" data-i18n="tracker_title"
-              class="font-display text-xl font-extrabold uppercase tracking-tight text-[#000000]">Lacak Status Pesanan
+              class="font-brand text-xl sm:text-2xl uppercase tracking-[0.04em] text-[#000000]">Lacak Status Pesanan
             </h3>
             <p data-i18n="tracker_subtitle" class="text-xs text-[#525252] mt-1">Masukkan nomor invoice dan WhatsApp
               untuk memeriksa progres dan mengunggah bukti pembayaran.</p>
@@ -2768,7 +2829,7 @@
         <div class="flex items-start justify-between border-b border-[#E5E5E5] pb-3">
           <div>
             <h3 id="return-modal-title" data-i18n="return_title"
-              class="font-display text-lg font-extrabold uppercase tracking-tight text-[#000000]">Permohonan Retur &amp;
+              class="font-brand text-xl uppercase tracking-[0.04em] text-[#000000]">Permohonan Retur &amp;
               Tukar Ukuran</h3>
             <p data-i18n="return_subtitle" class="text-xs text-[#525252] mt-1">Kami menjamin pertukaran ukuran pakaian
               dalam waktu 3 hari setelah barang diterima.</p>
@@ -2828,7 +2889,7 @@
         class="relative transform overflow-hidden bg-[#FFFFFF] text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-lg border border-[#E5E5E5] rounded-lg p-6 space-y-4 animate-modal-enter">
         <div class="flex items-center justify-between border-b border-[#E5E5E5] pb-3">
           <h3 id="wishlist-modal-title" data-i18n="wishlist_title"
-            class="font-display text-lg font-extrabold uppercase tracking-tight text-[#000000]">Daftar Keinginan
+            class="font-brand text-xl uppercase tracking-[0.04em] text-[#000000]">Daftar Keinginan
             (Wishlist)</h3>
           <button type="button" onclick="closeWishlistModal()"
             class="text-[#525252] hover:text-[#000000] p-2 min-h-[44px] min-w-[44px] flex items-center justify-center"
@@ -2982,7 +3043,7 @@
                 <span id="collab-modal-status" class="px-2.5 py-1 text-[10px] font-mono font-bold uppercase bg-[#1C1C1C] text-[#FFFFFF]"></span>
                 <span id="collab-modal-date" class="text-[11px] font-mono text-[#525252]"></span>
               </div>
-              <h3 id="collab-modal-title" class="font-display text-2xl font-extrabold uppercase tracking-tight text-[#000000]"></h3>
+              <h3 id="collab-modal-title" class="font-brand text-2xl sm:text-3xl uppercase tracking-[0.04em] text-[#000000]"></h3>
               <p id="collab-modal-location" class="text-xs font-mono text-[#525252]"></p>
               <p id="collab-modal-desc" class="text-xs text-[#1C1C1C] leading-relaxed border-t border-b border-[#E5E5E5] py-3"></p>
               <div class="flex flex-wrap gap-2">
@@ -3075,7 +3136,7 @@
 
         <div class="flex items-center justify-between border-b border-[#E5E5E5] pb-3">
           <div>
-            <h3 class="font-display uppercase tracking-tight text-lg font-bold text-[#1C1C1C]">Otorisasi Tim Croosfaith Devotion
+            <h3 class="font-display uppercase tracking-tight text-lg font-bold text-[#1C1C1C]">Otorisasi Tim <span class="font-brand tracking-[0.04em] font-normal">Croosfaith Devotion</span>
             </h3>
             <p class="text-xs text-[#525252]">Masukkan nama dan PIN yang terdaftar pada akun Anda.</p>
           </div>
@@ -3134,7 +3195,7 @@
       <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
         <div class="flex min-w-0 items-center gap-1 sm:gap-3">
           <span class="min-w-0 flex flex-col leading-tight">
-            <span class="font-display uppercase tracking-tight text-[10px] sm:text-base font-bold truncate">Croosfaith Devotion</span>
+            <span class="font-brand uppercase tracking-[0.05em] text-xs sm:text-lg truncate">Croosfaith Devotion</span>
             <span class="text-[11px] text-[#D4D4D4]">Admin Console</span>
           </span>
           <span id="admin-role-badge" role="img" title="Super Admin" aria-label="Super Admin"
@@ -6499,7 +6560,7 @@
       });
     }
 
-    const STOREFRONT_API = 'https://script.google.com/macros/s/AKfycbxXmX6kufouOelu5TMIRqCwFKA3Bfrq0YccngKBoCixLVUDZSNkXBU7PQiWEE0PQ94C/exec';
+    const STOREFRONT_API = 'https://script.google.com/macros/s/AKfycbwZp6f9qLN3izEvXhzuw0HTZCA3-jkAZ0c218JViddyAwkCPu3Y11rDeQZnzE7hAWhc5A/exec';
     let apiConnection;
     let apiBridgeReady = isGAS;
     let apiRequestSequence = 0;
@@ -6975,7 +7036,7 @@
       }
 
       const titleEl = document.getElementById('linktree-title');
-      if (titleEl) titleEl.textContent = lt.title || cfg.BRAND_NAME || 'Croosfaith Devotion';
+      if (titleEl) applyBrandWordmarkElement(titleEl, lt.title || cfg.BRAND_NAME || 'Croosfaith Devotion');
 
       const bioEl = document.getElementById('linktree-bio');
       if (bioEl) bioEl.textContent = isEn
@@ -7051,7 +7112,7 @@
         if (bestSellers.length) {
           bestSellersSection.innerHTML = `
             <div class="flex items-end justify-center gap-3 mb-3 text-center">
-              <div><p class="font-display text-xs font-bold uppercase tracking-widest">${isEn ? 'Best sellers' : 'Terlaris'}</p>
+              <div><p class="font-brand text-sm uppercase tracking-[0.08em]">${isEn ? 'Best sellers' : 'Terlaris'}</p>
                 <h2 id="linktree-best-sellers-title" class="text-[11px] text-white/70">${isEn ? 'Popular picks from the store' : 'Pilihan populer dari toko'}</h2></div>
             </div>
             <div class="flex flex-wrap justify-center gap-3 pb-2">
@@ -7072,7 +7133,7 @@
         } else {
           bestSellersSection.innerHTML = `
             <div class="rounded-xl border border-white/25 bg-white/10 p-4 text-left">
-              <h2 id="linktree-best-sellers-title" class="font-display text-xs font-bold uppercase tracking-widest">${isEn ? 'Best sellers' : 'Produk terlaris'}</h2>
+              <h2 id="linktree-best-sellers-title" class="font-brand text-sm uppercase tracking-[0.08em]">${isEn ? 'Best sellers' : 'Produk terlaris'}</h2>
               <p class="mt-1 text-[11px] text-white/70">${isEn ? 'Featured products will appear here.' : 'Produk pilihan akan tampil di sini.'}</p>
             </div>`;
         }
@@ -7447,6 +7508,49 @@
 
 
     // 10.A Dynamic Storefront CMS Content Hydration
+    function applyBrandWordmarkElement(el, rawText) {
+      if (!el) return;
+      const normalized = String(rawText || 'Croosfaith Devotion').trim().replace(/\s+/g, ' ').toUpperCase();
+      const lockupMode = el.getAttribute('data-brand-lockup');
+      const words = normalized.split(' ').filter(Boolean);
+      if ((lockupMode === 'stacked' || lockupMode === 'stacked-left') && words.length === 2) {
+        el.setAttribute('aria-label', normalized);
+        el.textContent = '';
+        const wrap = document.createElement('span');
+        wrap.className = lockupMode === 'stacked-left' ? 'brand-lockup brand-lockup-left' : 'brand-lockup';
+
+        const primary = document.createElement('span');
+        primary.className = 'brand-lockup-primary';
+        primary.textContent = words[0];
+
+        const divider = document.createElement('span');
+        divider.className = 'brand-lockup-divider';
+        divider.setAttribute('aria-hidden', 'true');
+        const leftLine = document.createElement('span');
+        leftLine.className = 'brand-lockup-line';
+        const stars = document.createElement('span');
+        stars.className = 'brand-lockup-stars';
+        stars.textContent = '\u2726 \u2726 \u2726';
+        const rightLine = document.createElement('span');
+        rightLine.className = 'brand-lockup-line';
+        divider.appendChild(leftLine);
+        divider.appendChild(stars);
+        divider.appendChild(rightLine);
+
+        const secondary = document.createElement('span');
+        secondary.className = 'brand-lockup-secondary';
+        secondary.textContent = words[1];
+
+        wrap.appendChild(primary);
+        wrap.appendChild(divider);
+        wrap.appendChild(secondary);
+        el.appendChild(wrap);
+        return;
+      }
+      el.removeAttribute('aria-label');
+      el.textContent = normalized;
+    }
+
     function hydrateStorefrontContent() {
       const cfg = AppState.publicConfig || null;
       if (!cfg) return;
@@ -7456,7 +7560,7 @@
       // Brand wordmark binding
       const brandName = (cfg.BRAND_NAME || 'Croosfaith Devotion').toUpperCase();
       document.querySelectorAll('[data-brand-name]').forEach(el => {
-        el.textContent = brandName;
+        applyBrandWordmarkElement(el, brandName);
       });
 
       // Conditional Top Announcement Bar visibility
@@ -7718,7 +7822,7 @@
       if (captionEl) {
         const headingText = rawTitle || (AppState.publicConfig?.BRAND_NAME || 'Croosfaith Devotion');
         captionEl.innerHTML = `
-          <h1 class="${rawTitle ? 'font-display text-xl sm:text-3xl lg:text-4xl font-extrabold uppercase tracking-tight leading-[1.1] text-[#FFFFFF]' : 'sr-only'}">${escapeHtml(headingText)}</h1>
+          <h1 class="${rawTitle ? 'font-brand text-2xl sm:text-4xl lg:text-5xl uppercase tracking-[0.04em] leading-[1.12] text-[#FFFFFF]' : 'sr-only'}">${escapeHtml(headingText)}</h1>
           ${rawSubtitle ? `<p class="text-xs sm:text-sm text-[#D4D4D4] max-w-2xl leading-relaxed">${escapeHtml(rawSubtitle)}</p>` : ''}
           ${rawCta ? `<div class="pt-1.5 flex flex-wrap gap-3"><button type="button" onclick="handleHeroCtaAction('${escapeHtml(activeSlide.cta_action || 'tab:all')}')" class="px-5 py-2.5 min-h-[44px] bg-[#FFFFFF] hover:bg-[#E5E5E5] text-[#000000] font-display text-xs font-extrabold uppercase tracking-widest rounded-xl transition-colors">${escapeHtml(rawCta)}</button></div>` : ''}
         `;
@@ -12827,7 +12931,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
       return `
         <div class="hangtag-card" style="width: 240px; height: 380px; border: 1px dashed #1C1C1C; padding: 18px; box-sizing: border-box; background: #FFFFFF; font-family: 'Plus Jakarta Sans', sans-serif; display: flex; flex-direction: column; justify-content: space-between; page-break-inside: avoid; margin: 8px;">
           <div style="text-align: center; border-bottom: 1px solid #1C1C1C; padding-bottom: 8px;">
-            <div style="font-family: 'Archivo', sans-serif; font-size: 20px; font-weight: 800; letter-spacing: -0.5px; text-transform: uppercase;">Croosfaith Devotion</div>
+            <div style="font-family: 'New Rocker', 'Archivo', sans-serif; font-size: 20px; font-weight: 400; letter-spacing: 0.8px; text-transform: uppercase;">Croosfaith Devotion</div>
             <div style="font-size: 8px; text-transform: uppercase; letter-spacing: 2px; color: #525252;">Toko</div>
           </div>
 
@@ -14453,7 +14557,7 @@ AppState.shipping.mode = mode === 'jastip' ? 'jastip' : 'expedition';
         const sheetEl = document.getElementById('kpi-print-sheet');
         if (!sheetEl) return;
         let html = '<div style="padding:24px;font-family:\'Plus Jakarta Sans\',sans-serif;color:#1C1C1C;">' +
-          '<h1 style="font-family:\'Archivo\',sans-serif;font-size:20px;font-weight:800;margin:0 0 4px 0;text-transform:uppercase;">CROOSFAITH DEVOTION : LAPORAN KPI EKSEKUTIF</h1>' +
+          '<h1 style="font-family:\'New Rocker\',\'Archivo\',sans-serif;font-size:20px;font-weight:400;letter-spacing:0.6px;margin:0 0 4px 0;text-transform:uppercase;">CROOSFAITH DEVOTION : LAPORAN KPI EKSEKUTIF</h1>' +
           '<p style="font-size:11px;color:#525252;margin:0 0 18px 0;">Dicetak pada ' + formatDateTimeDDMMYYYY(new Date()) + ' WIB</p>';
         sheets.forEach(sh => {
           html += '<h2 style="font-size:13px;font-weight:700;text-transform:uppercase;margin:16px 0 6px 0;border-bottom:1px solid #1C1C1C;padding-bottom:3px;">' + escapeHtml(sh.name.replace(/_/g, ' ')) + '</h2>';
