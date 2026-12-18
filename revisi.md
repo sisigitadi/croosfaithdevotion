@@ -2,7 +2,7 @@
 
 ## Migrasi GAS ke Akun Klien & Pembaruan Tipografi Brand New Rocker (18 Desember 2026)
 
-Disetujui pemilik (`dokumentasi & deploy`) dan dipublikasikan ke produksi pada 18 Desember 2026: Google Apps Script Web App aktif pada versi `48` dengan deployment baru `AKfycbwZp6f9qLN3izEvXhzuw0HTZCA3-jkAZ0c218JViddyAwkCPu3Y11rDeQZnzE7hAWhc5A` milik `croosfaithdevotion666@gmail.com` (sebelumnya `AKfycbxXmX6kufouOelu5TMIRqCwFKA3Bfrq0YccngKBoCixLVUDZSNkXBU7PQiWEE0PQ94C` versi `43`), bersama publikasi GitHub Pages branch `main` (`index.html`, `storefront.html`, `code.gs`, `logo.svg`, `design.md`, `AGENTS.md`, `tests/store-integrity.test.cjs`, `README.md`, `revisi.md`).
+Disetujui pemilik (`dokumentasi & deploy`) dan dipublikasikan ke produksi pada 18 Desember 2026: Google Apps Script Web App aktif pada versi `49` dengan deployment baru `AKfycbwZp6f9qLN3izEvXhzuw0HTZCA3-jkAZ0c218JViddyAwkCPu3Y11rDeQZnzE7hAWhc5A` milik `croosfaithdevotion666@gmail.com` (sebelumnya `AKfycbxXmX6kufouOelu5TMIRqCwFKA3Bfrq0YccngKBoCixLVUDZSNkXBU7PQiWEE0PQ94C` versi `43`), bersama publikasi GitHub Pages branch `main` (`index.html`, `storefront.html`, `code.gs`, `logo.svg`, `design.md`, `AGENTS.md`, `tests/store-integrity.test.cjs`, `README.md`, `revisi.md`).
 
 - **Migrasi Backend GAS & Kepemilikan Aset (Opsi B):**
   - Kepemilikan Spreadsheet database (`1OQLXPtI__Sd4RpePd6ME_wPt8Q0R6uqCsDVQWpVOTdo`) dan folder Drive (`CROOSFAITHDEVOTION_PRODUCTS`, `CROOSFAITHDEVOTION_PAYMENTS`) dipindahkan ke `croosfaithdevotion666@gmail.com`, sedangkan GAS Portal Klien ([docs/portal-klien.html](docs/portal-klien.html)) tetap terisolasi.
@@ -10,8 +10,8 @@ Disetujui pemilik (`dokumentasi & deploy`) dan dipublikasikan ke produksi pada 1
   - Memperbaiki `doGet()` di `code.gs` dengan menghapus query string `?v=20261214` pada `.setFaviconUrl(faviconBase + '/favicon.png')` dan membungkusnya dengan `try/catch` agar eksekusi langsung `/exec` tidak melempar `Exception: Jenis gambar ikon favicon tidak didukung`.
 - **Pembaruan Tipografi Brand & Judul Utama (`New Rocker`):**
   - Menambahkan Google Font `New Rocker` melalui token `.font-brand` (tegak tanpa faux-italic/faux-bold) untuk seluruh wordmark `CROOSFAITH DEVOTION`, lockup bertingkat 2 baris (`CROOSFAITH` / `✦ ✦ ✦` / `DEVOTION`) di Bio Links `#linktree-title` & Footer Kolom 1, judul Hero, seksi Bundles & Collab Events, modal utama pelanggan, topbar/login Admin, cetakan Hangtag/KPI, serta [logo.svg](logo.svg).
-  - Mempertahankan `Archivo` (`.font-display`) dan `Plus Jakarta Sans` (`.font-sans`) untuk navigasi kecil, label tombol, angka `tabular-nums`, formulir, dan tabel Konsol Admin, serta menambahkan helper DOM aman `applyBrandWordmarkElement()`.
-- **Verifikasi Lokal & Endpoint GAS:** `node --test tests/store-integrity.test.cjs` lulus **20/20** (`pass 20, fail 0`), `git diff --check` bersih, SHA-256 `index.html` serta `storefront.html` identik (`96D8AD3A53F620D45D0C3ADB02650A53AFA5360CE04C7460F011AECA92E92341`), serta uji GET `?bridge=1` dan `/exec` langsung pada deployment `@48` mengembalikan HTTP `200`.
+  - Mempertahankan `Archivo` (`.font-display`) dan `Plus Jakarta Sans` (`.font-sans`) untuk label `"Terlaris"` / `"Produk terlaris"` pada Bio Links (`#linktree-best-sellers`), navigasi kecil, label tombol, angka `tabular-nums`, formulir, dan tabel Konsol Admin, serta menambahkan helper DOM aman `applyBrandWordmarkElement()`.
+- **Verifikasi Lokal & Endpoint GAS:** `node --test tests/store-integrity.test.cjs` lulus **20/20** (`pass 20, fail 0`), `git diff --check` bersih, SHA-256 `index.html` serta `storefront.html` identik (`D317FCA9528E64DB233E8EE15C4B026A3A7DA668C8BEA1D3B3367A3A6735E0BD`), serta uji GET `?bridge=1` dan `/exec` langsung mengembalikan HTTP `200`.
 
 ## Revisi Hero Carousel: Hapus Tombol Putar/Jeda & Pause via Klik Gambar (18 Desember 2026)
 
