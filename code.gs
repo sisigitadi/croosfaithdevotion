@@ -961,6 +961,8 @@ function getPublicConfig() {
     delete publicConfig['STAFF_ACCOUNTS_JSON'];
     delete publicConfig['DRIVE_FOLDER_NAME'];
     delete publicConfig['DRIVE_PRODUCTS_FOLDER_NAME'];
+    delete publicConfig['DRIVE_REPORTS_FOLDER_NAME'];
+    delete publicConfig['DRIVE_REPORTS_SHARE_EMAIL'];
 
     return {
       success: true,
@@ -5642,7 +5644,28 @@ function exportDashboardToGoogleSheet(exportPayload, role, sessionToken) {
     } catch (eDel) {}
 
     SpreadsheetApp.flush();
-    logAudit_(role, 'KPI_EXPORT', 'Laporan KPI diekspor ke Google Sheets: ' + reportTitle + ' (' + createdTabNames.join(', ') + ')');
+
+    // Tempatkan laporan di folder Drive khusus laporan dan bagikan ke email
+    // pemilik toko, agar file tidak tertinggal di root Drive pemilik deployment
+    // dan klien selalu bisa membuka link hasilnya.
+    var reportFolderName = '';
+    var reportSharedTo = '';
+    try {
+      var reportSettings = loadSettingsDictionary_();
+      reportFolderName = reportSettings.DRIVE_REPORTS_FOLDER_NAME || 'CROOSFAITHDEVOTION_REPORTS';
+      reportSharedTo = String(reportSettings.DRIVE_REPORTS_SHARE_EMAIL || 'croosfaithdevotion666@gmail.com').trim();
+      var reportFolder = getOrCreateStoreDriveFolder_(reportFolderName);
+      var reportFile = DriveApp.getFileById(newSs.getId());
+      if (reportSharedTo) {
+        try { reportFolder.addEditor(reportSharedTo); } catch (eFolderShare) {}
+        try { reportFile.addEditor(reportSharedTo); } catch (eFileShare) {}
+      }
+      reportFile.moveTo(reportFolder);
+    } catch (eReportPlacement) {
+      reportFolderName = '';
+    }
+
+    logAudit_(role, 'KPI_EXPORT', 'Laporan KPI diekspor ke Google Sheets: ' + reportTitle + ' (' + createdTabNames.join(', ') + ')' + (reportFolderName ? ' -> folder ' + reportFolderName : ''));
 
     return {
       success: true,
@@ -5650,7 +5673,11 @@ function exportDashboardToGoogleSheet(exportPayload, role, sessionToken) {
       spreadsheetId: newSs.getId(),
       title: reportTitle,
       tabs: createdTabNames,
-      message: 'Laporan KPI berhasil dibuat di Google Sheets.'
+      folderName: reportFolderName,
+      sharedTo: reportFolderName ? reportSharedTo : '',
+      message: reportFolderName
+        ? 'Laporan KPI berhasil dibuat di Google Sheets, tersimpan di folder Drive ' + reportFolderName + (reportSharedTo ? ' dan dibagikan ke ' + reportSharedTo : '') + '.'
+        : 'Laporan KPI berhasil dibuat di Google Sheets.'
     };
   } catch (err) {
     return {
@@ -6239,6 +6266,8 @@ function seedDatabase_() {
     ['STAFF_ACCOUNTS_JSON', '[]', 'Akun staff resmi; jangan gunakan data contoh'],
     ['DRIVE_FOLDER_NAME', 'CROOSFAITHDEVOTION_PAYMENTS', 'Folder Drive bukti pembayaran'],
     ['DRIVE_PRODUCTS_FOLDER_NAME', 'CROOSFAITHDEVOTION_PRODUCTS', 'Folder Drive aset produk'],
+    ['DRIVE_REPORTS_FOLDER_NAME', 'CROOSFAITHDEVOTION_REPORTS', 'Folder Drive laporan KPI'],
+    ['DRIVE_REPORTS_SHARE_EMAIL', 'croosfaithdevotion666@gmail.com', 'Email pemilik toko penerima akses laporan KPI'],
     ['HERO_SLIDES_JSON', '[]', 'Konten hero resmi'],
     ['HERO_AUTOPLAY_SECONDS', '5', 'Interval geser otomatis slide halaman utama (detik, default 5)'],
     ['COLLAB_EVENTS_JSON', '[]', 'Event resmi'],
