@@ -657,14 +657,11 @@
         </div>
       </div>
 
-      <!-- Profile Avatar (.profile-picture: 48px desktop / 64px <= 1263px) -->
-      <img id="linktree-profile-img" src="https://croosfaithdevotion.com/logo.webp" alt="Logo Croosfaith Devotion"
-        class="profile-picture linktree-profile-picture rounded-full object-cover border-2 border-[#FFFFFF]/30 bg-[#1C1C1C] shadow-md"
-        onerror="this.onerror=null; this.src='https://croosfaithdevotion.com/logo.webp';">
+      <!-- Avatar removed: wordmark image below is the brand identity (no double logo) -->
 
-      <h1 id="linktree-title" data-brand-lockup="stacked"
-        class="font-brand text-2xl sm:text-3xl uppercase text-[#FFFFFF] text-center mt-3"
-        aria-label="CROOSFAITH DEVOTION"><span class="brand-lockup"><span class="brand-lockup-primary">CROOSFAITH</span><span class="brand-lockup-divider" aria-hidden="true"><span class="brand-lockup-line"></span><span class="brand-lockup-stars">&#10022; &#10022; &#10022;</span><span class="brand-lockup-line"></span></span><span class="brand-lockup-secondary">DEVOTION</span></span></h1>
+      <h1 id="linktree-title" data-brand-wordmark="putih" data-brand-img-class="w-[260px] sm:w-[300px] h-auto mx-auto"
+        class="text-center mt-3"
+        aria-label="CROOSFAITH DEVOTION"><img src="wordmark-putih.svg" alt="CROOSFAITH DEVOTION" class="w-[260px] sm:w-[300px] h-auto mx-auto"></h1>
       <p id="linktree-bio" class="text-xs sm:text-sm text-[#D4D4D4] text-center mt-1 max-w-md leading-relaxed">
         Croosfaith Devotion
       </p>
@@ -742,8 +739,8 @@
 
           <a href="#" onclick="renderStorefront(); return false;"
             class="justify-self-center flex items-center justify-center py-1 px-2">
-            <span data-brand-name
-              class="font-brand text-2xl lg:text-[26px] uppercase tracking-[0.06em] text-[#000000] leading-none whitespace-nowrap">CROOSFAITH DEVOTION</span>
+            <span data-brand-name data-brand-wordmark="hitam" data-brand-img-class="h-10 lg:h-11 w-auto"
+              class="flex items-center" aria-label="CROOSFAITH DEVOTION"><img src="wordmark-hitam.svg" alt="CROOSFAITH DEVOTION" class="h-10 lg:h-11 w-auto"></span>
           </a>
 
           <div class="justify-self-end flex items-center space-x-1">
@@ -875,8 +872,8 @@
             <span data-i18n="nav_menu" class="font-display text-[11px] font-bold uppercase tracking-wider">Menu</span>
           </button>
           <a href="#" onclick="renderStorefront(); return false;" class="px-1 py-2 min-w-0">
-            <span data-brand-name
-              class="font-brand text-base sm:text-lg uppercase tracking-[0.04em] text-[#000000] leading-none whitespace-nowrap">CROOSFAITH DEVOTION</span>
+            <span data-brand-name data-brand-wordmark="hitam" data-brand-img-class="h-8 w-auto"
+              class="flex items-center" aria-label="CROOSFAITH DEVOTION"><img src="wordmark-hitam.svg" alt="CROOSFAITH DEVOTION" class="h-8 w-auto"></span>
           </a>
         </div>
 
@@ -920,8 +917,8 @@
         <div
           class="pointer-events-auto w-screen max-w-xs bg-[#FFFFFF] shadow-2xl flex flex-col justify-between border-r border-[#E5E5E5] animate-drawer-slide-left">
           <div class="px-5 py-4 border-b border-[#E5E5E5] flex items-center justify-between">
-            <span id="mobile-nav-title" data-brand-name
-              class="font-brand text-xl uppercase tracking-[0.05em] text-[#000000] leading-none">CROOSFAITH DEVOTION</span>
+            <span id="mobile-nav-title" data-brand-name data-brand-wordmark="hitam" data-brand-img-class="h-9 w-auto"
+              class="flex items-center" aria-label="CROOSFAITH DEVOTION"><img src="wordmark-hitam.svg" alt="CROOSFAITH DEVOTION" class="h-9 w-auto"></span>
             <button type="button" onclick="closeMobileNav()"
               class="p-2 text-[#525252] hover:text-[#000000] min-h-[44px] min-w-[44px] flex items-center justify-center"
               aria-label="Close Menu">
@@ -1609,9 +1606,9 @@
 
         <!-- Col 1: Wordmark + About + Atelier Address -->
         <div class="lg:col-span-4 space-y-3">
-          <span data-brand-name data-brand-lockup="stacked-left"
-            class="font-brand text-2xl sm:text-3xl uppercase text-[#FFFFFF] inline-block"
-            aria-label="CROOSFAITH DEVOTION"><span class="brand-lockup brand-lockup-left"><span class="brand-lockup-primary">CROOSFAITH</span><span class="brand-lockup-divider" aria-hidden="true"><span class="brand-lockup-line"></span><span class="brand-lockup-stars">&#10022; &#10022; &#10022;</span><span class="brand-lockup-line"></span></span><span class="brand-lockup-secondary">DEVOTION</span></span></span>
+          <span data-brand-name data-brand-wordmark="putih" data-brand-img-class="w-[220px] sm:w-[260px] h-auto"
+            class="inline-block"
+            aria-label="CROOSFAITH DEVOTION"><img src="wordmark-putih.svg" alt="CROOSFAITH DEVOTION" class="w-[220px] sm:w-[260px] h-auto"></span>
           <p id="footer-about-text" class="text-xs text-[#D4D4D4] leading-relaxed">
             Croosfaith Devotion. Brand Apparel Asal Bali yang mengusung konsep Dark Art dengan desain yang gahar dan berani tapi tetap tampil elegan, dapat mewakili sisi idealis kalian para penggunanya. Menggunakan bahan terbaik yang sudah kita kurasi untuk kepuasan para customer kita.
           </p>
@@ -3195,7 +3192,7 @@
       <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
         <div class="flex min-w-0 items-center gap-1 sm:gap-3">
           <span class="min-w-0 flex flex-col leading-tight">
-            <span class="font-brand uppercase tracking-[0.05em] text-xs sm:text-lg truncate">Croosfaith Devotion</span>
+            <span data-brand-name data-brand-wordmark="putih" data-brand-img-class="h-7 sm:h-8 w-auto" class="flex items-center" aria-label="CROOSFAITH DEVOTION"><img src="wordmark-putih.svg" alt="CROOSFAITH DEVOTION" class="h-7 sm:h-8 w-auto"></span>
             <span class="text-[11px] text-[#D4D4D4]">Admin Console</span>
           </span>
           <span id="admin-role-badge" role="img" title="Super Admin" aria-label="Super Admin"
@@ -7511,6 +7508,17 @@
     function applyBrandWordmarkElement(el, rawText) {
       if (!el) return;
       const normalized = String(rawText || 'Croosfaith Devotion').trim().replace(/\s+/g, ' ').toUpperCase();
+      const wordmarkColor = el.getAttribute('data-brand-wordmark');
+      if (wordmarkColor) {
+        el.setAttribute('aria-label', normalized);
+        el.textContent = '';
+        const img = document.createElement('img');
+        img.src = 'wordmark-' + wordmarkColor + '.svg';
+        img.alt = normalized;
+        img.className = el.getAttribute('data-brand-img-class') || 'h-8 w-auto';
+        el.appendChild(img);
+        return;
+      }
       const lockupMode = el.getAttribute('data-brand-lockup');
       const words = normalized.split(' ').filter(Boolean);
       if ((lockupMode === 'stacked' || lockupMode === 'stacked-left') && words.length === 2) {
