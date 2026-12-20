@@ -7822,7 +7822,7 @@
       if (captionEl) {
         const headingText = rawTitle || (AppState.publicConfig?.BRAND_NAME || 'Croosfaith Devotion');
         captionEl.innerHTML = `
-          <h1 class="${rawTitle ? 'font-brand text-2xl sm:text-4xl lg:text-5xl uppercase tracking-[0.04em] leading-[1.12] text-[#FFFFFF]' : 'sr-only'}">${escapeHtml(headingText)}</h1>
+          <h1 class="${rawTitle ? 'font-bold text-2xl sm:text-4xl lg:text-5xl uppercase tracking-[0.04em] leading-[1.12] text-[#FFFFFF]' : 'sr-only'}">${escapeHtml(headingText)}</h1>
           ${rawSubtitle ? `<p class="text-xs sm:text-sm text-[#D4D4D4] max-w-2xl leading-relaxed">${escapeHtml(rawSubtitle)}</p>` : ''}
           ${rawCta ? `<div class="pt-1.5 flex flex-wrap gap-3"><button type="button" onclick="handleHeroCtaAction('${escapeHtml(activeSlide.cta_action || 'tab:all')}')" class="px-5 py-2.5 min-h-[44px] bg-[#FFFFFF] hover:bg-[#E5E5E5] text-[#000000] font-display text-xs font-extrabold uppercase tracking-widest rounded-xl transition-colors">${escapeHtml(rawCta)}</button></div>` : ''}
         `;
@@ -7950,12 +7950,22 @@
       const intervalMs = getHeroAutoplayIntervalMs();
       if (!intervalMs || !AppState.heroSlides || AppState.heroSlides.length <= 1) return;
       if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      AppState.heroAutoTimer = setInterval(() => {
-        if (!isHeroCarouselEffectivelyPaused()) {
+      // Infinite loop: after the last slide it wraps back to the first.
+      // The configured duration is only the image display (dwell) time;
+      // the 500ms fade transition is added on top, not counted in it.
+      const scheduleNextHeroSlide = () => {
+        AppState.heroAutoTimer = setTimeout(() => {
+          if (!AppState.heroSlides || AppState.heroSlides.length <= 1) return;
+          if (isHeroCarouselEffectivelyPaused()) {
+            scheduleNextHeroSlide();
+            return;
+          }
           AppState.heroSlideIndex = (AppState.heroSlideIndex + 1) % AppState.heroSlides.length;
           syncHeroCarouselSlideState();
-        }
-      }, intervalMs);
+          scheduleNextHeroSlide();
+        }, intervalMs + 500);
+      };
+      scheduleNextHeroSlide();
     }
 
     function handleHeroCtaAction(action) {
