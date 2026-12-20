@@ -861,7 +861,7 @@
       </div>
 
       <!-- Compact 56px Mobile Header -->
-      <div class="md:hidden h-14 px-2.5 flex items-center justify-between bg-[#FFFFFF]">
+      <div class="md:hidden relative h-14 px-2.5 flex items-center justify-between bg-[#FFFFFF]">
         <div class="flex items-center space-x-1">
           <button type="button" onclick="openMobileNav()"
             class="min-h-[44px] min-w-[44px] px-2 flex items-center space-x-1.5 text-[#1C1C1C] hover:bg-[#F5F5F5] rounded-lg"
@@ -871,11 +871,13 @@
             </svg>
             <span data-i18n="nav_menu" class="font-display text-[11px] font-bold uppercase tracking-wider">Menu</span>
           </button>
-          <a href="#" onclick="renderStorefront(); return false;" class="px-1 py-2 min-w-0">
-            <span data-brand-name data-brand-wordmark="hitam" data-brand-img-class="h-8 w-auto"
-              class="flex items-center" aria-label="CROOSFAITH DEVOTION"><img src="wordmark-hitam.svg" alt="CROOSFAITH DEVOTION" class="h-8 w-auto"></span>
-          </a>
         </div>
+
+        <a href="#" onclick="renderStorefront(); return false;"
+          class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 px-1 py-2">
+          <span data-brand-name data-brand-wordmark="hitam" data-brand-img-class="h-8 w-auto"
+            class="flex items-center" aria-label="CROOSFAITH DEVOTION"><img src="wordmark-hitam.svg" alt="CROOSFAITH DEVOTION" class="h-8 w-auto"></span>
+        </a>
 
         <div class="flex items-center">
           <button type="button" id="open-search-btn-mobile" onclick="openSearchOverlay()"
